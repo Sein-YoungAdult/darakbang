@@ -11090,6 +11090,58 @@ CHANGELOG.unshift(['2026-11-30', '', 'PDF · 메뉴 일정 / 사역 · 기획안
   "회의록 '모인 사람' · '참석'에 '리더 모두 넣기'(셀리더 · 팀장)가 생겼습니다 — '임원 모두 넣기' 옆",
   "조사 만들기: 올해 판에서는 '전체 청년' 대상과 '신청 페이지(공개)'를 숨겼습니다 — 청년이 직접 답할 곳이 아직 없어서입니다. 전체 청년 신청은 지금처럼 구글 폼으로"]]);
 
+/* ==================== v154 — 새가족 명부를 엑셀로 여러 명 (같이: changes/v154.py) ==================== */
+const NFX154 = ['이름', '나이', '연락처', '구분', '인도자', '상태', '첫 방문일', '단계', '교육 횟수', '등록 확정일', '양육 담당'], NFST154 = ['방문', '등록', '교육'];
+const nfCan154 = () => !S.arch && (S.role === '목양국장' || myKey() === '새가족팀장');
+function nfXls154(){ if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'); return; }
+  modal(`<div class="head"><div><small>새가족 명부 · 엑셀로 여러 명</small><h3>지금까지 온 사람을 한 번에</h3><small>새 사람만 넣습니다 — 명부나 교적부에 이미 있는 이름은 건너뜁니다.</small></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><ol class="notel" style="margin:0 0 12px;padding-left:18px;line-height:1.9"><li><b>양식 받기</b> — '명단' 시트에 한 줄 = 한 사람. 이름만 꼭 적고 나머지는 아는 만큼.</li><li>단계는 방문 · 등록 · 교육(교육이면 교육 횟수 0 ~ 4). 비우면 '방문'.</li><li>이미 셀로 <b>파송한 사람은 여기에 넣지 않습니다</b> — 교적부(목양 › 우리 셀 › 붙여넣기)에 셀과 함께.</li><li><b>파일 올리기</b> → 미리보기에서 확인 → 넣기.</li></ol>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nfxdown154" onclick="nfXlsDown154()">양식 받기</button><button class="btn p" id="nfxpick154" onclick="nfXlsPick154()">파일 올리기 (.xlsx · .csv)</button><button class="btn ghost" onclick="closeModal()">닫기</button></div>
+  <p class="note" style="margin:10px 0 0">이 파일에는 이름 · 연락처가 들어갑니다. 올린 뒤에는 기기에서 지워 주세요. 이름 · 연락처는 새가족 돌봄에만 쓰고, 등록 확정일 1년 뒤까지 파송되지 않으면 명부에서 지웁니다(목양 규정 7장 · 10장).</p></div>`); }
+function nfXlsDown154(){ if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'); return; }
+  const team = [...new Set([nameOf('새가족팀장'), ...Object.values(DEPTS).flatMap(D => ((D.teams || {})['새가족팀'] || []).map(m => m.n))].filter(Boolean))];
+  const guide = [['새가족 명부 — 엑셀로 채워 올리기'], [''], ['1', '"명단" 시트에 한 줄 = 한 사람. 첫 줄(칸 이름)은 그대로 둡니다.'], ['2', '이름만 꼭 적습니다. 나머지는 아는 만큼 — 비워도 됩니다.'], ['3', '첫 방문일 · 등록 확정일은 2026-09-13처럼 적습니다(엑셀 날짜 칸이어도 됩니다). 첫 방문일을 비우면 올리는 날로 들어갑니다.'], ['4', '단계: 방문(한 번 옴) · 등록(두 번째로 왔거나 등록하겠다고 함) · 교육(새가족 교육 중 — 교육 횟수에 마친 횟수 0 ~ 4). 비우면 방문.'], ['5', '등록 확정일은 단계가 등록 · 교육일 때만. 비우면 첫 방문일로 봅니다(이날부터 1년 안에 파송되지 않으면 명부에서 지웁니다).'], ['6', '이미 셀로 파송한 사람은 여기에 넣지 않습니다 — 교적부에 셀과 함께 넣습니다.'], ['7', '명부나 교적부에 이미 있는 이름은 건너뜁니다(올리면 미리보기에서 보입니다). 이름이 같은 다른 사람이면 이름 뒤에 구분을 붙여 주세요(예: 김민수B).'], ['8', '이 파일에는 이름 · 연락처가 들어갑니다. 올린 뒤에는 기기에서 지워 주세요.'], [''], ['예', '홍길동 · 24 · 010-0000-0000 · 태신자 · (데려온 사람) · 직장인 · 2026-09-13 · 교육 · 2 · 2026-09-20 · (새가족팀 이름)'], [''], ['구분', ...KINDS], ['상태', ...JOBS, '(다른 말도 됩니다)'], ['단계', ...NFST154], ['양육 담당', ...(team.length ? team : ['(새가족팀 이름 — 비우면 미지정)'])]];
+  return fileSave112('새가족_명부_양식.xlsx', XL112.make([{name:'명단', rows:[NFX154.slice()], widths:[12, 8, 18, 10, 12, 10, 14, 10, 10, 14, 12], lists:[{col:3, values:KINDS}, {col:5, values:JOBS}, {col:7, values:NFST154}, {col:8, values:['0', '1', '2', '3', '4']}].concat(team.length ? [{col:10, values:team}] : [])}, {name:'안내', rows:guide, widths:[10, 70], head:false}])); }
+function nfXlsParse154(sheets){ const sh = (sheets || []).find(x => (x.rows[0] || []).includes('이름') && (x.rows[0] || []).includes('첫 방문일')) || (sheets || []).find(x => (x.rows[0] || []).includes('이름')) || (sheets || [])[0], head = ((sh && sh.rows[0]) || []).map(v => String(v === undefined || v === null ? '' : v).trim()), has = head.includes('이름'), at = n => head.indexOf(n), cl = v => String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim(), out = [], errs = [], seen = new Set();
+  if (!has) return {rows:out, errs:[[1, '첫 줄(칸 이름: 이름 · 나이 · 연락처 …)이 없습니다 — 받은 양식의 첫 줄을 그대로 두고 올려 주세요']]};
+  const inBook = new Set(Object.values(CELLS).flat().map(m => m.n)), inList = new Set(NEWFAM.map(f => f.n)), day = (v, what, line) => { if (cl(v) === '') return ''; const d = xlDate112(v); if (!/^\d{4}-\d\d-\d\d$/.test(d) || isNaN(pd(d).getTime())) { errs.push([line, `${what} 날짜를 읽지 못했습니다 — 2026-09-13처럼`]); return null; } if (d > TODAYISO) { errs.push([line, `${what}이(가) 오늘보다 뒤입니다`]); return null; } return d; };
+  sh.rows.slice(1).forEach((r, i) => { const line = i + 2, raw = n => { const k = at(n); return k < 0 ? '' : r[k]; }, g = n => cl(raw(n)); if (!r.some(v => cl(v) !== '')) return;
+    const n = g('이름').slice(0, 20); if (!n) { errs.push([line, '이름 칸이 비었습니다']); return; }
+    if (seen.has(n)) { errs.push([line, `같은 이름(${n})이 파일에 두 번 있습니다 — 다른 사람이면 이름 뒤에 구분을 붙여 주세요`]); return; } seen.add(n);
+    const av = g('나이'), age = av === '' ? undefined : +av; if (av !== '' && !(Number.isInteger(age) && age >= 10 && age <= 60)) { errs.push([line, '나이는 숫자로(예: 24)']); return; }
+    const kind = g('구분') || KINDS[0]; if (!KINDS.includes(kind)) { errs.push([line, `구분은 ${KINDS.join(' · ')} 가운데 하나`]); return; }
+    const since = day(raw('첫 방문일'), '첫 방문일', line); if (since === null) return; const reg = day(raw('등록 확정일'), '등록 확정일', line); if (reg === null) return;
+    const ev = g('교육 횟수'), en = ev === '' ? 0 : +ev; if (!(Number.isInteger(en) && en >= 0 && en <= 4)) { errs.push([line, '교육 횟수는 0 ~ 4']); return; }
+    let stage = g('단계'); if (/파송|정착/.test(stage)) { errs.push([line, '파송한 사람은 여기서 받지 않습니다 — 교적부(목양 › 우리 셀 › 붙여넣기)에 셀과 함께 넣어 주세요']); return; }
+    if (stage === '') stage = en > 0 ? '교육' : reg ? '등록' : '방문'; if (!NFST154.includes(stage)) { errs.push([line, `단계는 ${NFST154.join(' · ')} 가운데 하나(비우면 방문)`]); return; }
+    if (stage !== '교육' && en > 0) { errs.push([line, "교육 횟수가 있으면 단계를 '교육'으로"]); return; } if (stage === '방문' && reg) { errs.push([line, "등록 확정일이 있으면 단계를 '등록'이나 '교육'으로"]); return; }
+    if (reg && since && reg < since) { errs.push([line, '등록 확정일이 첫 방문일보다 앞입니다']); return; }
+    out.push({n, age, phone:g('연락처').slice(0, 30), kind, lead:g('인도자').slice(0, 20) || '—', job:g('상태').slice(0, 20), since:since || TODAYISO, stage, en, reg:reg || '', care:g('양육 담당').slice(0, 20) || '미지정', kind2:inList.has(n) ? '명부에 있음' : inBook.has(n) ? '교적부에 있음' : '새로'}); });
+  if (!out.length && !errs.length) errs.push([2, '파일에 사람이 한 줄도 없습니다 — "명단" 시트의 첫 줄 아래에 적어 주세요']);
+  return {rows:out, errs}; }
+function nfXlsPick154(){ if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'); return; } filePick112((sheets, fname) => nfXlsPreview154(nfXlsParse154(sheets), fname)); }
+function nfXlsPreview154(P, fname){ window._NFX154 = P; const n = k => P.rows.filter(r => r.kind2 === k).length, add = n('새로'), skip = P.rows.length - add;
+  modal(`<div class="head"><div><small>새가족 명부 · 엑셀 올리기</small><h3>미리보기 — ${esc(fname || '')}</h3><small id="nfxsum154">새로 ${add}명${skip ? ` · 건너뜀 ${skip}명(명부에 있음 ${n('명부에 있음')} · 교적부에 있음 ${n('교적부에 있음')})` : ''}${P.errs.length ? ` · 읽지 못한 줄 ${P.errs.length}` : ''}. 새 사람만 넣습니다.</small></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont">${P.errs.length ? `<div class="callout" id="nfxerr154" style="border-left-color:var(--bad);background:var(--bad-bg);margin:0 0 10px"><b>읽지 못한 줄 ${P.errs.length}개 — 고쳐서 다시 올려 주세요</b><ul class="notel" style="margin:6px 0 0">${P.errs.slice(0, 12).map(([l, m]) => `<li>${l}번째 줄 — ${esc(m)}</li>`).join('')}</ul>${P.errs.length > 12 ? `<small class="note">… 외 ${P.errs.length - 12}줄</small>` : ''}</div>` : ''}
+  ${P.rows.length ? `<div class="tblwrap"><table class="tbl" id="nfxtbl154"><thead><tr><th>이름</th><th>단계</th><th>첫 방문</th><th>담당</th><th></th></tr></thead><tbody>${P.rows.slice(0, 120).map(r => `<tr><td><b>${esc(r.n)}</b><small class="note" style="display:block">${r.age ? r.age + '세 · ' : ''}${esc(r.kind)}${r.phone ? '' : ' · 연락처 없음'}</small></td><td>${r.stage}${r.stage === '교육' ? ` ${r.en}/4` : ''}</td><td>${mdS(r.since)}</td><td>${esc(r.care)}</td><td><span class="pill ${r.kind2 === '새로' ? 'ok' : 'grey'}" style="font-size:10px">${r.kind2 === '새로' ? '새로' : r.kind2 + ' — 건너뜀'}</span></td></tr>`).join('')}</tbody></table></div>${P.rows.length > 120 ? `<p class="note">… 외 ${P.rows.length - 120}줄</p>` : ''}` : ''}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="nfxgo154" ${P.errs.length || !add ? 'disabled' : ''} onclick="nfXlsApply154()">넣기 — ${add}명</button><button class="btn" onclick="nfXlsPick154()">다른 파일</button><button class="btn ghost" onclick="closeModal()">취소</button></div>
+  ${skip && !P.errs.length ? '<p class="note" style="margin:8px 0 0">건너뛴 사람이 이름만 같은 다른 사람이면 \'+ 새가족\'으로 한 명씩 넣어 주세요(이름 뒤에 구분).</p>' : ''}</div>`); }
+function nfXlsApply154(){ const P = window._NFX154; if (!P || P.errs.length || !nfCan154()) return; const have = new Set(NEWFAM.map(f => f.n)); let a = 0;
+  P.rows.forEach(r => { if (r.kind2 !== '새로' || have.has(r.n)) return; const rec = {n:r.n, age:r.age, phone:r.phone, kind:r.kind, lead:r.lead, job:r.job, stage:r.stage, cell:'—', care:r.care, since:r.since, last:TODAYISO};
+    if (r.stage === '교육') rec.edu = [0, 1, 2, 3].map(i => i < r.en ? 1 : 0); if (r.reg) rec.reg = r.reg; NEWFAM.push(rec); have.add(r.n); a++; });
+  window._NFX154 = null; log('새가족', '엑셀 올리기', `새로 ${a}명`); closeModal(); render(); toast(`새가족 ${a}명을 명부에 넣었습니다`); }
+{ const _vn154 = V.newfam; V.newfam = function(){ let h = _vn154.apply(this, arguments); try { const a = 'onclick="newfamForm()">+ 새가족</button>'; if (typeof h === 'string' && nfCan154() && h.includes(a)) h = h.replace(a, a + '<button class="btn s" id="nfx154" style="margin-left:6px" onclick="nfXls154()">엑셀로 여러 명</button>'); } catch (x) { console.error('새가족 — 엑셀 단추', x); } return h; }; }
+
+/* 서버에서 받은 교육(4) 칸은 글자('1' · '0')로 옴 — '0'도 참이라 다시 열면 ●●●● 4/4 · '파송'이 뜨고 '교육 +1'이 안 먹던 것(전부터 · 실제 판만). 숫자 넷으로 맞추고, 교육이 아닌 줄의 빈 칸은 없앰 */
+const nfEduFix154 = f => { if (!f || !Array.isArray(f.edu)) return; const a = f.edu.map(v => +v ? 1 : 0); if (!a.length && f.stage !== '교육') { delete f.edu; return; } while (a.length < 4) a.push(0); f.edu = a.slice(0, 4); };
+{ const _d154 = CODEC.새가족명부.dec; CODEC.새가족명부.dec = function(R){ const r = _d154.apply(this, arguments); try { NEWFAM.forEach(nfEduFix154); } catch (x) { console.error('새가족 — 교육 칸', x); } return r; }; }
+
+CHANGELOG.unshift(['2026-11-30', '', '새가족 명부 — 엑셀로 여러 명', [
+  "목양 › 새가족의 '+ 새가족' 옆에 '엑셀로 여러 명'이 생겼습니다(새가족팀장 · 목양국장) — 양식 받기 → 채워서 파일 올리기 → 미리보기 → 넣기. 처음 쓸 때 지금까지 온 사람을 한 번에 넣습니다",
+  '새 사람만 넣습니다 — 명부나 교적부에 이미 있는 이름은 건너뜁니다. 단계는 방문 · 등록 · 교육(교육 횟수 0 ~ 4)이고, 이미 셀로 파송한 사람은 교적부에 셀과 함께 넣습니다',
+  "마지막 연락은 올린 날로 들어갑니다(옛 방문일을 넣어도 '몇 주 연락 없음'이 한꺼번에 뜨지 않게)",
+  "고침: 새가족 교육 횟수가 다시 열면 4/4로 보이고 '교육 +1'이 안 되던 것"]]);
+
 autoBdayNotice();
 render();
 </script>
