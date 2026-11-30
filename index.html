@@ -2745,7 +2745,7 @@ function allowed(k){
   if (k === 'mine') return !!S.role;
   if (k === 'qna' || k === 'edu') return !!S.role;
   if (['week','events','yearly'].includes(k)) return !!S.role;
-  if (k === 'calendar' || k === 'work') return true;
+  if (k === 'calendar' || k === 'plan') return true;
   if (GROUPS[k]) return GROUPS[k].some(([x]) => allowed(x));
   if (k === 'finance') return [0, 1].includes(tier());   // 임원 전원 + 목사 · 부장
   return true;
@@ -2913,7 +2913,7 @@ function popups(){ if (!S.role || S.role === '마스터') return; const ym = TOD
       ${row(lead.length, `<b>내가 주담당인 사역</b>${lead.length ? ` — ${lead.map(e => `${esc(e.name)} (${md(e.date)})`).join(' · ')}` : ' — 없음'}`, lead.length ? `<button class="btn s" onclick="seen('m${ym}:${S.name}');closeModal();go('ev-${lead[0].id}')">사역 보드</button>` : '')}
       ${row(toReg.length, `<b>준비 시작할 사역 (아직 등록 안 함)</b>${toReg.length ? ` — ${toReg.map(p => esc(p.base)).join(' · ')}` : ' — 없음'}`, toReg.length ? `<button class="btn s p" onclick="seen('m${ym}:${S.name}');closeModal();registerPlan('${esc(toReg[0].name)}')">등록 · 일 나누기</button>` : '')}
       <div style="display:flex;gap:8px;margin-top:14px"><button class="btn p" onclick="seen('m${ym}:${S.name}');closeModal();popups()">확인</button><button class="btn" onclick="seen('m${ym}:${S.name}');closeModal();V2.stab='사역';go('events')">사역 탭 ${nm}월 보기</button><button class="btn ghost" onclick="seen('m${ym}:${S.name}');closeModal();V2.hm='${pre}';go('home')">${nm}월 달력</button></div></div>`); return; }
-  if (overloaded() && !SEEN.has(`o${wk}:${S.name}`)) { const o = myOverload(); modal(`<div class="head"><div><small>할 일이 쌓였습니다</small><h3>지연 ${o.late} · 이번 주 마감 ${o.week}</h3></div></div><div class="cont"><div class="tlist">${TASKS.filter(t => isMine(t) && st(t) !== '완료' && (st(t) === '지연' || (days(t.due) >= 0 && days(t.due) <= 7))).sort((a, b) => a.due.localeCompare(b.due)).map(taskRow).join('')}</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" onclick="seen('o${wk}:${S.name}');closeModal()">확인</button><button class="btn" onclick="seen('o${wk}:${S.name}');closeModal();V2.tscope='내 것';go('tasks')">할 일로</button></div></div>`); } }
+  if (overloaded() && !SEEN.has(ow152Key()) && !OWSES152.has(S.name)) { OWSES152.add(S.name); const o = myOverload(); modal(`<div class="head"><div><small>할 일이 쌓였습니다</small><h3>지연 ${o.late} · 이번 주 마감 ${o.week}</h3></div></div><div class="cont"><div class="tlist">${TASKS.filter(t => isMine(t) && st(t) !== '완료' && (st(t) === '지연' || (days(t.due) >= 0 && days(t.due) <= 7))).sort((a, b) => a.due.localeCompare(b.due)).map(taskRow).join('')}</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center"><button class="btn p" id="owok152" onclick="ow152Done()">확인</button><button class="btn" onclick="ow152Done();V2.tscope='내 것';go('tasks')">할 일로</button><label class="note" style="display:flex;gap:6px;align-items:center;margin-left:auto;cursor:pointer"><input type="checkbox" id="ow152"> 이번 주에는 다시 띄우지 않음</label></div></div>`); } }   /* v152 — 들어올 때마다 · 체크하면 이번 주만 안 뜸(회장 11-30) */
 const overloadBar = () => { if (!S.role || !overloaded()) return ''; const o = myOverload(); return `<div class="callout" style="border-left-color:var(--bad);background:var(--bad-bg);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>할 일이 쌓였습니다</b><span>지연 ${o.late} · 이번 주 마감 ${o.week}</span><a class="more" href="#tasks" onclick="V2.tscope='내 것'" style="margin-left:auto">할 일 ↗</a></div>`; };   // form: 의견 구글 폼 미리 채우기 주소 — feedback_form.gs 실행 결과를 넣음 {url, role, screen, task, a, b, c}
 function resetAll(){
   modal(`<div class="head"><div><small>사용자 테스트</small><h3>처음으로 되돌리기</h3><small>이 시제품에서 입력 · 체크 · 로그인한 것을 모두 지우고 첫 화면으로 돌아갑니다. 다음 사람 차례 전에 한 번 누르세요.</small></div><button class="x" onclick="closeModal()">×</button></div>
@@ -3326,7 +3326,7 @@ function memberNew(){ const cells = Object.keys(CELLS);
       const cell_ = g('mn_c'); log('우리 셀', '교적부 새 사람', `${n} · ${cell_} · ${g('mn_s')}`); closeModal(); render(); toast(`${n}을 ${cn(cell_)}에 넣었습니다`); }; }); }
 /* 붙여넣기 — 엑셀 · 시트에서 복사한 줄: 이름 [탭] 생일 [탭] 연락처 [탭] 셀 [탭] 상태 [탭] 등록일. 쉼표도 됨. 미리보기 → 확정 */
 function memberPaste(fixedStatus){ const cells = Object.keys(CELLS), isP = fixedStatus === '진급';
-  modal(`<div class="head"><div><small>교적부 · 붙여넣기 · 목양국장</small><h3>${isP ? '고3 진급자 붙여넣기' : '여러 명 한 번에'}</h3><small>${isP ? '중고등부에서 받은 명단 — 이름 · 생일 · 연락처 · (셀). 상태는 진급, 등록일은 진급일. 2월까지 \'진급\'으로 표시되고 3월 1일에 출석으로 바뀝니다.' : '엑셀에서 복사해 붙이세요. 한 줄 = 한 사람. 열 순서: 이름 · 생일 · 연락처 · 셀 · 상태 · 등록일 · 성별 · 작년 분류 · 주소 · 학교/직장 (뒤쪽은 비워도 됨). 셀을 비우면 "아직 셀이 없는 사람"으로 들어가고, 관리자가 셀 편성판에서 배정합니다.'}</small></div><button class="x" onclick="closeModal()">×</button></div>
+  modal(`<div class="head"><div><small>교적부 · 붙여넣기 · 목양국장</small><h3>${isP ? '고3 진급자 붙여넣기' : '여러 명 한 번에'}</h3><small>${isP ? '중고등부에서 받은 명단 — 이름 · 생일 · 연락처 · (셀). 상태는 진급, 등록일은 진급일. 1월 1일부터 \'출석\'으로 바뀝니다(12월에 미리 넣으면 그때까지 \'진급\').' : '엑셀에서 복사해 붙이세요. 한 줄 = 한 사람. 열 순서: 이름 · 생일 · 연락처 · 셀 · 상태 · 등록일 · 성별 · 작년 분류 · 주소 · 학교/직장 (뒤쪽은 비워도 됨). 셀을 비우면 "아직 셀이 없는 사람"으로 들어가고, 관리자가 셀 편성판에서 배정합니다.'}</small></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><form class="form" id="mpf"><div class="mpx112" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn s" onclick="mpXlsDown112(${isP})">양식 받기 (.xlsx)</button><button type="button" class="btn s" onclick="mpXlsPick112(${isP})">파일 올리기 (.xlsx · .csv)</button><span class="note">또는 아래에 붙여넣기</span></div>${isP ? `<label>진급일 <input id="mp_r" type="date" value="${TODAY.getFullYear() + 1}-01-03"></label>` : ''}<label>붙여넣기 <textarea id="mp_t" rows="6" placeholder="${isP ? `김새벽\t2008-03-02\t010-1234-5678\t${esc(cellLeader(Object.keys(CELLS)[0]) || '○○')} 셀` : `홍길동\t2001-05-04\t010-1234-5678\t${esc(Object.keys(CELLS)[0] || '은혜셀')}\t출석\t${TODAYISO}`}" style="font-family:ui-monospace,monospace;font-size:12.5px"></textarea></label>
   <div style="display:flex;gap:8px"><button type="button" class="btn" onclick="memberPastePreview(${isP})">미리보기</button><button class="btn p" id="mp_ok" disabled>확정</button></div><div id="mp_prev"></div></form></div>`, () => { document.getElementById('mp_t').focus();
     document.getElementById('mpf').onsubmit = e => { e.preventDefault(); const R = window._PASTE || []; const ok = R.filter(r => !r.err); if (!ok.length) return;
@@ -3589,7 +3589,7 @@ const TEMPLATES = [
   {id:'noworship', name:'청년부 예배 없는 주', f:['날짜','이유','대신'],
    text:'[{날짜} 청년부 예배 안내]\n\n이번 주는 {이유}(으)로 청년부 예배가 없습니다.\n{대신}\n\n처음 오신 분은 새가족팀장에게 연락해 주세요.'},
   {id:'claim', name:'청구 마감 안내', f:['행사명','마감'],
-   text:'[{행사명} 청구 마감]\n\n{마감}까지 다락방 › 일정 · 할 일 › 할 일 › 요청하기 › 청구로 올려 주세요.\n영수증 사진은 꼭 함께 — 늦으면 장부 정리가 어려워요.'},
+   text:'[{행사명} 청구 마감]\n\n{마감}까지 다락방 › 사역 › 할 일 › 요청하기 › 청구로 올려 주세요.\n영수증 사진은 꼭 함께 — 늦으면 장부 정리가 어려워요.'},
 ];
 
 const DOCACL = {1:[3],2:[1],3:[1],4:[2],5:[1],6:[0,['회장','목양국장']],7:[0,['회장','회계']],8:[1],9:[1],10:[1],11:[2],12:[1],13:[1],14:[2],15:[2],16:[2],17:[0,['회장','총무','목양국장','회계']],18:[0,['회장','총무']],19:[1],20:[1],21:[1],22:[1],23:[1],24:[0,['회장','목양국장']],25:[0,['회장','회계']],26:[1],27:[0,['회장','목양국장']],28:[0,['회장','회계']]};
@@ -3733,12 +3733,12 @@ const CHANGELOG = [
 
 /* ================================================================ 라우팅 · 틀 */
 const ROUTES = {admin:'관리자', org:'조직 · 셀 편성', newfam:'새가족', home:'시작', pastor:'내 화면 · 목사 · 부장', officer:'내 화면 · 임원', leader:'내 화면 · 셀리더 · 팀장', schedule:'일정', tasks:'할 일', ask:'작성하기', cell:'우리 셀',
-  finance:'재정', visit:'심방일지', mine:'내 화면', care:'목양', library:'자료', qna:'리더 Q&A', edu:'교육 이력', work:'일정 · 할 일', week:'이번 주', events:'사역', calendar:'연간 달력', yearly:'연간 요약', docs:'문서', kit:'자료집 · 템플릿', roles:'내 역할', changelog:'변경 이력', login:'로그인', search:'검색'};
+  finance:'재정', visit:'심방일지', mine:'내 화면', care:'목양', library:'자료', qna:'리더 Q&A', edu:'교육 이력', work:'사역', plan:'일정', week:'이번 주', events:'사역', calendar:'연간 달력', yearly:'연간 요약', docs:'문서', kit:'자료집 · 템플릿', roles:'내 역할', changelog:'변경 이력', login:'로그인', search:'검색'};
 const NEED = {finance:'임원 · 목사 · 부장', pastor:'목사 · 부장', officer:'임원', leader:'셀리더 · 팀장', tasks:'로그인한 임리더', ask:'로그인한 임리더', kit:'로그인한 임리더', cell:'셀리더 · 목양국장 · 회장 · 목사 · 부장', newfam:'목양국장 · 새가족팀장 · 회장 · 목사 · 부장', admin:'관리자 (별도 직책 · 화면 아래 \'관리자\' · 비밀번호)', org:'로그인한 임리더', visit:'지도목사 · 부장 · 회장 · 목양국장 (심방 비밀번호 한 번 더)'};
 /* 메뉴 — 묶음 9개 (11-05 C안). 묶음 안의 화면은 위쪽 탭으로 오감. 관리는 메뉴에 없고 화면 왼쪽 아래 '관리자'로만 */
 const NAV = [
   ['문', [['home','⌂','시작'],['mine','◎','내 화면']]],
-  ['일', [['work','▦','일정 · 할 일'],['ask','✎','작성하기'],['care','◍','목양'],['finance','₩','재정']]],
+  ['일', [['plan','▦','일정'],['work','⚑','사역'],['ask','✎','작성하기'],['care','◍','목양'],['finance','₩','재정']]],
   ['자료', [['org','⁂','조직 · 셀 편성'],['library','≣','자료']]],
 ];
 const NAV_MASTER = [['관리자', [['admin','⚙︎','관리자'],['changelog','≣','변경 이력']]]];
@@ -3746,7 +3746,8 @@ const NAV_MASTER = [['관리자', [['admin','⚙︎','관리자'],['changelog','
 const NAVICO = {
   home:"<path d='M4 11.2 12 4.6l8 6.6'/><path d='M6.3 9.6V18a1.4 1.4 0 0 0 1.4 1.4h8.6A1.4 1.4 0 0 0 17.7 18V9.6'/><path d='M10.2 19.4v-4.6h3.6v4.6'/>",
   mine:"<circle cx='12' cy='8.6' r='3.4'/><path d='M5.2 19.4c.7-3.6 3.4-5.4 6.8-5.4s6.1 1.8 6.8 5.4'/>",
-  work:"<rect x='4' y='5.6' width='16' height='14' rx='3'/><path d='M4 10.2h16M8.4 3.8v3.4M15.6 3.8v3.4'/><path d='m9 14.8 2.1 2.1 4-4.2'/>",
+  plan:"<rect x='4' y='5.6' width='16' height='14' rx='3'/><path d='M4 10.2h16M8.4 3.8v3.4M15.6 3.8v3.4'/><path d='m9 14.8 2.1 2.1 4-4.2'/>",
+  work:"<path d='M6.4 20.2V4.4'/><path d='M6.4 5h11.4l-2.5 3.8 2.5 3.8H6.4'/>",
   tasks:"<rect x='4.4' y='4.4' width='15.2' height='15.2' rx='3.4'/><path d='m8.4 12.3 2.6 2.6 4.8-5.2'/>",
   ask:"<path d='M5 19l.9-4L16.4 4.6a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7L9 18.1 5 19z'/><path d='m14.6 6.4 3 3'/>",
   care:"<path d='M9.4 16a3.2 3.2 0 0 1-.9-6.3 3.4 3.4 0 0 1 6-1.8 3.1 3.1 0 0 1 4.7 2.4 2.9 2.9 0 0 1-.9 5.7z'/><path d='M11 16v3.2M15.8 16v3.2'/><ellipse cx='6.6' cy='11.4' rx='2.2' ry='2.7' fill='currentColor' stroke='none' transform='rotate(-18 6.6 11.4)'/><path d='M4.4 8.6 3.4 9.9M8.6 8.2l.9 1.1'/>",
@@ -3761,7 +3762,8 @@ const NAVICO = {
 const navIco = (k, ic) => NAVICO[k] ? `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVICO[k]}</svg>` : ic;
 const GROUPS = {   // 묶음 → 안의 화면 [주소, 탭 이름]
   mine: [['pastor','목사 · 부장'],['officer','임원'],['leader','셀리더 · 팀장']],
-  work: [['tasks','할 일'],['week','이번 주'],['events','사역'],['calendar','연간'],['yearly','연간 요약']],
+  plan: [['week','이번 주'],['calendar','연간'],['yearly','연간 요약']],   // v153 — 일정 · 사역 둘로(11-30 회장)
+  work: [['events','사역'],['tasks','할 일']],
   care: [['cell','우리 셀'],['newfam','새가족'],['visit','심방일지']],
   library: [['docs','문서'],['qna','리더 Q&A'],['kit','자료집 · 템플릿'],['edu','교육 이력'],['roles','내 역할']]};
 const groupOf = r => Object.keys(GROUPS).find(g => GROUPS[g].some(([k]) => k === r));
@@ -4987,7 +4989,7 @@ V.schedule = () => {
   if (cur === '연간') body = calendar();
   if (cur === '연간 요약') body = V.yearly(true);
   if (!S.role) return `<div class="pubbar"><a class="btn" href="#home" id="pubhome">← 첫 화면</a><h2>연간 달력</h2><button class="btn p" id="publogin" onclick="V2.ldoor=null;go('login')">로그인</button></div>${body}`;
-  return `<div class="eyebrow">일정 · 할 일${yearLabel() ? ' · ' + yearLabel() : ''}</div><div class="sechead"><h2>${cur === '이번 주' ? '이번 주' : cur === '사역' ? '사역' : cur === '연간' ? '연간 달력' : '연간 요약'}</h2></div>${body}`;
+  return `<div class="eyebrow">${cur === '사역' ? '사역' : '일정'}${yearLabel() ? ' · ' + yearLabel() : ''}</div><div class="sechead"><h2>${cur === '이번 주' ? '이번 주' : cur === '사역' ? '사역' : cur === '연간' ? '연간 달력' : '연간 요약'}</h2></div>${body}`;
 };
 
 /* ---------------- 사역 탭 — 연간 계획(사역DB 행) 전부를 월별로. 등록된 사역은 카드, 아직인 것은 한 줄(눌러서 등록 · 일 나누기) */
@@ -5153,7 +5155,7 @@ function offerAdd(){ const d = document.createElement('div'); d.className = 'wne
 function copyWorship(){
   const done = WORSHIP.items.filter(i => i.done), left = WORSHIP.items.filter(i => !i.done).map(i => `${i.label}(${i.who || i.owner} · ${i.due})`);
   const short = {sermon:'설교', conti:'콘티', share:'나눔 질문', duty:'위원', send:'새가족 파송', notice:'광고', ppt:'PPT · 자막', offer:'헌금 명단'};
-  copy(`[${md(WORSHIP.date)} 청년부 예배]\n` + done.map(i => `${short[i.k] || i.label}: ${i.value.includes('\n') ? '\n' + i.value : i.value}`).join('\n') + (left.length ? `\n\n아직 안 올라온 것: ${left.join(' · ')}` : '\n\n모두 올라왔습니다.') + `\n마감 금 18:00 — 다락방 › 일정 · 할 일 › 이번 주`, '요약을 복사했습니다 — 예배 위원 톡방에 붙여 넣으세요');
+  copy(`[${md(WORSHIP.date)} 청년부 예배]\n` + done.map(i => `${short[i.k] || i.label}: ${i.value.includes('\n') ? '\n' + i.value : i.value}`).join('\n') + (left.length ? `\n\n아직 안 올라온 것: ${left.join(' · ')}` : '\n\n모두 올라왔습니다.') + `\n마감 금 18:00 — 다락방 › 일정 › 이번 주`, '요약을 복사했습니다 — 예배 위원 톡방에 붙여 넣으세요');
 }
 /* 한눈 달력(11-16 회장 · 학사일정표 모양) — 달이 한 줄, 날짜가 칸. 기간은 막대, 하루는 점. 색 = 주관(국 · 임원 · 교회).
    등록된 사역은 실제 날짜(진한 색 · 누르면 사역 보드), 연간 계획에만 있는 것은 "몇째 주" 기준 어림 날짜(점선). 매달 하는 사역은 아래 한 줄로 */
@@ -5520,7 +5522,7 @@ function openRequest(pref){
       if (claim) readFiles(files, imgs => { imgs.forEach(img => t.receiptNos.push(addReceipt(t.paid, `청구 ${t.id}`, t.title, t.amt, img, t.by))); log('재정', '청구 + 영수증', `${t.title} · ${t.receiptNos.join(' · ')} · 지출 ${t.paid}`); render(); });
       else if (buy) log('재정', '구매 요청', `${what} · 예상 ${won(amt)}원 · ${md(due)}까지`);
       closeModal(); V2.tscope = '내가 요청'; render();
-      copy(claim ? `[청구] 회계님 — ${what} ${won(amt)}원 (지출 ${md(dv)} · 영수증 올림) · 다락방 › 할 일` : buy ? `[구매 요청] 회계님 — ${what} 예상 ${won(amt)}원 (${md(due)}까지 필요) · 다락방 › 할 일` : `[부탁] ${who}님 — ${what} (${md(due)}까지) · 다락방 › 일정 · 할 일`, `${who}에게 ${claim ? '청구했습니다' : buy ? '구매를 요청했습니다' : '요청했습니다'} — 카톡용 한 줄 복사됨`); };
+      copy(claim ? `[청구] 회계님 — ${what} ${won(amt)}원 (지출 ${md(dv)} · 영수증 올림) · 다락방 › 할 일` : buy ? `[구매 요청] 회계님 — ${what} 예상 ${won(amt)}원 (${md(due)}까지 필요) · 다락방 › 할 일` : `[부탁] ${who}님 — ${what} (${md(due)}까지) · 다락방 › 사역 › 할 일`, `${who}에게 ${claim ? '청구했습니다' : buy ? '구매를 요청했습니다' : '요청했습니다'} — 카톡용 한 줄 복사됨`); };
   });
 }
 
@@ -5662,14 +5664,14 @@ function answer(id){
   });
 }
 function openMake(){
-  const auds = S.role === '셀리더' ? ['우리 셀'] : S.role === '팀장' ? ['셀리더 · 팀장'] : ['리더 전체','임원','셀리더 · 팀장','전체 청년'];
+  const auds = S.role === '셀리더' ? ['우리 셀'] : S.role === '팀장' ? ['셀리더 · 팀장'] : ['리더 전체','임원','셀리더 · 팀장', ...(svPub153() ? ['전체 청년'] : [])];
   modal(`<div class="head"><div><small>조사 만들기</small><h3>무엇을 물어볼까요?</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><form class="form" id="mf">
     <label>제목 <input id="m_t" placeholder="예: 11월 노방전도 참석 · 차량"></label>
-    <div class="row"><label>종류 <select id="m_k"><option value="참석">참석 · 차량</option><option value="투표">날짜 투표</option><option value="선택">선택지</option>${tier() === 2 ? '' : '<option value="신청">신청 페이지 (공개)</option>'}</select></label>
+    <div class="row"><label>종류 <select id="m_k"><option value="참석">참석 · 차량</option><option value="투표">날짜 투표</option><option value="선택">선택지</option>${tier() === 2 || !svPub153() ? '' : '<option value="신청">신청 페이지 (공개)</option>'}</select></label>
     <label>대상 <select id="m_a">${auds.map(a => `<option>${a}</option>`).join('')}</select></label></div>
     <div class="row"><label>마감 <input id="m_d" type="date" value="${shift(TODAYISO, 9)}"></label><label id="m_ol" hidden>선택지 (쉼표로 · 날짜는 아래 달력으로 넣기) <input id="m_o" placeholder="12/8 (화), 12/10 (목)"><span style="display:flex;gap:6px;margin-top:2px"><input type="date" id="m_od" aria-label="선택지에 넣을 날짜" style="flex:1;min-width:0"><button type="button" class="btn s" style="flex:none" onclick="optAddDate()">＋ 날짜 넣기</button></span></label></div>
-    <p class="note" id="m_hint" style="margin:0">참석 · 차량: 참석/불참/미정 + 차량 제공 · 필요를 받고, 차량 배정을 자동으로 제안합니다.</p>
+    <p class="note" id="m_hint" style="margin:0">참석 · 차량: 참석/불참/미정 + 차량 제공 · 필요를 받고, 차량 배정을 자동으로 제안합니다.</p>${svPub153() || tier() === 2 ? '' : '<p class="note" id="m_pub153" style="margin:0">전체 청년에게 받는 신청은 아직 여기서 만들지 않습니다 — 지금처럼 구글 폼으로 받습니다(청년이 직접 답하는 곳은 청년용 다락방에서).</p>'}
     <button class="btn p">만들기</button></form></div>`, () => {
     const k = document.getElementById('m_k'), hint = { 참석:'참석 · 차량: 참석/불참/미정 + 차량 제공 · 필요를 받고, 차량 배정을 자동으로 제안합니다.', 투표:'날짜 투표: 되는 날을 모두 고르게 하고 가장 많이 되는 날을 보여 줍니다.', 선택:'선택지: 하나를 고르게 합니다 (메뉴 · 시간대 등).', 신청:'신청 페이지: 결혼연애특강처럼 공개 페이지를 사역 정보로 만들고, 명단이 여기로 들어옵니다 (운영 단계).' };
     k.onchange = () => { document.getElementById('m_ol').hidden = !['투표','선택','신청'].includes(k.value); document.getElementById('m_hint').textContent = hint[k.value]; };
@@ -5803,7 +5805,7 @@ function statusReport(){
     '', `■ 늦은 사람 ${owners.filter(x => x.bad).length}명 (${hz ? '4주 안 ' : ''}남은 일 ${open.length}건)`, owners.filter(x => x.bad).map(x => `${x.o} 지연 · 막힘 ${x.bad}`).join(' · ') || '없음',
     `■ 청구 검토 중 ${claims.length}건 · ${won(claims.reduce((s, t) => s + t.amt, 0))}원`,
     `■ 조사 ${svs.length}건 · 응답 ${svs.reduce((a, x) => a + x.r, 0)}명 (가장 급한 마감 ${svs.length ? md(svs.map(x => x.d).sort()[0]) : '—'})`,
-    '자세한 건 다락방 › 일정 · 할 일'].join('\n');
+    '자세한 건 다락방 › 사역 › 할 일'].join('\n');
   const sec = (t, body) => `<tr><th style="width:92px;vertical-align:top;text-align:left">${t}</th><td>${body}</td></tr>`;
   modal(`<div class="head"><div><small>자동 작성 · 임원</small><h3>임원 현황 보고 — ${today}</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><span class="tabs" style="margin-bottom:10px">${['톡방용 글','인쇄용'].map(t => `<button class="${(V2.rmode || '톡방용 글') === t ? 'on' : ''}" onclick="V2.rmode='${t}';statusReport()">${t}</button>`).join('')}</span>
@@ -6599,8 +6601,8 @@ function planForm(evName, d){ if (docGate(d)) return;
     <div><b style="font-size:13px">③ 예산표</b> <span class="note">소항목별 줄 · 간식은 줄을 따로 (1인 3천 원 내외) · 합계가 사역 예산과 같아야 저장</span>
       ${fee ? `<label style="margin-top:6px">이 사역에 배정한 교회지원금 <span class="note">(나머지는 수련회비)</span> <input id="pl_cb" type="text" inputmode="numeric" autocomplete="off" data-won min="0" step="10000" value="${f.churchBudget !== undefined ? f.churchBudget : m.church || 0}" style="max-width:200px"></label>` : `<p class="note" style="margin:4px 0 0">${m.kind} — 줄 전부 <b>${kindFund}</b> (수련회비를 걷지 않는 사역은 재원이 하나)</p>`}
       <div id="pl_lines" style="display:grid;gap:4px;margin-top:6px">${lines.map(r => planLineRow(r, fee)).join('')}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn s" onclick="document.getElementById('pl_lines').insertAdjacentHTML('beforeend', planLineRow({sub:'진행비'}, ${fee}))">＋ 줄</button>${planBd113(e) ? `<button type="button" class="btn s" id="plbd113" data-n="${esc(e.item || e.name)}" onclick="planBdLoad113(this.dataset.n, ${fee})">예산 등록에서 불러오기</button>${fromBd ? '<span class="note" id="plbdn113" style="align-self:center">예산 등록의 줄에서 시작했습니다</span>' : ''}` : ''}${fee ? `<button type="button" class="btn s p" onclick="planPropose()">재원 자동 제안</button><span class="note" style="align-self:center">교회지원금 줄: 대관 → 사례 → 식비 → 홍보 → 물품 순으로 배정액까지</span>` : ''}</div>
-      <p class="note" id="pl_sum" data-b="${bud}" data-fee="${fee ? 1 : 0}" style="margin:6px 0 0"></p></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn s" onclick="document.getElementById('pl_lines').insertAdjacentHTML('beforeend', planLineRow({sub:'진행비'}, ${fee}))">＋ 줄</button><button type="button" class="btn s" id="plbd113" data-n="${esc(e.item || e.name)}" onclick="planBdLoad113(this.dataset.n, ${fee})">예산 등록에서 불러오기</button>${fromBd ? '<span class="note" id="plbdn113" style="align-self:center">예산 등록의 줄에서 시작했습니다</span>' : ''}${fee ? `<button type="button" class="btn s p" onclick="planPropose()">재원 자동 제안</button><span class="note" style="align-self:center">교회지원금 줄: 대관 → 사례 → 식비 → 홍보 → 물품 순으로 배정액까지</span>` : ''}</div>
+      <p class="note" id="pl_sum" data-b="${bud}" data-fee="${fee ? 1 : 0}" style="margin:6px 0 0"></p><div id="pl_bd153" data-n="${esc(e.item || e.name)}" style="margin:6px 0 0"></div></div>
     <div class="cards c2" style="gap:10px">${docRow('④ 대상 · 인원', 'pl_p', f.people)}${docRow('⑤ 장소', 'pl_l', f.place)}</div>
     <div><b style="font-size:13px">⑥ 작년 교훈 반영 (자동)</b><div style="display:grid;gap:4px;margin-top:6px;font-size:13px">${lessons.map((l, i) => `<label class="tog ${IMPROVE.has(impK(e, i)) ? 'on' : ''}" style="justify-content:flex-start"><input type="checkbox" class="pl_ls" data-i="${i}" ${IMPROVE.has(impK(e, i)) ? 'checked' : ''}> ${esc(l)}</label>`).join('') || '<span class="note">처음 하는 사역 — 이번 회고가 내년의 ⑥이 됩니다</span>'}</div></div>
     ${docRow('⑦ 국별 담당', 'pl_o', f.owners, '총무 장소 · 문화 프로그램 · 예배국 예배 · 목양국 조편성', 'area')}
@@ -6618,7 +6620,7 @@ function planForm(evName, d){ if (docGate(d)) return;
       const rec = d || {id:DOCSEQ++, kind:'기획안', title:e.name, date:TODAYISO, by:S.role, ev:e.name, pdf:`4_사역/${evDirName147(e)}/1_기획/${TODAYISO.replace(/-/g, '')}_기획안_${e.name.replace(/\s/g, '')}.pdf`};
       const church = L.filter(l => l.fund === '교회지원금').reduce((a, l) => a + l.amt, 0);
       if (EVENTS.includes(e)) { e.place = g('pl_l'); e.people = g('pl_p'); }   // 사역 카드도 같이
-      rec.f = {intent:g('pl_i'), theme:g('pl_t').trim(), lead:g('pl_ld').trim(), special:g('pl_sp').trim(), what:g('pl_w').trim(), after:g('pl_a').trim(), goals:G, risks:R, lines:L, church, dues:tot - church, churchBudget:fee ? +g('pl_cb') || 0 : undefined, people:g('pl_p'), place:g('pl_l'), owners:g('pl_o'), church_sent:(rec.f || {}).church_sent, sched:planSched(e)};
+      rec.f = {intent:g('pl_i'), theme:g('pl_t').trim(), lead:g('pl_ld').trim(), special:g('pl_sp').trim(), what:g('pl_w').trim(), after:g('pl_a').trim(), goals:G, risks:R, lines:L, church, dues:tot - church, churchBudget:fee ? +g('pl_cb') || 0 : undefined, people:g('pl_p'), place:g('pl_l'), owners:g('pl_o'), church_sent:(rec.f || {}).church_sent, bd0:planBdKeep153((rec.f || {}).bd0, e), sched:planSched(e)};
       if (!d) { DOCREC.push(rec); e.plan = rec; if (!EX.approvals.some(a => a.type === '기획안' && a.name.includes(e.name))) EX.approvals.push({id:Math.max(0, ...EX.approvals.map(a => a.id)) + 1, name:`${e.name} 기획안`, type:'기획안', owner:S.role, date:mdS(TODAYISO) + ' 상정', status:'대기'}); }
       if (d) docEdited(d); log('사역', d ? '기획안 수정' : '기획안 저장', e.name); closeModal(); render(); toast(d ? '수정했습니다' : '저장 — 임원회 승인 대기. 교회 제출용은 문서 기록 › 열기에서'); if (!d) planPDF(rec.id); };
   });
@@ -7749,7 +7751,7 @@ async function pdfSave99(btn){ let pages = [...document.querySelectorAll('#modal
   const old = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'PDF 만드는 중…'; }
   try { for (const src of PDFLIB) await loadJS(src); if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const J = window.jspdf && window.jspdf.jsPDF; if (!J || !window.html2canvas) throw new Error('도구가 없음'); let pdf = null;
-    for (const pg of pages) { const {land, out} = await pxShots(pg); for (const cv of out) { if (!pdf) pdf = new J({orientation:land ? 'l' : 'p', unit:'mm', format:'a4'}); else pdf.addPage('a4', land ? 'l' : 'p'); pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, land ? 297 : 210, land ? 210 : 297); } }
+    for (const pg of pages) { const {land, out} = await pxShots(pg); for (const cv of out) { if (!pdf) pdf = new J({orientation:land ? 'l' : 'p', unit:'mm', format:'a4'}); else pdf.addPage('a4', land ? 'l' : 'p'); pdf.addImage(pxImg153(cv), 'JPEG', 0, 0, land ? 297 : 210, land ? 210 : 297); pxFree153(cv); } }
     const name = (pages[0].dataset.fn || '다락방 문서').replace(/[\\/:*?"<>|]/g, ' ').trim() + '.pdf';
     const r = await dl.save({filename:name, data:pdf.output('blob')}); if (r && r.status === 'saved') toast('PDF를 저장했습니다');
   } catch (e) { const c = e && e.code; toast(c === 'declined' ? '저장을 취소했습니다' : c === 'rate_limited' ? '잠시 뒤 다시 눌러 주세요' : 'PDF를 만들지 못했습니다' + (c ? ` (${c})` : e && e.message ? ` — ${e.message}` : '')); }
@@ -7987,7 +7989,7 @@ function planPDF(id){ const d = typeof id === 'object' ? id : DOCREC.find(x => x
   const schT = sch.length ? dkT([['단계', '92px'], ['기간', '104px'], '주요 할 일', ['할 일', '52px']], sch.map(z => `<tr><td class="c">${STEPN[z.i] || ''}</td><td class="c">${rng(z)}</td><td>${(k => `${z.items.slice(0, k).map(esc).join(' · ')}${z.items.length > k ? ` <span class="mu">외 ${z.items.length - k}</span>` : ''}`)(z.items.slice(0, 3).join(' · ').length > 40 ? 2 : 3)}</td><td class="c">${z.n}</td></tr>`))
     : `<div class="pb mu">${e.name ? `준비 시작 ${e.prep ? mdS(e.prep) : '—'} — 사역을 등록하면 체크리스트로 준비 일정이 채워집니다` : '체크리스트 기록이 없는 사역이에요'}</div>`;
   const ownT = dkT([['맡은 곳', '96px'], '하는 일'], own.length ? own.map(([k, v]) => `<tr><td class="k">${esc(k)}</td><td>${esc(v)}</td></tr>`) : ['<tr><td colspan="2" class="mu">아직 적지 않았어요</td></tr>']);
-  const budT = dkT([['예산', '64px'], '내용', ['금액', '84px']], (L.length ? L.map(l => `<tr><td class="c">${esc(l.sub)}</td><td>${esc(l.what || '')}${l.fund && funds.length > 1 ? ` <small class="mu">${esc(l.fund)}</small>` : ''}</td><td class="r">${won(l.amt)}</td></tr>`) : []).concat(`<tr class="sum"><td class="c">합계</td><td>${fundTxt}${np && tot ? ` · 1인당 ${won(Math.round(tot / np))}` : ''}</td><td class="r">${won(tot)}</td></tr>`));
+  const budT = dkT([['예산', '64px'], '내용', ['금액', '84px']], (L.length ? L.map(l => `<tr><td class="c">${esc(l.sub)}</td><td>${esc(l.what || '')}${l.fund && funds.length > 1 ? ` <small class="mu">${esc(l.fund)}</small>` : ''}</td><td class="r">${won(l.amt)}</td></tr>`) : []).concat(`<tr class="sum"><td class="c">합계</td><td>${fundTxt}${np && tot ? ` · 1인당 ${won(Math.round(tot / np))}` : ''}</td><td class="r">${won(tot)}</td></tr>`).concat(planBd0Row153(f, L)));
   const lesT = dkT(['작년에 배운 것', ['반영', '44px']], les.length ? les.map((l, i) => `<tr><td>${esc(l)}</td><td class="c">${IMPROVE.has(impK(e, i)) ? '✓' : '□'}</td></tr>`) : ['<tr><td colspan="2" class="mu">처음 하는 사역 — 올해 회고가 내년 이 칸으로</td></tr>']);
   const rskT = dkT(['마음에 걸리는 것', '이렇게 대비'], risks.length ? risks.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1] || '')}</td></tr>`) : ['<tr><td colspan="2" class="mu">적지 않았어요</td></tr>']);
   const flowH = !flow.length ? '' : flow.length <= 7 ? `<div class="pfl">${flow.map(x => `<div class="${x.min >= 30 ? 'm' : ''}" style="flex:${Math.max(x.min || 20, 14)}"><u>${x.min ? x.min + '분' : ''}</u><b>${esc(x.t)}</b></div>`).join('')}</div>`
@@ -8070,7 +8072,7 @@ function annualReport(){ V2.dkRe = annualReport; const Y = YNOW();
 const pxHeadRows = t => { const out = []; if (!t) return out; for (const r of t.rows) { if (r.classList.contains('sum') || r.classList.contains('pxsp') || !r.cells.length || ![...r.cells].every(c => c.tagName === 'TH')) break; out.push(r); } return out.length === t.rows.length ? [] : out; };
 async function pxShots(pg){ const land = pg.classList.contains('land'), W = land ? 1123 : 794, H = land ? 794 : 1123, M = 40, BOT = 30;
   const c = pg.cloneNode(true); c.classList.add('pxcap'); if (!c.classList.contains('px')) { c.classList.add('px'); c.style.border = '0'; } c.style.zoom = ''; c.style.width = W + 'px'; c.querySelectorAll('.noprint').forEach(x => x.remove()); document.body.appendChild(c);
-  try { const top0 = () => c.getBoundingClientRect().top, rt = el => el.getBoundingClientRect().top - top0(); let limit = H - BOT, guard = 0; c.style.minHeight = '0'; const one = c.scrollHeight <= H + 2;
+  try { const fsp153 = pxFontSpecs153(c); await pxFontsLoad153(document, fsp153); const top0 = () => c.getBoundingClientRect().top, rt = el => el.getBoundingClientRect().top - top0(); let limit = H - BOT, guard = 0; c.style.minHeight = '0'; const one = c.scrollHeight <= H + 2;
     const units = () => [...c.querySelectorAll('tr, .px-info, h5, .pb, .px-cl, .px-ft, .px-two, p, ul, .wl, .pfl, .pwh, .pho')].filter(u => u.classList.contains('px-two') || (!u.closest('.px-two') && !u.closest('.px-hd') && !u.parentElement.closest('.pfl, .pwh, .pho') && (u.tagName === 'TR' || (!u.querySelector('tr') && !u.closest('td,th')))));
     const splitAt = (T, v, heads) => { const T2 = T.cloneNode(false), tb = document.createElement('tbody'); T2.appendChild(tb); T2.dataset.pk = 1; T2.style.setProperty('border', getComputedStyle(T).borderTopWidth !== '0px' || T.matches('h5 + *') ? '1px solid #1b1b1b' : getComputedStyle(T).border, 'important');
       heads.forEach(h => { const k = h.cloneNode(true); k.classList.add('pxrep'); tb.appendChild(k); }); let x = v; const mv = []; while (x) { mv.push(x); x = x.nextElementSibling; } let sec = v.parentElement.nextElementSibling; while (sec) { mv.push(...sec.children); sec = sec.nextElementSibling; } mv.forEach(r => tb.appendChild(r)); T.after(T2); push(T2, limit - rt(T2) + M); };   // 빈 칸 줄 대신 표를 둘로 — 쪽 끝에 빈 틀이 남지 않게
@@ -8095,8 +8097,8 @@ async function pxShots(pg){ const land = pg.classList.contains('land'), W = land
       else { const pv = u.previousElementSibling, ps = pv && pv.tagName === 'H5' ? rt(pv) : -1; if (pv && pv.tagName === 'H5' && r.height <= H * .6 && ps > limit + BOT - H + M + 2) push(pv, limit - ps + M); else push(u, limit - t + M); }   // 구역 머리와 같이
       limit += H; }
     const pages = one ? 1 : Math.max(1, Math.ceil((c.scrollHeight - 4) / H)); c.style.minHeight = pages * H + 'px'; c.style.height = pages * H + 'px';
-    const big = await window.html2canvas(c, {scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false, width:W, height:pages * H, windowWidth:Math.max(W + 40, innerWidth), scrollX:0, scrollY:0});
-    const out = []; for (let i = 0; i < pages; i++) { const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(big, 0, i * H * 2, W * 2, H * 2, 0, 0, W * 2, H * 2); out.push(cv); }
+    const big = await window.html2canvas(c, {scale:pxScale153(W, H, pages), backgroundColor:'#ffffff', useCORS:true, logging:false, width:W, height:pages * H, windowWidth:Math.max(W + 40, innerWidth), scrollX:0, scrollY:0, onclone:d => pxFontsLoad153(d, fsp153)});
+    const out = pxSlice153(big, W, H, pages);
     return {land, out};
   } finally { c.remove(); } }
 /* 인쇄 창(다락방 밖) — 표 머리를 thead로 옮겨 쪽마다 반복 · 짧은 표는 안 쪼갬 */
@@ -8107,7 +8109,7 @@ async function pdfSave(btn){ let pages = [...document.querySelectorAll('#modal .
   const old = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'PDF 만드는 중…'; }
   try { for (const src of PDFLIB) await loadJS(src); if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const J = window.jspdf && window.jspdf.jsPDF; if (!J || !window.html2canvas) throw new Error('도구가 없음'); let pdf = null; const lands = [];
-    for (const pg of pages) { const {land, out} = await pxShots(pg); for (const cv of out) { if (!pdf) pdf = new J({orientation:land ? 'l' : 'p', unit:'mm', format:'a4'}); else pdf.addPage('a4', land ? 'l' : 'p'); pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, land ? 297 : 210, land ? 210 : 297); lands.push(land); } }
+    for (const pg of pages) { const {land, out} = await pxShots(pg); for (const cv of out) { if (!pdf) pdf = new J({orientation:land ? 'l' : 'p', unit:'mm', format:'a4'}); else pdf.addPage('a4', land ? 'l' : 'p'); pdf.addImage(pxImg153(cv), 'JPEG', 0, 0, land ? 297 : 210, land ? 210 : 297); pxFree153(cv); lands.push(land); } }
     const N = lands.length; if (N > 1 && pdf.setPage && pdf.text) lands.forEach((land, i) => { pdf.setPage(i + 1); if (pdf.setFontSize) pdf.setFontSize(8); if (pdf.setTextColor) pdf.setTextColor(120); pdf.text(`${i + 1} / ${N}`, (land ? 297 : 210) - 12, 7, {align:'right'}); });
     const name = (pages[0].dataset.fn || '다락방 문서').replace(/[\\/:*?"<>|]/g, ' ').trim() + '.pdf';
     const r = await dl.save({filename:name, data:pdf.output('blob')}); if (r && r.status === 'saved') toast(`PDF를 저장했습니다${N > 1 ? ` — ${N}쪽` : ''}`);
@@ -8688,17 +8690,17 @@ function docOrig(no){ const d = DATA.docs.find(x => x.no === no); if (!d) return
   if (u) { window.open(u, '_blank', 'noopener'); return; }
   if (SRV.on && S.role === '마스터') { docLinkSet(no); return; }
   toast(SRV.on ? '원문 링크가 아직 없습니다 — 관리자가 넣으면 열립니다' : '드라이브 링크는 운영 단계에서 연결합니다'); }
-function docLinkSet(no){ const d = DATA.docs.find(x => x.no === no); if (!d || !SRV.on || S.role !== '마스터') return; const cur = DOCLINK[d.name] || '';
+function docLinkSet(no){ const d = DATA.docs.find(x => x.no === no); if (!d || !SRV.on || S.role !== '마스터') return; const cur = DOCLINK[d.name] || '', fromAdm152 = DLFROM152.on; DLFROM152.on = false;
   modal(`<div class="head"><div><small>관리자 · 원문 링크</small><h3>${esc(d.name)}</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><form class="form" id="dlf"><label>구글 드라이브 · 문서 주소 <input id="dl_u" type="url" placeholder="https://docs.google.com/… 또는 https://drive.google.com/…" value="${esc(cur)}"></label><button class="btn p">저장</button></form>
-  <p class="note" style="margin-top:8px">드라이브에서 파일을 열고 '공유 › 링크 복사'로 받은 주소를 붙여 넣습니다. 리더가 열 수 있게 공유를 '링크가 있는 사용자 — 뷰어'로 두세요(교적 · 심방 같은 민감한 파일은 넣지 않음). 비우고 저장하면 링크를 뺍니다.</p></div>`, () => {
+  <p class="note" style="margin-top:8px">${dlNote152(d)}</p></div>`, () => {
     document.getElementById('dl_u').focus();
     document.getElementById('dlf').onsubmit = async e => { e.preventDefault(); const v = document.getElementById('dl_u').value.trim();
       if (v && !/^https:\/\/(docs|drive)\.google\.com\/[^\s<>"']*$/.test(v)) { toast('구글 드라이브 · 문서 주소만 넣을 수 있습니다'); return; }
       const k = '원문.' + d.name, j = await api('write', {tab:'설정', op:cur || DOCLINK.hasOwnProperty(d.name) ? 'update' : 'insert', row:{키:k, 값:v, 설명:'원문 링크'}});
       const j2 = !j.ok && /이미 있는 줄/.test(j.error || '') ? await api('write', {tab:'설정', op:'update', row:{키:k, 값:v}}) : j;
       if (!j2.ok) { toast(j2.error || '저장하지 못했습니다'); return; }
-      if (v) DOCLINK[d.name] = v; else delete DOCLINK[d.name]; closeModal(); toast(v ? '원문 링크를 넣었습니다' : '원문 링크를 뺐습니다'); openDoc(no); }; }); }
+      if (v) DOCLINK[d.name] = v; else delete DOCLINK[d.name]; closeModal(); toast(v ? '원문 링크를 넣었습니다' : '원문 링크를 뺐습니다'); if (fromAdm152) render(); else openDoc(no); }; }); }
 CHANGELOG.unshift(['2026-11-23', '', '서버 연결 준비 — 시트와 주고받기', [
   '로그인을 서버에서 확인합니다 — 자리(직책 · 셀 · 팀)와 비밀번호만 적고, 이름은 서버가 알려 줍니다',
   '들어오면 시트에서 올해 자료를 불러오고, 바꾼 것은 잠깐 뒤 시트에 저장합니다. 오른쪽 아래 작은 표에 "저장됨 · 저장 중 · 저장 대기"가 보이고, 누르면 새로 불러옵니다',
@@ -8754,7 +8756,7 @@ CHANGELOG.unshift(['2026-11-24', '', '이름을 하나로 — 단계 · 문서 �
 const MNFREE = ['지도목사', '부장', ...OFFICERS];
 function mnOffNames(){ const out = []; MNFREE.forEach(r => USERS.filter(u => u.role === r && u.name).forEach(u => { if (!out.includes(u.name)) out.push(u.name); })); return out; }
 function mnWhoAll(){ const L = mnOffNames(); return L.length >= 5 ? L.join(' · ') : '지도목사 · 부장 · 임원 7'; }
-function mnWho(label, val){ return `<div class="mnwho"><label>${label} ${pick('mn_a', {multi:1, val, sep:' · ', free:MNFREE, ph:'이름을 치고 고르세요', label})}</label><div class="mnwhoh"><button type="button" class="btn s ghost" id="mnwall" onclick="mnWhoAdd()">임원 모두 넣기</button><span class="note">교적부 · 계정에 있는 이름에서 고릅니다. 강사 · 손님처럼 명단에 없는 분은 이름을 치고 Enter(흐리게 표시).</span></div></div>`; }
+function mnWho(label, val){ return `<div class="mnwho"><label>${label} ${pick('mn_a', {multi:1, val, sep:' · ', free:MNFREE, ph:'이름을 치고 고르세요', label})}</label><div class="mnwhoh"><button type="button" class="btn s ghost" id="mnwall" onclick="mnWhoAdd()">임원 모두 넣기</button><button type="button" class="btn s ghost" id="mnwlead153" onclick="mnWhoAddLead153()">리더 모두 넣기</button><span class="note">교적부 · 계정에 있는 이름에서 고릅니다. 강사 · 손님처럼 명단에 없는 분은 이름을 치고 Enter(흐리게 표시).</span></div></div>`; }
 function mnWhoAdd(){ const h = document.getElementById('mn_a'), w = h && h.closest('.pk'); if (!w) return; const vals = pkVals(w), add = mnOffNames(); if (!add.length) { toast('계정에 이름이 아직 없습니다'); return; } add.forEach(n => { if (!vals.includes(n)) vals.push(n); }); pkSet(w, vals); }
 
 /* 회의록 지우기 */
@@ -8814,9 +8816,9 @@ new MutationObserver(L => { for (const m of L) for (const n of m.addedNodes) if 
 wonAll();
 
 /* 내가 한 요청 지우기 — 할 일 › '내가 요청'. 임원 · 목사 · 부장(서버의 할일 지우기 규칙과 같음), 청구 · 체크리스트 줄은 아님. 시트에는 상태 '삭제'로 남음 */
-const reqDelCan = t => !!t && !S.arch && !!S.role && S.role !== '마스터' && tier() !== null && tier() <= 1 && t.by === S.role && t.type !== '청구' && t.ckr === undefined;
-function reqDel(id){ const t = TASKS.find(x => x.id === id); if (!reqDelCan(t)) { noPerm('요청한 사람(임원)'); return; }
-  modal(`<div class="head"><div><small>내가 한 요청 지우기</small><h3>${esc(t.title)}</h3><small>${esc(t.ev || '')} · ${t.owner}에게 · ${md(t.due)}까지 · ${st(t)}</small></div><button class="x" onclick="closeModal()">×</button></div>
+const reqDelCan = t => !!t && !S.arch && !!S.role && S.role !== '마스터' && tier() !== null && tier() <= 1 && (t.by === S.role || ['회장', '총무'].includes(S.role)) && t.type !== '청구' && t.ckr === undefined && t.by !== '체크리스트' && (t.step === undefined || t.step === null || String(t.step) === '');   // v152 — 회장 · 총무는 손으로 넣은 줄을 누가 넣었든(서버: TOP · 체크리스트 줄 아님)
+function reqDel(id){ const t = TASKS.find(x => x.id === id); if (!reqDelCan(t)) { noPerm('요청한 사람(임원) · 회장 · 총무'); return; }
+  modal(`<div class="head"><div><small>${t.by === S.role ? '내가 한 요청 지우기' : `할 일 지우기 · 넣은 사람 ${esc(String(t.by || '?'))}`}</small><h3>${esc(t.title)}</h3><small>${esc(t.ev || '')} · ${t.owner}에게 · ${md(t.due)}까지 · ${st(t)}</small></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><ul class="notel" id="rdelwhat"><li><b>${t.owner}</b>의 할 일에서도 사라집니다${st(t) === '완료' ? ' — 이미 끝난 일입니다(기록도 같이 빠집니다)' : st(t) === '진행' ? ' — 이미 하고 있는 일이면 먼저 말해 주세요' : ''}.</li>${srvLive() ? `<li>시트에는 '삭제' 표시로 남아, 잘못 지웠으면 관리자가 되살릴 수 있습니다.</li>` : ''}</ul>
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" id="rdelgo" onclick="reqDelGo(${t.id})">지우기</button><button class="btn" onclick="closeModal()">취소</button></div></div>`); }
 async function reqDelGo(id){ const t = TASKS.find(x => x.id === id); if (!reqDelCan(t)) return; const btn = document.getElementById('rdelgo');
@@ -8824,7 +8826,7 @@ async function reqDelGo(id){ const t = TASKS.find(x => x.id === id); if (!reqDel
     if (btn) { btn.disabled = true; btn.textContent = '지우는 중…'; }
     const j = await api('write', {tab:'할일', op:'delete', rows:[{No:t.id}]});
     if (!j.ok) { toast(/op는/.test(j.error || '') ? '서버가 옛 판이라 아직 지울 수 없습니다 — 서버를 새 판으로 올린 뒤에 됩니다' : (j.error || '지우지 못했습니다')); if (btn) { btn.disabled = false; btn.textContent = '지우기'; } return; } }
-  const k = TASKS.indexOf(t); if (k >= 0) TASKS.splice(k, 1); log('할 일', '요청 지움', `${t.title} → ${t.owner}`); closeModal(); render(); toast('지웠습니다'); }
+  const k = TASKS.indexOf(t); if (k >= 0) TASKS.splice(k, 1); log('할 일', t.by === S.role ? '요청 지움' : '할 일 지움', `${t.title} → ${t.owner}${t.by === S.role ? '' : ' · 넣은 ' + (t.by || '?')}`); closeModal(); render(); toast('지웠습니다'); }
 
 CHANGELOG.unshift(['2026-11-24', '', '국 순서 · 금액 쉼표 · 입력 칸 정리', [
   '국 순서를 예배국 · 목양국 · 선교국 · 문화국으로 맞췄습니다(임원은 회장 · 총무 · 회계 · 예배국장 · 목양국장 · 선교국장 · 문화국장) — 조직도 · 국 · 팀 · 직책 목록 모두',
@@ -10815,12 +10817,13 @@ function tmItems149(t){ if (!t || t.type === '청구') return []; const s = st(t
   if (tier() === 1 && t.owner === S.role && s !== '완료' && !S.arch) L.push(['doer', t.member ? '실무자 바꾸기' : '실무자 정하기']);
   if (s !== '완료' && !S.arch && (t.ckr !== undefined ? (isMine(t) || isBoss() || tier() === 0) : (can && !t.type))) L.push(['skip', '안 함 (사유 한 줄)']);
   if (t.desc || t.ckr !== undefined) L.push(['desc', t.ckr !== undefined ? '설명 · 담당 기준' : '설명 보기']);
+  if (reqDelCan(t)) L.push(['del', '지우기']);   // v152
   return L; }
 const tmOn149 = t => { const s = st(t), claim = t.type === '청구'; if (claim && canClaim(t) && s !== '완료') return false; if (reqDelCan(t) && V2.tscope === '내가 요청') return false; return tmItems149(t).length > 0; };
 const tmBtn149 = t => `<button type="button" class="tm149" data-t="${esc(String(t.id))}" aria-haspopup="menu" aria-expanded="false" aria-label="이 할 일 더 보기" title="이 할 일 더 보기 — 막힘 · 실무자 · 안 함 · 설명" onclick="tmOpen149(event,this)">⋯</button>`;
 function tmOpen149(ev, btn){ const id = btn.dataset.t, t = TASKS.find(x => String(x.id) === id); if (!t) return; pm149(ev, btn, tmItems149(t).map(([k, l]) => [l, `tmDo149('${id}','${k}')`]), '이 할 일'); }
 function tmDo149(id, k){ const t = TASKS.find(x => String(x.id) === String(id)); if (!t) return;
-  if (k === 'block') return blockTask(t.id); if (k === 'doer') return taskDoer(t.id); if (k === 'skip') return skipTask(t.id);
+  if (k === 'del') return reqDel(t.id); if (k === 'block') return blockTask(t.id); if (k === 'doer') return taskDoer(t.id); if (k === 'skip') return skipTask(t.id);
   if (k === 'desc') { const b = [...document.querySelectorAll('.tm149[data-t]')].find(x => x.dataset.t === String(id)), d = b && b.closest('.trow') && b.closest('.trow').querySelector('.desc'); if (d) d.hidden = !d.hidden; } }
 function tmHint149(){ if (!S.role || S.arch || SEEN.has('tm149') || !TASKS.some(t => tmOn149(t))) return '';
   return `<div class="callout" id="tmhint149" style="margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px">막혔으면 줄 끝 <b>⋯</b> › 막힘 알리기 — 실무자 정하기 · 안 함 · 설명도 ⋯ 안에 있습니다</div><button type="button" class="btn s ghost" onclick="seen('tm149');render()">알겠어요</button></div>`; }
@@ -11004,6 +11007,89 @@ CHANGELOG.unshift(['2026-11-30', '', '자료집 — 누구에게 · 물품 엑�
   '누구에게 엑셀 올리기: 파일이 그대로 목록이 됩니다 — 파일에서 뺀 줄은 지우고, 더한 줄은 넣고, 고친 줄은 고칩니다. 넣기 전 미리보기에 새로 · 바뀜 · 지움 · 같음과 지워지는 줄이 나옵니다',
   '물품: 등록 · 고치기 · 돌려받음(제자리로) · 지우기, 엑셀로 받기 · 올리기(누구에게와 같은 규칙 — 물품 이름으로 맞춤). 리더는 모두 보고 임원 · 지도목사 · 부장이 고칩니다',
   '물품 목록은 시트(사역마스터 › 물품)에 저장됩니다 — 서버 새 판(2026-11-30a)부터. 그 전에는 엑셀로 받기(빈 양식)만 됩니다']]);
+/* ==================== v152 — '할 일이 쌓였습니다' 들어올 때마다 · 이번 주만 안 뜸 · 회장 · 총무의 할 일 지우기 · 관리자 원문 링크 목록 (같이: changes/v152.py) ==================== */
+const OWSES152 = new Set();   // 이 쪽을 연 동안 한 번만(다른 창이 popups()를 이어 불러도 또 뜨지 않게) — 쪽을 새로 열면 다시
+const ow152Key = () => `ow:${gSun(TODAYISO)}:${S.name}`;   // 이번 주 = 다가오는 주일까지(월 ~ 주일)
+function ow152Done(){ const c = document.getElementById('ow152'); if (c && c.checked) seen(ow152Key()); closeModal(); }
+const DLFROM152 = {on:false};
+function dlNote152(d){ const tail = ' 비우고 저장하면 링크를 뺍니다.';
+  if (d && d.no === DOC147.root) return `드라이브에서 <b>4_사역 폴더</b>를 열고 '공유 › 링크 복사'로 받은 주소를 붙여 넣습니다. 이 폴더는 일반 액세스를 <b>'제한됨'</b>으로 두고 임원만 한 사람씩 넣습니다(주인은 공용 계정 — 사역 폴더를 이 안에 만듦). <b>폴더 안에 다락방 시트(사역마스터 등)나 다락방_백업 폴더가 있으면 안 됩니다</b> — 임원에게 같이 열립니다. 넣은 뒤 보안 점검(secAudit)을 한 번 돌려 주세요.` + tail;
+  return `드라이브에서 파일(폴더)을 열고 '공유 › 링크 복사'로 받은 주소를 붙여 넣습니다. 리더가 열 수 있게 공유를 '링크가 있는 사용자 — 뷰어'로 두세요. 교적 · 심방 · 회계처럼 민감한 파일, 다락방 시트 · 다락방_백업이 든 폴더는 넣지 않습니다.` + tail; }
+function dlEdit152(no){ DLFROM152.on = true; docLinkSet(no); }
+function dlCard152(){ const L = DATA.docs.filter(d => d.kind !== '다락방'), first = [DOC147.root, DOC147.worship, DOC147.mission], ord = d => { const i = first.indexOf(d.no); return i < 0 ? 100 + d.no : i; }, n = L.filter(d => DOCLINK[d.name]).length;
+  return `<div class="card sec" id="dlcard152" style="margin-top:14px"><div class="sechead"><h2 style="font-size:15px">원문 링크 — 넣음 ${n} / ${L.length}</h2><span class="note">규정 · 안내의 '원문 열기'가 여는 드라이브 주소 · 맨 위 셋은 사역 폴더 · 예배 파일 · 해외 선교 템플릿이 씀</span></div>
+  <div class="tlist">${L.slice().sort((a, b) => ord(a) - ord(b)).map(d => `<div class="trow" data-dl="${d.no}" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center"><div style="min-width:0"><b>${esc(d.name)}</b><small class="note">${esc(d.kind)} · ${esc(d.path)}</small></div><span class="pill ${DOCLINK[d.name] ? 'ok' : 'grey'}">${DOCLINK[d.name] ? '넣음' : '아직'}</span><button class="btn s" onclick="dlEdit152(${d.no})">${DOCLINK[d.name] ? '바꾸기' : '넣기'}</button></div>`).join('')}</div>
+  <p class="note" style="margin:8px 0 0">교적 · 심방 · 회계처럼 민감한 파일, 다락방 시트 · 다락방_백업이 든 폴더는 넣지 않습니다. 4_사역은 '제한됨' + 임원만.</p></div>`; }
+{ const _va152 = V.admin; V.admin = function(){ const h = _va152.apply(this, arguments); try { const cur = ['사용자','조직 편성','셀 편성','설정 · 연도','다음 해 만들기','작업 기록'].includes(V2.atab) ? V2.atab : '사용자'; if (SRV.on && S.role === '마스터' && cur === '설정 · 연도' && typeof h === 'string') return h + dlCard152(); } catch (x) { console.error('원문 링크 목록', x); } return h; }; }
+
+CHANGELOG.unshift(['2026-11-30', '', '할 일 창 · 지우기 · 원문 링크', [
+  "'할 일이 쌓였습니다' 창이 들어올 때마다 뜹니다. '이번 주에는 다시 띄우지 않음'을 체크하고 확인하면 이번 주(월 ~ 주일)는 뜨지 않고 다음 주에 다시 뜹니다",
+  '회장 · 총무는 손으로 넣은 할 일(요청 · 회의록 결정 등)을 누가 넣었든 줄 끝 ⋯ › 지우기로 지울 수 있습니다. 체크리스트에서 온 줄은 지우지 않고 안 함으로',
+  "관리자 › 설정 · 연도 맨 아래에 '원문 링크' 목록 — 문서마다 넣기 · 바꾸기(폰에서도). 4_사역은 '제한됨' + 임원만 · 다락방 시트가 든 폴더는 넣지 않음"]]);
+/* ==================== v153 — PDF를 미리보기처럼 · 메뉴 일정 / 사역 · 기획안 예산 ↔ 예산 등록 · 회의록 리더 모두 넣기 · 조사 만들기 (같이: changes/v153.py) ==================== */
+/* ① PDF — html2canvas는 복제본(iframe)에서 글자 자리를 재고 원래 쪽의 캔버스에 그린다. 복제본이 글꼴 조각(unicode-range)을 받기 전에 재면
+      다른 글꼴 폭으로 자리가 잡혀 띄어쓰기가 먹히거나 겹침 → 쓰인 글꼴(모양 · 굵기 · 이름)마다 그 글자들을 미리 받고, 복제본에서도 다시 받은 뒤 잼 */
+function pxFontSpecs153(root){ const m = new Map(); try { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n, k = 0;
+    while ((n = w.nextNode()) && ++k < 20000) { const t = n.nodeValue, el = n.parentElement; if (!t || !t.trim() || !el) continue; const cs = getComputedStyle(el), key = `${cs.fontStyle || 'normal'} ${cs.fontWeight || '400'} 16px ${cs.fontFamily}`;
+      let st = m.get(key); if (!st) m.set(key, st = new Set(' ·•✓□–—…→')); for (const ch of t) st.add(ch); } } catch (e) { console.error('PDF 글꼴 고르기', e); }
+  return [...m].map(([k, st]) => [k, [...st].join('')]); }
+function pxFontsLoad153(doc, specs){ const F = doc && doc.fonts; if (!F || typeof F.load !== 'function' || !specs || !specs.length) return Promise.resolve();
+  const all = Promise.all(specs.map(([k, t]) => F.load(k, t).catch(() => null))).then(() => F.ready).catch(() => null);
+  return Promise.race([all, new Promise(z => setTimeout(z, 4000))]); }   // 글꼴 서버가 늦어도 4초 넘게 기다리지 않음
+/* 촘촘함 — 최대 3배. 한 장으로 뜨는 큰 캔버스가 한도를 넘지 않게: 폰 1600만 화소(iOS 한도 16,777,216) · PC 3600만 · 한 변 32,000 */
+const PXMOB153 = (() => { try { const ua = navigator.userAgent || ''; return /iP(hone|ad|od)|Android/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (e) { return false; } })();
+function pxScale153(W, H, pages, mob){ if (mob === undefined) mob = PXMOB153; const n = Math.max(1, pages || 1), cap = mob ? 16e6 : 36e6, k = Math.min(3, Math.sqrt(cap / (W * H * n)), 32000 / (H * n)); return Math.max(1, Math.floor(k * 20) / 20); }
+const pxImg153 = cv => typeof cv === 'string' ? cv : cv.toDataURL('image/jpeg', 0.95);
+function pxFree153(cv){ try { if (cv && typeof cv !== 'string') { cv.width = 0; cv.height = 0; } } catch (e) {} }
+/* 큰 캔버스를 쪽으로 — 실제 크기에서 배율을 읽음(시험의 가짜 도구도 그대로) · 쪽마다 바로 그림 글로 바꾸고 캔버스를 비움 */
+function pxSlice153(big, W, H, pages){ const out = [], bw = big.width || W, bh = big.height || H * pages, kx = bw / W, ky = bh / (pages * H), pw = Math.max(1, Math.round(W * kx)), ph = Math.max(1, Math.round(H * ky));
+  for (let i = 0; i < pages; i++) { const cv = document.createElement('canvas'); cv.width = pw; cv.height = ph; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, pw, ph);
+    const sy = Math.round(i * H * ky), sh = Math.min(ph, bh - sy); if (sh > 0) g.drawImage(big, 0, sy, pw, sh, 0, 0, pw, sh); out.push(pxImg153(cv)); pxFree153(cv); }
+  pxFree153(big); return out; }
+
+/* ③ 기획안 예산 ↔ 예산 등록(연초 예산) */
+const bySub153 = L => { const o = {}; (L || []).forEach(l => { const a = +l.amt || 0; if (a) o[l.sub || '기타'] = (o[l.sub || '기타'] || 0) + a; }); return o; };
+const subOrd153 = (a, b) => { const i = SUBS.indexOf(a), j = SUBS.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); };
+function planBdDiff153(base, cur){ const a = base && !Array.isArray(base) ? base : bySub153(base), b = bySub153(cur);
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].sort(subOrd153).filter(k => (a[k] || 0) !== (b[k] || 0)).map(k => [k, a[k] || 0, b[k] || 0]); }
+const pm153 = v => `${v > 0 ? '+' : '−'}${won(Math.abs(v))}`;
+function planBdShow153(){ const el = document.getElementById('pl_bd153'); if (!el) return; const n = el.dataset.n, base = planBd113({item:n, name:n}), D = BUDGETDRAFT[S.year];
+  if (!base) { el.innerHTML = `<div class="pbd153 none"><b>연초 예산</b> — 예산 등록에 이 사역 줄이 아직 없습니다. 회계 · 회장 · 총무가 <b>재정 › 보고 › 예산 등록</b>에 사역마다 줄을 적어 두면, 위 '예산 등록에서 불러오기'로 가져오고 달라진 곳을 여기서 보여 줍니다.</div>`; return; }
+  const cur = planRead().filter(l => l.amt), t0 = base.reduce((a, l) => a + l.amt, 0), t1 = cur.reduce((a, l) => a + l.amt, 0), ch = planBdDiff153(base, cur);
+  el.innerHTML = `<div class="pbd153 ${ch.length ? 'chg' : 'same'}"><b>연초 예산</b> <span class="note">예산 등록 · ${D && D.status === '확정' ? '확정' : '작성 중'} · ${won(t0)}원</span> ${ch.length
+    ? `— 달라진 곳 ${ch.length}: ${ch.map(([k, a, b]) => `<span class="pill ${b > a ? 'warn' : 'grey'}">${esc(k)} ${won(a)} → ${won(b)} (${pm153(b - a)})</span>`).join(' ')} · ${t1 === t0 ? '합계는 같음' : `<b>합계 ${pm153(t1 - t0)}</b>`}`
+    : '<span class="pill ok">같음</span>'}</div>`; }
+{ const _ps153 = planSum; planSum = function(){ const r = _ps153.apply(this, arguments); try { planBdShow153(); } catch (x) { console.error('기획안 — 연초 예산 비교', x); } return r; }; }
+{ const _pl153 = planBdLoad113; planBdLoad113 = function(name, fee){ const L = planBd113({item:name, name}), b = document.getElementById('plbd113');
+    if (!L) { toast('예산 등록에 이 사역 줄이 아직 없습니다 — 재정 › 보고 › 예산 등록에서 먼저 적어 저장해 주세요(회계 · 회장 · 총무)'); return; }
+    const cur = planRead().filter(l => l.amt);
+    if (b && cur.length && planBdDiff153(L, cur).length && b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = '한 번 더 누르면 지금 줄을 바꿉니다'; clearTimeout(b._t153); b._t153 = setTimeout(() => { b.dataset.ok = ''; b.textContent = '예산 등록에서 불러오기'; }, 4000); return; }
+    if (b) { b.dataset.ok = ''; b.textContent = '예산 등록에서 불러오기'; clearTimeout(b._t153); }
+    return _pl153.apply(this, arguments); }; }
+/* 저장할 때 연초 예산을 기획안에 찍어 둠 — 확정된 것을 한 번 찍으면 그대로(나중에 예산 등록을 다시 열어 고쳐도 '연초'는 그대로) */
+function planBdSnap153(e){ const L = planBd113(e); if (!L) return undefined; const D = BUDGETDRAFT[S.year]; return {t:L.reduce((a, l) => a + l.amt, 0), s:bySub153(L), st:D && D.status === '확정' ? '확정' : '작성 중', at:TODAYISO}; }
+const planBdKeep153 = (old, e) => old && old.st === '확정' ? old : (planBdSnap153(e) || old || undefined);
+function planBd0Row153(f, L){ const b = f && f.bd0; if (!b || !b.s) return []; const ch = planBdDiff153(b.s, L), t1 = (L || []).reduce((a, l) => a + (+l.amt || 0), 0);
+  return [`<tr class="bd0"><td class="c">연초</td><td>${ch.length ? ch.map(([k, a, c]) => `${esc(k)} ${pm153(c - a)}`).join(' · ') + (t1 !== b.t ? ` · 합계 ${pm153(t1 - b.t)}` : ' · 합계 같음') : '예산 등록과 같음'} <small class="mu">예산 등록${b.st === '확정' ? '' : ' (작성 중)'}</small></td><td class="r">${won(b.t)}</td></tr>`]; }
+
+/* ④ 회의록 — 리더 모두 넣기(셀리더 · 팀장) */
+function mnLeadNames153(){ const out = []; USERS.filter(u => (u.role === '셀리더' || u.role === '팀장') && u.name && u.name !== '(미정)').forEach(u => { if (!out.includes(u.name)) out.push(u.name); }); return out; }
+function mnWhoAddLead153(){ const h = document.getElementById('mn_a'), w = h && h.closest('.pk'); if (!w) return; const vals = pkVals(w), add = mnLeadNames153();
+  if (!add.length) { toast('계정에 리더(셀리더 · 팀장) 이름이 아직 없습니다'); return; } let n = 0; add.forEach(x => { if (!vals.includes(x)) { vals.push(x); n++; } }); pkSet(w, vals);
+  toast(n ? `리더 ${n}명을 넣었습니다(셀리더 · 팀장)` : '리더는 이미 다 들어 있습니다'); }
+
+/* ⑤ 조사 만들기 — 전체 청년 · 공개 신청 페이지는 예시 판에서만(올해 판은 청년이 직접 답할 곳이 없음) */
+const svPub153 = () => YSTORE.mode !== 'empty';
+
+document.head.insertAdjacentHTML('beforeend', `<style id="v153css">.pbd153{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;line-height:1.9;background:var(--inset)}.pbd153.chg{border-color:var(--coral)}.pbd153.none{color:var(--muted)}.pbd153 .pill{font-size:11px;white-space:normal}</style>`);
+
+CHANGELOG.unshift(['2026-11-30', '', 'PDF · 메뉴 일정 / 사역 · 기획안 예산 · 회의록 · 조사', [
+  'PDF 저장이 미리보기와 같게 나옵니다 — 쓰인 글꼴을 다 받은 뒤 그려서 띄어쓰기 · 굵기가 어긋나던 것을 고쳤고, 더 촘촘하게(쪽 수에 맞춰 최대 3배) 뜹니다',
+  "메뉴의 '일정 · 할 일'을 둘로 나눴습니다 — 일정(이번 주 · 연간 · 연간 요약)과 사역(사역 · 할 일)",
+  "기획안 ③ 예산표에 '예산 등록에서 불러오기'가 늘 보입니다. 예산 등록(연초 예산)과 달라진 소항목이 표 바로 아래에 보이고, 저장한 기획안 PDF 예산표에 '연초' 줄이 붙습니다. 이미 적은 줄이 있으면 두 번 눌러야 바뀝니다",
+  "회의록 '모인 사람' · '참석'에 '리더 모두 넣기'(셀리더 · 팀장)가 생겼습니다 — '임원 모두 넣기' 옆",
+  "조사 만들기: 올해 판에서는 '전체 청년' 대상과 '신청 페이지(공개)'를 숨겼습니다 — 청년이 직접 답할 곳이 아직 없어서입니다. 전체 청년 신청은 지금처럼 구글 폼으로"]]);
+
 autoBdayNotice();
 render();
 </script>
