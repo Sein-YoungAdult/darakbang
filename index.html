@@ -3732,14 +3732,14 @@ const CHANGELOG = [
 ];
 
 /* ================================================================ 라우팅 · 틀 */
-const ROUTES = {admin:'관리자', org:'조직 · 셀 편성', newfam:'새가족', home:'시작', pastor:'내 화면 · 목사 · 부장', officer:'내 화면 · 임원', leader:'내 화면 · 셀리더 · 팀장', schedule:'일정', tasks:'할 일', ask:'작성하기', cell:'우리 셀',
+const ROUTES = {admin:'관리자', org:'조직', newfam:'새가족', home:'시작', pastor:'내 화면 · 목사 · 부장', officer:'내 화면 · 임원', leader:'내 화면 · 셀리더 · 팀장', schedule:'일정', tasks:'할 일', ask:'작성하기', cell:'우리 셀',
   finance:'재정', visit:'심방일지', mine:'내 화면', care:'목양', library:'자료', qna:'리더 Q&A', edu:'교육 이력', work:'사역', plan:'일정', week:'이번 주', events:'사역', calendar:'연간 달력', yearly:'연간 요약', docs:'문서', kit:'자료집 · 템플릿', roles:'내 역할', changelog:'변경 이력', login:'로그인', search:'검색'};
 const NEED = {finance:'임원 · 목사 · 부장', pastor:'목사 · 부장', officer:'임원', leader:'셀리더 · 팀장', tasks:'로그인한 임리더', ask:'로그인한 임리더', kit:'로그인한 임리더', cell:'셀리더 · 목양국장 · 회장 · 목사 · 부장', newfam:'목양국장 · 새가족팀장 · 회장 · 목사 · 부장', admin:'관리자 (별도 직책 · 화면 아래 \'관리자\' · 비밀번호)', org:'로그인한 임리더', visit:'지도목사 · 부장 · 회장 · 목양국장 (심방 비밀번호 한 번 더)'};
 /* 메뉴 — 묶음 9개 (11-05 C안). 묶음 안의 화면은 위쪽 탭으로 오감. 관리는 메뉴에 없고 화면 왼쪽 아래 '관리자'로만 */
 const NAV = [
   ['문', [['home','⌂','시작'],['mine','◎','내 화면']]],
-  ['일', [['plan','▦','일정'],['work','⚑','사역'],['ask','✎','작성하기'],['care','◍','목양'],['finance','₩','재정']]],
-  ['자료', [['org','⁂','조직 · 셀 편성'],['library','≣','자료']]],
+  ['일', [['plan','▦','일정'],['work','⚑','사역'],['care','◍','목양'],['finance','₩','재정']]],
+  ['자료', [['ask','✎','작성하기'],['library','≣','자료'],['org','⁂','조직']]],   // v155 — 작성하기는 자료 묶음으로 · '조직 · 셀 편성' → '조직'(11-30 회장)
 ];
 const NAV_MASTER = [['관리자', [['admin','⚙︎','관리자'],['changelog','≣','변경 이력']]]];
 /* v87 — 메뉴 기호: 같은 굵기의 선 그림 (목양 = 양). 표에 없는 길은 옛 글자 */
@@ -3890,7 +3890,8 @@ function inbox98(){
   { const nm = nextMeet(); if (['회장','총무'].includes(S.role) && nm && days(nm) <= 14 && days(nm) >= -1) it.push({id:'board-' + nm, g:'month', pri:1.7, due:shift(nm, -1), tag:['','임원회'], title:`${MONTHS[+nm.slice(5, 7) - 1]} 임원회 (${mdS(nm)}) 자료 — 안건 · 목양 · 재정 보고 자동`, meta:'막힘 · 승인 대기 · 결정 필요 · 개정 제안이 안건으로, 보고 숫자는 시트에서', act:`<button class="btn s" onclick="boardPack()">열기</button>`}); }
   if ([0, 6].includes(TODAY.getMonth()) && tier() === 1 && !['회장','총무','회계'].includes(S.role)) it.push({id:'f07', g:'month', pri:2, due:'2027-01-14', tag:['','반기'], title:'반기 보고 — 숫자 자동 집계', act:`<button class="btn s" onclick="halfReport()">열기</button>`});
   if (S.role === '총무' && showNext() && !ADMIN.made.includes('사역') && !ck27On()) it.push({id:'mknext', pri:1.2, due:'2026-11-27', tag:['due','연도'], title:'2027 사역 만들기 — 임리더 MT 임원 세션에서', meta:'관리자로 로그인(화면 아래 \'관리자\') › 다음 해 만들기. 2027 폴더 · 사역마스터 복사 · 설정 기록', act:`<button class="btn s p" onclick="V2.atab='다음 해 만들기';masterLogin()">관리자 로그인</button>`});
-  if (['회장','총무'].includes(S.role)) it.push({id:'report-' + wkKey(), g:'month', pri:1.5, due:nextDow(1), tag:['','주간'], title:'임원 현황 보고 — 톡방에 올리기 (월)', meta:'할 일 · 사역 · 청구 · 작성하기에서 자동으로 모음 · 복사해서 붙이면 끝', act:`<button class="btn s" onclick="statusReport()">만들기</button>`});
+  if (['회장','총무'].includes(S.role)) it.push({id:'report-' + wkKey(), g:'month', pri:1.5, due:nextDow(1), tag:['','주간'], title:'주간 현황(톡방) — 임원 톡방에 올리기 (월)', meta:'할 일 · 사역 · 청구 · 작성하기에서 자동으로 모음 · 복사해서 붙이면 끝', act:`<button class="btn s" onclick="statusReport()">만들기</button>`});
+  if (S.role === '목양국장' && YSTORE.mode === 'empty' && !S.arch && mbEmpty155()) it.push({id:'mb-' + S.year, pri:1.3, due:TODAYISO, tag:['due','교적부'], title:`${S.year}년 교적부 올리기 — 엑셀로 한 번에`, meta:'양식 받기 → 채워서 파일 올리기 → 미리보기 → 확정 · 셀 칸은 비워도 됩니다(편성은 조직에서)', act:`<button class="btn s p" id="mbup155" onclick="memberPaste()">올리기</button>`});
   if (['회계', '회장', '총무'].includes(S.role) && YSTORE.mode === 'empty' && !S.arch && bdOf().status !== '확정' && (TODAY.getMonth() >= 10 || TODAY.getMonth() <= 1)) it.push({id:'bd-' + S.year, pri:1.35, due:TODAYISO, tag:['due','예산'], title:YSTORE.mode === 'empty' ? `${S.year}년 예산 등록 — 사역마다 세부 항목` : `${S.year}년 예산 등록 — 작년 기준으로 채워 둠`, meta:YSTORE.mode === 'empty' ? '줄마다 소항목 · 내용 · 금액 · 재원 — 엑셀로 올려도 됨 · 임원회에서 확정 · 예산안 PDF' : '사역마다 세부 항목 · 고칠 곳만 고치고 임원회에서 확정 · 예산안 PDF', act:`<button class="btn s p" onclick="budgetDraft()">열기</button>`});
   if (S.role === '회계') {
     payWaiting().forEach(t => it.push({id:'pay' + t.id, pri:days(t.payDue) < 0 ? 0.5 : 1.3, due:t.payDue, tag:[days(t.payDue) < 0 ? 'late' : 'due', '이체'], title:`이체 — ${t.byKey || t.by} · ${won(t.amt)}원 · ${t.title}`, meta:`확정 후 3일 안 · 기한 ${md(t.payDue)} ${dday(t.payDue)}`, act:`<button class="btn s p" onclick="payDone(${t.id})">이체 완료</button><button class="btn s" onclick="openClaim(${t.id})">보기</button>`}));
@@ -4031,7 +4032,7 @@ function monthCal(){
   const cell = d => { const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, it = items[iso] || [], today = iso === TODAYISO; return `<div class="mc ${today ? 'today' : ''} ${pd(iso).getDay() === 0 ? 'sun' : ''}"><b>${d}</b>${it.map(x => `<span class="mi ${x.cls}" ${x.go ? `onclick="go('${x.go}')" style="cursor:pointer"` : ''}>${esc(x.t)}</span>`).join('')}</div>`; };
   const days_ = [...Array(first)].map(() => '<div class="mc pad"></div>').concat([...Array(last)].map((_, i) => cell(i + 1)));
   const list = Object.keys(items).sort().map(d => `<div class="ml"><b>${+d.slice(8)}일 <small class="note">${DOW[pd(d).getDay()]}</small></b><div>${items[d].map(x => `<span class="mi ${x.cls}" ${x.go ? `onclick="go('${x.go}')" style="cursor:pointer"` : ''}>${esc(x.t)}</span>`).join('')}</div></div>`).join('');
-  return `<div class="card"><div class="sechead"><button class="btn s ghost" onclick="V2.hm='${mv(-1)}';render()">‹</button><h2 style="font-size:16px;margin:0 4px">${y}년 ${m}월</h2><button class="btn s ghost" onclick="V2.hm='${mv(1)}';render()">›</button>${cur !== TODAYISO.slice(0, 7) ? `<button class="btn s" onclick="V2.hm=null;render()">이번 달</button>` : ''}<span class="note" style="margin-left:auto"><a class="more" href="#schedule">연간 ↗</a></span></div>
+  return `<div class="card"><div class="sechead"><button class="btn s ghost" onclick="V2.hm='${mv(-1)}';render()">‹</button><h2 style="font-size:16px;margin:0 4px">${y}년 ${m}월</h2><button class="btn s ghost" onclick="V2.hm='${mv(1)}';render()">›</button>${cur !== TODAYISO.slice(0, 7) ? `<button class="btn s" onclick="V2.hm=null;render()">이번 달</button>` : ''}<span class="note" style="margin-left:auto"><a class="more" href="#calendar">연간 ↗</a></span></div>
     <div class="mgrid hide-s">${DOW.map(d => `<div class="mh">${d}</div>`).join('')}${days_.join('')}</div>
     <div class="only-s">${list || '<div class="empty">이 달엔 적힌 일정이 없습니다.</div>'}</div>
     <div class="mlegend" aria-label="달력 색"><span class="mi ev">사역</span><span class="mi prep">준비 시작</span><span class="mi due">마감</span><span class="mi meet">임원회</span><span class="mi church">교회 일정</span><span class="mi sun">주일 · 셀리더모임</span></div></div>`;
@@ -4494,7 +4495,7 @@ function minutesQuick(d, typ){ const f = d ? d.f : {time:'', place:'', attend:''
   <div class="cont"><style>.modal .box{width:min(820px,100%)}</style><form class="form" id="mnf">${typ}
     ${docRow('왜 모였나 — 주제 한 줄', 'mn_s', f.subject, '예: 겨울수련회 숙소 계약금 납부일이 당겨짐')}
     <div class="cards c2" style="gap:10px"><label>날짜 <input id="mn_d" type="date" value="${date}" ${d ? 'disabled' : ''}></label><label>시작 시간 <input id="mn_t" type="time" value="${esc(f.time || '')}"></label></div>
-    ${docRow('어디서 · 어떻게', 'mn_p', f.place, '교회 · 온라인 · 통화 · 톡방')}${mnWho('모인 사람', f.attend)}
+    ${docRow('어디서 · 어떻게', 'mn_p', f.place, '교회 · 온라인 · 통화 · 톡방')}${mnWho('모인 사람', f.attend)}${docRow('불참 (이름 · 사유)', 'mn_x', f.absent, '없으면 비워 둡니다')}
     ${mnDecBlock('정한 것', '내용 · 담당 · 기한 — 담당이 있으면 할 일로', f.decisions)}
     ${mnTalkBlock(f.talks)}
     ${docRow('메모 (없어도 됨)', 'mn_m', f.memo, '다음에 다시 볼 것 · 참고', 'area')}
@@ -4502,7 +4503,7 @@ function minutesQuick(d, typ){ const f = d ? d.f : {time:'', place:'', attend:''
     document.getElementById('mnf').onsubmit = ev => { ev.preventDefault(); const g = id => document.getElementById(id).value, subj = g('mn_s').trim(); if (!subj) { toast('왜 모였는지 한 줄을 적어 주세요'); return; }
       if (!d && g('mn_d')) date = g('mn_d'); const title = d ? d.title : `번개 — ${subj}`, decisions = mnDecs();
       const rec = d || {id:DOCSEQ++, kind:'회의록', mt:'번개', title, date, by:S.role, pdf:`${MTYPES['번개'].dir}/${date.replace(/-/g, '')}_번개_${subj.replace(/\s/g, '').slice(0, 24)}.pdf`};
-      rec.f = {time:g('mn_t'), place:g('mn_p'), attend:g('mn_a'), subject:subj, decisions, talks:mnTalks(), memo:g('mn_m').trim()};
+      rec.f = {time:g('mn_t'), place:g('mn_p'), attend:g('mn_a'), absent:g('mn_x').trim(), subject:subj, decisions, talks:mnTalks(), memo:g('mn_m').trim()};
       if (!d) { DOCREC.push(rec); mnSnap(rec); decisions.forEach(([w, who, due]) => { EX.decisions.unshift({date:mdS(date), what:w}); if (who && who !== '임원회') TASKS.push({id:mnNewId(), title:w, ev:`${title} 결정`, owner:who, by:'번개 회의', due:due || shift(date, 7), status:'예정', fresh:TODAYISO}); }); }
       if (d) docEdited(d); log('임원회', d ? '회의록 수정' : '회의록 저장', `${title} · 결정 ${decisions.length}`); closeModal(); render(); toast(d ? '수정했습니다' : `저장 — 결정 ${decisions.length}건이 최근 결정 · 할 일에 들어갔습니다. 다음 정기 임원회 안건에 올라갑니다`); if (!d) minutesPDF(rec.id); };
   }); }
@@ -4514,7 +4515,7 @@ function minutesEvForm(d, typ){ const L = mnEvList(), e = d ? EVENTS.find(x => x
   <div class="cont"><style>.modal .box{width:min(820px,100%)}</style><form class="form" id="mnf">${typ}
     <label>사역 ${d ? `<input value="${esc(e.name)}" disabled>` : `<select id="mn_e" onchange="V2.mnEv=this.value;minutesForm(null,'사역')">${L.map(x => `<option value="${x.id}" ${x === e ? 'selected' : ''}>${esc(x.name)} · ${mdS(x.date)} · ${x.owner}</option>`).join('')}</select>`}</label>
     <div class="cards c2" style="gap:10px"><label>날짜 <input id="mn_d" type="date" value="${date}" ${d ? 'disabled' : ''}></label><label>시작 시간 <input id="mn_t" type="time" value="${esc(f.time || '')}"></label></div>
-    ${docRow('장소', 'mn_p', f.place, '교육관 · 온라인')}${mnWho('모인 사람', f.attend)}
+    ${docRow('장소', 'mn_p', f.place, '교육관 · 온라인')}${mnWho('모인 사람', f.attend)}${docRow('불참 (이름 · 사유)', 'mn_x', f.absent, '없으면 비워 둡니다')}
     ${autoBlk('mn_r', '1. 진행 점검 — 단계 · 4주 안 남은 일 · 가까운 마감 (다락방 집계)', `<textarea id="mn_r" rows="4">${esc(f.check || '')}</textarea>`, (f.inc || {}).check)}
     ${mnDecBlock('2. 정한 것', '내용 · 담당 · 기한 — 담당이 있으면 이 사역 보드의 할 일로', f.decisions)}
     ${mnTalkBlock(f.talks)}
@@ -4523,14 +4524,14 @@ function minutesEvForm(d, typ){ const L = mnEvList(), e = d ? EVENTS.find(x => x
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn p">${d ? '수정 저장' : '저장 → 사역 보드 할 일 · PDF'}</button>${d ? `<button type="button" class="btn" onclick="minutesPDF(${d.id})">PDF 미리보기</button>${docDelBtn(d)}` : ''}<span class="note">저장 위치 ${esc(mnEvDir(e))} · 이 사역의 기록에 함께 모입니다</span></div></form></div>`, () => {
     document.getElementById('mnf').onsubmit = ev => { ev.preventDefault(); const g = id => document.getElementById(id).value; if (!d && g('mn_d')) date = g('mn_d'); const title = d ? d.title : `${e.name} 준비 회의`, decisions = mnDecs();
       const rec = d || {id:DOCSEQ++, kind:'회의록', mt:'사역', title, date, by:S.role, ev:e.name, pdf:`${mnEvDir(e)}/${date.replace(/-/g, '')}_회의록_${e.name.replace(/\s/g, '')}.pdf`};
-      rec.f = {time:g('mn_t'), place:g('mn_p'), attend:g('mn_a'), check:g('mn_r'), decisions, talks:mnTalks(), memo:g('mn_m').trim(), next:g('mn_n'), inc:{check:autoOn('mn_r')}};
+      rec.f = {time:g('mn_t'), place:g('mn_p'), attend:g('mn_a'), absent:g('mn_x').trim(), check:g('mn_r'), decisions, talks:mnTalks(), memo:g('mn_m').trim(), next:g('mn_n'), inc:{check:autoOn('mn_r')}};
       if (!d) { DOCREC.push(rec); mnSnap(rec); decisions.forEach(([w, who, due]) => { if (who && who !== '임원회') TASKS.push({id:mnNewId(), title:w, ev:e.name, owner:who, by:'준비 회의', due:due || shift(date, 7), status:'예정', fresh:TODAYISO}); }); }
       if (d) docEdited(d); log('사역', d ? '준비 회의록 수정' : '준비 회의록 저장', `${e.name} · 결정 ${decisions.length}`); closeModal(); render(); toast(d ? '수정했습니다' : `저장 — 담당이 있는 결정 ${decisions.filter(r => r[1] && r[1] !== '임원회').length}건이 ${e.name} 보드의 할 일에 들어갔습니다`); if (!d) minutesPDF(rec.id); };
   }); }
 /* 번개 · 사역 준비 회의록 PDF — 정기 임원회(minutesPDF)와 같은 틀, 칸만 다름 */
 function minutesPDF2(d){ const f = d.f, mt = mtOf(d), M = MTYPES[mt], dec = f.decisions || [], talks = f.talks || [], lock = docLockAt(d), done = docDone(d), toTask = dec.filter(r => r[1] && r[1] !== '임원회').length, inc = f.inc || {}; let n = 0;
   docPDF(d, {px:{kind:`${M.name} 회의록`, title:d.title, pill:done ? ['잠김', 'grey'] : lock ? [`${mdS(lock)}까지 고칠 수 있음`, 'warn'] : null, meta:[`기록 ${d.by} · ${md(d.date)}`], path:d.pdf,
-    keys:[['언제 · 어디서', `${md(d.date)}${f.time ? ' ' + esc(f.time) : ''}`, esc(f.place || '')], ['모인 사람', esc(f.attend || '—'), ''], ['결정', `${dec.length}건`, `할 일로 ${toTask}건${talks.length ? ' · 나눈 이야기 ' + talks.length : ''}`], mt === '사역' ? ['다음 모임', f.next && /^\d{4}-\d\d-\d\d$/.test(f.next) ? md(f.next) : '—', esc(d.ev || '')] : ['이어지는 곳', '다음 정기 임원회', '안건에 번개 보고']],
+    keys:[['언제 · 어디서', `${md(d.date)}${f.time ? ' ' + esc(f.time) : ''}`, esc(f.place || '')], ['모인 사람', esc(f.attend || '—'), f.absent ? '불참 ' + esc(f.absent) : ''], ['결정', `${dec.length}건`, `할 일로 ${toTask}건${talks.length ? ' · 나눈 이야기 ' + talks.length : ''}`], mt === '사역' ? ['다음 모임', f.next && /^\d{4}-\d\d-\d\d$/.test(f.next) ? md(f.next) : '—', esc(d.ev || '')] : ['이어지는 곳', '다음 정기 임원회', '안건에 번개 보고']],
     body:`${mt === '번개' ? pxH(++n, '왜 모였나') + `<p style="margin:2px 0 8px">${esc(f.subject || '')}</p>` : pxH(++n, '진행 점검', inc.check === false ? '' : '자동 — 회의 날 다락방 숫자', 1) + (inc.check === false ? '<p class="pe">자동 점검 넣지 않음 — 구두로</p>' : pxT([['영역', '84px'], '내용'], pxKV(f.check).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`)))}
     ${pxH(++n, '정한 것', '무엇을 · 누가 · 언제까지')}${dec.length ? pxT([['#', '28px'], '결정', ['담당', '92px'], ['기한', '84px', 1]], dec.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td><b>${r[1] || '—'}</b></td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td></tr>`)) : '<p class="pe">결정 없음</p>'}
     ${talks.length ? pxH(++n, '나눈 이야기', '결정이 아닌 것 — 비전 · 아이디어 · 고민') + pxT(null, talks.map(([k, v]) => `<tr><td style="width:84px"><span class="tg">${esc(k)}</span></td><td>${esc(v)}</td></tr>`), 'top') : ''}
@@ -4667,7 +4668,7 @@ function quickActions(){
   const Q = {
     지도목사: [['기도제목 인쇄용', 'prayerPrint()'], ['셀별 현황', "go('cell')"], ['새가족', "go('newfam')"], ['재정', "go('finance')"]],
     부장: [['재정', "go('finance')"], ['사역 전체', "V2.stab='사역';go('schedule')"], ['새가족', "go('newfam')"], ['기도제목 인쇄용', 'prayerPrint()']],
-    회장: [['임원 현황 보고', 'statusReport()'], ['임원회 자료', 'boardPack()'], ['문서 기록', 'docList()'], ['조직 · 셀 편성', "go('org')"]],
+    회장: [['주간 현황(톡방)', 'statusReport()'], ['임원회 자료(월례)', 'boardPack()'], ['문서 기록', 'docList()'], ['조직', "go('org')"]],
     총무: [['예배일지', 'worshipLog()'], ['회의록 작성', 'minutesForm()'], ['사역 등록', 'newEvent()'], ['문서 기록', 'docList()']],
     회계: [[`청구 검토 ${nClaim}`, "V2.tscope='내 것';V2.ttype='청구';go('tasks')"], ['지출 입력', 'expenseEntry()'], ['수입 입력', 'incomeEntry()'], ['전월 정리', 'monthClose()']],
     목양국장: [['셀리더모임 자료', 'leaderMeeting()'], ['전체 표 (교적부)', "V2.cellv='전체 표';go('cell')"], ['새가족', "go('newfam')"], ['국 기록', "deptRecordForm('목양국')"]],
@@ -4872,8 +4873,8 @@ V.officer = () => {
   let p = '', left = '', _mk = 0;
   if (isBoss() || tier() === 0) {
     const owners = [...OFFICERS, '셀리더', '팀장'];
-    if (!owners.some(o => TASKS.some(t => t.owner === o && st(t) !== '완료'))) p += `<div class="card" id="pplempty"><div class="sechead" style="margin:0;flex-wrap:wrap;gap:6px"><h2 style="font-size:15px">사람별 진행</h2><span class="note">아직 나눠진 할 일이 없습니다 — 사역을 등록하면 사람별로 채워집니다</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn s" onclick="boardPack()">임원회 자료</button><button class="btn s" onclick="statusReport()">임원 현황 보고</button></span></div></div>`; else
-    p += `<div class="card"><div class="sechead"><h2 style="font-size:15px">사람별 진행</h2><span class="note">"어떻게 됐나요?" 대신</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn s" onclick="boardPack()">임원회 자료</button><button class="btn s" onclick="statusReport()">임원 현황 보고</button></span></div>
+    if (!owners.some(o => TASKS.some(t => t.owner === o && st(t) !== '완료'))) p += `<div class="card" id="pplempty"><div class="sechead" style="margin:0;flex-wrap:wrap;gap:6px"><h2 style="font-size:15px">사람별 진행</h2><span class="note">아직 나눠진 할 일이 없습니다 — 사역을 등록하면 사람별로 채워집니다</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn s" onclick="boardPack()">임원회 자료(월례)</button><button class="btn s" onclick="statusReport()">주간 현황(톡방)</button></span></div></div>`; else
+    p += `<div class="card"><div class="sechead"><h2 style="font-size:15px">사람별 진행</h2><span class="note">"어떻게 됐나요?" 대신</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn s" onclick="boardPack()">임원회 자료(월례)</button><button class="btn s" onclick="statusReport()">주간 현황(톡방)</button></span></div>
       <div class="cards" id="ppl" style="grid-template-columns:repeat(auto-fill,minmax(${hzOn() ? 136 : 120}px,1fr));gap:8px">${owners.filter(o => !hzOn() || TASKS.some(t => ownsRow(o, t))).map(o => { const ts = TASKS.filter(t => ownsRow(o, t) && st(t) !== '완료'); const bad = ts.filter(t => ['지연','막힘'].includes(st(t))).length;
         const load = EVENTS.filter(e => !e.cx125 && e.owner === o && days(e.date) >= -7 && days(e.date) <= 60).length;
         return `<button class="card" style="padding:10px;text-align:left;${bad || load > LOADMAX ? 'border-color:var(--bad)' : ''}" onclick="V2.tperson='${o}';V2.tscope='전체';go('tasks')"><b style="font-size:13px">${o}</b><br><small class="note">${hzOn() ? `4주 안 <b style="color:var(--fg)">${ts.filter(t => ['지연','막힘'].includes(st(t)) || days(t.due) <= HZ).length}</b> · 한 해 ${ts.length}` : ts.length + '건'}${load ? ` · 주담당 사역 ${load}` : ''}</small>${bad ? ` <span class="pill bad" style="margin-top:4px">지연 · 막힘 ${bad}</span>` : ''}${load > LOADMAX ? ` <span class="pill bad" style="margin-top:4px">부하 ${load} / ${LOADMAX}</span>` : ''}</button>`; }).join('')}</div><p class="note" style="margin:8px 0 0">누르면 그 사람의 할 일. 빨간 테두리 = 지연 · 막힘이 있거나, 두 달 안에 주담당인 사역이 ${LOADMAX}개를 넘음.</p></div>`;
@@ -5574,8 +5575,8 @@ V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 
   add(top, 0, '사역 등록', '새 사역 · 체크리스트 자동', 'newEvent()');
   add(true, 0, '공지', '이번 달 화면에 뜨는 글', 'noticeForm()');
   add(top || tier() === 1, 1, '회의록', '정기 임원회 · 번개 회의 · 사역 준비 회의', 'minutesForm()');   // v94 — 번개 · 사역 준비 회의록은 임원 누구나
-  add(tier() <= 1, 1, '임원회 자료', '안건 · 보고 · 회의록 초안이 자동으로', 'boardPack()');
-  add(tier() <= 1, 1, '임원 현황 보고', '할 일 · 사역 · 청구를 톡방용 글로', 'statusReport()');
+  add(tier() <= 1, 1, '임원회 자료(월례)', '달마다 회의 때 — 안건 · 보고 · 회의록 초안이 자동으로', 'boardPack()');
+  add(tier() <= 1, 1, '주간 현황(톡방)', '주마다 — 할 일 · 사역 · 청구를 톡방용 글로', 'statusReport()');
   add(tier() <= 1, 2, '기획안', '준비 시작 · ⑦칸 · 작년 과제 자동', "pickEventFor('F01')");
   add(tier() <= 1, 2, '현장 한 장', 'D-1주 · 큐시트 + 실무진 매뉴얼', "pickEventFor('F03')");
   add(tier() === 1, 2, '회고 보고서', '끝난 사역 · 숫자 자동 · 과제 3~5', "pickEventFor('F06')");
@@ -5799,7 +5800,7 @@ function statusReport(){
   const up = EVENTS.filter(e => !e.cx125 && days(e.date) >= 0 && days(e.date) <= 21).sort((a, b) => days(a.date) - days(b.date));
   const svs = SURVEYS.filter(sv => days(sv.deadline) >= 0).map(sv => ({t: sv.title, r: Object.keys(sv.resp || {}).length, d: sv.deadline}));
   const prog = e => { const d = e.steps.reduce((s, [a]) => s + a, 0), t = e.steps.reduce((s, [, b]) => s + b, 0); return t ? `${Math.round(100 * d / t)}%` : '할 일 없음'; };
-  const txt = [`[임원 현황 — ${today}]`,
+  const txt = [`[주간 현황 — ${today}]`,
     `■ 급한 것 ${late.length}건`, ...late.slice(0, 3).map(t => `- ${st(t)} · ${t.title} (${t.owner}, ${md(t.due)})`), ...(late.length > 3 ? [`- 외 ${late.length - 3}건`] : []),
     '', `■ 사역 진행 (3주 안)`, ...up.slice(0, 3).map(e => `- ${e.name} ${md(e.date)} ${dday(e.date)} · ${prog(e)} · ${e.owner}`),
     '', `■ 늦은 사람 ${owners.filter(x => x.bad).length}명 (${hz ? '4주 안 ' : ''}남은 일 ${open.length}건)`, owners.filter(x => x.bad).map(x => `${x.o} 지연 · 막힘 ${x.bad}`).join(' · ') || '없음',
@@ -5807,10 +5808,10 @@ function statusReport(){
     `■ 조사 ${svs.length}건 · 응답 ${svs.reduce((a, x) => a + x.r, 0)}명 (가장 급한 마감 ${svs.length ? md(svs.map(x => x.d).sort()[0]) : '—'})`,
     '자세한 건 다락방 › 사역 › 할 일'].join('\n');
   const sec = (t, body) => `<tr><th style="width:92px;vertical-align:top;text-align:left">${t}</th><td>${body}</td></tr>`;
-  modal(`<div class="head"><div><small>자동 작성 · 임원</small><h3>임원 현황 보고 — ${today}</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  modal(`<div class="head"><div><small>자동 작성 · 임원</small><h3>주간 현황(톡방) — ${today}</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><span class="tabs" style="margin-bottom:10px">${['톡방용 글','인쇄용'].map(t => `<button class="${(V2.rmode || '톡방용 글') === t ? 'on' : ''}" onclick="V2.rmode='${t}';statusReport()">${t}</button>`).join('')}</span>
   ${(V2.rmode || '톡방용 글') === '톡방용 글' ? `<pre class="preview">${esc(txt)}</pre><div style="display:flex;gap:8px;margin-top:10px"><button class="btn p" onclick="copy(${JSON.stringify(txt).replace(/"/g, '&quot;')}, '복사했습니다 — 임원 톡방에 붙여넣기')">복사</button><button class="btn" onclick="closeModal()">닫기</button></div>`
-  : `<div class="pxfree" style="border:2px solid var(--fg);padding:14px;background:var(--paper);font-size:12.5px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">세인 1청년부 임원 현황</b><span>${today} · 작성 ${S.name || S.role}</span></div>
+  : `<div class="pxfree" style="border:2px solid var(--fg);padding:14px;background:var(--paper);font-size:12.5px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">세인 1청년부 주간 현황</b><span>${today} · 작성 ${S.name || S.role}</span></div>
     <table class="ilji" style="width:100%;border-collapse:collapse;margin-top:10px">
       ${sec('급한 것', late.length ? `<ul style="margin:0;padding-left:16px">${late.map(t => `<li><b>${st(t)}</b> ${esc(t.title)} — ${t.owner}, ${md(t.due)}</li>`).join('')}</ul>` : '없음')}
       ${sec('사역 진행', `<table style="width:100%;border-collapse:collapse;font-size:12px">${up.map(e => `<tr><td style="padding:2px 4px;width:40%"><b>${e.name}</b></td><td style="padding:2px 4px">${md(e.date)} · ${dday(e.date)}</td><td style="padding:2px 4px;width:34%"><div class="bar" style="height:7px;display:inline-block;width:70%;vertical-align:middle"><i style="width:${prog(e)}"></i></div> ${prog(e)}</td><td style="padding:2px 4px">${e.owner}</td></tr>`).join('')}</table>`)}
@@ -11141,6 +11142,14 @@ CHANGELOG.unshift(['2026-11-30', '', '새가족 명부 — 엑셀로 여러 명'
   '새 사람만 넣습니다 — 명부나 교적부에 이미 있는 이름은 건너뜁니다. 단계는 방문 · 등록 · 교육(교육 횟수 0 ~ 4)이고, 이미 셀로 파송한 사람은 교적부에 셀과 함께 넣습니다',
   "마지막 연락은 올린 날로 들어갑니다(옛 방문일을 넣어도 '몇 주 연락 없음'이 한꺼번에 뜨지 않게)",
   "고침: 새가족 교육 횟수가 다시 열면 4/4로 보이고 '교육 +1'이 안 되던 것"]]);
+
+/* ==================== v155 — 메뉴(작성하기는 자료 묶음 · '조직') · 회의록 불참 칸(번개 · 사역 준비) · 이름 '주간 현황(톡방)' · '임원회 자료(월례)' (같이: changes/v155.py) ==================== */
+const mbEmpty155 = () => Object.values(CELLS).flat().length + (typeof POOL !== 'undefined' ? POOL.length : 0) === 0;   // 교적부에 아무도 없음(셀 없는 사람 포함)
+CHANGELOG.unshift(['2026-11-30', '', "메뉴 · 회의록 불참 · '주간 현황(톡방)'", [
+  "메뉴: '조직 · 셀 편성'이 '조직'으로, '작성하기'가 자료 묶음(작성하기 · 자료 · 조직)으로 옮겨졌습니다",
+  "회의록: 번개 · 사역 준비 회의에도 '불참 (이름 · 사유)' 칸이 생겼습니다(정기 임원회에는 전부터) — PDF의 '모인 사람' 옆에 나옵니다",
+  "목양국장의 지금 할 것에 '교적부 올리기'가 뜹니다(교적부가 비어 있는 동안) · 이번 달 달력의 '연간 ↗'이 사역 탭으로 가던 것을 연간 달력으로 고쳤습니다",
+  "이름: '임원 현황 보고'가 '주간 현황(톡방)'으로, 여는 단추의 '임원회 자료'가 '임원회 자료(월례)'로 — 주마다 톡방에 붙이는 글과 달마다 회의 때 여는 묶음"]]);
 
 autoBdayNotice();
 render();
