@@ -2747,7 +2747,7 @@ function allowed(k){
   if (['week','events','yearly'].includes(k)) return !!S.role;
   if (k === 'calendar' || k === 'plan') return true;
   if (GROUPS[k]) return GROUPS[k].some(([x]) => allowed(x));
-  if (k === 'finance') return [0, 1].includes(tier());   // 임원 전원 + 목사 · 부장
+  if (k === 'finance') return [0, 1].includes(tier()) || finLead156();   // v156 — 셀리더 · 팀장은 요약만   // 임원 전원 + 목사 · 부장
   return true;
 }
 
@@ -4446,7 +4446,7 @@ function openDocRec(id){ const d = DOCREC.find(x => x.id === id); if (d.kind ===
    사역 보드 예산 · 쓴 돈 창 / 담당 기준 창(직책별 카드) / 내 한 해에 사역 보드 모양의 '사역별' / 회의록 종류(정기 임원회 · 번개 회의 · 사역 준비 회의) */
 
 /* 1) 사역 보드 — '현재 예산 · 쓴 돈 (장부)' 칸을 누르면 그 사역의 돈을 한 창에 정리. 재정을 볼 수 있는 자리(임원 이상)에만 단추가 됨. 더 보려면 '재정에서 자세히' */
-function evMoney(id){ const e = EVENTS.find(x => x.id === id); if (!e || !allowed('finance')) return; const name = e.item || e.name, b = budgetInfo(name, e.budget), rows = LEDGER.filter(r => r.cat && r.cat[1] === name).sort((a, c) => c.date.localeCompare(a.date)), by = {}; rows.forEach(r => { by[r.cat[2]] = (by[r.cat[2]] || 0) + r.amt; });
+function evMoney(id){ const e = EVENTS.find(x => x.id === id); if (!e || !finFull156()) return; const name = e.item || e.name, b = budgetInfo(name, e.budget), rows = LEDGER.filter(r => r.cat && r.cat[1] === name).sort((a, c) => c.date.localeCompare(a.date)), by = {}; rows.forEach(r => { by[r.cat[2]] = (by[r.cat[2]] || 0) + r.amt; });
   const subs = Object.entries(by).sort((a, c) => c[1] - a[1]), mx = subs.length ? subs[0][1] : 0, N = 6;
   modal(`<div class="head"><div><small>사역 보드 · 예산 · 쓴 돈</small><h3>${esc(e.name)}</h3><small>장부의 "${esc(name)}" 항목에서 가져옵니다 — 여기서는 보기만, 고치는 것은 재정에서</small></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont" id="evmoney"><style>.modal .box{width:min(760px,100%)}</style>${b.cur || rows.length ? `${moneyCard(name, e.budget)}
@@ -5296,7 +5296,7 @@ V.event = id => {
   return `${backLink()}
   <div class="eyebrow" style="margin-top:12px"><b id="evboard" style="color:var(--fg)">사역 보드</b> · ${e.dept} · 주담당 ${e.owner}${e.gen ? ` · <span class="note">할 일 ${TASKS.filter(t => t.ev === e.name && st(t) === '완료').length} / ${TASKS.filter(t => t.ev === e.name).length} · 준비 ${e.prepW || '—'}주${(e.ck27 || e.form127) && e.prep ? ` (${mdS(e.prep)}부터)` : ''} · ${ckName(e)} — 막대를 누르면 그 단계 할 일</span>` : ''}</div>
   <h1 class="display sm" style="margin-bottom:12px">${e.name}${e.ck27 && e.ck27.state !== '확정' ? ` <span class="pill warn" id="evstate" style="font-size:12px;vertical-align:5px">${e.ck27.state}</span>` : ''}<em>${md(e.date)}${e.end ? ' ~ ' + md(e.end) : ''} · ${evDday(e)}</em></h1>
-  <div class="facts"><div><small>장소</small><b>${e.place}</b></div><div><small>인원</small><b>${e.people}${attNames(e).length ? ` <span class="note" style="font-weight:400">· 참석 체크 ${attNames(e).length}명</span>` : ''}</b></div>${allowed('finance') ? `<button type="button" class="factbtn" id="evmbtn" onclick="evMoney('${e.id}')" title="예산 · 쓴 돈 자세히">` : '<div>'}<small>현재 예산 · 쓴 돈 (장부)${allowed('finance') ? '<em>자세히 ›</em>' : ''}</small><b>${budgetInfo(e.item, e.budget).cur ? won(budgetInfo(e.item, e.budget).cur) + '원' : '—'}${spentOf(e.item) ? ' · ' + won(spentOf(e.item)) : ''}</b>${budgetInfo(e.item, e.budget).cur ? `<span class="bar" style="display:block;margin-top:6px"><i style="width:${Math.min(100, budgetInfo(e.item, e.budget).pct)}%"></i></span>` : ''}${allowed('finance') ? '</button>' : '</div>'}${e.recurring ? `<div><small>반복</small><b>${e.recurring}</b></div>` : ''}</div>
+  <div class="facts"><div><small>장소</small><b>${e.place}</b></div><div><small>인원</small><b>${e.people}${attNames(e).length ? ` <span class="note" style="font-weight:400">· 참석 체크 ${attNames(e).length}명</span>` : ''}</b></div>${finFull156() ? `<button type="button" class="factbtn" id="evmbtn" onclick="evMoney('${e.id}')" title="예산 · 쓴 돈 자세히">` : '<div>'}<small>현재 예산 · 쓴 돈 (장부)${finFull156() ? '<em>자세히 ›</em>' : ''}</small><b>${budgetInfo(e.item, e.budget).cur ? won(budgetInfo(e.item, e.budget).cur) + '원' : '—'}${spentOf(e.item) ? ' · ' + won(spentOf(e.item)) : ''}</b>${budgetInfo(e.item, e.budget).cur ? `<span class="bar" style="display:block;margin-top:6px"><i style="width:${Math.min(100, budgetInfo(e.item, e.budget).pct)}%"></i></span>` : ''}${finFull156() ? '</button>' : '</div>'}${e.recurring ? `<div><small>반복</small><b>${e.recurring}</b></div>` : ''}</div>
   ${stepsBar(e, true)}${weekBar(e)}
   <div class="two sec">
     <div class="stack">
@@ -5305,7 +5305,7 @@ V.event = id => {
         ${(V2.leftFold || {})[e.id] ? '' : e.ck27 || e.form127 ? boardTasks(e) : `<div class="tlist" id="leftlist">${leftV.map(taskRow).join('') || '<div class="empty">남은 일이 없습니다.</div>'}</div>${leftV.length < leftS.length ? `<button class="btn s ghost morebtn" id="leftmore" onclick="V2.leftAll=Object.assign({},V2.leftAll,{'${e.id}':true});render()">마감이 가까운 10개만 보입니다 — 나머지 ${leftS.length - leftV.length}개 ↓</button>` : e.ck27 && leftAll && leftS.length > 12 ? `<button class="btn s ghost morebtn" id="leftmore" onclick="V2.leftAll=Object.assign({},V2.leftAll,{'${e.id}':false});render()">가까운 10개만 ↑</button>` : ''}`}</div>
       ${attNear(e) ? '' : evAttCard(e)}
       ${sv ? `<div><div class="sechead"><h2 style="font-size:15px">조사</h2></div>${svCard(sv)}</div>` : ''}
-      ${allowed('finance') && budgetInfo(e.item, e.budget).cur ? moneyCard(e.item, e.budget) : ''}
+      ${finFull156() && budgetInfo(e.item, e.budget).cur ? moneyCard(e.item, e.budget) : ''}
       ${e.budget && days(e.date) < 0 && (S.role === '회계' || S.role === e.owner || isBoss()) ? `<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:0"><b style="font-size:13.5px">결산 공유 — D+1주</b><small class="note" style="display:block">장부의 이 사역 거래를 모아 글로 — 톡방과 회고 보고서에 그대로</small></div><button class="btn s p" onclick="settle('${e.id}')">만들기</button></div>` : ''}
       ${e.budget >= 1000000 && days(e.date) > 0 && ['회장','회계'].includes(S.role) ? `<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:0"><b style="font-size:13.5px">교회 지원금 신청서</b><small class="note" style="display:block">기획안의 교회 제출용 · 부장 서명 → 교회 재정부 (재정 규정 9장). 수련회급만.</small></div>${TASKS.some(t => t.type === '지원금요청' && t.ev === e.name) ? '<span class="pill ok">신청 할 일 있음</span>' : e.plan ? `<button class="btn s p" onclick="churchDoc(${e.plan.id})">교회 제출용 만들기</button>` : `<button class="btn s" onclick="openForm('F01','${esc(e.name)}')">기획안 먼저</button>`}</div>` : ''}
       ${!e.recurring && (!e.ck27 || e.site || TASKS.some(t => t.ev === e.name && /큐시트|현장 한 장/.test(t.title))) ? `<div class="card" id="sitecard"><div class="sechead"><h2 style="font-size:15px">현장 한 장 — 큐시트 · 실무진 매뉴얼</h2>${e.site ? '<span class="pill ok" style="margin-left:auto">저장됨</span>' : ''}</div>
@@ -5552,10 +5552,10 @@ function svClose(id, on){ const sv = SURVEYS.find(x => x.id === id); if (!sv || 
 const needsMe = sv => !sv.closed && sv.kind !== '신청' && visible(sv) && tgt(sv).some(x => x.key === myKey()) && !sv.resp[myKey()];
 function svCard(sv){
   const T = tgt(sv), done = T.filter(x => sv.resp[x.key]).length, p = T.length ? Math.round(100 * done / T.length) : 0;
-  return `<div class="card link sv" onclick="go('ask-${sv.id}')"><div class="svtop"><span class="pill ${KINDCLS[sv.kind]}">${KIND[sv.kind]}</span><span class="note">${sv.audience === '전체 청년' && S.role === '셀리더' ? '우리 셀 (전체 청년 중)' : sv.audience}</span></div>
+  return `<div class="card link sv" onclick="go('ask-${sv.id}')"><div class="svtop"><span class="pill ${KINDCLS[sv.kind]}">${KIND[sv.kind]}</span><span class="note">${sv.audience === '전체 청년' && S.role === '셀리더' ? '우리 셀 (전체 청년 중)' : sv.audience === '전체 청년' && myKey() === '새가족팀장' ? '새가족 (전체 청년 중)' : sv.audience}</span></div>
     <h3>${esc(sv.title)}</h3>
     <div class="svprog"><div class="ring" style="--p:${p}"><span><b>${done}</b><small>/${T.length}</small></span></div><div style="font-size:12.5px;line-height:1.5"><span class="note">${sv.closed ? '마감됨' : `마감 ${md(sv.deadline)} · ${dday(sv.deadline)}`}</span><br>안 한 사람 <b>${T.length - done}</b>${sv.extra && S.role !== '셀리더' ? ` · 외부 신청 ${sv.extra}` : ''}</div></div>
-    ${needsMe(sv) ? `<button class="btn p s" onclick="event.stopPropagation();answer(${sv.id})">응답하기</button>` : sv.resp[myKey()] ? '<span class="pill ok">응답함</span>' : ''}</div>`;
+    ${needsMe(sv) ? `<button class="btn p s" onclick="event.stopPropagation();answer(${sv.id})">응답하기</button>` : sv.resp[myKey()] ? '<span class="pill ok">응답함</span>' : ''}${svProxyBtn156(sv, 'card')}</div>`;
 }
 V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 · 묻기/부탁. 권한 없는 단추는 아예 안 보임
   const mine = SURVEYS.filter(needsMe), open = SURVEYS.filter(sv => !sv.closed && visible(sv) && !needsMe(sv)), nclosed = SURVEYS.filter(sv => sv.closed && visible(sv)).length;
@@ -5604,8 +5604,8 @@ function cars(sv){
   return {drivers, left};
 }
 function nudgeText(sv){
-  const U = tgt(sv).filter(x => !sv.resp[x.key]), G = {}, tail = sv.kind === '신청' ? sv.page : '다락방 › 작성하기';
-  U.forEach(x => { const c = attCellOf(x.name), ld = c && (USERS.find(u => u.role === '셀리더' && u.cell === c) || {}).name, k = c ? `${ld || '셀리더'}(${c})` : '리더'; (G[k] = G[k] || []).push(x.name); });
+  const U = tgt(sv).filter(x => !sv.resp[x.key]), G = {}, tail = sv.kind === '신청' ? sv.page : sv.audience === '전체 청년' && svProxyOn156() ? '다락방 › 내 화면 › 응답 넣기 (모임에서 듣고 대신 넣어 주세요)' : '다락방 › 작성하기';
+  U.forEach(x => { const c = attCellOf(x.name), ld = c && (USERS.find(u => u.role === '셀리더' && u.cell === c) || {}).name, k = c ? `${ld || '셀리더'}(${c})` : x.group === '새가족' ? '새가족팀장(새가족)' : x.group === '셀 없음' ? '목양국장(셀 없음)' : '리더'; (G[k] = G[k] || []).push(x.name); });   // v156 — 셀 없는 사람 · 새가족은 대신 넣는 자리 이름으로
   const ks = Object.keys(G).sort((a, b) => (a === '리더') - (b === '리더'));
   if (ks.length <= 1 && ks[0] === '리더') return `[${sv.title}] ${md(sv.deadline)}까지 부탁드려요!\n아직: ${U.map(x => x.name).join(', ')}\n${tail}`;
   return `[${sv.title}] ${md(sv.deadline)}까지 부탁드려요!\n아직 안 한 사람 ${U.length}명 — 셀리더님들 확인 부탁드립니다\n${ks.map(k => `· ${k}: ${G[k].join(', ')}`).join('\n')}\n${tail}`;
@@ -5639,9 +5639,9 @@ V.survey = id => {
   <div class="two sec">
     <div class="card"><div class="sechead"><div class="ring big" style="--p:${p}"><span><b>${R.length}</b><small>/${T.length}</small></span></div><div><h2 style="font-size:15px">결과</h2><span class="note">${p}% 응답${sv.closed ? '' : ' · 실시간'}</span></div></div>${result}</div>
     <div class="stack">
-      <div class="card"><div class="sechead"><h2 style="font-size:15px">안 한 사람 ${U.length}</h2>${U.length && !sv.closed ? `<button class="btn s p" style="margin-left:auto" onclick='copy(${AJ(nudgeText(sv))}, "독려 문구를 복사했습니다 — 톡방에 붙여 넣으세요")'>독려 문구 복사</button>` : ''}</div>
+      <div class="card"><div class="sechead"><h2 style="font-size:15px">안 한 사람 ${U.length}</h2>${U.length && !sv.closed ? `<button class="btn s p" style="margin-left:auto" onclick='copy(${AJ(nudgeText(sv))}, "독려 문구를 복사했습니다 — 톡방에 붙여 넣으세요")'>독려 문구 복사</button>` : ''}${svProxyBtn156(sv, U.length && !sv.closed ? 'after' : 'alone')}</div>
         ${Object.entries(ug).map(([g, xs]) => `<div class="namegrp"><b>${g}</b><div class="names">${xs.map(x => `<span class="pill bad">${esc(x.name)}</span>`).join('')}</div></div>`).join('') || '<span class="pill ok">모두 응답했습니다</span>'}</div>
-      <div class="card"><div class="sechead"><h2 style="font-size:15px">응답 ${R.length}</h2></div><div style="display:grid;gap:4px;font-size:13px">${R.map(x => { const r = sv.resp[x.key]; return `<div style="display:flex;gap:8px;border-top:1px solid var(--line);padding:6px 0"><b style="font-weight:600;min-width:84px">${esc(x.name)}</b><span class="note">${x.group}</span><span style="margin-left:auto">${r.a ? r.a + (r.car && r.car !== '없음' ? ' · 차량 ' + r.car + (r.seats ? ' ' + r.seats + '석' : '') : '') : (r.pick || []).join(', ')}</span></div>`; }).join('')}</div></div>
+      <div class="card"><div class="sechead"><h2 style="font-size:15px">응답 ${R.length}</h2></div><div style="display:grid;gap:4px;font-size:13px">${R.map(x => { const r = sv.resp[x.key]; return `<div style="display:flex;gap:8px;border-top:1px solid var(--line);padding:6px 0"><b style="font-weight:600;min-width:84px">${esc(x.name)}</b><span class="note">${x.group}${r.by ? ' · 대신 입력' : ''}</span><span style="margin-left:auto">${r.a ? r.a + (r.car && r.car !== '없음' ? ' · 차량 ' + r.car + (r.seats ? ' ' + r.seats + '석' : '') : '') : (r.pick || []).join(', ')}</span></div>`; }).join('')}</div></div>
     </div>
   </div>`;
 };
@@ -5665,14 +5665,14 @@ function answer(id){
   });
 }
 function openMake(){
-  const auds = S.role === '셀리더' ? ['우리 셀'] : S.role === '팀장' ? ['셀리더 · 팀장'] : ['리더 전체','임원','셀리더 · 팀장', ...(svPub153() ? ['전체 청년'] : [])];
+  const auds = S.role === '셀리더' ? ['우리 셀'] : S.role === '팀장' ? ['셀리더 · 팀장'] : ['리더 전체','임원','셀리더 · 팀장', ...(svAll156() ? ['전체 청년'] : [])];
   modal(`<div class="head"><div><small>조사 만들기</small><h3>무엇을 물어볼까요?</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><form class="form" id="mf">
     <label>제목 <input id="m_t" placeholder="예: 11월 노방전도 참석 · 차량"></label>
     <div class="row"><label>종류 <select id="m_k"><option value="참석">참석 · 차량</option><option value="투표">날짜 투표</option><option value="선택">선택지</option>${tier() === 2 || !svPub153() ? '' : '<option value="신청">신청 페이지 (공개)</option>'}</select></label>
     <label>대상 <select id="m_a">${auds.map(a => `<option>${a}</option>`).join('')}</select></label></div>
     <div class="row"><label>마감 <input id="m_d" type="date" value="${shift(TODAYISO, 9)}"></label><label id="m_ol" hidden>선택지 (쉼표로 · 날짜는 아래 달력으로 넣기) <input id="m_o" placeholder="12/8 (화), 12/10 (목)"><span style="display:flex;gap:6px;margin-top:2px"><input type="date" id="m_od" aria-label="선택지에 넣을 날짜" style="flex:1;min-width:0"><button type="button" class="btn s" style="flex:none" onclick="optAddDate()">＋ 날짜 넣기</button></span></label></div>
-    <p class="note" id="m_hint" style="margin:0">참석 · 차량: 참석/불참/미정 + 차량 제공 · 필요를 받고, 차량 배정을 자동으로 제안합니다.</p>${svPub153() || tier() === 2 ? '' : '<p class="note" id="m_pub153" style="margin:0">전체 청년에게 받는 신청은 아직 여기서 만들지 않습니다 — 지금처럼 구글 폼으로 받습니다(청년이 직접 답하는 곳은 청년용 다락방에서).</p>'}
+    <p class="note" id="m_hint" style="margin:0">참석 · 차량: 참석/불참/미정 + 차량 제공 · 필요를 받고, 차량 배정을 자동으로 제안합니다.</p>${tier() === 2 ? '' : svAll156() ? '<p class="note" id="m_all156" style="margin:0">대상이 <b>전체 청년</b>이면 청년이 직접 답하지 않습니다 — 셀리더가 우리 셀, 새가족팀장이 새가족, 목양국장이 셀 없는 사람의 응답을 모임에서 듣고 대신 넣습니다.' + (svPub153() ? '' : ' 공개 신청 페이지는 아직 구글 폼으로 받습니다.') + '</p>' : '<p class="note" id="m_pub153" style="margin:0">전체 청년에게 받는 조사는 서버 새 판(2026-11-30b)을 올린 뒤에 만들 수 있습니다 — 그때까지는 지금처럼 구글 폼으로.</p>'}
     <button class="btn p">만들기</button></form></div>`, () => {
     const k = document.getElementById('m_k'), hint = { 참석:'참석 · 차량: 참석/불참/미정 + 차량 제공 · 필요를 받고, 차량 배정을 자동으로 제안합니다.', 투표:'날짜 투표: 되는 날을 모두 고르게 하고 가장 많이 되는 날을 보여 줍니다.', 선택:'선택지: 하나를 고르게 합니다 (메뉴 · 시간대 등).', 신청:'신청 페이지: 결혼연애특강처럼 공개 페이지를 사역 정보로 만들고, 명단이 여기로 들어옵니다 (운영 단계).' };
     k.onchange = () => { document.getElementById('m_ol').hidden = !['투표','선택','신청'].includes(k.value); document.getElementById('m_hint').textContent = hint[k.value]; };
@@ -6720,7 +6720,7 @@ function searchAll(q){
     add('국 매뉴얼', Object.entries(MANUALS).flatMap(([d, M]) => { const v = manualCur(d); return v ? MSECS.filter(([k, t]) => !MAUTO(k) && hit(v.sec[k], q)).map(([k, t]) => ({t:`${d} · ${t}`, s:String(v.sec[k]).slice(0, 80), go:`V2.otab='국 매뉴얼';V2.mdept='${d}';go('org')`})) : []; }));
     add('교육 이력', (typeof EDU !== 'undefined' ? EDU : []).filter(e => hit(e.name, q) || hit((e.topics || []).join(' '), q) || hit(e.lecturer, q)).map(e => ({t:e.name, s:`${e.year} · ${(e.topics || []).join(', ')} · ${e.lecturer || ''}`, go:"go('edu')"}))); }
   // 장부 · 수입 — 재정 권한자만
-  if (S.role && allowed('finance')) { add('장부', LEDGER.filter(r => hit(r.what, q) || hit(r.cat.join(' '), q) || hit(r.no, q) || hit(r.fund, q)).slice(0, 30).map(r => ({t:`${r.what} · ${won(r.amt)}`, s:`${mdS(r.date)} · ${r.cat.join(' › ')} · ${r.fund || '재원 없음'} · ${r.no}`, go:`V2.ftab='장부';V2.lmonth='전체';V2.lfund='모두';V2.lq='${q.replace(/'/g, '')}';go('finance')`})));
+  if (S.role && finFull156()) { add('장부', LEDGER.filter(r => hit(r.what, q) || hit(r.cat.join(' '), q) || hit(r.no, q) || hit(r.fund, q)).slice(0, 30).map(r => ({t:`${r.what} · ${won(r.amt)}`, s:`${mdS(r.date)} · ${r.cat.join(' › ')} · ${r.fund || '재원 없음'} · ${r.no}`, go:`V2.ftab='장부';V2.lmonth='전체';V2.lfund='모두';V2.lq='${q.replace(/'/g, '')}';go('finance')`})));
     add('수입', INCOME.filter(r => hit(r.what, q) || hit(r.kind, q) || hit(r.donor, q)).map(r => ({t:`${r.what} · ${won(r.amt)}`, s:`${mdS(r.date)} · ${r.fund}`, go:"V2.ftab='보고';go('finance')"}))); }
   return G;
 }
@@ -6772,9 +6772,9 @@ function docStatus0(d){ if (d.kind === '기획안') { const a = EX.approvals.fin
 function docItems98(){
   const it = DOCREC.map(d => ({key:'d' + d.id, kind:d.kind === '현장' ? '현장 한 장' : d.kind === '국기록' ? '국 기록' : d.kind === '회고' ? '회고 보고서' : d.kind, title:d.title, date:d.date, by:d.by, d, st:docStatus(d), text:JSON.stringify(d.f || {})}));
   if (canIlji()) WEEKS.forEach((w, i) => it.push({key:'w' + i, kind:'예배일지', title:'청년1부 예배일지', date:wkISO(w), by:'자동', wi:i, st:['grey','자동']}));
-  if (allowed('finance')) [...new Set([...LEDGER.map(r => r.paid || r.date), ...INCOME.map(r => r.date)].filter(x => x.startsWith(String(YNOW())) && x <= TODAYISO).map(x => +x.slice(5, 7)))].forEach(m => { const end = isoOf(new Date(YNOW(), m, 0)); it.push({key:'f' + m, kind:'재정 보고', title:`${MONTHS[m - 1]} 교회 제출 장부`, date:end > TODAYISO ? TODAYISO : end, by:'회계', m, st:CLOSED.has(m) ? ['ok','마감'] : ['grey','자동']}); });
+  if (finFull156()) [...new Set([...LEDGER.map(r => r.paid || r.date), ...INCOME.map(r => r.date)].filter(x => x.startsWith(String(YNOW())) && x <= TODAYISO).map(x => +x.slice(5, 7)))].forEach(m => { const end = isoOf(new Date(YNOW(), m, 0)); it.push({key:'f' + m, kind:'재정 보고', title:`${MONTHS[m - 1]} 교회 제출 장부`, date:end > TODAYISO ? TODAYISO : end, by:'회계', m, st:CLOSED.has(m) ? ['ok','마감'] : ['grey','자동']}); });
   if (canCell() && WEEKS.length) (S.role === '셀리더' ? [myCell()] : Object.keys(CELLS)).forEach(c => it.push({key:'c' + c, kind:'셀보고서', title:`${cn(c)} 셀보고서`, date:wkISO(WEEKS[WEEKS.length - 1]), by:cellLeader(c) || c, cell:c, st:['grey','자동']}));
-  { const B = BUDGETDRAFT[S.year]; if (B && B.status === '확정' && allowed('finance')) it.push({key:'b' + S.year, kind:'예산안', title:`${S.year}년 예산안`, date:B.at || TODAYISO, by:B.by || '회계', st:['ok','확정']}); }   // v85
+  { const B = BUDGETDRAFT[S.year]; if (B && B.status === '확정' && finFull156()) it.push({key:'b' + S.year, kind:'예산안', title:`${S.year}년 예산안`, date:B.at || TODAYISO, by:B.by || '회계', st:['ok','확정']}); }   // v85
   SURVEYS.filter(sv => sv.closed && visible(sv)).forEach(sv => it.push({key:'s' + sv.id, kind:'조사', title:sv.title, date:sv.deadline, by:sv.by || '', sv, st:['grey','마감']}));   // 마감된 조사 결과
   VISITS.filter(v => canVisit() || !v.secret).forEach(v => it.push({key:'v' + v.id, kind:'심방일지', title:`${v.m} · ${v.type}`, date:v.date, by:v.by, v}));   // 누구를 · 언제 · 누가까지만. 내용은 검색에도 안 걸림
   return it.sort((a, b) => b.date.localeCompare(a.date) || DKINDS.indexOf(a.kind) - DKINDS.indexOf(b.kind) || a.title.localeCompare(b.title));
@@ -7920,11 +7920,11 @@ Object.assign(DKCLS, {'정기 보고':'warn'});   // 월 보고 셋 · 안건지
 const TOPR = ['회장', '총무', '부장', '지도목사'], SHPR = ['목양국장', '지도목사', '부장', '회장'];
 function docItems(){ const it = docItems98(), Y = YNOW(), cy = +TODAYISO.slice(0, 4), lastM = Y < cy ? 12 : Y > cy ? 0 : +TODAYISO.slice(5, 7) - 1;
   for (let m = 1; m <= lastM; m++) { const date = firstNext(Y, m), pre = `${Y}-${mmOf(m)}`; if (!LEDGER.some(r => r.date.startsWith(pre)) && !EVENTS.some(e => String(e.date).startsWith(pre))) continue;
-    if (allowed('finance') || TOPR.includes(S.role)) it.push({key:'mf' + m, kind:'정기 보고', title:`${m}월 재정 보고`, date, by:'회계', mf:m, st:OKS[`mf:${pre}`] ? ['ok', '결재'] : ['grey', '자동']});
+    if (finFull156() || TOPR.includes(S.role)) it.push({key:'mf' + m, kind:'정기 보고', title:`${m}월 재정 보고`, date, by:'회계', mf:m, st:OKS[`mf:${pre}`] ? ['ok', '결재'] : ['grey', '자동']});
     if (TOPR.includes(S.role)) it.push({key:'mm' + m, kind:'정기 보고', title:`${m}월 사역 보고`, date, by:'회장', mm:m, st:OKS[`mm:${pre}`] ? ['ok', '결재'] : ['grey', '자동']});
     if (SHPR.includes(S.role)) it.push({key:'ms' + m, kind:'정기 보고', title:`${m}월 목양 보고`, date, by:'목양국장', ms:m, st:OKS[`ms:${pre}`] ? ['ok', '결재'] : ['grey', '자동']}); }
   if (S.role && tier() <= 1 && Y === cy) it.push({key:'ag', kind:'정기 보고', title:'다음 임원회 안건지', date:TODAYISO, by:'총무', ag:1, st:['grey', '자동']});
-  if (S.role && tier() <= 1) { if (lastM >= 6) it.push({key:'hf', kind:'정기 보고', title:`${Y} 반기 사역보고`, date:lastM >= 12 ? `${Y + 1}-01-01` : `${Y}-07-01`, by:'회장', hf:1, st:['grey', '자동']}); if (lastM >= 12 && (allowed('finance') || TOPR.includes(S.role))) it.push({key:'yr', kind:'정기 보고', title:`${Y}년 연간 결산`, date:`${Y + 1}-01-01`, by:'회계', yr:1, st:['grey', '자동']}); }
+  if (S.role && tier() <= 1) { if (lastM >= 6) it.push({key:'hf', kind:'정기 보고', title:`${Y} 반기 사역보고`, date:lastM >= 12 ? `${Y + 1}-01-01` : `${Y}-07-01`, by:'회장', hf:1, st:['grey', '자동']}); if (lastM >= 12 && (finFull156() || TOPR.includes(S.role))) it.push({key:'yr', kind:'정기 보고', title:`${Y}년 연간 결산`, date:`${Y + 1}-01-01`, by:'회계', yr:1, st:['grey', '자동']}); }
   return it.sort((a, b) => b.date.localeCompare(a.date) || DKINDS.indexOf(a.kind) - DKINDS.indexOf(b.kind) || a.title.localeCompare(b.title)); }
 function docRun99(it){ if (it.mf) return monthFinance(it.mf); if (it.mm) return monthMinistry(it.mm); if (it.ms) return monthShepherd(it.ms); if (it.ag) return agendaDoc(); if (it.hf) return halfReport(); if (it.yr) return annualReport(); if (it.ho) return handoverDoc(it.ho);
   return docRun98(it); }
@@ -8368,6 +8368,7 @@ function sheetTabs(lite){
   tab(F3, '목적', '노랑', '다락방', '목적금의 목적 — 돈을 모으기 전에 먼저 엶(이름 · 쓸 곳 · 기간). 장부 · 수입의 목적 칸은 여기의 이름', PPCOLS118, ppTabRows118());
   tab(F3, '결산', '노랑', '다락방(1월)', '연 한 줄', YFCOLS114, yfRows114());
   tab(F3, '회비현황', '노랑', '다락방', '셀마다 대상 · 납부 인원', ['셀', '대상', '납부'], Object.keys(CELLS).map(c => [c, N((DUES[c] || [])[0]), N((DUES[c] || [])[1])]));
+  if (srvAtLeast('2026-11-30b')) tab(F3, '재정요약', '노랑', '다락방', '리더에게 보이는 재정 요약 — 해마다 한 줄 · 회계 · 회장의 다락방이 저절로 올림(손으로 고치지 않음). 재원별 숫자 · 통장 잔액 · 사역별 예산과 쓴 돈만', ['연도', '요약(JSON)', '기준일', '올린 사람'], finSumRows156());   // v156
 
   // ================= 주일 예배 운영
   tab(F4, '주일예배', '노랑', '다락방', '주일마다 항목마다 한 줄', ['주일', '항목', '담당', '마감', '끝남', '칸 이름들', '값들', '입력자'], (live ? (WORSHIP.items || []).filter(x => x.done || (x.vals || []).some(Boolean) || x.value) : WORSHIP.items || []).map(x => [WORSHIP.date, x.label, x.owner, x.due, Y(x.done), A(x.fields), A(x.vals) || N(x.value), N(x.who)]));
@@ -8517,7 +8518,7 @@ function srvDiff(t, C, B){ const K = srvKey(t), skip = (CODEC[t] || {}).skip || 
     if (!K) return;
     const ch = C.cols.filter(c => !K.includes(c) && !skip.includes(c) && !mg.includes(c) && x.n[c] !== b.n[c]);
     if (ch.length && !SNOUP.includes(t)) { const o = {}; K.concat(ch).forEach(c => { o[c] = x.r[c] === undefined ? '' : x.r[c]; }); d.upd.push(o); }
-    mg.forEach(c => { if (x.n[c] !== b.n[c]) d.mer.push({key:Object.fromEntries(K.map(c2 => [c2, x.r[c2]])), col:c, n:x.n[c]}); }); });
+    mg.forEach(c => { if (x.n[c] !== b.n[c]) d.mer.push({key:Object.fromEntries(K.map(c2 => [c2, x.r[c2]])), col:c, n:x.n[c], b:b.n[c]}); }); });
   d.n = d.ins.length + d.upd.length + d.mer.length; return d; }
 function srvMine(m){ let o = {}; try { o = JSON.parse(m.n || '{}') || {}; } catch (e) {} const v = o[srvMyKey()]; return v === undefined || v === null ? '' : v; }
 
@@ -8549,7 +8550,7 @@ async function srvSync(){
     for (const t of SYNC) { const d = srvDiff(t, cur[t], SRV.base[t]); if (!d.n) continue; let rm = false;
       if (d.ins.length) { const r = await srvWrite(t, 'insert', d.ins); r.fails.forEach(e => fails.push([t, e])); if (srvRemap(t, d.ins, r.keys)) rm = true; }
       if (d.upd.length) { const r = await srvWrite(t, 'update', d.upd); r.fails.forEach(e => fails.push([t, e])); }
-      for (const m of d.mer) { const j = await api('merge', {tab:t, col:m.col, key:m.key, value:srvMine(m)}); if (!j.ok) { if (j.code === 'net' || j.code === 'busy') throw j; fails.push([t, j.error]); } }
+      for (const m of d.mer) await srvMerSend156(t, m, fails);   // v156 — 바뀐 사람마다 한 번(내 몫 + 대신 넣은 사람)
       if (rm) { cur = srvEnc(); remapped = true; }
       SRV.base[t] = cur[t]; }
     SRV.err = ''; SRV.at = new Date().toTimeString().slice(0, 5);
@@ -11150,6 +11151,122 @@ CHANGELOG.unshift(['2026-11-30', '', "메뉴 · 회의록 불참 · '주간 현�
   "회의록: 번개 · 사역 준비 회의에도 '불참 (이름 · 사유)' 칸이 생겼습니다(정기 임원회에는 전부터) — PDF의 '모인 사람' 옆에 나옵니다",
   "목양국장의 지금 할 것에 '교적부 올리기'가 뜹니다(교적부가 비어 있는 동안) · 이번 달 달력의 '연간 ↗'이 사역 탭으로 가던 것을 연간 달력으로 고쳤습니다",
   "이름: '임원 현황 보고'가 '주간 현황(톡방)'으로, 여는 단추의 '임원회 자료'가 '임원회 자료(월례)'로 — 주마다 톡방에 붙이는 글과 달마다 회의 때 여는 묶음"]]);
+
+/* ==================== v156 — 전체 청년 조사 대신 넣기 · 리더에게 재정 요약 (같이: changes/v156.py · changes/srv156.py — 서버 2026-11-30b) ==================== */
+const SRV30B = '2026-11-30b'; SRV_WANT = SRV30B;
+const svProxyOn156 = () => srvAtLeast(SRV30B);                 // 대신 넣기가 서버에 들어가는가(예시 판에서는 늘)
+const svAll156 = () => svPub153() || svProxyOn156();           // 조사 만들기에서 '전체 청년'을 고를 수 있는가
+const svNF156 = ['방문', '등록', '교육'];                        // 아직 셀에 파송되지 않은 새가족(새가족팀장이 챙기는 사람)
+
+/* --- 대상: 전체 청년 = 셀원 + 셀 없는 사람 + 새가족. 셀리더는 우리 셀, 새가족팀장은 새가족만 --- */
+{ const _tgt156 = tgt; tgt = function(sv){ let T = _tgt156.apply(this, arguments);
+    if (!sv || sv.audience !== '전체 청년' || sv.kind === '신청' || !svProxyOn156()) return T;
+    if (S.role !== '셀리더') { const have = new Set(T.map(x => x.key)), add = (n, g) => { if (n && !have.has(n)) { have.add(n); T.push({key:n, name:n, group:g}); } };
+      POOL.filter(m => !['특별관리', '전출', '졸업'].includes(m.status)).forEach(m => add(m.n, '셀 없음'));
+      NEWFAM.filter(f => svNF156.includes(f.stage)).forEach(f => add(f.n, '새가족'));
+      Object.keys(sv.resp || {}).forEach(k => { const r = sv.resp[k]; if (r && r.by) add(k, r.by === '새가족팀장' ? '새가족' : '셀 없음'); });   // 명부를 못 받는 자리(국장)에서도 들어온 응답은 셈에 넣음
+      if (myKey() === '새가족팀장') T = T.filter(x => x.group === '새가족'); }
+    return T; }; }
+{ const _vis156 = visible; visible = function(sv){ return _vis156.apply(this, arguments) || (!!sv && sv.audience === '전체 청년' && sv.kind !== '신청' && myKey() === '새가족팀장' && svProxyOn156()); }; }
+
+/* --- 내가 대신 넣을 수 있는 사람(서버 svProxyOk와 같은 규칙) --- */
+function svScope156(sv){ if (!sv || sv.closed || sv.kind === '신청' || S.arch || !S.role || !svProxyOn156()) return [];
+  if (sv.audience === '전체 청년') { const T = tgt(sv); return S.role === '셀리더' ? T.filter(x => x.group === myCell()) : myKey() === '새가족팀장' ? T.filter(x => x.group === '새가족') : S.role === '목양국장' ? T : []; }
+  if (sv.audience === '우리 셀') return S.role === '셀리더' && sv.cell === myCell() && sv.by === myKey() ? tgt(sv) : [];
+  return []; }
+const svMineGrp156 = () => S.role === '셀리더' ? [myCell()] : myKey() === '새가족팀장' ? ['새가족'] : S.role === '목양국장' ? ['셀 없음'] : [];   // 내가 먼저 챙길 묶음(목양국장: 셀 없는 사람)
+function svTodo156(sv){ const G = svMineGrp156(); return svScope156(sv).filter(x => G.includes(x.group) && !sv.resp[x.key]); }
+function svProxyBtn156(sv, where){ const A = svScope156(sv); if (!A.length) return '';
+  const n = svTodo156(sv).length, label = n ? `응답 넣기 <small style="font-weight:400">${n}명 아직</small>` : '응답 고치기', st = where === 'alone' ? 'margin-left:auto' : where === 'after' ? 'margin-left:6px' : '';
+  return `<button class="btn s${n && where !== 'after' ? ' p' : ''}" type="button" id="svpx${where === 'card' ? 'c' : ''}${sv.id}" style="${st}" onclick="event.stopPropagation();svProxy156(${sv.id})">${label}</button>`; }
+function svProxy156(id, grp){ const sv = SURVEYS.find(x => x.id === id), A = svScope156(sv); if (!sv || !A.length) { toast('이 조사에는 대신 넣을 사람이 없습니다'); return; }
+  const groups = [...new Set(A.map(x => x.group))], mine = svMineGrp156().find(g => groups.includes(g)), g = groups.includes(grp) ? grp : mine || groups[0], L = A.filter(x => x.group === g), O = sv.options || [];
+  const sel = (i, k, opts, cur, extra) => `<select data-px="${k}${i}" ${extra || ''} style="min-width:0;flex:1 1 88px">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const row = (x, i) => { const r = sv.resp[x.key] || {}; let c = '';
+    if (sv.kind === '참석') c = sel(i, 'a', [['', '— 아직'], ['참석', '참석'], ['불참', '불참'], ['미정', '미정']], r.a || '') + (sv.car ? sel(i, 'c', [['없음', '차량 해당 없음'], ['제공', '태울 수 있음'], ['필요', '태워 주세요']], r.car || '없음', `onchange="this.nextElementSibling.hidden=this.value!=='제공'"`) + `<label ${r.car === '제공' ? '' : 'hidden'} style="flex:none;font-size:12.5px;font-weight:400;margin:0">태울 수 있는 자리 <input data-px="s${i}" type="number" min="1" max="8" value="${r.seats || 3}" style="width:60px;display:inline-block"></label>` : '');
+    else if (sv.kind === '선택') c = sel(i, 'p', [['', '— 아직'], ...O.map(o => [o, o])], (r.pick || [])[0] || '');
+    else c = `<span style="display:flex;flex-wrap:wrap;gap:4px 10px;flex:1">${O.map((o, k) => `<label style="display:inline-flex;gap:4px;align-items:center;font-size:12.5px;font-weight:400"><input type="checkbox" data-px="v${i}" value="${esc(o)}" ${(r.pick || []).includes(o) ? 'checked' : ''} style="width:auto"> ${esc(o)}</label>`).join('')}</span>`;
+    return `<div class="pxrow156" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><b style="font-weight:600;flex:0 0 76px;font-size:13.5px">${esc(x.name)}${r.by ? `<small class="note" style="display:block;font-weight:400">${esc(r.by)}</small>` : ''}</b>${c}</div>`; };
+  modal(`<div class="head"><div><small>${KIND[sv.kind]} · 마감 ${md(sv.deadline)} · 대신 넣기</small><h3>${esc(sv.title)}</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><form class="form" id="pxf156">${groups.length > 1 ? `<label>누구 것을 넣나요 <select id="pxg156" onchange="svProxy156(${sv.id}, this.value)">${groups.map(x => `<option value="${esc(x)}" ${x === g ? 'selected' : ''}>${esc(x)} (${A.filter(y => y.group === x && !sv.resp[y.key]).length}명 아직)</option>`).join('')}</select><small class="note">묶음을 바꾸기 전에 먼저 저장해 주세요 — 적던 것은 넘어가지 않습니다.</small></label>` : ''}
+    <p class="note" style="margin:0">${esc(g)} ${L.length}명 — 모임에서 들은 대로 넣습니다. '— 아직'으로 두면 안 한 사람으로 남고, 넣은 자리(${esc(srvMyKey())})가 함께 적힙니다.</p>
+    <div>${L.map(row).join('')}</div><button class="btn p">저장</button></form></div>`, () => {
+    const f = document.getElementById('pxf156'), q = k => f.querySelector(`[data-px="${k}"]`), N = r => JSON.stringify(r ? {a:r.a, car:r.car, seats:r.seats, pick:r.pick} : null);
+    f.onsubmit = e => { e.preventDefault(); let n = 0;
+      L.forEach((x, i) => { let r = null;
+        if (sv.kind === '참석') { const a = q('a' + i).value, cv = sv.car ? q('c' + i).value : undefined; if (a) r = {a, car:cv, seats:cv === '제공' ? Math.min(8, Math.max(1, Math.floor(+q('s' + i).value) || 3)) : undefined}; }
+        else if (sv.kind === '선택') { const p = q('p' + i).value; if (p) r = {pick:[p]}; }
+        else { const p = [...f.querySelectorAll(`[data-px="v${i}"]:checked`)].map(z => z.value); if (p.length) r = {pick:p}; }
+        const old = sv.resp[x.key]; if (N(r) === N(old)) return; n++;
+        if (r) sv.resp[x.key] = Object.assign(JSON.parse(JSON.stringify(r)), {by:srvMyKey()}); else delete sv.resp[x.key]; });
+      closeModal(); if (n) { log('조사', '대신 넣기', `${sv.title} · ${n}명`); render(); toast(`${n}명의 응답을 넣었습니다 — 결과에 바로 반영`); } else toast('바뀐 것이 없습니다'); }; }); }
+
+/* --- 서버에 보내기: 바뀐 사람마다 한 번. 내 몫은 전처럼, 다른 사람 몫은 who와 함께(서버가 그 사람이 내 사람인지 다시 봄) --- */
+async function srvMerSend156(t, m, fails){
+  const send = async p => { const j = await api('merge', Object.assign({tab:t, col:m.col, key:m.key}, p)); if (!j.ok) { if (j.code === 'net' || j.code === 'busy') throw j; fails.push([t, j.error]); } };
+  if (!(t === '조사' && m.col === '응답(JSON)' && srvAtLeast(SRV30B))) return send({value:srvMine(m)});
+  const P = v => { try { const o = JSON.parse(v || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }, N = P(m.n), B = P(m.b), me = srvMyKey();
+  const ks = [...new Set([...Object.keys(N), ...Object.keys(B)])].filter(k => JSON.stringify(N[k]) !== JSON.stringify(B[k]));
+  for (const k of ks) { const v = N[k] === undefined || N[k] === null ? '' : N[k]; await send(k === me ? {value:v} : {value:v, who:k}); } }
+
+/* --- 지금 할 것: 셀리더(우리 셀) · 새가족팀장(새가족) · 목양국장(셀 없는 사람) --- */
+{ const _ca156 = cellAlerts; cellAlerts = function(cell){ const out = _ca156.apply(this, arguments);
+    out.forEach(x => { const m = /^cs(\d+)$/.exec(x.id || ''); if (!m) return; const sv = SURVEYS.find(v => v.id === +m[1]); if (!sv || sv.kind === '신청' || !svScope156(sv).length) return;
+      x.tag = ['ask', '응답']; x.act = `<button class="btn s p" onclick="svProxy156(${sv.id})">응답 넣기</button>`; }); return out; }; }
+{ const _in156 = inbox; inbox = function(){ const it = _in156.apply(this, arguments);
+    try { if (!S.arch && (myKey() === '새가족팀장' || S.role === '목양국장')) SURVEYS.filter(sv => !sv.closed && sv.audience === '전체 청년' && sv.kind !== '신청').forEach(sv => { const u = svTodo156(sv), id = 'sp' + sv.id; if (!u.length || DISMISS.has(id)) return;
+        it.push({id, pri:2.2, due:sv.deadline, tag:['ask', '응답'], title:`${sv.title} — ${S.role === '목양국장' ? '셀 없는 사람' : '새가족'} ${u.length}명 아직`, meta:`${u.slice(0, 8).map(x => x.name).join(', ')}${u.length > 8 ? ` 외 ${u.length - 8}` : ''} · 마감 ${md(sv.deadline)}`, act:`<button class="btn s p" onclick="svProxy156(${sv.id})">응답 넣기</button>`}); }); } catch (e) { console.error('조사 대신 넣기 알림', e); }
+    return it; }; }
+
+/* --- 리더에게 재정 요약: 시트 '재정요약' 탭(회계장부) ↔ FINSUM156. 회계 · 회장의 다락방이 만들어 올리고, 리더는 받아 보기만 --- */
+var FINSUM156 = null;                                  // 받은 요약 {y, j:{funds, bal, items}, at, by}
+var FS156 = {raw:[]};                                  // 서버에 있는 줄 그대로(내가 못 고치는 자리 · 받는 중에는 이것을 그대로 둠)
+const FSCOLS156 = ['연도', '요약(JSON)', '기준일', '올린 사람'];
+function finFull156(){ return [0, 1].includes(tier()); }                                      // 장부 · 돈 카드 · 재정 검색 — 임원 · 목사 · 부장만(전과 같음)
+function finLead156(){ return tier() === 2 && srvAtLeast('2026-11-30b') && !(on114() && S.arch); }   // 셀리더 · 팀장 — 요약만(올해 것)
+const finSumCan156 = () => on114() && SRV.ready && !S.arch && yearMode() === 'empty' && ['회계', '회장'].includes(S.role) && srvAtLeast(SRV30B) && SYNC.includes('재정요약');
+function finSumShape156(j){ const num = v => typeof v === 'number' && isFinite(v);
+  return !!j && typeof j === 'object' && num(j.bal) && Array.isArray(j.funds) && j.funds.every(x => Array.isArray(x) && x.length === 5 && FUNDS.includes(x[0]) && x.slice(1).every(num)) && Array.isArray(j.items) && j.items.every(x => Array.isArray(x) && x.length === 3 && typeof x[0] === 'string' && num(x[1]) && num(x[2])); }
+function finSumMake156(){ const F = fin(), R = v => Math.round(+v || 0);
+  const names = [...new Set([...Object.keys(ITEMBUDGET), ...LEDGER.map(r => r.cat && r.cat[1])])].filter(n => n && typeof n === 'string');
+  const all = names.map(n => { const b = budgetInfo(n); return [n.slice(0, 40), R(b.cur), R(b.spent)]; }).filter(x => x[1] || x[2]).sort((a, b) => b[1] - a[1] || b[2] - a[2] || (a[0] < b[0] ? -1 : 1));
+  const pack = k => { const head = all.slice(0, k), rest = all.slice(k); return {funds:FUNDS.map(f => [f, R(F.by[f].inn), R(F.by[f].sp), R(F.by[f].mv), R(F.by[f].bal)]), bal:R(F.bal), items:rest.length ? [...head, ['그 밖 ' + rest.length + '개', rest.reduce((a, x) => a + x[1], 0), rest.reduce((a, x) => a + x[2], 0)]] : head}; };
+  let k = Math.min(all.length, 110), out = pack(k); while (k > 5 && JSON.stringify(out).length > 4500) { k -= 5; out = pack(k); }   // 시트 한 칸(서버 5,000자)에 들어가게
+  return out; }
+function finSumRows156(){ if (!on114()) return [];      // 예시 판 — 시트에 보낼 줄 없음(화면은 그 자리에서 셈)
+  const raw = (FS156.raw || []).map(r => r.slice()); if (!finSumCan156()) return raw;
+  const Y = String(YNOW()), mine = finSumMake156(), cur = raw.find(r => String(r[0]) === Y); let same = false;
+  if (cur) { try { same = JSON.stringify(JSON.parse(cur[1])) === JSON.stringify(mine); } catch (e) {} }
+  return same ? raw : [...raw.filter(r => String(r[0]) !== Y), [+Y, JSON.stringify(mine), '', '']]; }
+CODEC.재정요약 = {key:['연도'], skip:['기준일', '올린 사람'], dec:R => { if (!srvAtLeast(SRV30B)) return; if (!SYNC.includes('재정요약')) SYNC.push('재정요약');
+  FS156.raw = R.map(r => FSCOLS156.map(c => r[c] === undefined || r[c] === null ? '' : r[c])); FINSUM156 = null; const Y = String(YNOW());
+  R.forEach(r => { if (String(r['연도']) !== Y) return; const j = CV.jo(r['요약(JSON)']); if (finSumShape156(j)) FINSUM156 = {y:+Y, j, at:CV.s(r['기준일']), by:CV.s(r['올린 사람'])}; }); }};
+if (!CVORDER.includes('재정요약')) CVORDER.splice(Math.max(0, CVORDER.indexOf('수입')), 0, '재정요약');
+{ const _ss156 = srvSync; srvSync = async function(){ const r = await _ss156.apply(this, arguments); try { if (finSumCan156() && !SRV.busy && !SRV.err) FS156.raw = finSumRows156(); } catch (e) { console.error('재정 요약', e); } return r; }; }   /* 올린 뒤에는 그것이 서버의 줄 — 같은 것을 다시 올리지 않음 */
+{ const _sl156 = srvLoad; srvLoad = async function(o){ const ok = await _sl156.apply(this, arguments); try { if (ok && finSumCan156() && srvPending()) srvKick111(); } catch (e) { console.error('재정 요약', e); } return ok; }; }   /* 회계 · 회장이 열면 요약이 다르면 올림 */
+
+function finLeadBody156(mine){ const live = on114() && !mine, D = live ? (FINSUM156 && FINSUM156.j) : finSumMake156();
+  if (!D) return `<div class="card"><div class="empty" style="padding:18px">아직 올라온 재정 요약이 없습니다 — 회계가 다락방을 열면 저절로 올라옵니다.</div></div>`;
+  const fb = Object.fromEntries(D.funds.map(x => [x[0], x])), IC = {교회지원금:['▣', ''], 수련회비:['◎', 'g'], 목적금:['◈', ''], 회비:['◍', 'c']}, tb = D.items.reduce((a, x) => a + x[1], 0), ts = D.items.reduce((a, x) => a + x[2], 0);
+  const tr = (n, b, sp, bold) => { const left = b - sp, pct = b ? Math.round(100 * sp / b) : null, over = pct !== null && pct > 100;
+    return `<div class="flrow156" style="padding:9px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:baseline"><b style="font-weight:${bold ? 700 : 600};font-size:13.5px">${esc(n)}</b><span class="note" style="margin-left:auto;white-space:nowrap;${pct !== null && pct >= 120 ? 'color:var(--bad);font-weight:700' : over ? 'color:var(--warn);font-weight:700' : ''}">${pct === null ? '예산 없음' : pct + '%'}</span></div>${b ? `<div class="bar" style="height:6px;margin:5px 0"><i style="width:${Math.min(100, pct)}%;${over ? 'background:var(--bad)' : ''}"></i></div>` : ''}<div class="note" style="font-size:12.5px;display:flex;flex-wrap:wrap;gap:2px 10px"><span>쓴 돈 <b data-sp style="color:var(--ink);font-weight:600">${won(sp)}</b></span>${b ? `<span>예산 <b data-bd style="color:var(--ink);font-weight:600">${won(b)}</b></span><span style="margin-left:auto">남음 <b data-left style="font-weight:600;color:${left < 0 ? 'var(--bad)' : 'var(--ink)'}">${sgn(left)}</b></span>` : ''}</div></div>`; };
+  return `<div class="cards">${statCard('₩', won(D.bal), '통장 잔액 = 네 재원에 남은 돈의 합')}${FUNDS.filter(f => fb[f]).map(f => statCard(IC[f][0], sgn(fb[f][4]), `${f} 남음 · 들어옴 ${won(fb[f][1])} / 씀 ${won(fb[f][2])}${fb[f][3] ? ` / 정산 ${sgn(fb[f][3])}` : ''}`, IC[f][1])).join('')}</div>
+  <div class="card sec"><div class="sechead"><h2 style="font-size:15px">사역 · 국별 예산과 쓴 돈</h2><span class="note" style="margin-left:auto">${D.items.length}개</span></div>${D.items.length ? `<div id="finlead156">${tr('합계', tb, ts, true)}${D.items.map(x => tr(x[0], x[1], x[2])).join('')}</div>` : '<p class="note" id="finlead156" style="margin:0">아직 등록된 예산 · 지출이 없습니다.</p>'}</div>`; }
+function finLeadView156(){ const live = on114(), at = live ? (FINSUM156 && FINSUM156.at) : TODAYISO;
+  return `<div class="eyebrow">재정</div><div class="sechead"><h2>재정 요약</h2>${at ? `<span class="note" style="margin-left:auto">${md(at)} 기준</span>` : ''}</div>
+  <div class="sec">${finLeadBody156()}</div>
+  <p class="note" style="margin:12px 0 0">셀리더 · 팀장에게는 통장 잔액, 재원별 남은 돈, 사역 · 국별 예산과 쓴 돈만 보입니다. 장부의 한 줄 한 줄 · 영수증 · 청구 · 후원과 회비 납부 내역은 임원만 봅니다. 더 알고 싶은 것은 회계 · 회장에게 물어 주세요. 내 청구가 어디까지 갔는지는 <a href="#tasks">할 일</a>에서 봅니다.</p>`; }
+function finLeadPeek156(){ const mine = finSumCan156(); modal(`<div class="head"><div><small>재정 · 셀리더 · 팀장에게 보이는 화면</small><h3>재정 요약</h3></div><button class="x" onclick="closeModal()">×</button></div><div class="cont">${finLeadBody156(mine)}<p class="note" style="margin:10px 0 0">리더에게는 이 숫자만 갑니다(장부 줄 · 영수증 · 청구 · 사람 이름은 가지 않습니다). 회계 · 회장이 다락방에서 저장할 때 저절로 새로 올라갑니다.</p></div>`); }
+{ const _vf156 = V.finance; V.finance = function(){ if (finLead156()) return finLeadView156(); const h = _vf156.apply(this, arguments);
+    if (!finFull156() || (V2.ftab && V2.ftab !== '한눈에') || (on114() && (!srvAtLeast(SRV30B) || S.arch))) return h;
+    return h + `<p class="note" id="finpeek156" style="margin:12px 0 0">셀리더 · 팀장에게는 요약만 보입니다(통장 잔액 · 재원별 남은 돈 · 사역별 예산과 쓴 돈) — <a href="#" onclick="event.preventDefault();finLeadPeek156()">리더에게 보이는 화면 보기</a>${on114() ? (FINSUM156 && FINSUM156.at ? ` · 올라가 있는 요약 ${md(FINSUM156.at)} 기준` : ' · 아직 올라간 요약 없음(회계 · 회장이 저장하면 올라갑니다)') : ''}</p>`; }; }
+NEED.finance = '임원 · 목사 · 부장(셀리더 · 팀장은 요약만)';
+
+CHANGELOG.unshift(['2026-11-30', '', '전체 청년 조사 대신 넣기 · 리더에게 재정 요약', [
+  "전체 청년 조사: 청년이 직접 답하지 않고, 셀리더가 우리 셀 · 새가족팀장이 새가족 · 목양국장이 셀 없는 사람의 응답을 대신 넣습니다 — 조사 카드와 지금 할 것의 '응답 넣기'",
+  "조사 만들기에서 대상 '전체 청년'을 다시 고를 수 있습니다(공개 신청 페이지는 아직 구글 폼으로)",
+  "셀리더 · 팀장의 '재정'이 열렸습니다 — 통장 잔액 · 재원별 남은 돈 · 사역별 예산과 쓴 돈만. 장부 · 영수증 · 청구는 전처럼 임원만 봅니다",
+  "위 둘은 서버 새 판(2026-11-30b)을 올린 뒤부터 보입니다"]]);
 
 autoBdayNotice();
 render();
