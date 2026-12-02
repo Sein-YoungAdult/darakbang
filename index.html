@@ -4695,7 +4695,7 @@ function door(key, panels, left){
     <div class="stack">${panels}</div>
   </div>`}`;
 }
-function evMini(e){ stepsSync(e); return `<div class="card link ev" onclick="go('ev-${e.id}')" style="padding:12px 14px"><div class="svtop"><b style="font-size:14px">${e.name}</b><span class="note">${md(e.date)} · ${evDday(e)}</span></div>${stepsBar(e)}<div class="evfoot"><small>지금: ${stepNow(e)}</small><small>· ${e.owner}</small>${TASKS.some(t => t.ev === e.name && st(t) === '막힘') ? '<span class="pill bad">막힘</span>' : ''}${TASKS.some(t => t.ev === e.name && st(t) === '지연') ? '<span class="pill bad">지연</span>' : ''}</div></div>`; }
+function evMini(e){ stepsSync(e); return `<div class="card link ev" onclick="go('ev-${e.id}')" style="padding:12px 14px"><div class="svtop"><b style="font-size:14px">${e.name}${yrTag164(e)}</b><span class="note">${md(e.date)} · ${evDday(e)}</span></div>${stepsBar(e)}<div class="evfoot"><small>지금: ${stepNow(e)}</small><small>· ${e.owner}</small>${TASKS.some(t => t.ev === e.name && st(t) === '막힘') ? '<span class="pill bad">막힘</span>' : ''}${TASKS.some(t => t.ev === e.name && st(t) === '지연') ? '<span class="pill bad">지연</span>' : ''}</div></div>`; }
 /* 주별 띠 — 준비 8주 이상인 사역만. 주마다 끝낼 일이 몇 개인지(완료 · 남음 · 지연)와 오늘 위치. 누르면 그 주 목록.
    간트를 안 쓴 이유: 할 일에 기한만 있고 시작일이 없다(11-14 결정). 주 계산은 전체 체크리스트의 'D-○주'와 같다 */
 function weekBar(e){ if (!e.gen || (e.prepW || 0) < 8) return ''; const ts = TASKS.filter(t => t.ev === e.name); if (!ts.length) return '';
@@ -5300,7 +5300,7 @@ V.event = id => {
   const onDay = days(e.date) === 0 || V2.dayPreview === e.id;
   return `${backLink()}
   <div class="eyebrow" style="margin-top:12px"><b id="evboard" style="color:var(--fg)">사역 보드</b> · ${e.dept} · 주담당 ${e.owner}${e.gen ? ` · <span class="note">할 일 ${TASKS.filter(t => t.ev === e.name && st(t) === '완료').length} / ${TASKS.filter(t => t.ev === e.name).length} · 준비 ${e.prepW || '—'}주${(e.ck27 || e.form127) && e.prep ? ` (${mdS(e.prep)}부터)` : ''} · ${ckName(e)} — 막대를 누르면 그 단계 할 일</span>` : ''}</div>
-  <h1 class="display sm" style="margin-bottom:12px">${e.name}${e.ck27 && e.ck27.state !== '확정' ? ` <span class="pill warn" id="evstate" style="font-size:12px;vertical-align:5px">${e.ck27.state}</span>` : ''}<em>${md(e.date)}${e.end ? ' ~ ' + md(e.end) : ''} · ${evDday(e)}</em></h1>
+  <h1 class="display sm" style="margin-bottom:12px">${e.name}${yrTag164(e)}${e.ck27 && e.ck27.state !== '확정' ? ` <span class="pill warn" id="evstate" style="font-size:12px;vertical-align:5px">${e.ck27.state}</span>` : ''}<em>${md(e.date)}${e.end ? ' ~ ' + md(e.end) : ''} · ${evDday(e)}</em></h1>
   <div class="facts"><div><small>장소</small><b>${e.place}</b></div><div><small>인원</small><b>${e.people}${attNames(e).length ? ` <span class="note" style="font-weight:400">· 참석 체크 ${attNames(e).length}명</span>` : ''}</b></div>${finFull156() ? `<button type="button" class="factbtn" id="evmbtn" onclick="evMoney('${e.id}')" title="예산 · 쓴 돈 자세히">` : '<div>'}<small>현재 예산 · 쓴 돈 (장부)${finFull156() ? '<em>자세히 ›</em>' : ''}</small><b>${budgetInfo(e.item, e.budget).cur ? won(budgetInfo(e.item, e.budget).cur) + '원' : '—'}${spentOf(e.item) ? ' · ' + won(spentOf(e.item)) : ''}</b>${budgetInfo(e.item, e.budget).cur ? `<span class="bar" style="display:block;margin-top:6px"><i style="width:${Math.min(100, budgetInfo(e.item, e.budget).pct)}%"></i></span>` : ''}${finFull156() ? '</button>' : '</div>'}${e.recurring ? `<div><small>반복</small><b>${e.recurring}</b></div>` : ''}</div>
   ${stepsBar(e, true)}${weekBar(e)}
   <div class="two sec">
@@ -7018,7 +7018,7 @@ const prevYM = () => { const d = new Date(TODAY.getFullYear(), TODAY.getMonth() 
 const deptRecOf = (dept, ym) => DOCREC.find(d => d.kind === '국기록' && d.dept === dept && d.ym === ym);
 function deptRecordForm(dept, d){ if (docGate(d)) return; const ym = d ? d.ym : prevYM(), [y, m] = ym.split('-').map(Number), inM = iso => iso && iso.startsWith(ym);
   const evs = EVENTS.filter(e => !e.cx125 && e.dept === dept && (inM(e.date) || (e.end && e.end >= ym + '-01' && e.date <= ym + '-31'))), logs = ROUTLOG.filter(r => r.dept === dept && inM(r.date)), spent = LEDGER.filter(r => inM(r.date) && (r.cat[1] === dept || evs.some(e => e.item === r.cat[1]))).reduce((a, r) => a + r.amt, 0), people = logs.reduce((a, r) => a + r.people, 0);
-  const auto = `이달 사역(사역DB) ${evs.length}개: ${evs.map(e => `${e.name}(${mdS(e.date)})`).join(' · ') || '없음'}\n상시 사역 · 수시 기록(그때그때 적은 것) ${logs.length}회 · 참석 연인원 ${people}명: ${logs.map(r => `${mdS(r.date)} ${r.what}${r.people ? ' ' + r.people + '명' : ''}`).join(' · ') || '없음'}${routMemo163(logs)}\n이달 지출(장부에서 이 국 · 이 국 사역) ${won(spent)}원`;
+  const auto = `이달 사역(사역DB) ${evs.length}개: ${evs.map(e => `${e.name}(${mdS(e.date)})`).join(' · ') || '없음'}\n상시 사역 · 수시 기록(그때그때 적은 것) ${logs.length}회 · 참석 연인원 ${people}명: ${logs.map(r => `${mdS(r.date)} ${r.what}${r.people ? ' ' + r.people + '명' : ''}`).join(' · ') || '없음'}\n이달 지출(장부에서 이 국 · 이 국 사역) ${won(spent)}원`;
   const f = d ? d.f : {started:'', went:'', next:''};
   modal(`<div class="head"><div><small>국 기록 · ${dept} · ${d ? '저장됨' : '매달 첫 주 · 5분'}</small><h3>${y}년 ${m}월 ${dept} 기록</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><form class="form" id="drf">${autoBlk('dr_auto', '집계 — 이달 사역 · 상시 사역 · 지출 (사역DB · 상시 로그 · 장부)', `<div style="white-space:pre-wrap;font-size:13px">${esc(auto)}</div><p class="note" style="margin:6px 0 0">고칠 수 없고, 틀리면 원래 입력을 고칩니다. 체크를 끄면 이 달 기록 PDF에서만 빠집니다.</p>`, (f.inc || {}).auto)}
@@ -11559,7 +11559,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v163';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v164';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -11945,6 +11945,95 @@ CHANGELOG.unshift(['2026-12-02', '', '수시 기록과 사진 · 특별관리 �
   "지도목사 자주 쓰는 것에 새가족 · 심방일지가 들어갔습니다",
   "심방 비밀번호는 볼 수 있는 다섯 자리가 하나를 같이 씁니다 — 한 사람이 정하면 나머지는 그 값으로 엽니다(서버 2026-12-02b부터)",
   "지난 해 11 ~ 12월에 여는 사역을 등록하면 이름 앞에 그 해를 붙입니다(예: 2026 성탄축하잔치) — 이 판은 지난 해 11월부터입니다"]]);
+
+/* ============================================================ v164 (2026-12-02 회장 16:46) — 화면만
+   ① 셀리더 화면의 '4주 연속 결석' 고침 ② 사역 보드 '누가 언제'(직책별 띠) ③ 국 기록 '수시 기록 가져오기' ④ 국 · 팀에서 수시 기록 보기 ⑤ 11 ~ 12월 사역 옆에 해 */
+{ const st164 = document.createElement('style'); st164.id = 'v164css'; st164.textContent = `
+.yr164{display:inline-block;font-size:.62em;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:5px;vertical-align:middle;line-height:1.5;background:#fff;white-space:nowrap}
+.flt164{display:inline-flex;gap:4px;flex:none}.flt164 button{border:1px solid #D8CEC3;background:#fff;border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--fg)}.flt164 button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+.fl164{--lab:112px;margin-top:8px}
+.flh164,.flr164{display:grid;grid-template-columns:var(--lab) minmax(0,1fr)}
+.flw164{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));font-size:10.5px;color:var(--muted);text-align:center;border-bottom:1px solid var(--line);padding-bottom:3px;line-height:1.2}
+.flw164 span.now{color:var(--fg);font-weight:700}.flw164 span.d0{color:var(--primary);font-weight:700}
+.flbody164{position:relative}
+.fll164{display:flex;align-items:center;gap:5px;font-weight:700;font-size:12.5px;border-bottom:1px dashed var(--line);padding:4px 4px 4px 0;white-space:nowrap;overflow:hidden;min-width:0}
+.fll164 small{font-weight:400;color:var(--muted);font-size:11px}.sheep164{width:20px;height:20px;flex:none}
+.flk164{position:relative;border-bottom:1px dashed var(--line);background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/var(--n) - 1px),var(--line2) calc(100%/var(--n) - 1px),var(--line2) calc(100%/var(--n)))}
+.flb164.one{padding:0 5px;text-align:center}
+.flb164{position:absolute;height:22px;border:0;border-radius:11px;background:var(--c,#F6B47A);color:#2B2621;font:inherit;font-size:11.5px;font-weight:600;padding:0 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:inset 0 -2px 0 rgba(0,0,0,.1);min-width:14px}
+.flb164 i{font-style:normal;font-weight:400;opacity:.8}.flb164.done{opacity:.6}.flb164.done::before{content:"✓ ";font-weight:700}
+.flb164.late{outline:2px solid var(--bad);outline-offset:1px}.flb164.open{outline:2px solid var(--fg);outline-offset:1px}
+.flv164{position:absolute;left:var(--lab);right:0;top:0;bottom:0;pointer-events:none}
+.flv164 i{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--primary)}.flv164 i.t{border-left:2px dashed #3D5A80}
+.flv164 i b{position:absolute;top:-17px;left:-20px;width:40px;text-align:center;font-size:10px;font-weight:700;font-style:normal;color:#fff;background:var(--primary);border-radius:999px;line-height:15px}.flv164 i.t b{background:#3D5A80}
+.flg164{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:11.5px;color:var(--muted);align-items:center}.flg164 span{display:inline-flex;align-items:center;gap:4px}.flg164 u{width:18px;height:9px;border-radius:5px;display:inline-block;text-decoration:none}
+.rti164{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 4px}
+@media (max-width:640px){ .fl164{--lab:78px} .fll164{font-size:11.5px} .fll164 small{display:none} .flb164{font-size:10.5px;padding:0 5px} .flb164 i{display:none} .flb164.one{font-size:0;padding:0} .flb164.one.done::before{font-size:10px;padding-left:4px} .flw164{font-size:9px} }
+`; document.head.appendChild(st164); }
+
+/* ---------- ① 연속 결석 — 지난 해에서 넘어온 '마지막 출석'은 **그 줄을 넣은 날(입력일)까지만** 셈
+   v162는 '보이는 사람들의 가장 늦은 날짜'를 기준일로 삼았는데(다섯이 안 되면 새 해 첫 주일 전날), 자기 셀의 날짜만 받는 셀리더 화면에서는 다섯이 안 되어 올린 날 ~ 첫 주일이 결석으로 세어졌다(회장 12-02 16:46 '셀리더로 들어가니 4주 연속 결석').
+   줄마다 가진 값(입력일)으로 세면 누가 보든 같다. 입력일이 없거나 마지막 출석보다 앞이면(해를 넘겨 옮긴 줄 · 나중에 고쳐 올린 날짜) v162의 셈으로 */
+const absCutOf164 = m => { const c = String((m && m.createdAt) || ''); return /^\d{4}-\d{2}-\d{2}$/.test(c) && c >= m.absFrom && c < WSTART() ? c : absCut162(); };
+absW120 = function(m){ const A = m.att || []; let k = 0; for (let i = A.length - 1; i >= 0; i--) { if (A[i] === 1) return k; if (A[i] === 0) k++; }
+  if (!m.absFrom) return k; if (m.absFrom >= WSTART()) return Math.max(k, Math.floor(-days(m.absFrom) / 7));
+  const cut = absCutOf164(m); return k + (cut > m.absFrom ? Math.floor(Math.round((pd(cut) - pd(m.absFrom)) / 864e5) / 7) : 0); };
+
+/* ---------- ⑤ 11 ~ 12월 사역 옆에 해(저장된 이름은 그대로) — 이 판은 지난 해 11월부터라 11 ~ 12월이 앞뒤로 두 번 나옴
+   붙이지 않는 것: 이름에 이미 해가 있는 사역 · 같은 판에 '다음 해 + 같은 이름'이 있는 사역(신입 맞이 · 신년 밤샘처럼 해가 '그 사역이 가리키는 해'인 것) */
+function yrOf164(e){ const d = String((e && e.date) || ''), y = +d.slice(0, 4), mo = +d.slice(5, 7); if (!y || !mo || yrHas163(e.name) || /^\d{4}\s/.test(String(e.name || ''))) return 0;
+  if (!(y !== S.year || mo >= PANFROM163)) return 0; if (EVENTS.some(x => x !== e && x.name === `${S.year + 1} ${e.name}`)) return 0; return y; }
+const yrTag164 = e => { let y = 0; try { y = yrOf164(e); } catch (x) { y = 0; } return y ? `<span class="yr164" title="${y}년에 여는 사역 — 이 판은 지난 해 11월부터 올해 12월까지입니다">${y}</span>` : ''; };
+
+/* ---------- ③ 국 기록 — '수시 기록 가져오기': 그달 수시 기록을 '다녀온 것 · 한 것' 칸에 한 줄씩(이미 있는 줄은 건너뜀) → 이어서 고쳐 씀 */
+const routLine164 = r => `${mdS(r.date)} ${r.what}${r.people ? ' — ' + r.people + '명' : ''}${r.memo ? ' · ' + r.memo : ''}${routPics163(r).length ? ` (사진 ${routPics163(r).length}장)` : ''}`;
+function routPull164(dept, ym){ const ta = document.getElementById('dr_w'); if (!ta) return; const L = routSorted163(ROUTLOG.filter(r => r.dept === dept && String(r.date).startsWith(ym))).reverse(), have = new Set(String(ta.value).split('\n').map(x => x.trim()).filter(Boolean)), add = L.map(routLine164).filter(x => !have.has(x));
+  if (!L.length) { toast('이 달에 적은 수시 기록이 없습니다'); return; } if (!add.length) { toast('이미 모두 들어 있습니다'); return; }
+  ta.value = (String(ta.value).trim() ? String(ta.value).replace(/\s+$/, '') + '\n' : '') + add.join('\n'); ta.dispatchEvent(new Event('input', {bubbles:true})); ta.focus(); toast(`수시 기록 ${add.length}건을 넣었습니다 — 이어서 고쳐 쓰면 됩니다`); }
+{ const _dr164 = deptRecordForm; deptRecordForm = function(dept, d){ const r = _dr164.apply(this, arguments);
+    try { const ta = document.getElementById('dr_w'); if (ta && !document.getElementById('rtp164')) { const ym = d ? d.ym : prevYM(), n = ROUTLOG.filter(x => x.dept === dept && String(x.date).startsWith(ym)).length, lab = ta.closest('label') || ta.parentNode;
+        lab.insertAdjacentHTML('beforebegin', `<div class="rti164" id="rti164"><button type="button" class="btn s${n ? ' p' : ''}" id="rtp164" data-d="${esc(dept)}" data-y="${ym}" onclick="routPull164(this.dataset.d,this.dataset.y)">${routName163(dept)} 가져오기 ${n}건</button><span class="note">그달에 그때그때 적은 것을 아래 칸에 채웁니다 — 넣은 뒤 고치거나 더 적으세요</span></div>`); } } catch (x) { console.error('국 기록 — 수시 기록 가져오기', x); }
+    return r; }; }
+
+/* ---------- ④ 수시 기록을 보는 길 — 조직 › 국 · 팀 머리에(리더 누구나) */
+{ const _tv164 = teamsView; teamsView = function(){ let h = _tv164.apply(this, arguments);
+    try { const mine = deptOfRole(S.role), depts = mine ? [mine] : Object.keys(DEPTS), dept = depts.includes(V2.dtab) ? V2.dtab : depts[0], L = ROUTLOG.filter(r => r.dept === dept), np = L.reduce((a, r) => a + routPics163(r).length, 0);
+      if (dept && typeof h === 'string') h = `<div class="rti164" id="rtv164" style="margin:0 0 10px"><button type="button" class="btn s" data-d="${esc(dept)}" onclick="routAll163(this.dataset.d)">${esc(dept)} ${routName163(dept)} ${L.length}건${np ? ` · 사진 ${np}장` : ''} 보기</button><span class="note">국장이 그때그때 적은 것 — 그달 국 기록에 모입니다</span></div>` + h; } catch (x) { console.error('국 · 팀 — 수시 기록', x); }
+    return h; }; }
+
+/* ---------- ② 사역 보드 '누가 언제' — 직책별 띠(회장 시안 가 안 · 12-02)
+   자리: 주별 마감 카드와 같은 자리에 두 보기(V2.wbMode — 처음은 '누가 언제'). 자료는 지금 있는 할 일(직책 · 단계 · 마감 · 상태) 그대로
+   띠 = 한 직책의 한 단계 할 일 묶음 — 첫 마감 주 ~ 끝 마감 주(할 일에는 시작일이 없어 주 칸 단위로만 그림 · 하나뿐이면 한 칸). 누르면 그 묶음의 할 일 */
+const FLCOL164 = ['#F9C99B', '#F6B47A', '#F3D27A', '#FF933E', '#B9CDE4', '#E4D9F2'], FLROLE164 = {지도목사:'#8A7768', 부장:'#8A7768', 회장:'#E86A4A', 총무:'#F08A34', 회계:'#C98A2B', 목양국장:'#5E9C76', 선교국장:'#2F8F9D', 문화국장:'#7B5EA7', 예배국장:'#3D5A80'};
+const sheep164 = c => `<svg class="sheep164" viewBox="0 0 24 24" aria-hidden="true"><g fill="#FFF7EA" stroke="#C9B8A4" stroke-width=".8"><circle cx="7" cy="8" r="3.4"/><circle cx="12" cy="6.2" r="3.6"/><circle cx="17" cy="8" r="3.4"/><circle cx="6" cy="13" r="3.2"/><circle cx="18" cy="13" r="3.2"/><circle cx="12" cy="16.5" r="4"/></g><ellipse cx="12" cy="12.6" rx="5" ry="4.6" fill="#F3D2B3"/><circle cx="10.2" cy="12" r=".8" fill="#3B2A1E"/><circle cx="13.8" cy="12" r=".8" fill="#3B2A1E"/><path d="M11 14.3q1 .9 2 0" fill="none" stroke="#3B2A1E" stroke-width=".7" stroke-linecap="round"/><path d="M7.5 17.5h9l-1 2.6h-7z" fill="${c}"/></svg>`;
+function flowData164(e){ const ts = TASKS.filter(t => t.ev === e.name && t.type !== '청구' && /^\d{4}-\d\d-\d\d$/.test(String(t.due || ''))); if (ts.length < 3) return null;
+  const W = t => Math.round((days(e.date) - days(t.due)) / 7), hi = Math.min(16, Math.max(e.prepW || 0, ...ts.map(W))), lo = Math.max(-3, Math.min(0, ...ts.map(W))), wk = t => Math.max(lo, Math.min(hi, W(t))), sOf = t => Number.isInteger(t.step) && t.step >= 0 && t.step <= 5 ? t.step : -1, oOf = t => t.owner || '담당 없음';
+  const order = ['지도목사', '부장', ...OFFICERS], roles = [...new Set(ts.map(oOf))].sort((a, b) => ((order.indexOf(a) + 1) || 99) - ((order.indexOf(b) + 1) || 99) || a.localeCompare(b, 'ko')); if (roles.length < 2) return null;
+  const rows = roles.map(r => { const mine = ts.filter(t => oOf(t) === r), bars = [...new Set(mine.map(sOf))].map(s => { const L = mine.filter(t => sOf(t) === s).sort((a, b) => a.due.localeCompare(b.due)), ws = L.map(wk); return {s, L, a:Math.max(...ws), b:Math.min(...ws), dn:L.filter(t => st(t) === '완료').length, bd:L.filter(t => ['지연', '막힘'].includes(st(t))).length}; }).sort((x, y) => y.a - x.a || y.b - x.b), lanes = [];
+    bars.forEach(B => { let k = lanes.findIndex(end => B.a < end); if (k < 0) { k = lanes.length; lanes.push(0); } lanes[k] = B.b; B.lane = k; }); return {r, n:mine.length, bars, lanes:lanes.length}; });
+  return {ts, hi, lo, n:hi - lo + 1, rows}; }
+function flOpen164(ev, r, s){ const o = V2.flOpen; V2.flOpen = o && String(o.ev) === String(ev) && o.r === r && o.s === s ? null : {ev, r, s}; render(); }
+const flTabs164 = mode => `<span class="flt164" id="flt164"><button type="button" class="${mode === 'flow' ? 'on' : ''}" onclick="V2.wbMode='flow';render()">누가 언제</button><button type="button" class="${mode === 'week' ? 'on' : ''}" onclick="V2.wbMode='week';render()">주별 마감</button></span>`;
+function flowCard164(e, F, tabs){ const n = F.n, x = w => (F.hi - w) / n * 100, dExact = days(e.date) / 7, now = Math.round(dExact), every = n > 14 ? 2 : 1, lab = w => w > 0 ? w : w === 0 ? 'D' : '+' + (-w), op = V2.flOpen && String(V2.flOpen.ev) === String(e.id) ? V2.flOpen : null;
+  const head = Array.from({length:n}, (_, i) => F.hi - i).map(w => `<span class="${w === now ? 'now' : ''} ${w === 0 ? 'd0' : ''}">${w === 0 || w === now || (F.hi - w) % every === 0 ? lab(w) : ''}</span>`).join('');
+  const rows = F.rows.map(R => `<div class="flr164"><div class="fll164" title="${esc(R.r)} — 할 일 ${R.n}개">${sheep164(FLROLE164[R.r] || '#B8AFA6')}<span style="overflow:hidden;text-overflow:ellipsis">${esc(R.r)}</span><small>${R.n}</small></div><div class="flk164" style="--n:${n};height:${R.lanes * 26 + 8}px">${R.bars.map(B => { const all = B.dn === B.L.length, t0 = B.L.find(t => st(t) !== '완료') || B.L[0], nm = B.s >= 0 ? STEPS[B.s] : '그 밖';
+      return `<button type="button" class="flb164 ${B.a === B.b ? 'one' : ''} ${all ? 'done' : ''} ${B.bd ? 'late' : ''} ${op && op.r === R.r && op.s === B.s ? 'open' : ''}" style="left:calc(${x(B.a)}% + 1px);width:calc(${(B.a - B.b + 1) / n * 100}% - 2px);top:${4 + B.lane * 26}px;--c:${FLCOL164[B.s] || '#E7E0D8'}" data-r="${esc(R.r)}" data-s="${B.s}" title="${esc(R.r)} · ${nm} ${B.L.length}개 (끝남 ${B.dn}${B.bd ? ' · 지연 · 막힘 ' + B.bd : ''}) — ${mdS(B.L[0].due)} ~ ${mdS(B.L[B.L.length - 1].due)}" aria-label="${esc(R.r)} ${nm} ${B.L.length}개" onclick="flOpen164('${e.id}',this.dataset.r,+this.dataset.s)">${B.a === B.b ? nm : esc(t0.title || nm)}${B.L.length > 1 ? ` <i>${B.a === B.b ? '' : '외 '}${B.a === B.b ? B.L.length : B.L.length - 1}</i>` : ''}</button>`; }).join('')}</div></div>`).join('');
+  const xd = x(0) + 50 / n, xt = (F.hi + .5 - dExact) / n * 100, list = op ? ((F.rows.find(R => R.r === op.r) || {bars:[]}).bars.find(B => B.s === op.s) || {L:[]}).L : [];
+  return `<div class="card fl164c" id="flow164" style="margin:0 0 12px"><div class="sechead" style="margin-bottom:4px;flex-wrap:wrap;gap:6px 8px">${tabs ? flTabs164('flow') : '<b>누가 언제</b>'}<span class="note">띠 = 그 직책의 단계별 할 일 묶음(첫 마감 주 ~ 끝 마감 주) · 누르면 할 일</span></div>
+    <div class="fl164" style="--n:${n}"><div class="flh164"><div></div><div class="flw164" style="--n:${n};margin-top:16px">${head}</div></div>
+      <div class="flbody164">${rows}<div class="flv164"><i style="left:${xd}%"><b>D-day</b></i>${xt > 0 && xt < 100 && Math.abs(xt - xd) > 1.5 ? `<i class="t" style="left:${xt}%"><b>오늘</b></i>` : ''}</div></div></div>
+    <div class="flg164">${[5, 0, 1, 2, 3, 4].filter(k => F.rows.some(R => R.bars.some(B => B.s === k))).map(k => `<span><u style="background:${FLCOL164[k]}"></u>${STEPS[k]}</span>`).join('')}<span>✓ 흐린 띠 = 끝남</span><span><u style="background:#fff;outline:2px solid var(--bad)"></u>지연 · 막힘</span><span>숫자 = D-몇 주</span></div>
+    ${op && list.length ? `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px" id="flp164"><div class="sechead" style="margin-bottom:6px"><b>${esc(op.r)} · ${op.s >= 0 ? STEPN[op.s] : '그 밖'}</b><span class="note">${list.filter(t => st(t) === '완료').length} / ${list.length} 완료</span><button class="btn s ghost" style="margin-left:auto" onclick="V2.flOpen=null;render()">접기</button></div><div class="tlist">${list.map(taskRow).join('')}</div></div>` : ''}</div>`; }
+{ const _wb164 = weekBar; weekBar = function(e){ const h = _wb164.apply(this, arguments); let F = null; try { F = e && e.gen ? flowData164(e) : null; } catch (x) { console.error('누가 언제', x); F = null; }
+    if (!F) return h; const mode = (V2.wbMode || (window.__WBMODE === 'week' ? 'week' : 'flow')) === 'week' && h ? 'week' : 'flow';   /* __WBMODE — 옛 시험이 주별 마감부터 보게 하는 손잡이 */
+    try { if (mode === 'week') return h.replace('<b>주별 마감</b>', flTabs164('week')); return flowCard164(e, F, !!h); } catch (x) { console.error('누가 언제', x); return h; } }; }
+
+CHANGELOG.unshift(['2026-12-02', '', "사역 보드 '누가 언제' · 국 기록 '수시 기록 가져오기'", [
+  "사역 보드의 주별 마감 자리에 '누가 언제'가 생겼습니다 — 직책마다 언제 무엇을 하는지 띠로 보이고, 띠를 누르면 그 할 일이 펼쳐집니다('주별 마감'은 옆 단추로)",
+  "국 기록 창에 '수시 기록 가져오기' — 그달에 그때그때 적은 것을 '다녀온 것 · 한 것' 칸에 채우고 이어서 고쳐 씁니다",
+  "수시 기록은 조직 › 국 · 팀 머리의 '수시 기록 보기'에서도 봅니다(리더 누구나)",
+  "11 ~ 12월 사역 이름 옆에 그 해가 작게 붙습니다(같은 이름의 지난 해 · 올해 사역을 가려 봄)",
+  "셀리더 화면에서 셀원이 모두 '4주 연속 결석'으로 뜨던 것을 고쳤습니다"]]);
 
 autoBdayNotice();
 render();
