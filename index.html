@@ -2868,7 +2868,7 @@ const lastWeek = () => TODAY.getDate() > new Date(TODAY.getFullYear(), TODAY.get
 const ALERT_RULE = {weekDue:4, absentWeeks:3, surveyDays:1, budgetPct:80, visitDays:14, receiptDays:0};
 const OTHERS_MAX = 12;   // 회장 · 총무 · 목사 · 부장의 '지금 할 것'에 남의 지연 · 막힘을 한 줄씩 보이는 한도 — 넘으면 담당별 한 줄
 const weekDue = () => ck27On() ? Math.max(8, ALERT_RULE.weekDue) : ALERT_RULE.weekDue;   // v88 — 체크리스트가 들어온 해는 7일 안 마감 4개가 보통(직책 절반이 40% 넘는 날). 8개부터 '쌓임'
-const visitLate = () => VISITS.filter(v => v.status !== '종결' && v.next && days(v.next) <= -ALERT_RULE.visitDays);   // v85 — 종결한 건은 세지 않음
+const visitLate = () => vNew167() ? vDue173(ALERT_RULE.visitDays) : VISITS.filter(v => v.status !== '종결' && v.next && days(v.next) <= -ALERT_RULE.visitDays);   // v173 — 새 심방일지는 사람마다 마지막 기록만   // v85 — 종결한 건은 세지 않음
 function alerts(){ if (!S.role || S.role === '마스터') return []; const A = [], T = tier(), all = isBoss() || T === 0, dept = deptOfRole(S.role), cell = myCell();
   const inScope = t => all || isMine(t) || (dept && (EVENTS.find(e => e.name === t.ev) || {}).dept === dept);
   const evScope = e => all || (dept && e.dept === dept) || e.owner === S.role;
@@ -2881,7 +2881,7 @@ function alerts(){ if (!S.role || S.role === '마스터') return []; const A = [
     const b20 = Object.keys(ITEMBUDGET).filter(k => { const b = budgetInfo(k); return b.cur && b.spent >= b.cur * 1.2; }); push('red', 'over20', '예산을 20% 넘긴 사역 — 임원회 승인', b20.length, "V2.ftab='항목별';go('finance')", b20.join(' · '));
     const us = feeUnsettled(); push('yel', 'settle', '끝난 지 2주 넘었는데 정산 안 한 수련회', us.length, "V2.ftab='한눈에';go('finance')", us.map(m => m.name).join(' · ')); }
   if (S.year === THIS_YEAR) { const un = planRows().filter(p => !p.ev && !p.recurring && p.prepMonth < TODAY.getMonth() && !(p.date && days(p.date) < 0) && (all || S.role === p.owner || (dept && deptOfRole(p.owner) === dept))); push('red', 'unreg', '준비 달이 지났는데 등록 안 한 사역', un.length, "V2.stab='사역';go('events')", un.map(p => p.base).join(' · ')); }
-  if (['목양국장','지도목사','부장','회장'].includes(S.role)) { const lv = VISITS.filter(v => v.status !== '종결' && days(v.next) <= -ALERT_RULE.visitDays); push('red', 'visit', `심방 다음 연락 ${ALERT_RULE.visitDays}일 넘김 — 날짜를 다시 잡아 주세요`, lv.length, "go('visit')", '이름은 심방일지에서'); }
+  if (['목양국장','지도목사','부장','회장'].includes(S.role)) { const lv = visitLate(); push('red', 'visit', `심방 다음 연락 ${ALERT_RULE.visitDays}일 넘김 — 날짜를 다시 잡아 주세요`, lv.length, "go('visit')", '이름은 심방일지에서'); }
   { const dups = EVENTS.filter(e => e.site && evScope(e)).map(e => { const f = (e_site(e.site.id) || {}).f || {}; const d = (f.staff || []).filter(r => r[1] === f.lead && !/총괄/.test(r[0])); return d.length ? `${e.name}: 총괄 ${f.lead}이 ${d[0][0]}도 맡음` : null; }).filter(Boolean); push('red', 'lead', '현장 총괄이 당일 다른 업무를 맡음', dups.length, "V2.stab='사역';go('events')", dups.join(' · ')); }
   if (isCareLead()) { const cd = careDue().filter(c => c.next && days(c.next) < 0); push('yel', 'care', '연락할 날이 지난 돌봄 대상', cd.length, "go(homeDoor())", cd.slice(0, 4).map(c => c.n).join(' · ')); }
   if (myKey() === '새가족팀장') { const nf = NEWFAM.filter(f => f.stage === '교육' && f.last && days(f.last) <= -42); push('yel', 'nfgap', '교육 중인데 6주 넘게 연락 없는 새가족', nf.length, "go('newfam')", nf.map(f => f.n).join(' · ')); }
@@ -5576,7 +5576,7 @@ V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 
   add(!!deptOfRole(S.role), 0, routName163(deptOfRole(S.role)), '한 일 · 일자 · 인원 · 메모 · 사진 — 월 국 기록에 자동으로', 'routLog()');
   add(S.role === '목양국장' || k === '새가족팀장', 0, '새가족 등록', '방문 → 등록', 'newfamForm()');
   add(canNfv(), 0, '새가족 심방 기록', '대상 · 동행 · 금액', 'nfvForm()');
-  add(canVisit(), 0, '심방 기록', '심방 비밀번호를 한 번 더 묻습니다', 'visitForm()');
+  add(vNew167() || canVisit(), 0, '심방 기록', vNew167() ? '공개 · 비밀을 골라 한 줄 — 리더 누구나' : '심방 비밀번호를 한 번 더 묻습니다', vNew167() ? 'visitForm167()' : 'visitForm()');   // v173
   add(top, 0, '사역 등록', '새 사역 · 체크리스트 자동', 'newEvent()');
   add(isCareLead(), 0, '돌봄 연락 기록', '내 화면의 돌봄 대상에서 연락한 사람의 연락했어요를 누릅니다', "go(homeDoor())");   // v157
   add(true, 0, '공지', '이번 달 화면에 뜨는 글', 'noticeForm()');
@@ -5589,7 +5589,7 @@ V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 
   add(!!dept, 3, '국 기록', '매달 첫 주 · 세 칸 · 집계 자동', `deptRecordForm('${dept || ''}')`);
   add(!!dept || top, 3, '반기 보고', '7월 · 1월 · 숫자 자동', 'halfReport()');
   add(['회장','총무','지도목사','부장'].includes(S.role), 3, '연간 보고', '12월 초안 · 1월 제출', 'annualBrief()');
-  add(tier() !== 2, 4, '조사 만들기', '참석 · 차량 · 날짜 투표 · 신청', 'openMake()');   // v131 — 셀리더 · 팀장은 잠시 숨김(우리 셀 대신 응답이 서버에 들어가는 묶음에서 다시 켬)
+  add(true, 4, '조사 만들기', tier() === 2 ? (S.role === '셀리더' ? '우리 셀 — 참석 · 날짜 투표 · 선택' : '셀리더 · 팀장에게 — 참석 · 날짜 투표 · 선택') : '참석 · 차량 · 날짜 투표 · 신청', 'openMake()');   // v173 — 셀리더 · 팀장도 다시(회장 12-03 14:44)   // v131 — 셀리더 · 팀장은 잠시 숨김(우리 셀 대신 응답이 서버에 들어가는 묶음에서 다시 켬)
   add(true, 4, '요청하기', '할 일 부탁 · 청구', 'openRequest()');
   add(true, 4, '리더 Q&A 질문', '답은 FAQ에 쌓입니다', 'askForm()');
   add(tier() >= 1, 4, '말씀드리기', '목사님 · 부장님께 — 한 분만도', 'noteForm()');
@@ -11559,7 +11559,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v172';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v173';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -12241,13 +12241,13 @@ NEED.visit = "로그인한 임리더";
 
 /* ---------- 화면 */
 function visitView167(){ const F = V2.vf167 || (V2.vf167 = {kind:'', mine:false, q:''}), seat = vSeat167(), open = visitOpen(), boss = ['회장', '목양국장'].includes(S.role);
-  const all = VISITS.filter(v => v.status !== '삭제' && vSee167(v)), nSec = all.filter(v => v.secret && !vBody167(v)).length, q = String(F.q || '').trim(), late = v => v.status !== '종결' && !!v.next && days(v.next) < 0;
-  const list = all.filter(v => (!F.kind || (v.kind || '그 밖') === F.kind) && (!F.mine || vIsMine167(v)) && (!q || String(v.m).includes(q) || String(v.by || '').includes(q))).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (+b.id || 0) - (+a.id || 0));
+  const all = VISITS.filter(v => v.status !== '삭제' && vSee167(v)), nSec = all.filter(v => v.secret && !vBody167(v)).length, q = String(F.q || '').trim(), LS173 = new Set(vLast173().values()), late = v => LS173.has(v) && v.status !== '종결' && !!v.next && days(v.next) <= 0, nLate173 = all.filter(late).length;
+  const list = all.filter(v => (!F.kind || (v.kind || '그 밖') === F.kind) && (!F.mine || vIsMine167(v)) && (!F.late || late(v)) && (!q || String(v.m).includes(q) || String(v.by || '').includes(q))).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (+b.id || 0) - (+a.id || 0));
   const kinds = [...new Set(all.map(v => v.kind || '그 밖'))], chip = (k, lab, n) => `<button class="${F.kind === k ? 'on' : ''}" onclick="V2.vf167.kind=${esc(JSON.stringify(k))};render()">${esc(lab)}${n !== undefined ? ` <small>${n}</small>` : ''}</button>`;
-  const row = v => { const body = vBody167(v); return `<tr data-id="${v.id}"><td class="full"><b>${esc(v.m)}</b> <small class="note">${v.cell ? esc(cn(v.cell)) : ''}</small>${v.secret ? ' <span class="pill warn">비밀</span>' : ''}${v.status === '종결' ? ' <span class="pill grey">종결</span>' : ''}</td><td data-l="언제 · 종류" style="white-space:nowrap">${mdS(v.date)}<br><small class="note">${esc(v.kind || '그 밖')}${v.type ? ' · ' + esc(v.type) : ''}</small></td><td data-l="담당">${esc(v.by || '')}</td><td data-l="계기 · 요약" class="full">${body ? `${v.why ? `<small class="note">${esc(v.why)}</small><br>` : ''}${esc(v.sum || '')}` : '<span class="note">🔒︎ 비밀 기록 — 심방 비밀번호로 열면 보입니다</span>'}</td><td data-l="후속">${body ? esc(v.follow || '') : ''}</td><td data-l="다음 연락">${body && v.next && v.status !== '종결' ? `<span class="pill ${late(v) ? (days(v.next) <= -14 ? 'bad' : 'warn') : 'ok'}">${mdS(v.next)} ${late(v) ? dday(v.next) : ''}</span>` : ''}</td><td class="full"><span style="display:flex;gap:6px;flex-wrap:wrap">${vCanEdit167(v) ? `<button class="btn s" onclick="visitForm167(${+v.id})">고치기</button>` : ''}${S.arch ? '' : `<button class="btn s ghost" onclick="visitForm167(null,{from:${+v.id}})">이어 적기</button>`}</span></td></tr>`; };
+  const row = v => { const body = vBody167(v); return `<tr data-id="${v.id}"><td class="full"><b>${esc(v.m)}</b> <small class="note">${v.cell ? esc(cn(v.cell)) : ''}</small>${v.secret ? ' <span class="pill warn">비밀</span>' : ''}${v.status === '종결' ? ' <span class="pill grey">종결</span>' : ''}</td><td data-l="언제 · 종류" style="white-space:nowrap">${mdS(v.date)}<br><small class="note">${esc(v.kind || '그 밖')}${v.type ? ' · ' + esc(v.type) : ''}</small></td><td data-l="담당">${esc(v.by || '')}</td><td data-l="계기 · 요약" class="full">${body ? `${v.why ? `<small class="note">${esc(v.why)}</small><br>` : ''}${esc(v.sum || '')}` : '<span class="note">🔒︎ 비밀 기록 — 심방 비밀번호로 열면 보입니다</span>'}</td><td data-l="후속">${body ? esc(v.follow || '') : ''}</td><td data-l="다음 연락">${body && v.next && v.status !== '종결' ? `<span class="pill ${late(v) ? (days(v.next) <= -14 ? 'bad' : 'warn') : LS173.has(v) ? 'ok' : 'grey'}"${LS173.has(v) ? '' : ' title="뒤에 이어 적은 기록이 있습니다"'}>${mdS(v.next)} ${late(v) ? dday(v.next) : ''}</span>` : ''}</td><td class="full"><span style="display:flex;gap:6px;flex-wrap:wrap">${vCanEdit167(v) ? `<button class="btn s" onclick="visitForm167(${+v.id})">고치기</button>` : ''}${S.arch ? '' : `<button class="btn s ghost" onclick="visitForm167(null,{from:${+v.id}})">이어 적기</button>`}</span></td></tr>`; };
   return `<div class="eyebrow">목양 · 심방일지 · 리더 모두가 적습니다</div><div class="sechead"><h1 class="display sm" style="margin:0">심방일지<em>사실만 — 언제 · 누가 · 어떻게 · 다음 연락</em></h1><span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${S.arch ? '' : `<button class="btn s p" id="vadd167" onclick="visitForm167()">+ 기록</button>`}${seat ? (open ? `<button class="btn s ghost" id="vlock167" onclick="visitLock139()">🔒︎ 잠그기</button>` : `<button class="btn s" id="vopen167" onclick="vUnlock167()">비밀 기록 열기${nSec ? ' ' + nSec : ''}</button>`) : ''}${boss && !S.arch ? `<button class="btn s ghost" id="vkind167" onclick="vKindEdit167()">종류 관리</button>` : ''}</span></div>
   <div class="callout" id="vrule167"><b>공개</b>로 적은 기록은 리더 모두가 내용까지 봅니다. <b>비밀</b>로 적은 기록은 지도목사 · 부장 · 회장 · 목양국장만 심방 비밀번호로 엽니다${seat ? '' : ' — 다른 리더에게는 목록에도 나오지 않습니다'}. 쓴 사람은 ${VDAYS167}일 동안 자기 비밀 기록을 고칠 수 있습니다. 요약은 사실만 — 느낌 · 평가는 적지 않습니다.</div>
-  <div class="vflt167"><span class="tabs" id="vkinds167">${chip('', '전체', all.length)}${kinds.map(k => chip(k, k, all.filter(v => (v.kind || '그 밖') === k).length)).join('')}</span><label class="opt" style="margin:0"><input type="checkbox" ${F.mine ? 'checked' : ''} onchange="V2.vf167.mine=this.checked;render()"> 내가 쓴 것</label><input type="search" id="vq167" value="${esc(q)}" placeholder="이름 찾기" aria-label="이름 찾기" onchange="V2.vf167.q=this.value;render()"></div>
+  <div class="vflt167"><span class="tabs" id="vkinds167">${chip('', '전체', all.length)}${kinds.map(k => chip(k, k, all.filter(v => (v.kind || '그 밖') === k).length)).join('')}</span>${nLate173 || F.late ? `<label class="opt" style="margin:0" id="vlate173"><input type="checkbox" ${F.late ? 'checked' : ''} onchange="V2.vf167.late=this.checked;render()"> 연락할 때 된 것 <span class="pill ${nLate173 ? 'warn' : 'grey'}">${nLate173}</span></label>` : ''}<label class="opt" style="margin:0"><input type="checkbox" ${F.mine ? 'checked' : ''} onchange="V2.vf167.mine=this.checked;render()"> 내가 쓴 것</label><input type="search" id="vq167" value="${esc(q)}" placeholder="이름 찾기" aria-label="이름 찾기" onchange="V2.vf167.q=this.value;render()"></div>
   ${list.length ? `<div class="tblwrap"><table class="tbl mtbl" id="vtbl167"><thead><tr><th>대상</th><th>언제 · 종류</th><th>담당</th><th>계기 · 요약</th><th>후속</th><th>다음 연락</th><th></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>` : `<div class="empty" id="vempty167">${all.length ? '고른 조건에 맞는 기록이 없습니다' : '아직 적은 기록이 없습니다 — 만나거나 연락한 뒤 "+ 기록"으로 한 줄 남겨 주세요'}</div>`}`; }
 { const _vv167 = V.visit; V.visit = function(){ return vNew167() ? visitView167() : _vv167.apply(this, arguments); }; }
 
@@ -12573,6 +12573,36 @@ CHANGELOG.unshift(['2026-12-03', '', "기획안 · 회고 · 연간 결산 · �
   "연간 결산의 '어디에 썼나'는 한 줄에 하나씩, 금액에는 '원'을 붙였습니다",
   "회고 보고서의 예산 · 재원은 금액에 '원'을 붙이고 재원을 다음 줄에 적습니다(0인 재원은 뺌)",
   "인수인계서의 매주 · 매월 할 일과 다른 사역에서 맡는 것을 한 줄에 하나씩 적습니다"]]);
+
+/* ============================================================ v173 (2026-12-03 회장 14:44) — 심방 다음 연락 알림 · 셀리더 · 팀장 조사 만들기 · 작성하기의 심방 기록
+   같이: changes/v173.py · t173.js */
+/* 사람마다 마지막 기록(보이는 것 · 지운 것 빼고) — 한 줄 = 심방 한 번이므로 앞 기록의 다음 연락은 뒤 기록이 이어받음 */
+function vLast173(){ const M = new Map(); VISITS.forEach(v => { if (!v || !v.m || v.status === '삭제' || !vSee167(v)) return; const o = M.get(v.m); if (!o || String(v.date) > String(o.date) || (String(v.date) === String(o.date) && (+v.id || 0) > (+o.id || 0))) M.set(v.m, v); }); return M; }
+function vDue173(grace){ const out = []; vLast173().forEach(v => { if (v.status !== '종결' && /^\d{4}-\d\d-\d\d$/.test(String(v.next || '')) && days(v.next) <= -grace) out.push(v); }); return out.sort((a, b) => String(a.next).localeCompare(String(b.next))); }
+const vMeName173 = () => nameOf(S.name || S.role) || S.name || S.role || '';
+function vMineDue173(v){ const me = vMeName173(); return vIsMine167(v) || (!!me && pkSplit(v.by || '').some(x => x === me || nameOf(x) === me)); }
+const vGoLate173 = mine => `V2.vf167=Object.assign(V2.vf167||{kind:'',q:''},{late:true,mine:${mine ? 'true' : 'false'}});go('visit')`;
+{ const _ib173 = inbox; inbox = function(){ const it = _ib173.apply(this, arguments);
+    try { if (vNew167() && S.role && S.role !== '마스터' && !S.arch) {
+        const k = it.findIndex(x => x && x.id === 'visit'); if (k >= 0) it.splice(k, 1);
+        const D = vDue173(0).filter(vMineDue173);
+        if (D.length === 1) { const v = D[0]; it.push({id:'vd173_' + v.id, pri:0.65, due:v.next, tag:['due', '심방'], title:`${v.m} — 다음 연락 ${md(v.next)}`,
+          meta:`${esc(v.kind || '심방')} · ${mdS(v.date)}에 적은 기록 · ${dday(v.next)} — 이어 적거나 '종결'하면 사라집니다`, act:`<button class="btn s p" onclick="visitForm167(null,{from:${+v.id}})">이어 적기</button>`}); }
+        else if (D.length > 1) it.push({id:'vd173', pri:0.65, due:D[0].next, tag:['due', '심방'], title:`심방 다음 연락 ${D.length}명 — ${D.slice(0, 4).map(v => esc(v.m)).join(' · ')}${D.length > 4 ? ' 외' : ''}`,
+          meta:`가장 이른 날 ${md(D[0].next)} · ${dday(D[0].next)} — 한 사람씩 이어 적거나 '종결'하면 빠집니다`, act:`<button class="btn s p" onclick="${vGoLate173(true)}">심방일지 ↗</button>`});   // 둘부터 한 줄(돌봄 줄과 같이)
+        if (['목양국장', '지도목사', '부장', '회장'].includes(S.role)) { const L = vDue173(ALERT_RULE.visitDays).filter(v => !vMineDue173(v));
+          if (L.length) it.push({id:'visit', pri:1.4, due:L[0].next, tag:['due', '심방'], title:`다음 연락이 ${ALERT_RULE.visitDays}일 넘게 지난 사람 ${L.length} — ${L.slice(0, 5).map(v => esc(v.m)).join(' · ')}${L.length > 5 ? ' 외' : ''}`,
+            meta:`담당에게 먼저 알림이 가고 ${ALERT_RULE.visitDays}일이 지나면 여기에 뜹니다 · 담당이 이어 적거나 종결하면 사라집니다`, act:`<button class="btn s" onclick="${vGoLate173(false)}">심방일지 ↗</button>`}); } } }
+    catch (x) { console.error('v173 심방 알림', x); } return it; }; }
+/* 조사 만들기 — 셀리더 · 팀장에게 한 줄 안내 */
+{ const _om173 = openMake; openMake = function(){ const r = _om173.apply(this, arguments);
+    try { if (tier() === 2) { const h = document.getElementById('m_hint'); if (h && !document.getElementById('m_lead173')) h.insertAdjacentHTML('afterend', `<p class="note" id="m_lead173" style="margin:0">${S.role === '셀리더' ? '<b>우리 셀</b> 조사는 셀원이 직접 답하지 않습니다 — 셀원에게 물어본 뒤 조사 카드의 <b>응답 넣기</b>로 셀리더가 넣습니다.' : '<b>셀리더 · 팀장</b>이 각자 다락방에서 답합니다.'} 전체 청년 신청은 구글 폼으로.</p>`); } }
+    catch (x) { console.error('v173 조사 만들기', x); } return r; }; }
+CHANGELOG.unshift(['2026-12-03', '', "심방 다음 연락 알림 · 셀리더 · 팀장 조사 만들기", [
+  "심방일지의 다음 연락 날이 되면 담당의 '지금 할 것'에 뜹니다 — 이어 적거나 종결하면 사라집니다",
+  "다음 연락이 14일 넘게 지나면 지도목사 · 부장 · 회장 · 목양국장에게도 뜹니다(사람마다 마지막 기록만 봅니다)",
+  "셀리더 · 팀장도 작성하기에서 조사를 만듭니다 — 셀리더는 우리 셀, 팀장은 셀리더 · 팀장",
+  "작성하기의 '심방 기록'이 새 심방일지 창으로 열립니다(리더 누구나)"]]);
 
 autoBdayNotice();
 render();
