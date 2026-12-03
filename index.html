@@ -3921,8 +3921,8 @@ function planToRegister(){ const m = TODAY.getMonth(), out = [];
 function inboxHTML(){
   const all = inbox(), now = all.filter(x => !x.g), month = all.filter(x => x.g === 'month');
   const row = x => `<div class="ibx"><span class="tag ${x.tag[0]}">${x.tag[1]}</span><div class="body"><b>${esc(x.title)}</b><small>${x.meta || ''}</small></div><div class="act">${x.act}</div></div>`;
-  const LIM = 5, more = now.length > LIM && !V2.inboxAll;
-  return `<div class="inbox">${(more ? now.slice(0, LIM) : now).map(row).join('') || '<div class="empty sheep">지금 할 것이 없습니다. 좋은 하루 보내세요.</div>'}
+  const LIM = ibLim174(), more = now.length > LIM && !V2.inboxAll;
+  return `<div class="inbox">${ibOnePri174((more ? now.slice(0, LIM) : now).map(row).join('')) || '<div class="empty sheep">지금 할 것이 없습니다. 좋은 하루 보내세요.</div>'}
     ${more ? `<button class="btn s ghost morebtn" onclick="V2.inboxAll=true;render()">더 보기 ${now.length - LIM}개 ↓</button>` : now.length > LIM ? `<button class="btn s ghost morebtn" onclick="V2.inboxAll=false;render()">접기 ↑</button>` : ''}</div>
   ${month.length ? `<div class="month"><button class="btn s ghost" onclick="V2.monthOpen=!V2.monthOpen;render()">이번 달 · 참고 ${month.length} ${V2.monthOpen ? '▴' : '▾'}</button>${V2.monthOpen ? `<div class="inbox" style="margin-top:8px">${month.map(row).join('')}</div>` : ''}</div>` : ''}`;
 }
@@ -4181,7 +4181,7 @@ const HOADMIN = [['계정 · 비밀번호', '관리자 › 사용자 — 직책 
 function hoEvents(role){ const G = []; EVENTS.filter(e => e.owner === role).sort((a, b) => a.date.localeCompare(b.date)).forEach(e => { const base = e.name.replace(/^\d{4}\s+/, '').replace(/\s+\d+월$/, ''), g = G.find(x => x.base === base); if (g) g.L.push(e); else G.push({base, L:[e]}); });
   return G.map(g => { const nx = g.L.find(e => days(e.date) >= 0) || g.L[g.L.length - 1], n = g.L.length, series = n > 1 && g.L.every(e => /\s\d+월$/.test(e.name)), later = g.L.filter(e => e !== nx && e.date > nx.date);   // series = 달마다 하는 것(군선교 · 노방전도) · 그 밖에 같은 이름이 둘이면 올해 것과 다음 해 것
     return {id:'e:' + g.base, title:esc(g.base) + (series ? ` <span class="pill grey">${n}회</span>` : ''), sub:series ? `${mdS(g.L[0].date)} ~ ${mdS(g.L[n - 1].date)} · 다음 ${mdS(nx.date)}` : `${md(nx.date)}${nx.prep ? ' · 준비 시작 ' + mdS(nx.prep) : ''}${later.length ? ' · 그다음 ' + later.map(e => `${e.date.slice(0, 4)}년 ${mdS(e.date)}`).join(' · ') : ''}`, go:`closeModal();location.hash='#ev-${nx.id}'`, gl:'사역 보드'}; }); }
-function hoDocs(k){ const role = hoRole(k), tmp = document.createElement('div'); tmp.innerHTML = V.ask(); const L = [];
+function hoDocs(k){ const role = hoRole(k), tmp = document.createElement('div'); window.NOSEASON174 = true; try { tmp.innerHTML = V.ask(); } finally { window.NOSEASON174 = false; } const L = [];
   [...tmp.querySelectorAll('.wq')].forEach(sec => { const g = (sec.querySelector('.wqh b') || {}).textContent || ''; if (!/^(내 자리|회의|사역 문서|정기 보고)$/.test(g)) return; sec.querySelectorAll('.wbtn').forEach(b => { const t = b.querySelector('b').textContent.replace(/^\+\s*/, ''); L.push({id:'d:' + t, title:esc(t), sub:esc(b.querySelector('small').textContent)}); }); });
   const dept = deptOfRole(role); if (dept) L.push({id:'d:국 매뉴얼', title:`${esc(dept)} 매뉴얼`, sub:'12월에 고쳐 다음 해로 — 배운 것 · 인수인계 칸까지', go:"closeModal();go('library')", gl:'자료'});
   const mine = DOCREC.filter(d => d.by === S.role && !d._ver).length; return {L, mine}; }
@@ -5565,7 +5565,7 @@ function svCard(sv){
 V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 · 묻기/부탁. 권한 없는 단추는 아예 안 보임
   const mine = SURVEYS.filter(needsMe), open = SURVEYS.filter(sv => !sv.closed && visible(sv) && !needsMe(sv)), nclosed = SURVEYS.filter(sv => sv.closed && visible(sv)).length;
   const dept = deptOfRole(S.role), k = myKey(), top = ['회장','총무'].includes(S.role), G = {}, GN = [['내 자리', '내 직책에서 넣는 것'], ['회의', '회의 전 자료 · 회의 뒤 기록'], ['사역 문서', '기획안 → 현장 한 장 → 회고'], ['정기 보고', '매달 · 반기 · 연말'], ['묻기 · 부탁', tier() === 2 ? '요청 · 질문 · 말씀드리기' : '조사 · 요청 · 질문']];   // v110 — 다섯 묶음 · v133 — 셀리더 · 팀장은 조사 만들기 없음(v131)
-  const add = (ok, g, label, sub, oc) => { if (ok) (G[g] = G[g] || []).push(`<div class="wbtn" title="${sub}" onclick="${oc}"><b>+ ${label}</b><small>${sub}</small></div>`); };
+  const LATER174 = [], add = (ok, g, label, sub, oc) => { if (!ok) return; const h = `<div class="wbtn" title="${sub}" onclick="${oc}"><b>+ ${label}</b><small>${sub}</small></div>`; if (offSeason174(label)) LATER174.push([label, h]); else (G[g] = G[g] || []).push(h); };   // v174
   add(S.role === '셀리더', 0, '주간 입력', '우리 셀 출석 · 경건 · 기도제목', 'weekEntry(myCell())');
   add(S.role === '회계', 0, '지출 입력', '장부에 한 줄 · 영수증', 'expenseEntry()');
   add(S.role === '회계', 0, '수입 입력', '회비 · 헌금 · 지원금', 'incomeEntry()');
@@ -5575,7 +5575,7 @@ V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 
   add(k === '새가족팀장', 0, '새가족 파송 입력', '이번 주 예배', "editWorship('send')");
   add(!!deptOfRole(S.role), 0, routName163(deptOfRole(S.role)), '한 일 · 일자 · 인원 · 메모 · 사진 — 월 국 기록에 자동으로', 'routLog()');
   add(S.role === '목양국장' || k === '새가족팀장', 0, '새가족 등록', '방문 → 등록', 'newfamForm()');
-  add(canNfv(), 0, '새가족 심방 기록', '대상 · 동행 · 금액', 'nfvForm()');
+  add(canNfv(), 0, '새가족 심방비', '금액 · 영수증 — 재정에는 인원 · 금액만', 'nfvForm()');   // v174 — 심방일지의 '심방 기록'과 나눔
   add(vNew167() || canVisit(), 0, '심방 기록', vNew167() ? '공개 · 비밀을 골라 한 줄 — 리더 누구나' : '심방 비밀번호를 한 번 더 묻습니다', vNew167() ? 'visitForm167()' : 'visitForm()');   // v173
   add(top, 0, '사역 등록', '새 사역 · 체크리스트 자동', 'newEvent()');
   add(isCareLead(), 0, '돌봄 연락 기록', '내 화면의 돌봄 대상에서 연락한 사람의 연락했어요를 누릅니다', "go(homeDoor())");   // v157
@@ -5596,7 +5596,7 @@ V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 
   const rec = DOCREC.filter(d => d.by === S.role).sort((a, b) => b.date.localeCompare(a.date)), kindOf = d => d.kind === '현장' ? '현장 한 장' : d.kind === '국기록' ? '국 기록' : d.kind === '회고' ? '회고 보고서' : d.kind;
   return `<div class="eyebrow">작성하기</div><div class="sechead"><h2>쓰기 · 답하기</h2><button class="btn s" style="margin-left:auto" onclick="V2.dview='문서함';go('docs')">문서함 보기</button></div>
   ${mine.length ? `<div class="sec"><div class="grp">내가 답할 것 <span class="pill warn">${mine.length}</span></div><div class="cards">${mine.map(svCard).join('')}</div></div>` : ''}
-  <div class="sec"><div class="card wqc">${GN.map(([n, hint], i) => G[i] ? `<div class="wq"><div class="wqh"><b>${n}</b><small>${hint}</small></div><div class="wqb">${G[i].join('')}</div></div>` : '').join('')}</div></div>
+  <div class="sec"><div class="card wqc">${GN.map(([n, hint], i) => G[i] ? `<div class="wq"><div class="wqh"><b>${n}</b><small>${hint}</small></div><div class="wqb">${G[i].join('')}</div></div>` : '').join('')}${LATER174.length ? `<div class="wq" id="wlater174"><div class="wqh"><b>그 밖 ${LATER174.length}</b><small>지금은 철이 아닌 문서</small></div><details><summary>${LATER174.map(x => x[0]).join(' · ')}</summary><div class="wqb" style="margin-top:6px">${LATER174.map(x => x[1]).join('')}</div></details></div>` : ''}</div></div>
   <div class="sec"><div class="grp">진행 중인 조사</div><div class="cards">${open.map(svCard).join('') || '<div class="empty">없음</div>'}</div>${nclosed ? `<p style="margin:8px 0 0"><a class="more" href="#docs" onclick="V2.dview='문서함';V2.dk='조사'">마감된 조사 ${nclosed}건은 문서함에 ↗</a></p>` : ''}</div>
   <div class="sec"><div class="card"><div class="sechead" style="margin-bottom:6px"><h2 style="font-size:15px">내가 쓴 문서</h2><span class="note">${rec.length}건</span></div>${rec.length ? `<div style="display:grid;gap:4px">${rec.slice(0, 5).map(d => `<a href="#" class="srow" onclick="event.preventDefault();openDocRec(${d.id})"><b><span class="pill ${DKCLS[kindOf(d)] || 'grey'}" style="font-size:10.5px">${kindOf(d)}</span> ${esc(d.title)}</b><small>${mdS(d.date)} · ${docStatus(d)[1]}</small></a>`).join('')}</div>` : '<p class="note" style="margin:0">아직 없음</p>'}</div></div>`; };
 function cars(sv){
@@ -6554,13 +6554,13 @@ function itemAdd(){ modal(`<div class="head"><div><small>관리자 · 지출 항
 const VISIT_CAP = {per:15000, once:80000};
 const canNfv = () => S.role === '목양국장' || myKey() === '새가족팀장';
 function nfvCard(){ const rows = NFVISITS.slice().sort((a, b) => b.date.localeCompare(a.date));
-  return `<div class="card sec"><div class="sechead"><h2 style="font-size:15px">새가족 심방 기록 ${NFVISITS.length}</h2><span class="note">대상 · 동행자 · 이유는 여기(목양)에만 — 재정에는 "새가족 심방 n명"과 금액만</span>${gate(canNfv(), `<button class="btn s p" style="margin-left:auto" onclick="nfvForm()">+ 심방 기록</button>`, '목양국장 · 새가족팀장')}</div>
+  return `<div class="card sec"><div class="sechead"><h2 style="font-size:15px">새가족 심방비 ${NFVISITS.length}</h2><span class="note">대상 · 동행자 · 이유는 여기(목양)에만 — 재정에는 "새가족 심방 n명"과 금액만</span>${gate(canNfv(), `<button class="btn s p" style="margin-left:auto" onclick="nfvForm()">+ 심방 기록</button>`, '목양국장 · 새가족팀장')}</div>
     ${rows.length ? `<div class="tblwrap"><table class="tbl mtbl"><thead><tr><th>날짜</th><th>대상</th><th>동행</th><th>인원 · 금액</th><th>결제</th><th>재정</th></tr></thead><tbody>${rows.map(v => `<tr><td data-l="날짜" style="white-space:nowrap">${mdS(v.date)}</td><td class="full"><b>${v.targets.map(esc).join(' · ')}</b></td><td data-l="동행"><small>${v.with.map(esc).join(' · ') || '—'}${v.youth ? `<br>청년 ${esc(v.youth)} — ${esc(v.why)}` : ''}</small></td><td data-l="인원 · 금액">${v.people}명 · ${won(v.amt)}원${v.over ? `<br><span class="pill warn" style="font-size:10px;white-space:normal">단가 초과 — ${esc(v.over)}</span>` : ''}</td><td data-l="결제"><small>${v.pay}</small></td><td data-l="재정">${v.ledger ? `<span class="pill ok" style="font-size:10.5px">장부 ${v.ledger}</span>` : '<span class="pill warn" style="font-size:10.5px">회계 확인 대기</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty" style="padding:12px">아직 없습니다.</div>'}
     <p class="note" style="margin:8px 0 0">심방비 단가 기준: 1인 ${won(VISIT_CAP.per)}원 · 1회 ${won(VISIT_CAP.once)}원 — 10% 넘게 벗어나면(1인 ${won(VISIT_CAP.per * 1.1)}원 · 1회 ${won(VISIT_CAP.once * 1.1)}원 초과) 사유 한 줄. 결제는 새가족팀장 카드(이체 없음), 카드를 못 챙긴 날은 개인 카드 → 청구(회계가 확정 후 3일 안에 이체). 선지급은 없습니다. 열람: 새가족팀장 · 목양국장 · 지도목사 · 부장 · 회장.</p></div>`; }
 function nfvCalc(){ const q = s => [...document.querySelectorAll(s)], youth = (document.getElementById('nv_y').value || '').split(/[,·\s]+/).map(x => x.trim()).filter(Boolean), n = q('.nv_t:checked').length + q('.nv_w:checked').length + youth.length, amt = +document.getElementById('nv_a').value || 0, over = amt > 0 && n > 0 && visitOver116(amt, n);
   document.getElementById('nv_n').textContent = `${n}명${amt && n ? ` · 1인 ${won(Math.round(amt / n))}원` : ''}`; document.getElementById('nv_yw').hidden = !youth.length; document.getElementById('nv_ov').hidden = !over; return {n, amt, over, youth}; }
 function nfvForm(){ const team = (DEPTS['목양국'] ? DEPTS['목양국'].teams['새가족팀'] || [] : []).filter(m => m.n).map(m => `새가족팀 ${m.n}`), withs = [`지도목사 ${nameOf('지도목사')}`, `새가족팀장 ${nameOf('새가족팀장')}`, `목양국장 ${nameOf('목양국장')}`, ...team], me = myKey() === '새가족팀장' ? withs[1] : withs[2];
-  modal(`<div class="head"><div><small>목양 · 새가족 · 심방 기록</small><h3>새가족 심방 기록</h3><small>누구를 · 누구와 · 얼마. 이름과 이유는 목양 기록에만 남고, 재정에는 "새가족 심방 n명"과 금액만 갑니다.</small></div><button class="x" onclick="closeModal()">×</button></div>
+  modal(`<div class="head"><div><small>목양 · 새가족 · 심방비</small><h3>새가족 심방비</h3><small>누구를 · 누구와 · 얼마. 이름과 이유는 목양 기록에만 남고, 재정에는 "새가족 심방 n명"과 금액만 갑니다.</small></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><form class="form" id="nvf"><div class="row"><label>날짜 <span class="note">(영수증 날짜)</span> <input id="nv_d" type="date" value="${TODAYISO}" required></label><label>금액 (원) <input id="nv_a" type="text" inputmode="numeric" autocomplete="off" data-won min="0" step="100" required oninput="nfvCalc()"></label></div>
     <div><span class="note">대상 — 새가족 명단에서</span><div class="names" style="margin-top:4px">${NEWFAM.map(f => `<label class="tog" style="min-height:36px;padding:5px 10px"><input type="checkbox" class="nv_t" value="${esc(f.n)}" onchange="this.parentNode.classList.toggle('on',this.checked);nfvCalc()"> ${esc(f.n)} <small>${f.stage}</small></label>`).join('')}</div></div>
     <div><span class="note">동행자 (본인 포함)</span><div class="names" style="margin-top:4px">${withs.map(w => `<label class="tog ${w === me ? 'on' : ''}" style="min-height:36px;padding:5px 10px"><input type="checkbox" class="nv_w" value="${esc(w)}" ${w === me ? 'checked' : ''} onchange="this.parentNode.classList.toggle('on',this.checked);nfvCalc()"> ${esc(w)}</label>`).join('')}</div></div>
@@ -6570,13 +6570,13 @@ function nfvForm(){ const team = (DEPTS['목양국'] ? DEPTS['목양국'].teams[
     <label id="nv_ov" hidden style="color:var(--warn)">단가를 넘었습니다 — 사유 한 줄 (장부 비고에 들어갑니다) <input id="nv_o" placeholder="예: 목사님 동행 식사"></label>
     <div class="seg" role="radiogroup" aria-label="결제 수단"><label><input type="radio" name="nvp" value="팀장 카드" checked> 새가족팀장 카드</label><label><input type="radio" name="nvp" value="개인 카드"> 개인 카드 → 청구 (돌려받기)</label></div>
     <label>영수증 사진 <input id="nv_r" type="file" accept="image/*" capture="environment" multiple><span class="note">폰이면 바로 촬영. 올리면 번호가 붙고 회계 확인으로 넘어갑니다.</span></label>
-    <div style="display:flex;gap:8px"><button class="btn p">기록 → 회계 확인으로</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form></div>`, () => { nfvCalc();
+    ${vNew167() ? '<label class="opt" id="nv_vl173l" style="justify-self:start"><input type="checkbox" id="nv_vl174"> 저장한 뒤 심방일지에도 한 줄 적기 <small class="note">(만난 이야기 — 공개 · 비밀을 고름)</small></label>' : ''}<div style="display:flex;gap:8px"><button class="btn p">기록 → 회계 확인으로</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form></div>`, () => { nfvCalc();
     document.getElementById('nvf').onsubmit = e => { e.preventDefault(); const c = nfvCalc(), g = k => document.getElementById(k).value.trim(), targets = [...document.querySelectorAll('.nv_t:checked')].map(x => x.value), withs_ = [...document.querySelectorAll('.nv_w:checked')].map(x => x.value), files = [...(document.getElementById('nv_r').files || [])], pay = document.getElementById('nvf').nvp.value;
       if (!targets.length) { toast('대상을 새가족 명단에서 골라 주세요'); return; } if (c.youth.length && !g('nv_w')) { toast('청년과 함께 간 이유를 한 줄 적어 주세요'); document.getElementById('nv_w').focus(); return; } if (c.over && !g('nv_o')) { toast('단가를 넘었습니다 — 사유를 한 줄 적어 주세요'); document.getElementById('nv_o').focus(); return; } if (!files.length) { toast('영수증 사진을 올려 주세요 — 교회지원금은 증빙이 있어야 합니다'); return; }
       const id = Math.max(0, ...NFVISITS.map(v => v.id)) + 1, tid = Math.max(0, ...TASKS.map(t => t.id)) + 1, d = g('nv_d') || TODAYISO, title = `새가족 심방 ${c.n}명`;
       NFVISITS.push({id, date:d, targets, with:withs_, youth:c.youth.join(' · '), why:g('nv_w'), people:c.n, amt:c.amt, pay, over:c.over ? g('nv_o') : '', by:myKey() || S.role, claim:tid});
       TASKS.push({id:tid, title, ev:'새가족 심방', owner:'회계', by:S.role, byKey:myKey() || S.role, due:shift(TODAYISO, 3), status:'예정', type:'청구', amt:c.amt, shop:'(영수증 참조)', approve:'예산 내 — 새가족 심방', account:pay === '팀장 카드' ? '새가족팀장 카드 (이체 없음)' : '개인 카드 → 청구 (환급)', receipt:`사진 ${files.length}장`, cat:['사역비','목양국','심방비'], fund:'', review:'접수', paid:d, paidBy:S.role, people:c.n, nfv:id, over:c.over ? g('nv_o') : ''});
-      readFiles(files, imgs => { const t = TASKS.find(x => x.id === tid); t.receiptNos = imgs.map(img => addReceipt(d, `청구 ${tid}`, title, c.amt, img, myKey() || S.role)); log('새가족', '심방 기록', `${c.n}명`); closeModal(); render(); toast(`기록했습니다 — 재정에는 "${title}"과 금액만 갑니다. 회계 확인 뒤 장부에${pay === '개인 카드' ? ' · 확정 후 3일 안에 이체' : ''}`); }); }; }); }
+      readFiles(files, imgs => { const t = TASKS.find(x => x.id === tid); t.receiptNos = imgs.map(img => addReceipt(d, `청구 ${tid}`, title, c.amt, img, myKey() || S.role)); log('새가족', '심방 기록', `${c.n}명`); const vl174 = !!(document.getElementById('nv_vl174') || {}).checked; closeModal(); render(); if (vl174) setTimeout(() => visitForm167(null, {m:targets[0], kind:'새가족'}), 60); toast(`기록했습니다 — 재정에는 "${title}"과 금액만 갑니다. 회계 확인 뒤 장부에${pay === '개인 카드' ? ' · 확정 후 3일 안에 이체' : ''}`); }); }; }); }
 
 /* ---------------- 기획안 예산표 — 소항목별 줄, 간식 줄 따로. 수련회비를 걷는 사역만 줄마다 재원 (최종안 3.2) */
 const PLAN_SUBS_FEE = ['대관비','사례비','식비','간식비','교통비','진행비','홍보비','물품비'], PLAN_SUBS = ['사례비','식비','간식비','진행비','홍보비','물품비'];
@@ -6785,7 +6785,7 @@ function docItems98(){
   VISITS.filter(v => canVisit() || !v.secret).forEach(v => it.push({key:'v' + v.id, kind:'심방일지', title:`${v.m} · ${v.type}`, date:v.date, by:v.by, v}));   // 누구를 · 언제 · 누가까지만. 내용은 검색에도 안 걸림
   return it.sort((a, b) => b.date.localeCompare(a.date) || DKINDS.indexOf(a.kind) - DKINDS.indexOf(b.kind) || a.title.localeCompare(b.title));
 }
-function docRange(){ const p = V2.dper || '전체', T = TODAY, y = T.getFullYear(), m = T.getMonth();
+function docRange(){ const p = docPerDef174(), T = TODAY, y = T.getFullYear(), m = T.getMonth();
   if (p === '기간') return [V2.dfrom || '0000', V2.dto || '9999'];
   if (p === '오늘') return [TODAYISO, TODAYISO];
   if (p === '이번 주') { const a = new Date(T); a.setDate(T.getDate() - (T.getDay() + 6) % 7); const b = new Date(a); b.setDate(a.getDate() + 6); return [isoOf(a), isoOf(b)]; }
@@ -6824,7 +6824,7 @@ function docFit(){ const p = document.getElementById('dprev'); if (!p) return; c
 window.addEventListener('resize', () => docFit());
 function docBox(){
   const all = docItems(), base = docFiltered(true), have = DKINDS.filter(k => all.some(it => it.kind === k)), kk = have.includes(V2.dk) ? V2.dk : '전체'; V2.dk = kk;
-  const list = base.filter(it => kk === '전체' || it.kind === kk), q = (V2.dq2 || '').trim(), per = V2.dper || '전체', grp = V2.dgrp || '월', [ra, rb] = docRange(), iso = x => /^\d{4}-/.test(x) ? x : '';
+  const list = base.filter(it => kk === '전체' || it.kind === kk), q = (V2.dq2 || '').trim(), per = docPerDef174(), grp = V2.dgrp || '월', [ra, rb] = docRange(), iso = x => /^\d{4}-/.test(x) ? x : '';
   const sel = list.find(it => it.key === V2.dsel) || list[0]; V2.dsel = sel ? sel.key : null;
   const rec = DOCREC.slice().sort((a, b) => b.date.localeCompare(a.date)), kindOf = d => d.kind === '현장' ? '현장 한 장' : d.kind === '국기록' ? '국 기록' : d.kind === '회고' ? '회고 보고서' : d.kind, statusOf = docStatus;
   const mine = rec.filter(d => d.by === S.role).slice(0, 5), wait = EX.approvals.filter(a => a.status === '대기' && (isBoss() || tier() === 0 || a.owner === S.role));
@@ -6841,7 +6841,7 @@ function docBox(){
     <input class="btn" id="dq2" placeholder="제목 · 작성자 · 내용" value="${esc(q)}" oninput="V2.dq2=this.value;clearTimeout(window._dq2);window._dq2=setTimeout(()=>{render();const k=document.getElementById('dq2');if(k){k.focus();k.setSelectionRange(k.value.length,k.value.length)}},250)">
     <button class="btn s" onclick="docBatch()" ${nprint ? '' : 'disabled'}>기간 전체 인쇄 (${nprint}건)</button></div>
   <div class="dbox"><div class="dkinds folds">${[['전체', 'grey'], ...have.map(k => [k, DKCLS[k]])].map(([k, c]) => { const L = base.filter(it => k === '전체' || it.kind === k), last = L.map(it => it.date).filter(d => /^\d{4}-/.test(d)).sort().pop(); return `<button type="button" class="fold ${kk === k ? 'on' : ''}" style="--fc:${FOLDC[c] || FOLDC.grey}" title="${k} ${L.length}건${last ? ' · 가장 최근 문서 ' + mdS(last) : ''}" onclick="V2.dk='${k}';render()"><span>${k}</span><i>${L.length}</i><small>${last ? mdS(last) : ''}</small></button>`; }).join('')}</div>
-    <div class="dlist">${rows || '<div class="dempty">이 조건에 맞는 문서가 없습니다</div>'}</div>
+    <div class="dlist">${rows || '<div class="dempty">이 조건에 맞는 문서가 없습니다</div>'}${docOlder174(kk, list.length)}</div>
     <div class="dpane" id="dprev">${docNarrow() ? '' : docPrev(sel)}</div></div>
   <div class="cards sec" style="gap:10px"><div class="card"><div class="sechead" style="margin-bottom:6px"><h2 style="font-size:15px">확인 기다리는 것</h2><span class="note">${wait.length}건${isBoss() || tier() === 0 ? ' · 임원회 · 지도목사' : ' · 내 것'}</span></div>${wait.length ? `<div style="display:grid;gap:4px">${wait.map(a => `<div class="srow" style="cursor:default"><b>${kb(a.type, a.type === '기획안' ? 'grey' : 'coral')} ${esc(a.name)}</b><small>${a.owner} · ${a.date}</small></div>`).join('')}</div>` : '<p class="note" style="margin:0">없음</p>'}</div></div>
   `;
@@ -11559,7 +11559,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v173';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v174';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -12603,6 +12603,47 @@ CHANGELOG.unshift(['2026-12-03', '', "심방 다음 연락 알림 · 셀리더 �
   "다음 연락이 14일 넘게 지나면 지도목사 · 부장 · 회장 · 목양국장에게도 뜹니다(사람마다 마지막 기록만 봅니다)",
   "셀리더 · 팀장도 작성하기에서 조사를 만듭니다 — 셀리더는 우리 셀, 팀장은 셀리더 · 팀장",
   "작성하기의 '심방 기록'이 새 심방일지 창으로 열립니다(리더 누구나)"]]);
+
+/* ============================================================ v174 (2026-12-03 회장 16:01) — 복잡도 줄이기 ② ③ ① ④
+   같이: changes/v174.py · t174.js · claude/다락방_복잡도_훑기_2026-12-03.md */
+/* ③ 문서함 — 기본은 최근 3개월, 찾기 글이 있으면 전체에서 */
+function docPerDef174(){ return V2.dper || ((V2.dq2 || '').trim() ? '전체' : '최근 3개월'); }
+function docOlder174(kk, shown){ if (V2.dper || (V2.dq2 || '').trim()) return ''; let n = 0; V2.dper = '전체'; try { n = docFiltered(true).filter(it => kk === '전체' || it.kind === kk).length; } catch (x) { n = 0; } finally { delete V2.dper; }
+  return n > shown ? `<button type="button" class="btn s ghost" id="dolder174" style="margin:8px 0 0" onclick="docPer149('전체')">그 전 문서 ${n - shown}건 보기 ↓</button>` : ''; }
+/* ① 지금 할 것 — 처음 보이는 수 */
+function ibOnePri174(h){ let seen = false; return String(h).replace(/class="btn s p"/g, m => seen ? 'class="btn s"' : (seen = true, m)); }   // 강조는 맨 위 하나
+function ibLim174(){ try { return matchMedia('(max-width:560px)').matches ? 6 : 8; } catch (x) { return 8; } }
+{ const st174 = document.createElement('style'); st174.id = 'v174css'; st174.textContent = `
+.inbox{gap:0;border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden}
+.inbox>.ibx{border:0;border-radius:0;box-shadow:none;background:transparent;padding:9px 14px;gap:12px;min-height:48px}
+.inbox>.ibx+.ibx{border-top:1px solid var(--line)}
+.inbox>.ibx:hover{background:rgba(0,0,0,.025)}
+.inbox>.ibx .tag{width:46px;padding:2px 0}
+.inbox>.ibx .body b{font-size:14.5px;line-height:1.35}.inbox>.ibx .body small{font-size:12.5px;margin-top:1px}
+.inbox>.ibx .act .btn{min-height:32px;padding:4px 12px}
+.inbox>.morebtn{justify-self:stretch;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent;padding:9px 14px;text-align:left}
+.inbox>.empty{border:0;margin:0}
+@media (max-width:560px){
+  .inbox>.ibx{flex-wrap:nowrap;padding:9px 11px;gap:9px}.inbox>.ibx .act{width:auto;padding-left:0}
+  .inbox>.ibx .tag{width:40px;font-size:10.5px}
+  .inbox>.ibx .body small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .inbox>.ibx:has(.act>:nth-child(2)){flex-wrap:wrap}.inbox>.ibx:has(.act>:nth-child(2)) .act{width:100%;padding-left:49px}
+}
+#wlater174 summary{cursor:pointer;list-style:none;padding-top:7px;color:var(--muted);font-size:13px}#wlater174 summary::-webkit-details-marker{display:none}#wlater174 summary::after{content:' ▾'}#wlater174 details[open] summary::after{content:' ▴'}
+@media (max-width:560px){#wlater174 summary{padding-top:0}}`; document.head.appendChild(st174); }
+/* ④ 작성하기 — 철이 아닌 문서 */
+function offSeason174(label){ if (window.NOSEASON174) return false; const mo = TODAY.getMonth() + 1, top = ['회장', '총무'].includes(S.role), mine = e => top || e.owner === S.role || (typeof myKey === 'function' && e.owner === myKey());
+  const ev = (a, b) => EVENTS.some(e => e && e.date && !e.cx125 && mine(e) && days(e.date) >= a && days(e.date) <= b);
+  try { if (label === '반기 보고') return ![6, 7, 12, 1].includes(mo);
+    if (label === '연간 보고') return ![11, 12, 1].includes(mo);
+    if (label === '현장 한 장') return !ev(0, 21);
+    if (label === '회고 보고서') return !ev(-30, 0); } catch (x) { return false; }
+  return false; }
+CHANGELOG.unshift(['2026-12-03', '', "화면 가볍게 — 지금 할 것 · 작성하기 · 문서함 · 새가족 심방비", [
+  "지금 할 것이 한 상자 안의 줄로 바뀌었습니다 — 단추는 오른쪽, 처음에 PC 8개 · 폰 6개가 보입니다",
+  "작성하기에서 지금 철이 아닌 문서(반기 · 연간 보고, 가까운 사역이 없을 때의 현장 한 장 · 회고)는 맨 아래 '그 밖'에 접혀 있습니다",
+  "문서함은 처음에 최근 3개월이 보입니다 — 그 전 문서는 목록 끝 단추나 기간 ▾에서, 찾기는 전체에서",
+  "'새가족 심방 기록'의 이름이 '새가족 심방비'가 됐습니다(금액 · 영수증) — 저장한 뒤 심방일지에도 한 줄 남길 수 있습니다"]]);
 
 autoBdayNotice();
 render();
