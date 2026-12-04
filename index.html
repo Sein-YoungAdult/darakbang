@@ -4808,7 +4808,7 @@ function stepPanel(e){ const o = V2.stepOpen; if (!o || o.ev !== e.id) return ''
   const ts = TASKS.filter(t => t.ev === e.name && t.step === o.i).sort((a, b) => a.due.localeCompare(b.due)), [dn, tot] = stepAt(e, o.i);
   return `<div class="card" style="margin:-2px 0 12px;border-color:var(--s${o.i})"><div class="sechead" style="margin-bottom:6px"><span class="pill s${o.i}">${STEPN[o.i]}</span><b>단계의 할 일</b><span class="note">${ts.length ? `${ts.filter(t => st(t) === '완료').length} / ${ts.length} 완료` : ''}</span><span style="margin-left:auto;display:flex;gap:6px">${canAddTask(e) ? `<button class="btn s" onclick="evAddTask('${e.id}',${o.i})">+ 이 단계에 추가</button>` : ''}<button class="btn s ghost" onclick="V2.stepOpen=null;render()">접기</button></span></div>
     ${ts.length ? `<div class="tlist">${ts.map(taskRow).join('')}</div>` : '<div class="empty" style="padding:12px">이 단계에 적힌 항목이 없습니다.</div>'}</div>`; }
-const apprMine = () => EX.approvals.filter(a => (a.type !== '상태 변경' || canStatus()) && (tier() === 0 || isBoss() || a.owner === S.role));
+const apprMine = () => EX.approvals.filter(a => a.type !== '결재 반려' && (a.type !== '상태 변경' || canStatus()) && (tier() === 0 || isBoss() || a.owner === S.role));
 function approvalsList(){
   const list = apprMine(); if (!list.length) return '';
   const wait = list.filter(a => a.status === '대기'), done = list.filter(a => a.status !== '대기');
@@ -11559,7 +11559,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v179';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v180';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -12867,6 +12867,89 @@ document.head.insertAdjacentHTML('beforeend', `<style id="v179css">
 CHANGELOG.unshift(['2026-12-04', '', "할 일 돌아보기", [
   "할 일 › 돌아보기 — 자주 막힌 일 · 여러 번 미룬 일 · 늦게 끝낸 일 · 안 한 일을 일(체크리스트 줄) · 사역 · 담당 · 단계별로",
   "막힘 · 미룸은 서버 2026-12-04a를 올린 뒤부터 쌓입니다 · 엑셀로 받기 · 글로 복사"]]);
+
+/* ================================================================ v180 (2026-12-04 — 회장 14:22) 결재 반려 · 사유 · 보완 · 다시 결재 */
+const RJT180 = '결재 반려';
+const RJCTX180 = {};   // 결재 열쇠 → {by:쓴 직책, title, id:문서 No(다락방 문서만)}
+let RJLAST180 = null;
+const rjOf180 = key => EX.approvals.filter(a => a.type === RJT180 && String(a.doc) === String(key)).sort((a, b) => a.id - b.id).slice(-1)[0] || null;
+const rjDay180 = a => String(a.date || '').slice(0, 10);
+const rjFixDay180 = a => (String(a.date || '').match(/·\s*(\d+\/\d+)\s*보완/) || [])[1] || '';
+const rjCan180 = by => ['지도목사', '부장', ...OFFICERS].includes(by);   // 승인 탭은 임원 · 목사 · 부장만 고침 — 쓴 사람이 보완을 적을 수 있어야 반려
+const rjMine180 = a => !!a && !!S.role && (a.owner === S.role || ['회장', '총무'].includes(S.role));
+function rjTitle180(d){ const k = okKey(d), m = /^(mf|mm|ms):(\d{4})-(\d{2})$/.exec(k);
+  if (DOCREC.includes(d)) return `${d.kind === '국기록' ? '국 기록' : d.kind === '회고' ? '회고 보고서' : d.kind} — ${d.title}`;
+  if (m) return `${+m[3]}월 ${String(d.kind || '').replace(/^월\s*/, '')}`;
+  return d.title || `${d.kind || '문서'} · ${mdS(d.date)}`; }
+{ const _dk180 = dkStd; dkStd = function(d, x){ try { const k = okKey(d); RJCTX180[k] = {by:d.by, title:rjTitle180(d), id:DOCREC.includes(d) ? d.id : 0}; RJLAST180 = k; } catch (e) {} return _dk180.apply(this, arguments); }; }
+/* 결재 칸 — 결재하는 사람에게 [결재] [반려], 반려된 뒤에는 '반려 · 날짜' 표시(종이 · PDF에는 안 나옴) */
+{ const _oc180 = dkOkCell; dkOkCell = function(key, by){ const c = RJCTX180[key]; if (!c || _CAP || S.arch || okFor114(key, by) || !rjCan180(c.by)) return _oc180.apply(this, arguments);
+  const a = rjOf180(key), open = !!a && a.status === '반려', fixed = !!a && a.status === '수정함';
+  const tag = a ? `<span class="rjt180 noprint${fixed ? ' fx' : ''}">${open ? `반려 ${mdS(rjDay180(a))}` : '보완함'}</span>` : '';
+  if (S.role === by) return `<td data-rk180="${esc(key)}">${tag}<span class="rjbt180 noprint"><button class="btn s p" onclick="docOk('${key}','${by}',this)">결재</button>${open ? '' : `<button class="btn s ghost" onclick="rjAsk180('${key}','${by}',this)">반려</button>`}</span><small class="mu">${by}</small></td>`;
+  return `<td data-rk180="${esc(key)}">${tag}<small class="mu">${by}</small></td>`; }; }
+/* 문서 위 반려 줄 */
+function rjBar180(key){ if (_CAP || S.arch) return ''; const c = RJCTX180[key], a = rjOf180(key); if (!c || !a || okFor114(key, a.ok)) return '';
+  const open = a.status === '반려', d = c.id ? DOCREC.find(x => x.id === c.id) : null, why = esc(a.why || '');
+  let act = '';
+  if (open && rjMine180(a)) act = `${d && rjForm180(d) ? `<button class="btn s p" onclick="rjEdit180(${d.id})">고치기</button>` : ''}<button class="btn s${d && rjForm180(d) ? '' : ' p'}" onclick="rjFix180('${key}')">보완했어요</button>`;
+  const note = open ? (rjMine180(a) ? `고친 뒤 저장하면 '보완함'으로 바뀌어 ${a.ok}의 결재할 문서에 다시 뜹니다.${d && rjForm180(d) ? '' : ' 문서 밖(장부 · 숫자 · 한 줄)에서 고쳤으면 [보완했어요]를 눌러 주세요.'}` : S.role === a.ok ? `${a.owner}의 보완을 기다립니다.` : '')
+    : S.role === a.ok ? '보완했습니다 — 다시 보고 결재하거나, 또 반려할 수 있습니다.' : `${a.ok}의 결재를 기다립니다.`;
+  return `<div class="rjbar180 noprint${open ? '' : ' fx'}" data-k="${esc(key)}"><div class="rjh180"><b>${open ? '반려' : '보완함'}</b><span>${open ? `${a.ok} · ${mdS(rjDay180(a))}` : `${a.owner} · ${rjFixDay180(a)} — ${a.ok} ${mdS(rjDay180(a))} 반려`}</span><span class="rja180">${act}</span></div><p>${open ? '' : '반려 사유: '}${why}</p>${note ? `<small>${note}</small>` : ''}</div>`; }
+{ const _ps180 = printShell; printShell = function(){ const r = _ps180.apply(this, arguments), k = RJLAST180; RJLAST180 = null; return k && typeof r === 'string' && r.includes(`data-rk180="${esc(k)}"`) ? rjBar180(k) + r : r; }; }
+/* 반려 — 사유를 적는 칸(문서 위에 펼침) */
+function rjAsk180(key, by, btn){ if (S.role !== by) return; const old = document.getElementById('rjf180'); if (old) old.remove(); const c = RJCTX180[key] || {};
+  const h = `<div class="rjf180 noprint" id="rjf180"><div class="rjh180"><b>반려</b><span>${esc(c.title || '')}</span></div><small>무엇을 어떻게 보완하면 되는지 적어 주세요. ${esc(c.by || '쓴 사람')}의 지금 할 것에 사유와 함께 뜨고, 보완하면 다시 결재할 수 있습니다.</small><textarea id="rj_why" rows="3" maxlength="300" placeholder="예: 예산표에 재원이 빠졌습니다 — 줄마다 재원을 적어 주세요"></textarea><div class="rja180"><button class="btn p" id="rjsend180" onclick="rjSend180('${key}','${by}')">반려 보내기</button><button class="btn" onclick="document.getElementById('rjf180').remove()">취소</button></div></div>`;
+  const at = btn && (btn.closest('.pxw') || btn.closest('.px')), bar = document.querySelector('.rjbar180');
+  if (bar) bar.insertAdjacentHTML('afterend', h); else if (at) at.insertAdjacentHTML('beforebegin', h); else { const m = document.querySelector('#modal .cont'); if (m) m.insertAdjacentHTML('afterbegin', h); }
+  const f = document.getElementById('rjf180'); if (f) { try { f.scrollIntoView({block:'nearest'}); } catch (e) {} const t = document.getElementById('rj_why'); if (t) t.focus(); } }
+function rjSend180(key, by){ if (S.role !== by) return; const why = String((document.getElementById('rj_why') || {}).value || '').trim();
+  if (why.length < 2) { toast('반려 사유를 적어 주세요 — 무엇을 보완하면 되는지'); const t = document.getElementById('rj_why'); if (t) t.focus(); return; }
+  if (okFor114(key, by)) { toast('이미 결재한 문서입니다'); return; }
+  const c = RJCTX180[key] || {}, a = {id:Math.max(0, ...EX.approvals.map(x => +x.id || 0)) + 1, name:c.title || key, type:RJT180, owner:c.by || '', date:TODAYISO, status:'반려', doc:key, why, ok:by};
+  EX.approvals.push(a); log('문서', '결재 반려', `${a.name} · ${why}`); srvKick111();
+  toast(`반려했습니다 — ${a.owner}의 지금 할 것에 사유와 함께 뜹니다`); rjOpenKey180(key); }
+/* 보완 — 쓴 사람이 고쳐 저장하면 저절로 · 문서 밖에서 고쳤으면 [보완했어요] */
+function rjFix180(key, quiet){ const a = rjOf180(key); if (!a || a.status !== '반려') return false; if (!rjMine180(a)) { if (!quiet) noPerm(a.owner); return false; }
+  a.status = '수정함'; a.date = `${rjDay180(a)} · ${mdS(TODAYISO)} 보완`; log('문서', '반려 문서 보완', a.name); srvKick111();
+  if (!quiet) { toast(`보완했다고 알렸습니다 — ${a.ok}의 결재할 문서에 다시 뜹니다`); rjOpenKey180(key); } return true; }
+const rjForm180 = d => !!d && ['기획안', '회고', '회의록', '국기록'].includes(d.kind);
+function rjEdit180(id){ const d = DOCREC.find(x => x.id === id); if (!rjForm180(d)) return; closeModal(); ({기획안:() => planForm(d.ev, d), 회고:() => retroForm(d.ev, d), 회의록:() => minutesForm(d), 국기록:() => deptRecordForm(d.dept, d)})[d.kind](); }
+function rjOpenKey180(key){ const k = String(key), m = /^d(\d+)$/.exec(k), f = /^(mf|mm|ms):(\d{4})-(\d{2})$/.exec(k);
+  if (m && DOCREC.some(x => x.id === +m[1])) return docView(+m[1]), true;
+  if (f) return ({mf:monthFinance, mm:monthMinistry, ms:monthShepherd})[f[1]](+f[3]), true;
+  if (/^ag:/.test(k)) return agendaDoc(), true; if (/^hf:/.test(k)) return halfReport(), true; if (/^yr:/.test(k)) return annualReport(), true;
+  if (V2.dkRe) { V2.dkRe(); return true; } toast('문서함에서 열어 주세요'); return false; }
+{ const _de180 = docEdited; docEdited = function(d){ const r = _de180.apply(this, arguments); try { if (d && rjFix180(okKey(d), true)) setTimeout(() => toast('고쳐 저장했습니다 — 반려한 분의 결재할 문서에 다시 뜹니다'), 60); } catch (e) {} return r; }; }
+{ const _ok180 = docOk; docOk = function(key, by){ const r = _ok180.apply(this, arguments); if (S.role === by) document.querySelectorAll('.rjbar180, #rjf180').forEach(x => { if (!x.dataset.k || x.dataset.k === key) x.remove(); }); return r; }; }
+/* 결재하는 사람 — 반려해 둔 문서는 빼고, 보완한 문서는 '보완함'을 붙여서 */
+{ const _ow180 = okWaits; okWaits = function(){ const L = _ow180.apply(this, arguments), Y = YNOW();
+  return L.map(x => { const run = String(x.run || ''), m = /^docRun\(\{d:DOCREC\.find\(x=>x\.id===(\d+)\)/.exec(run), f = /^(monthFinance|monthMinistry|monthShepherd)\((\d+)\)/.exec(run);
+    const d = m && DOCREC.find(z => z.id === +m[1]), key = d ? okKey(d) : f ? `${({monthFinance:'mf', monthMinistry:'mm', monthShepherd:'ms'})[f[1]]}:${Y}-${mmOf(+f[2])}` : '', a = key ? rjOf180(key) : null;
+    if (a && a.status === '반려') return null; return a && a.status === '수정함' ? Object.assign({}, x, {t:`${x.t} · 보완함`}) : x; }).filter(Boolean); }; }
+/* 쓴 사람 — 지금 할 것 */
+{ const _ib180 = inbox; inbox = function(){ const it = _ib180.apply(this, arguments); if (!S.role || S.arch) return it;
+  EX.approvals.filter(a => a.type === RJT180 && a.status === '반려' && a.owner === S.role && !okFor114(a.doc, a.ok)).forEach(a => { const x = {id:'rj' + a.id, pri:0.5, due:TODAYISO, tag:['due', '반려'], title:`반려된 문서 — ${a.name}`, meta:`${esc(a.ok)} · ${mdS(rjDay180(a))} · ${esc(a.why || '')}`, act:`<button class="btn s p" onclick="rjOpenKey180('${esc(String(a.doc))}')">열기 · 보완</button>`}, k = it.findIndex(y => (+y.pri || 0) > x.pri); it.splice(k < 0 ? it.length : k, 0, x); });   // 누가 기다리는 일 — 앞쪽에
+  return it; }; }
+/* 문서함 상태 */
+{ const _ds180 = docStatus; docStatus = function(d){ try { const k = okKey(d), a = rjOf180(k); if (a && !okFor114(k, a.ok)) { if (a.status === '반려') return ['warn', '반려 — 보완할 것']; if (a.status === '수정함') return ['warn', '보완함 — 결재 대기']; } } catch (e) {} return _ds180.apply(this, arguments); }; }
+{ const st180 = document.createElement('style'); st180.id = 'v180css'; st180.textContent = `
+.rjbt180{display:flex;flex-direction:column;align-items:center;gap:3px}.px-sg .b .rjbt180 .btn{padding:2px 10px;font-size:12px}
+.rjt180{display:block;font-size:11px;font-weight:700;color:var(--bad);margin-bottom:2px;white-space:nowrap}.rjt180.fx{color:var(--warn)}
+.rjbar180{margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--bad);background:var(--card,#fff);font-size:13px;display:grid;gap:4px}.rjbar180.fx{border-left-color:var(--warn)}
+.rjbar180 .rjh180{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rjbar180 .rjh180 b{color:var(--bad)}.rjbar180.fx .rjh180 b{color:var(--warn)}.rjbar180 .rjh180 span{color:var(--muted,#666)}
+.rjbar180 p{margin:0;line-height:1.55;white-space:pre-wrap}.rjbar180 small{color:var(--muted,#666)}
+.rja180{display:flex;gap:6px;margin-left:auto}
+.rjf180{margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--bad);background:var(--card,#fff);display:grid;gap:6px;font-size:13px}.rjf180 small{color:var(--muted,#666)}.rjf180 .rjh180{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rjf180 .rjh180 b{color:var(--bad)}.rjf180 .rjh180 span{color:var(--muted,#666)}.rjf180 textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px}.rjf180 .rja180{margin-left:0}
+@media (max-width:600px){.rja180{margin-left:0;width:100%}}
+`; document.head.appendChild(st180); }
+CHANGELOG.unshift(['2026-12-04', '', '결재 반려 — 사유를 적어 돌려보내고, 보완하면 다시 결재', [
+  '부장님 · 지도목사님의 결재 칸에 [결재] 아래 [반려]가 생겼습니다. 누르면 문서 위에 사유 칸이 열리고, 사유를 꼭 적어야 보내집니다',
+  '반려된 문서는 쓴 사람의 지금 할 것에 "반려된 문서 — …"로 사유와 함께 뜹니다. 열면 문서 위에 반려 줄(사유 · 고치기 · 보완했어요)이 있습니다',
+  '문서를 고쳐 저장하면 저절로 "보완함"이 됩니다. 고칠 것이 문서 밖(장부 · 숫자)이었으면 [보완했어요]를 누릅니다',
+  '반려해 둔 문서는 결재할 문서에서 빠졌다가, 보완하면 "… · 보완함"으로 다시 뜹니다. 다시 결재하거나 또 반려할 수 있습니다',
+  '문서함 상태에 "반려 — 보완할 것" · "보완함 — 결재 대기"가 보입니다. 반려 표시는 종이 · PDF에는 나오지 않습니다',
+  '결재 전 문서는 지금처럼 언제든 고칠 수 있고, 결재 뒤 7일에 확정됩니다. 결재한 문서는 반려하지 않습니다(도장은 지우지 않음)']]);
 
 autoBdayNotice();
 render();
