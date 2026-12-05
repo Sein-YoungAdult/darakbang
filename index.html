@@ -8356,6 +8356,7 @@ function sheetTabs(lite){
   tab(F2, '새가족심방', '노랑', '다락방', '새가족 심방 기록 — 장부에는 "새가족 심방 n명"만', ['No', '일자', '대상들', '동행자', '청년 동행', '동행 이유', '인원', '금액', '결제 수단', '단가 초과 사유', '입력자', '청구 No', '장부 ID'], NFVISITS.map(x => [x.id, x.date, A(x.targets), A(x.with), N(x.youth), N(x.why), x.people, x.amt, x.pay, N(x.over), x.by, N(x.claim), N(x.ledger)]));
   tab(F2, '돌봄', '노랑', '다락방', '돌봄 대상과 연락 기록. 빼면 상태 칸에 삭제(다시 올리면 되살림)', ['교적부 ID', '이름', '까닭', '시작일', '마지막 연락', '다음 연락', '연락 기록(JSON)', '자동', ...(srvAtLeast('2026-11-27h') ? ['상태|삭제'] : [])], CARE.map(x => [mid(x.n), x.n, x.why, x.since, N(x.last), N(x.next), J(x.log), Y(x.auto), ...(srvAtLeast('2026-11-27h') ? [''] : [])]));
   if (srvAtLeast(SRV163)) tab(F2, '안부', '노랑', '다락방', '특별관리(군복무 · 해외 선교 · 타지역 대학 · 근무 등) 안부 연락 — 한 사람 · 하루 · 적은 자리마다 한 줄. 지우면 상태 칸에 삭제', ['교적부 ID', '이름', '일자', '방법|전화,문자 · 톡,만남,편지 · 소포,기타', '한 줄', '다음 연락', '적은 자리', '상태|삭제'], ANBU163.map(x => [mid(x.n) || x.mid || '', x.n, x.date, x.how, x.memo, N(x.next), x.by, '']));   // v163
+  if (srvAtLeast(SRV189)) tab(F2, '목양일지', '노랑', '다락방', '셀리더의 목양일지 — 셀마다 한 주에 한 쪽. 보는 사람: 나만(그 셀 리더) · 나 · 목양국장. 리더 기도는 늘 그 셀 리더만. 지우면 상태 칸에 삭제', MJCOLS189, mjRows189(nid));   /* v189 */
   tab(F2, '상태변경', '노랑', '다락방', '제안 → 확인 → 기록', ['No', '교적부 ID', '이름', '이후', '제안자', '제안일', '상태|대기,승인,반려,확인', '근거(JSON)', '확인자'], APPROVALS.filter(a => a.who).map(a => [a.id, mid(a.who) || String((a.detail && a.detail.id) || ''), a.who, a.to, a.owner, a.date, a.status, J(a.detail), N(a.ok)]));
   tab(F2, '보관함', '노랑', '다락방', '장결 → 보관 → 파기(관리자). 전출 · 졸업은 1월 1일에 자동', ['이름', '있던 셀', '상태', '보관일', '보관자', '사유', '원래 줄(JSON)'], ARCHIVE.map(x => [x.n, x.cell, x.status, x.at, x.by, x.reason, J(x.m)]).concat(ARBACK120.map(x => [x.n, N(x.cell), '되살림', x.at, N(x.by), '', '{}'])));
   tab(F5, '심방일지', '노랑', '다락방', '별도 파일 — 지도목사 · 부장 · 회장 · 목양국장만, 심방 비밀번호를 한 번 더. 사실만 적음', ['No', '일자', '교적부 ID', '이름', '셀', '유형', '담당', '계기', '요약', '후속', '다음 연락', srvAtLeast(SRV167) ? '상태|진행,종결,삭제' : '상태|진행,종결', '비공개', ...(srvAtLeast(SRV167) ? ['종류', '적은 사람', '적은 때'] : [])], VISITS.map(v => [v.id, v.date, mid(v.m), v.m, v.cell, v.type, v.by, v.why, v.sum, N(v.follow), N(v.next), v.status, Y(v.secret), ...(srvAtLeast(SRV167) ? [v.kind || '', v.wby || '', v.wat || ''] : [])]));
@@ -11559,7 +11560,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v188';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v189';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13424,6 +13425,209 @@ CHANGELOG.unshift(['2026-12-05', '', '다락방 › 개선 요청 (서버 2026-1
   "실무진 매뉴얼을 큐시트에 합쳤습니다 — 매뉴얼에만 있던 집결 · 이동과 비상 칸이 큐시트 아래에 붙고, 실무진 매뉴얼 단추는 없어졌습니다(회고 일정은 사역 보드에)",
   "PDF 저장 — 만드는 동안 뒤 배경이 비쳐 보이던 것을 가렸고, 'PDF 저장' 단추가 창 아래에 늘 붙어 있습니다. 직책별 체크리스트처럼 여러 쪽이면 창 제목으로 파일 이름을 붙입니다",
   '서버 2026-12-05a부터 — 시트 사역마스터의 개선요청 탭']]);
+
+/* v189 목양 노트 ================================================================ (2026-12-05 — 회장 11:24 '현재 시안대로') 셀을 보는 화면 → 목양 노트 + 목양일지 */
+var SRV189 = '2026-12-05b'; SRV_WANT = SRV189;
+const MJCOLS189 = ['No', '셀', '주일', '날씨|맑음,따뜻함,흐림,비', '셀모임에 온 사람', '나눈 이야기', '마음에 남은 사람', '그 사람에게 한 줄', '다음 주 챙길 것', '챙김|Y', '셀 기도제목', '리더 기도', '보는 사람|나 · 목양국장,나만', '적은 사람', '적은 때', '상태|삭제'];
+const MJWX189 = ['맑음', '따뜻함', '흐림', '비'], MJSH189 = ['나 · 목양국장', '나만'];
+/* MJ189 = [{id, y, cell, d, wx, came[], talk, who[], whoT, next, done, cpray, mine, share, wby, wat}] — 예시는 2026 은혜셀 몇 쪽(해 y로 가름 — 올해 화면에 새지 않게) */
+const MJ189 = [
+  {id:1, y:2026, cell:'은혜셀', d:'2026-10-04', wx:'흐림', came:['김도윤', '이서아', '박지호', '최유나', '윤소율'], talk:"'기다림'을 나눔. 지호가 오랜만에 와서 웃고 갔다.\n많이 지쳐 보여서 끝나고 잠깐 따로 얘기함.", who:['박지호'], whoT:'오랜만에 와서 웃고 갔다. 많이 지쳐 보임.', next:'', done:false, cpray:'지친 셀원들에게 쉼을', mine:'내가 먼저 지치지 않게', share:'나 · 목양국장'},
+  {id:2, y:2026, cell:'은혜셀', d:'2026-10-18', wx:'맑음', came:['김도윤', '이서아', '최유나', '정하린', '윤소율', '임채원'], talk:'하린이가 처음으로 기도제목을 나눴다. 다들 박수.\n다음 달 셀모임은 야외로 하자는 얘기가 나옴.', who:['정하린'], whoT:'처음으로 기도제목을 나눔 — 많이 편해진 것 같다.', next:'야외 셀모임 장소 알아보기', done:true, cpray:'', mine:'', share:'나 · 목양국장'},
+  {id:3, y:2026, cell:'은혜셀', d:'2026-10-25', wx:'따뜻함', came:['김도윤', '이서아', '최유나', '정하린', '윤소율', '임채원'], talk:"'쉼'을 주제로 나눴는데 하린이가 자기 얘기를 길게 했다.\n소율이는 임용 시험이 4주 남았다.", who:['윤소율', '박지호'], whoT:'소율 — 시험 끝날 때까지 매주 안부. 지호 — 3주째 못 봄.', next:'지호한테 먼저 밥 먹자고 하기', done:false, cpray:'시험 기간인 셀원들이 지치지 않도록', mine:'조급해하지 않기', share:'나 · 목양국장'}];
+const mjOn189 = () => !srvLive() || srvAtLeast(SRV189);
+const mjSee189 = x => !!x && x.st !== '삭제' && (S.role === '셀리더' ? x.cell === myCell() : S.role === '목양국장' ? x.share !== '나만' : false);
+const mjCan189 = c => mjOn189() && !S.arch && S.role === '셀리더' && myCell() === c;
+const mjOf189 = c => MJ189.filter(x => +x.y === +S.year && x.cell === c && mjSee189(x)).sort((a, b) => String(b.d).localeCompare(String(a.d)) || (+b.id || 0) - (+a.id || 0));
+const mjSun189 = () => shift(TODAYISO, -TODAY.getDay());
+const mjWk189 = iso => { const d = +iso.slice(8, 10); return `${+iso.slice(5, 7)}월 ${['첫째', '둘째', '셋째', '넷째', '다섯째'][Math.min(4, Math.floor((d - 1) / 7))]} 주`; };
+const mjFirst189 = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || '';
+const nbGiven189 = n => { const s = String(n || ''); return s.length >= 3 ? s.slice(1, 3) : s; };
+const nbHw189 = () => { try { return localStorage.getItem('sein_nohw189') !== '1'; } catch (e) { return true; } };
+function nbHwTog189(){ try { localStorage.setItem('sein_nohw189', nbHw189() ? '1' : '0'); } catch (e) {} render(); }
+function mjRows189(nidf){ const L = MJ189.filter(x => +x.y === +S.year); (nidf || (z => z))(L);
+  return L.map(x => [x.id, x.cell, x.d, x.wx || '', (x.came || []).join(' · '), x.talk || '', (x.who || []).join(' · '), x.whoT || '', x.next || '', x.done ? 'Y' : '', x.cpray || '', x.mine || '', x.share || MJSH189[0], x.wby || '', x.wat || '', x.st === '삭제' ? '삭제' : '']); }
+SENT.목양일지 = [() => MJ189, 'id'];
+CODEC.목양일지 = {key:['No'], skip:['적은 사람', '적은 때'], dec:R => { if (!srvAtLeast(SRV189)) return; if (!SYNC.includes('목양일지')) SYNC.push('목양일지');
+  const sp = v => CV.s(v).split(' · ').map(x => x.trim()).filter(Boolean);
+  MJ189.splice(0, MJ189.length, ...R.map(r => ({id:+CV.s(r['No']) || CV.s(r['No']), y:S.year, cell:CV.s(r['셀']), d:CV.s(r['주일']), wx:CV.s(r['날씨']), came:sp(r['셀모임에 온 사람']), talk:CV.s(r['나눈 이야기']), who:sp(r['마음에 남은 사람']), whoT:CV.s(r['그 사람에게 한 줄']), next:CV.s(r['다음 주 챙길 것']), done:CV.s(r['챙김']) === 'Y', cpray:CV.s(r['셀 기도제목']), mine:CV.s(r['리더 기도']), share:CV.s(r['보는 사람']) === '나만' ? '나만' : MJSH189[0], wby:CV.s(r['적은 사람']), wat:CV.s(r['적은 때']), st:CV.s(r['상태'])})).filter(x => x.cell && /^\d{4}-\d\d-\d\d$/.test(x.d) && x.st !== '삭제')); }};
+{ const i = CVORDER.indexOf('안부') >= 0 ? CVORDER.indexOf('안부') : CVORDER.indexOf('돌봄'); if (!CVORDER.includes('목양일지')) CVORDER.splice(i + 1, 0, '목양일지'); }
+
+/* 글꼴 — 손글씨(Gaegu) · 제목(Gowun Batang). 못 받아도 글은 보임(기본 글꼴) */
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&display=swap'; l.id = 'v189font'; document.head.appendChild(l); }
+{ const st = document.createElement('style'); st.id = 'v189css'; st.textContent = `
+.nbw189{display:flex;align-items:flex-start;gap:0;margin-top:10px}
+.nbbook189{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#6F4A2F;border-radius:20px;padding:14px;box-shadow:0 14px 30px rgba(60,35,15,.25)}
+.nbpg189{position:relative;min-width:0;background-color:#FBF6EC;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#E7DCC8 31px,#E7DCC8 32px);padding:30px 34px 24px 38px;display:flex;flex-direction:column;gap:16px;color:#2E2A26}
+.nbpg189.l{border-radius:10px 2px 2px 10px;box-shadow:inset -18px 0 22px -16px rgba(90,60,30,.35)}
+.nbpg189.r{border-radius:2px 10px 10px 2px;box-shadow:inset 18px 0 22px -16px rgba(90,60,30,.35);background-color:#FCF8F0}
+.nbtape189{position:absolute;top:-6px;left:40px;width:110px;height:24px;background:#BFDCD3;opacity:.85;transform:rotate(-3deg)}
+.nb189 .hw189{font-family:'Gaegu','Noto Sans KR',cursive;letter-spacing:-.02em}.nb189.nohw189 .hw189,.modal.nohw189 .hw189{font-family:inherit}
+.nbsub189{font-size:19px;color:#6E5E4C}.nbh189{margin:0;font-family:'Gowun Batang','Noto Serif KR',serif;font-size:27px;font-weight:700;color:#2B3A55;line-height:1.25}
+.nbh2189{margin:0;font-family:'Gowun Batang','Noto Serif KR',serif;font-size:21px;font-weight:700;color:#2B3A55}
+.nbk189{font-size:13.5px;font-weight:700;color:#5A4E42;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.nbk189 .note{font-weight:400}
+.stamps189{display:flex;flex-wrap:wrap;gap:9px}
+.stp189{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:#B33A23;border:2.5px solid #B33A23;flex:none}
+.stp189.no{border:2px dashed #B9AE9F;color:#6F655A;font-weight:400}.stp189.na{border:2px dotted #DCD2C3;color:#8A7F72;font-weight:400}
+.stp189:nth-child(4n+1){transform:rotate(-8deg)}.stp189:nth-child(4n+2){transform:rotate(5deg)}.stp189:nth-child(4n+3){transform:rotate(-3deg)}.stp189:nth-child(4n){transform:rotate(8deg)}
+.stp189.no,.stp189.na{transform:none}
+.nb189 .inbox.stk189{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0;background:none;padding:0;box-shadow:none}
+.nb189 .stk189 .ibx{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px 14px;border:0;border-radius:2px;box-shadow:0 3px 6px rgba(80,60,20,.18);background:#FFE7A3;min-width:0}
+.nb189 .stk189 .ibx:nth-child(3n+2){background:#F9D3D0;transform:rotate(.9deg)}.nb189 .stk189 .ibx:nth-child(3n){background:#D9ECE4;transform:rotate(-.6deg)}.nb189 .stk189 .ibx:nth-child(3n+1){transform:rotate(-1.1deg)}
+.nb189 .stk189 .ibx .tag{align-self:flex-start;font-size:10.5px}.nb189 .stk189 .ibx .body b{font-family:'Gaegu','Noto Sans KR',cursive;font-size:19px;line-height:1.25;display:block}.nb189.nohw189 .stk189 .ibx .body b{font-family:inherit;font-size:15px}
+.nb189 .stk189 .ibx .body small{display:block;font-size:12px;color:#5A4A30}.nb189 .stk189 .ibx .act{display:flex;gap:6px;flex-wrap:wrap}
+.nbmore189{align-self:flex-start;background:none;border:0;color:#9A4A16;font:inherit;font-size:13px;padding:6px 0;cursor:pointer}
+.nbbtn189{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.mem189{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.mc189{background:#fff;border:1px solid #E5D9C6;border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0;text-align:left;font:inherit;color:inherit}
+.mc189:hover{border-color:#D9A57A}.mc189.warn{background:#FFF6EE;border-color:#E7A985}.mc189.open{grid-column:1/-1;cursor:default}
+.mc189 .t{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mc189 .t b{font-size:20px;font-weight:700}.mc189 .t .dots{margin-left:auto}.mc189 .t .dots i{width:9px;height:9px}
+.mc189 .p{font-size:16.5px;color:#5C524A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc189 .s{font-size:11.5px;color:#6B6259}.mc189 .bd{display:flex;gap:4px;flex-wrap:wrap}.mc189 .bd .pill{font-size:10.5px}
+.mc189 .mdet{margin-top:6px;padding-top:8px;border-top:1px dashed #E0CFB6;cursor:auto}
+.nbj189{border-top:2px dashed #D8C8B0;padding-top:12px;display:flex;flex-direction:column;gap:8px}.nbj189 .h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nbj189 p,.mjv189 p{margin:0;font-size:18.5px;line-height:1.45;color:#3A3530;white-space:pre-line}.nb189.nohw189 .nbj189 p,.nb189.nohw189 .mjv189 p{font-size:14.5px}
+.nbtabs189{display:flex;flex-direction:column;gap:8px;padding-top:40px;flex:none}
+.nbtabs189 button,.nbtabs189 a{writing-mode:vertical-rl;border:0;border-radius:0 10px 10px 0;padding:16px 10px;font:inherit;font-size:14px;cursor:pointer;min-width:42px;text-decoration:none;text-align:center}
+.nbtabs189 .t0{background:#E9C98C;color:#3F311A}.nbtabs189 .t1{background:#E9C98C;color:#3F311A}.nbtabs189 .t2{background:#BFDCD3;color:#1F3B33}.nbtabs189 .t3{background:#E8C4C0;color:#4A2420}.nbtabs189 .t4{background:#D7D2EA;color:#2C2850}
+.nbtabs189 [aria-selected="true"]{background:#D9691F;color:#fff;font-weight:700}
+.nbbar189{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 0}.nbbar189 .sp{flex:1}
+.nbname189{width:74px;height:74px;border-radius:50%;background:#F3E3C7;border:2px solid #E0C79C;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:700;color:#7A3E12;transform:rotate(-4deg);flex:none}
+.pp189{display:flex;flex-direction:column;gap:14px}.pp189 .top{display:flex;gap:14px;align-items:center}.pp189 .top h3{margin:0;font-size:30px;color:#2B3A55}
+.pp189 .wk{display:flex;gap:6px;flex-wrap:wrap}.pp189 .wk .stp189{width:40px;height:40px;font-size:10.5px}
+.pp189 .mn{background:#FFF9E6;border:1px solid #EEDFB5;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.pp189 .mn div{font-size:17.5px;line-height:1.4}
+.nblist189{display:flex;flex-direction:column;gap:6px}.nblist189 button{display:flex;gap:10px;align-items:baseline;text-align:left;background:#fff;border:1px solid #E5D9C6;border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;color:inherit;min-height:44px}
+.nblist189 button.on{border:2px solid #D9691F;background:#FFF3E6}.nblist189 button small{color:#6B6259;font-size:12px;flex:none}.nblist189 button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mjv189{display:flex;flex-direction:column;gap:12px}.mjv189 .k{font-size:13px;font-weight:700;color:#5A4E42}.mjv189 .chips,.mjf189 .chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip189{border-radius:999px;background:#2B3A55;color:#fff;padding:5px 11px;font-size:13px}.chip189.off{background:none;border:1.5px dashed #B9AE9F;color:#6F655A}
+.mjf189 .ln{border:0;border-bottom:1px solid #E2D5BF;background:transparent;font-family:'Gaegu','Noto Sans KR',cursive;font-size:19px;line-height:1.6;padding:2px 0;width:100%;color:#2B3A55;resize:vertical}
+.mjf189 .pk{border:1.5px solid #DCCFBC;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;min-height:36px;cursor:pointer;color:#5A4E42}
+.mjf189 .pk[aria-pressed="true"]{border:2px solid #D9691F;background:#FFF1E4;color:#9A4A16;font-weight:700}
+.mjf189 fieldset{border:0;margin:0;padding:0}.mjf189 legend{font-size:13.5px;font-weight:700;color:#5A4E42;padding:0;margin-bottom:6px}
+@media (max-width:1180px) and (min-width:901px){.nbpg189{padding:22px 20px 18px 24px}.stp189{width:40px;height:40px;font-size:11.5px}.nb189 .inbox.stk189{grid-template-columns:1fr}.nbh189{font-size:23px}.mc189 .p{font-size:15px}.mc189 .t b{font-size:18px}}
+@media (max-width:900px){.nbbook189{grid-template-columns:minmax(0,1fr);padding:10px}.nbpg189.l{border-radius:10px 10px 2px 2px;box-shadow:none}.nbpg189.r{border-radius:2px 2px 10px 10px;box-shadow:inset 0 18px 22px -18px rgba(90,60,30,.3)}.nbpg189{padding:24px 20px 20px 24px}}
+@media (max-width:700px){.nbw189{flex-direction:column}.nbtabs189{order:-1;flex-direction:row;padding:0 10px;gap:4px;overflow-x:auto;width:100%;box-sizing:border-box}.nbtabs189 button,.nbtabs189 a{writing-mode:horizontal-tb;border-radius:10px 10px 0 0;padding:10px 12px;font-size:13.5px;flex:none;min-height:42px}.nbbook189{border-radius:14px}.nbh189{font-size:23px}.nb189 .inbox.stk189{grid-template-columns:1fr}.stamps189{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center}}
+@media (max-width:560px){.mem189{grid-template-columns:minmax(0,1fr)}.nbpg189{padding:20px 16px 18px 20px}}
+@media print{.nbtabs189{display:none}.nbbook189{background:none;box-shadow:none}}
+`; document.head.appendChild(st); }
+
+/* 셀을 보는 화면 — 교적부 표(우리 셀 표 · 전체 표 · 보관함)는 옛 화면 그대로, 그 밖은 목양 노트 */
+{ const _vc189 = V.cell; V.cell = function(){ const tbl = !canCell() || (isOfficerUp() && V2.cellv === '전체 표') || (S.role === '목양국장' && V2.cellv === '보관함') || (S.role === '셀리더' && V2.cellv === '우리 셀 표');
+    if (tbl) return _vc189.apply(this, arguments); try { return nbView189(); } catch (e) { console.error('목양 노트', e); return _vc189.apply(this, arguments); } }; }
+function nbView189(){
+  const cells = Object.keys(CELLS), cur = myCell() || (cells.includes(V2.cellv) ? V2.cellv : cells[0]), ms = CELLS[cur] || [], n = rollN122(ms);
+  const entered = WEEKS.length > WBASE() && ms.some(m => m.att.length === WEEKS.length), L = entered ? WEEKS.length - 1 : Math.min(WBASE() - 1, WEEKS.length - 1), wk = WEEKS[L] || '—';
+  const TB = ['이번 주', '셀 식구', '목양일지', '기도 노트'], t = TB.includes(V2.nbt189) ? V2.nbt189 : '이번 주';
+  const head = `<div class="eyebrow">우리 셀 · 목양 노트</div><div class="sechead"><h1 class="display sm" style="margin:0">${cn(cur)} <small class="note" style="font-size:15px;font-weight:400;letter-spacing:0">${cur}</small><em>${entered ? `${wk} 주일 입력됨${WEEKS.length === WBASE() ? ` · ${NEXTW()}은 주일 13시부터` : ''}` : !WEEKS.length ? `주간 입력은 ${NEXTW()} 주일부터` : `지난 주일 ${wk} 기준${WEEKS.length > WBASE() ? ` · ${NEXTW()} 미입력` : ''}`}</em></h1></div>`;
+  const bar = `<div class="nbbar189">${myCell() ? '' : `<span class="tabs">${[...cells, ...(isOfficerUp() ? ['전체 표'] : [])].map(c => `<button class="${c === cur ? 'on' : ''}" onclick="V2.cellv='${c}';render()">${c === '전체 표' ? c : cn(c)}</button>`).join('')}</span>`}<span class="sp"></span>${S.role === '셀리더' ? `<button class="btn s" id="owntbl" onclick="V2.cellv='우리 셀 표';render()">우리 셀 표 (교적부)</button>` : ''}<button class="btn s ghost" id="nbhw189" aria-pressed="${nbHw189()}" onclick="nbHwTog189()">손글씨 ${nbHw189() ? '켬' : '끔'}</button></div>`;
+  const P = t === '셀 식구' ? nbPeople189(cur) : t === '목양일지' ? nbJournal189(cur) : t === '기도 노트' ? nbPray189(cur) : nbWeek189(cur, {ms, n, entered, L, wk});
+  const tabs = `<div class="nbtabs189" role="tablist" aria-label="노트 책갈피">${TB.map((x, i) => `<button role="tab" class="t${i}" aria-selected="${x === t}" onclick="V2.nbt189='${x}';render()">${x}</button>`).join('')}${allowed('visit') ? `<a class="t4" href="#visit">심방일지</a>` : ''}</div>`;
+  return `${head}${bar}<div class="nb189 ${nbHw189() ? '' : 'nohw189'}" id="nb189"><div class="nbw189"><div class="nbbook189">${P[0]}${P[1]}</div>${tabs}</div></div>`;
+}
+const nbPage189 = (side, body, tape) => `<section class="nbpg189 ${side}">${tape ? '<div class="nbtape189" aria-hidden="true"></div>' : ''}${body}</section>`;
+function nbStamp189(m, v){ return `<span class="stp189 ${v === 1 ? '' : v === 0 ? 'no' : 'na'}" title="${esc(m.n)} — ${v === 1 ? '출석' : v === 0 ? '결석' : '기록 없음'}">${esc(nbGiven189(m.n))}</span>`; }
+function nbWeek189(cur, o){ const {ms, n, entered, L, wk} = o, al = cellAlerts(cur), more = V2.nbmore189 === cur, SH = 4, sun = mjSun189();
+  const avg = f => (ms.reduce((s, m) => s + (m[f] || 0), 0) / (n || 1)).toFixed(1), cnt = ms.filter(m => m.att[L] === 1).length;
+  const left = `<div><div class="nbsub189 hw189">${mjWk189(sun)}</div><h2 class="nbh189">${wk} 주일의 우리 셀</h2></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="nbk189">이번 주 출석 도장 <span class="note">예배 ${cnt} / ${n}</span></div><div class="stamps189">${ms.map(m => nbStamp189(m, m.att[L])).join('')}</div>
+    <div class="note" style="font-size:12.5px">셀모임 ${entered ? `${ms.filter(m => m.cellAtt === 1).length} / ${n}` : '아직 안 적음'} · 주간 응답 ${ms.filter(m => m.resp).length} / ${n} · 말씀 ${avg('word')} · 큐티 ${avg('qt')}일</div></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><div class="nbk189">잊지 말 것 <span class="pill ${al.length ? 'warn' : 'ok'}">${al.length}</span></div>
+    ${al.length ? `<div class="inbox stk189">${(more ? al : al.slice(0, SH)).map(x => `<div class="ibx"><span class="tag ${x.tag[0]}">${x.tag[1]}</span><div class="body"><b>${esc(x.title)}</b><small>${x.meta}</small></div><div class="act">${x.act}</div></div>`).join('')}</div>${al.length > SH ? `<button class="nbmore189" onclick="V2.nbmore189=${more ? 'null' : `'${cur}'`};render()">${more ? '접기' : `+ ${al.length - SH}개 더 보기`}</button>` : ''}` : '<div class="empty">지금 챙길 것이 없습니다.</div>'}</div>
+    <div class="nbbtn189"><button class="btn p" onclick="weekEntry('${cur}')">${entered ? `${NEXTW()} 출석 고치기` : `${NEXTW()} 출석 · 경건 적기`}</button><button class="btn" onclick="cellReport('${cur}')">셀 보고서 만들기</button></div>`;
+  const right = `<div class="nbk189" style="font-size:14px"><h2 class="nbh2189">우리 셀 식구</h2><span class="note">셀원 ${n}${spN122(ms)} · 누르면 펼침 · 점은 최근 8주 · 숫자는 지난 주</span></div>
+    <div class="mem189">${ms.map((m, i) => nbMem189(cur, m, i)).join('')}</div>${nbJLast189(cur)}`;
+  return [nbPage189('l', left, true), nbPage189('r', right)]; }
+function nbMem189(cur, m, i){ const open = V2.mopen === cur + i, pct = pctOf(m), [lab, cls] = care(m, pct), pr = (prayOf(m.n).slice(-1)[0] || {}).text || m.pray || '', a3 = m.att.length >= 3 && m.att.slice(-3).every(v => v === 0);
+  const bd = `${m.newc ? `<span class="pill ok">새가족 ${m.newc}주차</span>` : ''}${m.bday && days(m.bday) >= 0 && days(m.bday) <= 31 ? `<span class="pill coral">생일 ${md(m.bday)}</span>` : ''}${a3 ? '<span class="pill bad">3주 결석</span>' : ''}${!m.resp ? '<span class="pill warn">응답 전</span>' : ''}`;
+  const jn = joinedOf(m.n);
+  return `<div class="mc189 ${a3 ? 'warn' : ''} ${open ? 'open' : ''}" data-i="${i}" onclick="V2.mopen=${open ? 'null' : `'${cur + i}'`};render()"><div class="t"><b class="hw189">${esc(m.n)}</b><span class="pill ${cls}" style="font-size:10.5px">${lab}</span>${m.star && canStar() ? '<span class="pill navy" style="font-size:10.5px" title="리더 후보 — 1층만 봄">★ 후보</span>' : ''}<span class="dots" aria-label="최근 8주 출석">${m.att.slice(-8).map(v => `<i class="${v === 1 ? '' : v === 0 ? 'x' : 'n'}"></i>`).join('')}</span></div>
+    <div class="p hw189">${pr ? `"${esc(pr)}"` : '<span class="note">기도제목 아직</span>'}</div>${bd ? `<div class="bd">${bd}</div>` : ''}<div class="s">말씀 ${m.word} · 큐티 ${m.qt} · 전도 ${m.ev} · ${pct}%</div>
+    ${open ? `<div class="mdet" onclick="event.stopPropagation()">${prayFlow(m)}${jn.length ? `<div class="note joined" style="margin-top:6px">참여한 사역 ${jn.length} — ${jn.slice(0, 5).map(x => `${esc(x.w)} ${mdS(x.d)}`).join(' · ')}${jn.length > 5 ? ' …' : ''}</div>` : ''}<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><span class="note">8주 출석률 ${pct}% · 상태 ${m.status} · 셀 안에서만 보입니다</span><button class="btn s" data-c="${esc(cur)}" data-n="${esc(m.n)}" onclick="event.stopPropagation();personCard(this.dataset.c,this.dataset.n)">한 사람 보기</button><button class="btn s" data-n="${esc(m.n)}" onclick="event.stopPropagation();V2.nbt189='셀 식구';V2.nbp189=this.dataset.n;render()">이 사람 쪽 펼치기</button>${gate(S.role === '목양국장', `<button class="btn s" style="margin-left:auto" onclick="event.stopPropagation();memberEdit('${cur}',${i})">정보 수정</button>`, '목양국장')}</div></div>` : ''}</div>`; }
+function nbJNote189(cur){ if (!mjOn189()) return `<p class="note" style="margin:0">목양일지는 서버 새 판(${SRV189})을 올린 뒤부터 씁니다.</p>`; if (!['셀리더', '목양국장'].includes(S.role)) return '<p class="note" style="margin:0">목양일지는 그 셀의 셀리더와 목양국장(리더가 함께 보기로 한 쪽)만 봅니다.</p>'; return ''; }
+function nbJLast189(cur){ const J = mjOf189(cur), x = J[0], can = mjCan189(cur), nt = nbJNote189(cur);
+  return `<div class="nbj189" id="nbj189"><div class="h"><h2 class="nbh2189" style="font-size:19px">목양일지</h2><span class="note">${nt ? '' : J.length ? `${J.length}쪽 · 마지막 ${mdS(x.d)}` : '아직 없음'}</span><span style="flex:1"></span>${J.length ? `<button class="btn s ghost" onclick="V2.nbt189='목양일지';V2.nbj189=null;render()">모두 보기</button>` : ''}${can ? `<button class="btn s p" id="mjnew189" onclick="mjForm189('${cur}')">오늘 일지 쓰기</button>` : ''}</div>
+    ${nt || (x ? `<p class="hw189">${mdS(x.d)} · ${esc(String(x.talk || x.next || x.cpray || '').split('\n').slice(0, 2).join('\n'))}</p>` : `<p class="note" style="margin:0">${can ? '셀모임이 끝나면 한 쪽 남겨 보세요 — 나눈 이야기 · 마음에 남은 사람 · 다음 주에 챙길 것.' : '아직 쓴 일지가 없습니다.'}</p>`)}</div>`; }
+
+/* 셀 식구 — 한 사람 쪽 */
+function nbPeople189(cur){ const ms = CELLS[cur] || [], nm = ms.some(m => m.n === V2.nbp189) ? V2.nbp189 : (ms[0] || {}).n, i = ms.findIndex(m => m.n === nm), m = ms[i];
+  const left = `<h2 class="nbh2189">셀 식구 ${ms.length}</h2><div class="nblist189">${ms.map(x => { const p = (prayOf(x.n).slice(-1)[0] || {}).text || x.pray || ''; return `<button class="${x.n === nm ? 'on' : ''}" data-n="${esc(x.n)}" onclick="V2.nbp189=this.dataset.n;render()"><b class="hw189" style="font-size:19px">${esc(x.n)}</b><span class="note hw189" style="font-size:15px">${esc(p)}</span></button>`; }).join('')}</div>`;
+  return [nbPage189('l', left, true), nbPage189('r', m ? nbPerson189(cur, m, i) : '<p class="note">셀원이 없습니다.</p>')]; }
+function nbPerson189(cur, m, i){ const pct = pctOf(m), [lab, cls] = care(m, pct), W = WEEKS.slice(-8), A = m.att.slice(-8), jn = joinedOf(m.n), M = MJ189.filter(x => +x.y === +S.year && x.cell === cur && mjSee189(x) && (x.who || []).includes(m.n)).sort((a, b) => String(b.d).localeCompare(String(a.d)));
+  return `<div class="pp189" id="pp189"><div class="top"><div class="nbname189 hw189" aria-hidden="true">${esc(nbGiven189(m.n))}</div><div style="display:flex;flex-direction:column;gap:5px;min-width:0"><h3 class="hw189">${esc(m.n)}</h3>
+      <div class="bd" style="display:flex;gap:5px;flex-wrap:wrap"><span class="pill ${cls}" style="font-size:11px">${lab}</span>${m.newc ? `<span class="pill ok" style="font-size:11px">새가족 ${m.newc}주차</span>` : ''}${m.bday ? `<span class="pill grey" style="font-size:11px">생일 ${md(m.bday)}</span>` : ''}</div>
+      <span class="note" style="font-size:12.5px">8주 출석 ${pct}% · ${m.resp ? '응답함' : '응답 전'} · 지난 주 말씀 ${m.word} · 큐티 ${m.qt} · 전도 ${m.ev}</span></div></div>
+    <div><div class="nbk189" style="margin-bottom:6px">최근 8주</div><div class="wk">${A.map((v, k) => `<span class="stp189 ${v === 1 ? '' : v === 0 ? 'no' : 'na'}" title="${esc(W[W.length - A.length + k] || '')} ${v === 1 ? '출석' : v === 0 ? '결석' : '기록 없음'}">${esc(W[W.length - A.length + k] || '')}</span>`).join('')}</div></div>
+    <div class="hw189" style="font-size:17px">${prayFlow(m)}</div>
+    ${M.length ? `<div class="mn"><div class="nbk189">내 목양일지에서 ${esc(nbGiven189(m.n))} 이야기</div>${M.slice(0, 4).map(x => `<div class="hw189">${mdS(x.d)} — ${esc(x.whoT || mjFirst189(x.talk))}</div>`).join('')}</div>` : ''}
+    ${jn.length ? `<div class="note joined">함께한 사역 ${jn.length} — ${jn.slice(0, 5).map(x => `${esc(x.w)} ${mdS(x.d)}`).join(' · ')}${jn.length > 5 ? ' …' : ''}</div>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><button class="btn s" data-c="${esc(cur)}" data-n="${esc(m.n)}" onclick="personCard(this.dataset.c,this.dataset.n)">한 사람 보기</button>${allowed('visit') && typeof visitForm167 === 'function' && vNew167() && !S.arch ? `<button class="btn s" data-c="${esc(cur)}" data-n="${esc(m.n)}" onclick="visitForm167(null,{m:this.dataset.n,cell:this.dataset.c})">심방 기록 남기기</button>` : ''}${S.role === '목양국장' ? `<button class="btn s" onclick="memberEdit('${cur}',${i})">정보 수정</button>` : ''}</div>
+    <p class="note" style="margin:0;font-size:11.5px">이 쪽은 ${esc(cn(cur))} 리더와 목양국장 · 목사님 · 부장 · 회장이 봅니다(목양일지는 리더와 목양국장만).</p></div>`; }
+
+/* 목양일지 — 목록 · 한 쪽 보기 */
+function nbJournal189(cur){ const J = mjOf189(cur), can = mjCan189(cur), nt = nbJNote189(cur), x = J.find(z => String(z.id) === String(V2.nbj189)) || J[0];
+  const left = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 class="nbh2189">목양일지 ${nt ? '' : J.length + '쪽'}</h2><span style="flex:1"></span>${can ? `<button class="btn s p" id="mjnew189" onclick="mjForm189('${cur}')">오늘 일지 쓰기</button>` : ''}</div>
+    ${nt || (J.length ? `<div class="nblist189">${J.map(z => `<button class="${z === x ? 'on' : ''}" onclick="V2.nbj189='${z.id}';render()"><small>${mdS(z.d)}${z.wx ? ' · ' + esc(z.wx) : ''}</small><span class="hw189" style="font-size:17px">${esc(mjFirst189(z.talk) || z.next || z.cpray || '')}</span></button>`).join('')}</div>` : `<p class="note" style="margin:0">${can ? '아직 쓴 일지가 없습니다 — 셀모임이 끝나면 한 쪽 남겨 보세요.' : '아직 쓴 일지가 없습니다.'}</p>`)}`;
+  return [nbPage189('l', left, true), nbPage189('r', x && !nt ? mjView189(cur, x) : '<p class="note">고른 쪽이 여기 펼쳐집니다.</p>')]; }
+function mjView189(cur, x){ const can = mjCan189(cur), ms = CELLS[cur] || [];
+  return `<div class="mjv189" id="mjv189"><div><div class="nbsub189 hw189">${mjWk189(x.d)}${x.wx ? ' · ' + esc(x.wx) : ''}</div><h2 class="nbh189">${mdS(x.d)} 셀모임</h2><span class="note" style="font-size:12px">${x.share === '나만' ? '나만 봄' : '나 · 목양국장이 봄'}</span></div>
+    ${(x.came || []).length ? `<div><div class="k">셀모임에 온 사람 ${x.came.length}</div><div class="chips" style="margin-top:4px">${x.came.map(n => `<span class="chip189">${esc(n)}</span>`).join('')}</div></div>` : ''}
+    ${x.talk ? `<div><div class="k">나눈 이야기</div><p class="hw189">${esc(x.talk)}</p></div>` : ''}
+    ${(x.who || []).length || x.whoT ? `<div><div class="k">마음에 남은 사람 ${(x.who || []).map(n => esc(n)).join(' · ')}</div>${x.whoT ? `<p class="hw189">${esc(x.whoT)}</p>` : ''}</div>` : ''}
+    ${x.next ? `<div><div class="k">다음 주에 챙길 것 ${x.done ? '<span class="pill ok" style="font-size:10.5px">챙김</span>' : ''}</div><p class="hw189">${esc(x.next)}</p></div>` : ''}
+    ${x.cpray ? `<div><div class="k">셀 기도제목</div><p class="hw189">${esc(x.cpray)}</p></div>` : ''}
+    ${x.mine && S.role === '셀리더' ? `<div><div class="k">리더의 한 줄 기도 <span class="note">(나만)</span></div><p class="hw189">${esc(x.mine)}</p></div>` : ''}
+    ${can ? `<div style="display:flex;gap:8px;margin-top:auto"><button class="btn s" onclick="mjForm189('${cur}','${x.id}')">고치기</button><button class="btn s ghost" id="mjdel189" onclick="mjDel189('${x.id}',this)">지우기</button></div>` : ''}</div>`; }
+
+/* 기도 노트 — 셀 기도제목(일지) · 셀원 기도제목(최근) */
+function nbPray189(cur){ const ms = CELLS[cur] || [], J = mjOf189(cur).filter(x => x.cpray), cn0 = CELLNOTE[S.year + ':' + cur];
+  const left = `<h2 class="nbh2189">셀 기도제목</h2>${J.length ? `<div style="display:flex;flex-direction:column;gap:8px;border-left:2px solid #E0CFB6;padding-left:12px">${J.map(x => `<div><span class="note" style="font-size:12px">${mdS(x.d)}</span><div class="hw189" style="font-size:18.5px;line-height:1.35">${esc(x.cpray)}</div></div>`).join('')}</div>` : cn0 && cn0.p ? `<div class="hw189" style="font-size:18.5px">${esc(cn0.p)} <span class="note">(${esc(cn0.w || '')})</span></div>` : '<p class="note" style="margin:0">아직 적은 셀 기도제목이 없습니다 — 출석 적기나 목양일지에서 적습니다.</p>'}`;
+  const right = `<h2 class="nbh2189">셀원 기도제목</h2><div style="display:flex;flex-direction:column;gap:10px">${ms.map(m => { const P = prayOf(m.n).slice(-2).reverse(), p0 = P.length ? P : m.pray ? [{d:'', text:m.pray}] : [];
+      return `<div><b class="hw189" style="font-size:19px">${esc(m.n)}</b>${p0.length ? p0.map(p => `<div class="hw189" style="font-size:17px;line-height:1.35">${p.d ? `<span class="note" style="font-family:inherit;font-size:11.5px">${mdS(p.d)}</span> ` : ''}${esc(p.text)}</div>`).join('') : '<div class="note">아직 없음</div>'}</div>`; }).join('')}</div>`;
+  return [nbPage189('l', left, true), nbPage189('r', right)]; }
+
+/* 일지 쓰기 · 고치기 */
+function mjForm189(cur, id){ if (!mjCan189(cur)) { toast(!mjOn189() ? `목양일지는 서버 새 판(${SRV189})을 올린 뒤부터 씁니다` : '그 셀의 셀리더만 씁니다'); return; }
+  const ms = CELLS[cur] || [], x = id ? MJ189.find(z => String(z.id) === String(id) && z.cell === cur) : null, entered = WEEKS.length > WBASE() && ms.some(m => m.att.length === WEEKS.length);
+  const d0 = x ? x.d : mjSun189(), came = x ? (x.came || []) : (entered ? ms.filter(m => m.cellAtt === 1).map(m => m.n) : []), who = x ? (x.who || []) : [], cn0 = CELLNOTE[S.year + ':' + cur] || {}, share = x ? x.share : MJSH189[0], ln = (id, v, rows, max, ph) => `<textarea id="${id}" class="ln hw189" rows="${rows}" maxlength="${max}" placeholder="${ph}">${esc(v || '')}</textarea>`;
+  modal(`<div class="head"><div><small>목양일지 · ${esc(cn(cur))}${x ? ' · 고치기' : ''}</small><h3>${x ? mdS(x.d) + ' 쪽' : '오늘 일지 쓰기'}</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><form class="form mjf189 ${nbHw189() ? '' : 'nohw189'}" id="mjf189" style="gap:14px">
+    <div class="cards c2" style="gap:10px"><label>주일 <input type="date" id="mj_d" value="${d0}" max="${shift(TODAYISO, 1)}" required></label>
+      <fieldset><legend>모임 날씨</legend><div class="chips">${MJWX189.map(w => `<button type="button" class="pk" data-wx="${w}" aria-pressed="${(x ? x.wx : '') === w}" onclick="mjPick189(this,'wx')">${w}</button>`).join('')}</div></fieldset></div>
+    <div><div class="nbk189" style="margin-bottom:6px">셀모임에 온 사람 ${came.length}</div><div class="chips">${came.length ? came.map(n => `<span class="chip189">${esc(n)}</span>`).join('') : `<span class="note">${entered ? '셀모임에 체크한 사람이 없습니다' : '아직 이번 주 출석을 안 적었습니다'}</span>`}</div><div class="note" style="font-size:12px;margin-top:4px">출석 적기에서 가져옵니다${x ? ' (쓴 때의 것)' : ''} · <a href="#cell" onclick="closeModal();weekEntry('${cur}');return false">출석 적기 열기</a></div></div>
+    <label>나눈 이야기 ${ln('mj_t', x ? x.talk : '', 4, 1500, '모임에서 나눈 것 · 분위기 · 특별한 일')}<span class="note" style="font-size:12px">첫 줄은 셀 보고서의 '셀 한 줄'이 됩니다</span></label>
+    <fieldset><legend>마음에 남은 사람 <span class="note" style="font-weight:400">(눌러서 고르기 — 그 사람 쪽에도 남습니다)</span></legend><div class="chips" id="mj_w">${ms.map(m => `<button type="button" class="pk" data-n="${esc(m.n)}" aria-pressed="${who.includes(m.n)}" onclick="mjPick189(this)">${esc(m.n)}</button>`).join('')}</div>
+      <input id="mj_wt" class="ln hw189" maxlength="200" placeholder="그 사람에게 한 줄" value="${esc(x ? x.whoT : '')}" style="margin-top:6px"></fieldset>
+    <label>다음 주에 챙길 것 <input id="mj_x" class="ln hw189" maxlength="120" placeholder="'잊지 말 것' 메모로 붙습니다" value="${esc(x ? x.next : '')}"></label>
+    <label>셀 기도제목 <span class="note" style="font-weight:400">(셀 보고서에 실림)</span><input id="mj_p" class="ln hw189" maxlength="200" placeholder="셀 모두를 위해" value="${esc(x ? x.cpray : (cn0.p || ''))}"></label>
+    <label>리더의 한 줄 기도 <span class="note" style="font-weight:400">(늘 나만)</span><input id="mj_m" class="ln hw189" maxlength="200" value="${esc(x ? x.mine : '')}"></label>
+    <fieldset><legend>누가 보나</legend><div class="chips">${MJSH189.map(v => `<button type="button" class="pk" data-sh="${v}" aria-pressed="${share === v}" onclick="mjPick189(this,'sh')">${v}</button>`).join('')}</div></fieldset>
+    <div style="display:flex;gap:8px"><button class="btn p">일지 덮기 (저장)</button><button class="btn" type="button" onclick="closeModal()">닫기</button></div></form></div>`, () => {
+    const f = document.getElementById('mjf189'); if (!f) return; const t = document.getElementById('mj_t'); if (t) t.focus();
+    f.onsubmit = e => { e.preventDefault(); const g = k => ((document.getElementById(k) || {}).value || '').trim(), pr = k => (f.querySelector(`[data-${k}][aria-pressed="true"]`) || {dataset:{}}).dataset[k] || '';
+      const d = g('mj_d'); if (!/^\d{4}-\d\d-\d\d$/.test(d) || d > shift(TODAYISO, 1)) { toast('주일을 오늘까지로 골라 주세요'); return; }
+      const rec = {talk:g('mj_t'), whoT:g('mj_wt'), next:g('mj_x'), cpray:g('mj_p'), mine:g('mj_m'), wx:pr('wx'), share:pr('sh') || MJSH189[0], who:[...f.querySelectorAll('#mj_w [aria-pressed="true"]')].map(b => b.dataset.n)};
+      if (!rec.talk && !rec.next && !rec.cpray && !rec.mine && !rec.whoT) { toast('한 줄이라도 적어 주세요'); return; }
+      const o = x || {id:0, y:S.year, cell:cur, came, done:false}; if (x && x.next !== rec.next) o.done = false; Object.assign(o, rec, {d}); if (!x) { o.id = Math.max(0, ...MJ189.map(z => +z.id || 0)) + 1; MJ189.push(o); }
+      const t1 = mjFirst189(rec.talk); if (t1 || rec.cpray) { if (t1) REPNOTE[`ct:${cur}:${d}`] = t1; if (rec.cpray) REPNOTE[`cp:${cur}:${d}`] = rec.cpray; try { cn137Load(); } catch (z) {} }
+      log('우리 셀', x ? '목양일지 고침' : '목양일지 씀', `${cn(cur)} · ${mdS(d)}`); V2.nbj189 = String(o.id); closeModal(); render(); toast(x ? '고쳤습니다' : '일지를 덮었습니다 — 한 쪽 남았어요'); }; }); }
+function mjPick189(b, one){ if (one) b.parentNode.querySelectorAll('.pk').forEach(z => { if (z !== b) z.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); }
+async function mjDel189(id, btn){ const x = MJ189.find(z => String(z.id) === String(id)); if (!x || !mjCan189(x.cell)) return;
+  if (btn && !btn.dataset.ok) { btn.dataset.ok = '1'; btn.textContent = '한 번 더 누르면 지웁니다'; return; }
+  if (srvLive()) { if (SRV.busy || srvPending()) { toast('저장하는 중입니다 — 잠시 뒤 다시 눌러 주세요'); srvSync(); return; } if (btn) btn.disabled = true; let j = null;
+    try { j = await api('write', {tab:'목양일지', op:'delete', rows:[{No:x.id}]}); } catch (e) { j = null; }
+    if (!j || !j.ok) { toast((j && j.error) || '지우지 못했습니다'); if (btn) btn.disabled = false; return; } }
+  MJ189.splice(MJ189.indexOf(x), 1); V2.nbj189 = null; log('우리 셀', '목양일지 지움', `${cn(x.cell)} · ${mdS(x.d)}`); render(); toast('지웠습니다'); }
+function mjDone189(id){ const x = MJ189.find(z => String(z.id) === String(id)); if (!x || !mjCan189(x.cell)) return; x.done = true; log('우리 셀', '목양일지 챙김', `${cn(x.cell)} · ${mdS(x.d)}`); render(); toast('챙겼습니다'); }
+/* 잊지 말 것 — 가장 최근 일지의 '다음 주에 챙길 것'(3주 안) */
+{ const _ca189 = cellAlerts; cellAlerts = function(cell){ const out = _ca189.apply(this, arguments);
+    try { const x = mjOf189(cell)[0]; if (x && x.next && !x.done && days(x.d) >= -21 && S.role === '셀리더' && myCell() === cell) out.unshift({id:'mj' + x.id, pri:0.9, due:TODAYISO, tag:['cell', '메모'], title:x.next, meta:`${mdS(x.d)} 목양일지에서`, act:mjCan189(cell) ? `<button class="btn s" onclick="mjDone189('${x.id}')">챙겼어요</button>` : ''}); } catch (e) { console.error('v189 잊지 말 것', e); }
+    return out; }; }
+
+CHANGELOG.unshift(['2026-12-05', '', '목양 노트 — 셀을 보는 화면이 노트 한 권으로 · 목양일지', [
+  "목양 › 우리 셀이 '목양 노트'로 바뀌었습니다 — 펼친 두 쪽(폰 · 패드 세로는 한 쪽씩)에 이번 주 출석 도장 · 잊지 말 것 메모 · 셀 식구 · 최근 목양일지. 책갈피로 셀 식구 · 목양일지 · 기도 노트 · 심방일지를 넘깁니다",
+  "셀 식구 — 한 사람 쪽: 최근 8주 · 기도제목 흐름 · 내 목양일지에서 그 사람 이야기 · 함께한 사역 · 한 사람 보기 · 심방 기록",
+  "목양일지(셀리더 · 서버 새 판부터) — 날씨 · 셀모임에 온 사람(출석 적기에서) · 나눈 이야기 · 마음에 남은 사람 · 다음 주에 챙길 것 · 셀 기도제목 · 리더의 한 줄 기도. 쓸 때마다 '나만' / '나 · 목양국장'을 고릅니다(리더 기도는 늘 나만)",
+  "나눈 이야기 첫 줄 · 셀 기도제목은 그 주의 '셀 한 줄 · 셀 기도제목'이 되어 셀 보고서에 실립니다. '다음 주에 챙길 것'은 잊지 말 것 메모로 붙습니다",
+  "손글씨체가 읽기 힘들면 노트 위 '손글씨 켬'을 눌러 끕니다"]]);
 
 autoBdayNotice();
 render();
