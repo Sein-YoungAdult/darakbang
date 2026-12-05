@@ -1079,7 +1079,7 @@ small.tdoer{display:inline-block;vertical-align:middle}
     <a class="brand brandlg" href="#home" title="이번 달로"><img id="blogo" alt="" width="1000" height="763"><span class="vh">세인 1청년부 다락방</span></a>
     <div class="who" id="who"></div>
     <nav class="nav" id="nav"></nav>
-    <div class="sbfoot"><div class="testbox" id="testbox"></div>초안 2026-11-14 · 예시 데이터<br><a href="#" id="pwlink" hidden onclick="event.preventDefault();closeMenu();pwChange()" style="color:var(--muted);text-decoration:underline dotted">비밀번호 바꾸기</a><span id="pwsep" hidden> · </span><a href="#" onclick="event.preventDefault();masterLogin()" style="color:var(--muted);text-decoration:underline dotted">관리자</a></div>
+    <div class="sbfoot"><div class="testbox" id="testbox"></div>초안 2026-11-14 · 예시 데이터<br><a href="#" id="pwlink" hidden onclick="event.preventDefault();closeMenu();pwChange()" style="color:var(--muted);text-decoration:underline dotted">비밀번호 바꾸기</a><span id="pwsep" hidden> · </span><a href="#" id="fblink" hidden onclick="event.preventDefault();closeMenu();fbOpen188()" style="color:var(--muted);text-decoration:underline dotted">개선 요청</a><span id="fbsep" hidden> · </span><a href="#" onclick="event.preventDefault();masterLogin()" style="color:var(--muted);text-decoration:underline dotted">관리자</a></div>
   </aside>
   <div class="main">
     <div class="topbar">
@@ -3795,7 +3795,7 @@ function badge(k){
   return 0;
 }
 function renderChrome(r){
-  { const pl = document.getElementById('pwlink'), ps = document.getElementById('pwsep'); if (pl) { pl.hidden = !S.role; ps.hidden = !S.role; } }   // v92
+  { const pl = document.getElementById('pwlink'), ps = document.getElementById('pwsep'); if (pl) { pl.hidden = !S.role; ps.hidden = !S.role; } try { fbLink188(); } catch (e) {} }   // v92 · v188 개선 요청
   { const det = !!S.role && DETAIL(location.hash), tb = document.getElementById('topBack'); document.body.classList.toggle('detail', det); if (tb) { tb.hidden = !det; tb.onclick = goBack; } }   // v89 — 안쪽 화면에서는 윗줄에 ←
   const navSrc = S.role === '마스터' ? NAV_MASTER : NAV;   // v97 — 관리자에게 '시작'은 없음
   document.getElementById('nav').innerHTML = navSrc.map(([h, items]) => (h ? `<h6>${h}</h6>` : '') + items.map(([k, ic, l]) => {
@@ -4359,7 +4359,7 @@ function siteForm(evName, d){ if (d && !d.copy && docGate(d)) return;
     <div class="cards c2" style="gap:12px"><div><b style="font-size:13px">집결 · 이동</b><div id="st_gather" style="display:grid;gap:4px;margin-top:6px">${f.gather.map(gatherRow).join('')}</div>${addBtn('st_gather', gatherRow(['', '', '', '']), '줄')}</div>
       <div><b style="font-size:13px">물품</b> <span class="note">물품 목록에서 고르기</span><div id="st_items" style="display:grid;gap:4px;margin-top:6px">${f.items.map(itemRow).join('')}</div>${addBtn('st_items', itemRow(['', '', '', '', '']), '물품')}</div></div>
     <div class="docbody"><dl><dt>비상 (자동)</dt><dd>장소 프로필에서 — 병원 · 구급함 · 대피 경로 + 지도목사 · 회장 · 안전 담당 연락처. 사고 시 응급조치 → 지도목사 · 회장 → 보호자 → 회고 보고서에 기록</dd><dt>회고 (자동)</dt><dd>${after.map(esc).join(' · ')}</dd></dl></div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn p">${d ? '수정 저장' : '저장 → PDF 둘 · 안내 복사'}</button>${d ? `<button type="button" class="btn" onclick="cuePDF(${d.id})">큐시트</button><button type="button" class="btn" onclick="cueTT177(${d.id})">시간표</button><button type="button" class="btn" onclick="staffPDF(${d.id})">실무진 매뉴얼</button><button type="button" class="btn" onclick="noticeCopy(${d.id})">참가자 안내 복사</button>${docDelBtn(d)}` : ''}<span class="note">저장 위치 4_사역/…/4_현장 · 큐시트 · 실무진 매뉴얼 PDF 둘</span></div></form></div>`, () => {
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn p">${d ? '수정 저장' : '저장 → 큐시트 · 안내 복사'}</button>${d ? `<button type="button" class="btn" onclick="cuePDF(${d.id})">큐시트</button><button type="button" class="btn" onclick="cueTT177(${d.id})">시간표</button><button type="button" class="btn" onclick="noticeCopy(${d.id})">참가자 안내 복사</button>${docDelBtn(d)}` : ''}<span class="note">저장 위치 4_사역/…/4_현장 · 큐시트 · 실무진 매뉴얼 PDF 둘</span></div></form></div>`, () => {
     staffDLs(); { const R = document.getElementById('st_rows'); R.addEventListener('input', cueSync); new MutationObserver(cueSync).observe(R, {childList:true}); cueSync(); }   // v95 — 아래 줄 시각은 소요(분)로 이어짐 · 셀리더 · 청년 이름 목록
     document.getElementById('stf').onsubmit = ev => { ev.preventDefault(); const v = (p, c) => [...p.querySelectorAll('.drow')].map(r => c.map(k => r.querySelector('.' + k).value.trim()));
       const rows = v(document.getElementById('st_rows'), ['c0','c1','c2','c3','c4','c5','c6','c7']).filter(r => r[2]).map(r => [r[0], +r[1] || 0, r[2], r[3], r[4], r[5], r[6], r[7] || '']);
@@ -4368,10 +4368,10 @@ function siteForm(evName, d){ if (d && !d.copy && docGate(d)) return;
       const g = id => document.getElementById(id).value;
       const dup = staff.filter(r => r[1] === g('st_lead') && !/총괄/.test(r[0])); if (dup.length) { toast(`총괄(${g('st_lead')})은 당일 다른 업무를 맡지 않습니다 — '${dup[0][0]}'의 담당을 바꿔 주세요`); return; }
       if (staff.some(r => r[1] === g('st_safety') && !/안전|총괄/.test(r[0]))) toast(`안전 담당(${g('st_safety')})이 다른 역할도 맡고 있습니다 — 사고 때 움직일 수 있는지 확인`);
-      const rec = d || {id:DOCSEQ++, kind:'현장', title:e.name, date:TODAYISO, by:S.role, ev:e.name, pdf:`4_사역/${evDirName147(e)}/4_현장/${TODAYISO.replace(/-/g, '')}_큐시트_${e.name.replace(/\s/g, '')}.pdf (+ 실무진매뉴얼)`};
+      const rec = d || {id:DOCSEQ++, kind:'현장', title:e.name, date:TODAYISO, by:S.role, ev:e.name, pdf:`4_사역/${evDirName147(e)}/4_현장/${TODAYISO.replace(/-/g, '')}_큐시트_${e.name.replace(/\s/g, '')}.pdf`};
       rec.f = {lead:g('st_lead'), safety:g('st_safety'), gear:g('st_gear'), place:g('st_place'), rows, staff, gather, items};
       if (!d) { DOCREC.push(rec); e.site = rec; { const M = TASKS.filter(t => /큐시트|실무진 매뉴얼|현장 한 장/.test(t.title) && t.ev === e.name); M.filter(t => t.ckr === undefined).forEach(t => t.status = '완료'); const f1 = M.filter(t => t.ckr !== undefined && !t.sub && t.status !== '완료').sort((a, b) => a.due.localeCompare(b.due))[0]; if (f1) f1.status = '완료'; } }
-      if (d) docEdited(d); log('사역', d ? '현장 한 장 수정' : '현장 한 장 저장', `${e.name} · 순서 ${rows.length} · 담당 ${staff.length}`); closeModal(); render(); toast(d ? '수정했습니다' : `저장 — 큐시트 · 실무진 매뉴얼 PDF가 4_현장에. 참가자 안내는 복사 버튼`); if (!d) cuePDF(rec.id); };
+      if (d) docEdited(d); log('사역', d ? '현장 한 장 수정' : '현장 한 장 저장', `${e.name} · 순서 ${rows.length} · 담당 ${staff.length}`); closeModal(); render(); toast(d ? '수정했습니다' : `저장 — 큐시트 PDF가 4_현장에. 참가자 안내는 복사 버튼`); if (!d) cuePDF(rec.id); };
   });
 }
 function cuePDF(id){ const d = typeof id === 'object' ? id : DOCREC.find(x => x.id === id), f = d.f, e = EVENTS.find(x => x.name === d.ev) || {}, T = cueTimes(f.rows), now = new Date(), nowM = now.getHours() * 60 + now.getMinutes(), live = f.rows.findIndex((r, i) => hm(T[i]) <= nowM && nowM < hm(T[i]) + (+r[1] || 0));
@@ -4379,13 +4379,13 @@ function cuePDF(id){ const d = typeof id === 'object' ? id : DOCREC.find(x => x.
     `<div class="cue-tbl"><table class="ilji" style="width:100%;border-collapse:collapse;margin-top:10px"><tr><th>시작</th><th>분</th><th>내용</th><th>담당</th><th>미디어</th><th>비고 · 동선</th><th>참가자 안내</th></tr>${f.rows.map((r, i) => `<tr ${i === live ? 'style="background:#fff3d6"' : ''}><td><b>${T[i]}</b></td><td>${r[1]}</td><td>${esc(r[2])}${i === live ? ' <span class="pill coral" style="font-size:10px">지금</span>' : ''}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td>${esc(r[6])}</td></tr>`).join('')}<tr><td colspan="7">마침 ${mh(hm(T[T.length - 1]) + (+f.rows[f.rows.length - 1][1] || 0))} · 총 ${f.rows.reduce((a, r) => a + (+r[1] || 0), 0)}분</td></tr></table></div>
     <div class="cue only-s">${f.rows.map((r, i) => `<div class="ci ${i === live ? 'now' : ''}"><div><b class="t">${T[i]}</b><small>${r[1]}분</small></div><div><b>${esc(r[2])}${i === live ? ' <span class="pill coral" style="font-size:10px">지금</span>' : ''}</b><small>${esc(r[3])}${r[4] ? ' · ' + esc(r[4]) : ''}</small>${r[5] ? `<small>${esc(r[5])}</small>` : ''}${r[6] ? `<small>안내: ${esc(r[6])}</small>` : ''}</div></div>`).join('')}<div class="note">마침 ${mh(hm(T[T.length - 1]) + (+f.rows[f.rows.length - 1][1] || 0))} · 폰은 현장 보기(목록), 인쇄는 PC에서</div></div>
     ${staffTable(f.staff)}
-    ${f.items.length ? `<table class="ilji" style="width:100%;border-collapse:collapse;margin-top:10px"><tr><th>물품</th><th>수량</th><th>위치</th><th>담당</th><th>반납</th></tr>${f.items.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : ''}`,
+    ${f.items.length ? `<table class="ilji" style="width:100%;border-collapse:collapse;margin-top:10px"><tr><th>물품</th><th>수량</th><th>위치</th><th>담당</th><th>반납</th></tr>${f.items.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : ''}${cueMore188(d)}`,
     `'지금' 표시는 현장 보기 — 폰에서 시계에 맞춰 진행 중인 순서가 강조됩니다. PDF 저장은 이 기기에 내려받습니다 — 내용은 다락방에 남고, 드라이브에는 반기가 끝나면(7월 · 1월) 영역마다 문서 묶음으로 들어갑니다.`, true)}${d._ver ? '' : `<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn s p" onclick="cueTT177(${d.id})">시간표</button><button class="btn s" onclick="staffPDF(${d.id})">실무진 매뉴얼</button><button class="btn s" onclick="noticeCopy(${d.id})">참가자 안내 복사</button>${docDone(d) && !docOpenFor(d) ? '' : `<button class="btn s" onclick="siteForm('${esc(d.ev)}', DOCREC.find(x => x.id === ${d.id}))">수정</button>`}</div>`}${docLockBar(d)}</div>`); }
 const e_site = id => DOCREC.find(x => x.id === id);
 function staffPDF(id){ const d = DOCREC.find(x => x.id === id), f = d.f, e = EVENTS.find(x => x.name === d.ev) || {}, T = cueTimes(f.rows), P = PLACES.find(p => p.name === f.place) || PLACES[0], after = ckAfter(e);
   modal(`<div class="head"><div><small>실무진 매뉴얼 · 1쪽 · PDF 미리보기</small><h3>${esc(d.ev)}</h3><small>${d.pdf.split(' ')[0].replace('큐시트', '실무진매뉴얼').split('/').pop()}</small></div><button class="x" onclick="closeModal()">×</button></div><div class="cont"><style>.modal .box{width:min(980px,100%)}</style>${printShell('실무진 매뉴얼', `${esc(d.ev)} · ${e.date ? md(e.date) + (e.end ? ' ~ ' + md(e.end) : '') : ''}`,
     `<table class="ilji" style="width:100%;border-collapse:collapse;margin-top:10px"><tr><th>장소</th><th>총괄</th><th>안전 담당</th><th>물품 총괄</th></tr><tr><td>${esc(e.place || f.place)}</td><td>${f.lead} ${nameOf(f.lead)} · ${phoneOf(f.lead)}</td><td>${f.safety} ${nameOf(f.safety)} · ${phoneOf(f.safety)}</td><td>${f.gear} ${nameOf(f.gear)}</td></tr></table>
-    <table class="ilji" style="width:100%;border-collapse:collapse;margin-top:10px">${sec('1. 집결 · 이동', f.gather.map(r => `${esc(r[0])} <b>${esc(r[1])}</b> ${esc(r[2])} · ${esc(r[3])}`).join('<br>') || '—')}${sec('2. 담당표', staffInner(f.staff))}${sec('3. 시간표 요약', f.rows.map((r, i) => `<b>${T[i]}</b> ${esc(r[2])} · ${esc(r[3])}`).join('<br>'))}${sec('4. 비상', `연락망: 지도목사 ${phoneOf('지도목사')} · 회장 ${phoneOf('회장')} · 안전 담당 ${phoneOf(f.safety)} · ${esc(P.office)}<br>병원 · 약국: ${esc(P.hospital || '— (자료집 › 장소에서 채우기)')}<br>구급함: ${esc(P.aid || '— (자료집 › 장소에서 채우기)')}<br>대피 · 집결: ${esc(P.escape || '— (자료집 › 장소에서 채우기)')}<br>사고 시: 응급조치 → 지도목사 · 회장 보고 → 보호자 연락 → 회고 보고서에 기록`)}${sec('5. 물품', f.items.map(r => `${esc(r[0])} ${esc(r[1])} · ${esc(r[2])} · ${esc(r[3])}${r[4] ? ' · 반납 ' + esc(r[4]) : ''}`).join('<br>') || '—')}${sec('6. 회고', after.map(r => `${esc(r[2])} — ${r[3]}${e.date ? ' · ' + md(shift(e.date, -7 * r[1])) : ''}`).join('<br>'))}</table>`,
+    <table class="ilji" style="width:100%;border-collapse:collapse;margin-top:10px">${sec('1. 집결 · 이동', f.gather.map(r => `${esc(r[0])} <b>${esc(r[1])}</b> ${dot188(r[2], r[3])}`).join('<br>') || '—')}${sec('2. 담당표', staffInner(f.staff))}${sec('3. 시간표 요약', f.rows.map((r, i) => `<b>${T[i]}</b> ${dot188(r[2], r[3])}`).join('<br>'))}${sec('4. 비상', `연락망: ${emCall188(f, P)}<br>병원 · 약국: ${emFill188(P.hospital)}<br>구급함: ${emFill188(P.aid)}<br>대피 · 집결: ${emFill188(P.escape)}<br>사고 시: 응급조치 → 지도목사 · 회장 보고 → 보호자 연락 → 회고 보고서에 기록`)}${sec('5. 물품', f.items.map(r => `${dot188(`${r[0] || ''} ${r[1] || ''}`, r[2], r[3], r[4] && String(r[4]).trim() !== '—' ? '반납 ' + r[4] : '')}`).join('<br>') || '—')}${sec('6. 회고', after.map(r => `${esc(r[2])} — ${r[3]}${e.date ? ' · ' + md(shift(e.date, -7 * r[1])) : ''}`).join('<br>'))}</table>`,
     `담당표에서 직책을 고르면 이름 · 연락처는 다락방이 붙이고(사용자 탭), 셀리더 · 청년 · 그 밖의 사람은 따로 적습니다. 비상은 장소 프로필(${esc(P.name)})에서. 회고는 체크리스트의 회고 단계에서. PDF 저장은 이 기기에 내려받습니다 — 사역 폴더 4_현장에 올리고, 로그인 없는 섬김이에게는 PDF로 나눕니다.`)}<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn s" onclick="cuePDF(${d.id})">큐시트</button><button class="btn s" onclick="cueTT177(${d.id})">시간표</button><button class="btn s" onclick="noticeCopy(${d.id})">참가자 안내 복사</button></div></div>`); }
 function noticeCopy(id){ const d = DOCREC.find(x => x.id === id), f = d.f, T = cueTimes(f.rows), e = EVENTS.find(x => x.name === d.ev) || {}; copy(`[${d.ev} 안내] ${e.date ? md(e.date) : ''}\n` + f.rows.filter(r => r[6]).map((r, i) => `${T[f.rows.indexOf(r)]} ${r[6]}`).join('\n') + `\n장소: ${e.place || f.place}`, '참가자 안내를 복사했습니다 — 단톡에 붙여 넣으세요'); }
 let DOCSEQ = 5;
@@ -4476,7 +4476,7 @@ const MTYPES = {
   정기:{name:'정기 임원회', tag:'정기', sub:'월 1회 · 보고 · 안건 · 결정', dir:'1_운영/회의록', hint:'보고와 안건은 다락방이 채웁니다. 결정은 "최근 결정"과 담당자의 할 일로 가고, 다음 임원회 날짜가 일정에 잡힙니다.'},
   번개:{name:'번개 회의', tag:'번개', sub:'급한 일로 잠깐 · 주제 하나', dir:'1_운영/회의록/번개', hint:'왜 모였는지와 정한 것만 적습니다. 결정은 "최근 결정"과 담당자의 할 일로 가고, 다음 정기 임원회 안건에 "번개 보고"로 올라갑니다.'},
   사역:{name:'사역 준비 회의', tag:'사역 준비', sub:'사역 하나를 놓고 · 진행 점검', dir:'4_사역/<사역 폴더>/회의', hint:'고른 사역의 진행(단계 · 4주 안 남은 일 · 가까운 마감)을 다락방이 채웁니다. 결정은 그 사역 보드의 할 일로 갑니다.'}};
-const mtOf = d => (d && d.mt && MTYPES[d.mt]) ? d.mt : '정기';
+const mtOf = d => { if (d && d.mt && MTYPES[d.mt]) return d.mt; const f = (d && d.f) || {}; if (d && d.kind === '회의록' && f.report === undefined) { if (f.subject !== undefined) return '번개'; if (d.ev) return '사역'; } return '정기'; };   // v188 — 서버에서 불러온 줄에는 mt가 없음 → 칸으로
 const mtCan = k => !!S.role && S.role !== '마스터' && tier() === 1;   // v104 — 정기 임원회도 임원 누구나(전에는 회장 · 총무). 같은 날 정기 회의록이 있으면 새로 만들지 않음
 const mtBar = (d, mt) => { const M = MTYPES[mt]; return d ? `<div class="mtfix"><span class="pill navy">${M.name}</span><span class="note">${M.sub}</span></div>` : `<div class="mtyp" id="mtyp" role="tablist" aria-label="회의 종류">${Object.keys(MTYPES).filter(mtCan).map(k => `<button type="button" role="tab" aria-selected="${k === mt}" class="${k === mt ? 'on' : ''}" data-t="${k}" onclick="minutesForm(null,'${k}')"><b>${MTYPES[k].name}</b><small>${MTYPES[k].sub}</small></button>`).join('')}</div><p class="note mthint">${M.hint}</p>`; };
 const mtQuickSince = () => { const reg = DOCREC.filter(x => x.kind === '회의록' && !x._ver && mtOf(x) === '정기').map(x => x.date).sort().pop() || ''; return DOCREC.filter(x => x.kind === '회의록' && !x._ver && mtOf(x) === '번개' && x.date > reg).sort((a, b) => a.date.localeCompare(b.date)); };   // 지난 정기 임원회 뒤에 한 번개 회의 — 다음 정기 안건에 '번개 보고'
@@ -4504,7 +4504,7 @@ function minutesQuick(d, typ){ const f = d ? d.f : {time:'', place:'', attend:''
     ${docRow('메모 (없어도 됨)', 'mn_m', f.memo, '다음에 다시 볼 것 · 참고', 'area')}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn p">${d ? '수정 저장' : '저장 → 결정 · 할 일 · PDF'}</button>${d ? `<button type="button" class="btn" onclick="minutesPDF(${d.id})">PDF 미리보기</button>${docDelBtn(d)}` : ''}<span class="note">다음 정기 임원회 안건에 "번개 보고"로</span></div></form></div>`, () => {
     document.getElementById('mnf').onsubmit = ev => { ev.preventDefault(); const g = id => document.getElementById(id).value, subj = g('mn_s').trim(); if (!subj) { toast('왜 모였는지 한 줄을 적어 주세요'); return; }
-      if (!d && g('mn_d')) date = g('mn_d'); const title = d ? d.title : `번개 — ${subj}`, decisions = mnDecs();
+      if (!d && g('mn_d')) date = g('mn_d'); const title = d ? mnQTitle188(d, subj) : subj, decisions = mnDecs();
       const rec = d || {id:DOCSEQ++, kind:'회의록', mt:'번개', title, date, by:S.role, pdf:`${MTYPES['번개'].dir}/${date.replace(/-/g, '')}_번개_${subj.replace(/\s/g, '').slice(0, 24)}.pdf`};
       rec.f = {time:g('mn_t'), place:g('mn_p'), attend:g('mn_a'), absent:g('mn_x').trim(), subject:subj, decisions, talks:mnTalks(), memo:g('mn_m').trim()};
       if (!d) { DOCREC.push(rec); mnSnap(rec); decisions.forEach(([w, who, due]) => { EX.decisions.unshift({date:mdS(date), what:w}); if (who && who !== '임원회') TASKS.push({id:mnNewId(), title:w, ev:`${title} 결정`, owner:who, by:'번개 회의', due:due || shift(date, 7), status:'예정', fresh:TODAYISO}); }); } else mnSync177(decisions, `${title} 결정`, '번개 회의', date, 7, true);
@@ -5313,8 +5313,8 @@ V.event = id => {
       ${finFull156() && budgetInfo(e.item, e.budget).cur ? moneyCard(e.item, e.budget) : ''}
       ${e.budget && days(e.date) < 0 && (S.role === '회계' || S.role === e.owner || isBoss()) ? `<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:0"><b style="font-size:13.5px">결산 공유 — D+1주</b><small class="note" style="display:block">장부의 이 사역 거래를 모아 글로 — 톡방과 회고 보고서에 그대로</small></div><button class="btn s p" onclick="settle('${e.id}')">만들기</button></div>` : ''}
       ${e.budget >= 1000000 && days(e.date) > 0 && ['회장','회계'].includes(S.role) ? `<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:0"><b style="font-size:13.5px">교회 지원금 신청서</b><small class="note" style="display:block">기획안의 교회 제출용 · 부장 서명 → 교회 재정부 (재정 규정 9장). 수련회급만.</small></div>${TASKS.some(t => t.type === '지원금요청' && t.ev === e.name) ? '<span class="pill ok">신청 할 일 있음</span>' : e.plan ? `<button class="btn s p" onclick="churchDoc(${e.plan.id})">교회 제출용 만들기</button>` : `<button class="btn s" onclick="openForm('F01','${esc(e.name)}')">기획안 먼저</button>`}</div>` : ''}
-      ${!e.recurring && (!e.ck27 || e.site || TASKS.some(t => t.ev === e.name && /큐시트|현장 한 장/.test(t.title))) ? `<div class="card" id="sitecard"><div class="sechead"><h2 style="font-size:15px">현장 한 장 — 큐시트 · 실무진 매뉴얼</h2>${e.site ? '<span class="pill ok" style="margin-left:auto">저장됨</span>' : ''}</div>
-        ${e.site ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn s p" onclick="cuePDF(${e.site.id})">큐시트${days(e.date) === 0 ? ' · 현장 보기' : ''}</button><button class="btn s" onclick="cueTT177(${e.site.id})">시간표</button><button class="btn s" onclick="staffPDF(${e.site.id})">실무진 매뉴얼</button><button class="btn s" onclick="noticeCopy(${e.site.id})">참가자 안내 복사</button>${gate(S.role === e.owner || ['회장','총무'].includes(S.role), `<button class="btn s ghost" onclick="siteForm('${esc(e.name)}', e_site(${e.site.id}))">수정</button>`, `주담당(${e.owner}) · 회장 · 총무`)}${docDelCan(e_site(e.site.id)) ? `<button class="btn s ghost" style="color:var(--bad)" onclick="docDel(${e.site.id})">지우기</button>` : ''}</div><p class="note" style="margin:6px 0 0">순서 ${e.site.f.rows.length} · 담당 ${e.site.f.staff.length} · ${e.site.f.place} 비상 정보 · 당일엔 섬김이 첫 화면에</p>` : `${gate(S.role === e.owner || ['회장','총무'].includes(S.role), `<button class="btn s p" onclick="openForm('F03','${esc(e.name)}')">만들기</button>`, `주담당(${e.owner}) · 회장 · 총무`)}`}</div>` : ''}
+      ${!e.recurring && (!e.ck27 || e.site || TASKS.some(t => t.ev === e.name && /큐시트|현장 한 장/.test(t.title))) ? `<div class="card" id="sitecard"><div class="sechead"><h2 style="font-size:15px">현장 한 장 — 큐시트</h2>${e.site ? '<span class="pill ok" style="margin-left:auto">저장됨</span>' : ''}</div>
+        ${e.site ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn s p" onclick="cuePDF(${e.site.id})">큐시트${days(e.date) === 0 ? ' · 현장 보기' : ''}</button><button class="btn s" onclick="cueTT177(${e.site.id})">시간표</button><button class="btn s" onclick="noticeCopy(${e.site.id})">참가자 안내 복사</button>${gate(S.role === e.owner || ['회장','총무'].includes(S.role), `<button class="btn s ghost" onclick="siteForm('${esc(e.name)}', e_site(${e.site.id}))">수정</button>`, `주담당(${e.owner}) · 회장 · 총무`)}${docDelCan(e_site(e.site.id)) ? `<button class="btn s ghost" style="color:var(--bad)" onclick="docDel(${e.site.id})">지우기</button>` : ''}</div><p class="note" style="margin:6px 0 0">순서 ${e.site.f.rows.length} · 담당 ${e.site.f.staff.length} · ${e.site.f.place} 비상 정보 · 당일엔 섬김이 첫 화면에</p>` : `${gate(S.role === e.owner || ['회장','총무'].includes(S.role), `<button class="btn s p" onclick="openForm('F03','${esc(e.name)}')">만들기</button>`, `주담당(${e.owner}) · 회장 · 총무`)}`}</div>` : ''}
     </div>
     <div class="last">${e.last ? `<h3>작년엔 — ${e.last.label}</h3><dl><dt>장소</dt><dd>${e.last.place}</dd><dt>인원</dt><dd>${e.last.people}</dd><dt>돈</dt><dd>${e.last.spent}</dd>${e.last.lead ? `<dt>흐름</dt><dd>${e.last.lead}</dd>` : ''}</dl><b style="font-size:13px">그때 배운 것 → 이번 기획안에</b><div style="display:grid;gap:4px;margin:6px 0 4px">${e.last.lessons.map((l, i) => { const k = impK(e, i), on = IMPROVE.has(k); return `<div style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><button class="chk ${on ? 'on' : ''}" style="flex:none" onclick="IMPROVE.${on ? 'delete' : 'add'}('${k}');render()">${on ? '✓' : ''}</button><span style="${on ? 'color:var(--muted)' : ''}">${l}</span></div>`; }).join('')}</div><small class="note">체크 = 개선 과제를 기획안 ⑥에 반영함. 안 한 것은 임원회 안건 "개선 과제 미반영"에 잡힘.</small>`
       : e.ck27 ? ck27Side(e) : `<h3>작년엔</h3><p style="margin:0;font-size:13px">처음 하는 사역입니다. 이번 회고가 내년의 '작년엔'이 됩니다.</p>`}${e.ck27 ? '' : noteBlock(e)}${evRes147(e)}</div>
@@ -5584,7 +5584,7 @@ V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 
   add(tier() <= 1, 1, '임원회 자료(월례)', '달마다 회의 때 — 안건 · 보고 · 회의록 초안이 자동으로', 'boardPack()');
   add(tier() <= 1, 1, '주간 현황(톡방)', '주마다 — 할 일 · 사역 · 청구를 톡방용 글로', 'statusReport()');
   add(tier() <= 1, 2, '기획안', '준비 시작 · ⑦칸 · 작년 과제 자동', "pickEventFor('F01')");
-  add(tier() <= 1, 2, '현장 한 장', 'D-1주 · 큐시트 + 실무진 매뉴얼', "pickEventFor('F03')");
+  add(tier() <= 1, 2, '현장 한 장', 'D-1주 · 큐시트(집결 · 비상까지)', "pickEventFor('F03')");
   add(tier() === 1, 2, '회고 보고서', '끝난 사역 · 숫자 자동 · 과제 3~5', "pickEventFor('F06')");
   add(!!dept, 3, '국 기록', '매달 첫 주 · 세 칸 · 집계 자동', `deptRecordForm('${dept || ''}')`);
   add(!!dept || top, 3, '반기 보고', '7월 · 1월 · 숫자 자동', 'halfReport()');
@@ -11559,7 +11559,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v187';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v188';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13311,6 +13311,119 @@ CHANGELOG.unshift(['2026-12-05', '', '셀 편성판 — 셀리더는 셀 머리�
   '교적부에 셀 없이 들어 있던 셀리더는 편성판을 열 때 자기 셀로 들어갑니다',
   "초기화 — 셀리더 · 특별관리를 뺀 모두를 미배정으로(한 번 더 눌러 확인). 바로 '초기화 되돌리기'",
   '정렬에 성별순(남 → 여)을 더했습니다 — 셀 안과 미배정 칸 모두 같은 정렬']]);
+
+/* v188 — 실무진 매뉴얼을 큐시트에 합침(회장 12-05 안 A): 매뉴얼에만 있던 집결 · 이동과 비상을 큐시트 아래에. 시간표 · 담당 · 물품은 큐시트에 이미 있고, 회고 일정은 사역 보드에. 매뉴얼 단추는 없앰(staffPDF는 남겨 둠 — 옛 링크) */
+function cueMore188(d){ const f = d.f || {}, P = PLACES.find(p => p.name === f.place) || PLACES[0] || {}, G = (f.gather || []).filter(r => r && r.some(x => String(x || '').trim()));
+  return `<table class="ilji cue188" style="width:100%;border-collapse:collapse;margin-top:10px">${G.length ? sec('집결 · 이동', G.map(r => `${esc(r[0])} <b>${esc(r[1])}</b> ${dot188(r[2], r[3])}`).join('<br>')) : ''}${sec('비상', `연락망: ${emCall188(f, P)}<br>병원 · 약국: ${emFill188(P.hospital)}<br>구급함: ${emFill188(P.aid)}<br>대피 · 집결: ${emFill188(P.escape)}<br>사고 시: 응급조치 → 지도목사 · 회장 보고 → 보호자 연락 → 회고 보고서에 기록`)}</table>`; }
+/* v188 — 실무진 매뉴얼(회장 12-05): 빈 칸 사이 '·'가 남던 것 · 비상 연락망은 자리 · 이름 · 번호(번호 없으면 손으로 적을 줄) · 장소 자료가 없으면 안내문 대신 적을 줄 */
+const dot188 = (...a) => a.map(x => String(x == null ? '' : x).trim()).filter(x => x && x !== '—').map(esc).join(' · ');
+const emFill188 = v => String(v || '').trim() ? esc(v) : '<span style="display:inline-block;min-width:220px;border-bottom:1px solid #888;height:1em;vertical-align:-2px"></span>';
+function emCall188(f, P){ const L = [['지도목사', '지도목사'], ['회장', '회장'], ['안전 담당', f.safety]].filter(([, r]) => r);
+  const out = L.map(([lab, r]) => { const nm = nameOf(r) || '', ph = phoneOf(r) || ''; return `${esc(lab)}${lab !== r ? ' (' + esc(r) + ')' : ''}${nm ? ' ' + esc(nm) : ''} ${ph ? esc(ph) : emFill188('').replace('220px', '110px')}`; });
+  if (P && String(P.office || '').trim()) out.push(esc(P.office)); return out.join('<br>'); }
+/* v188 — PDF 저장 다듬기(회장 12-05, 체크리스트에서 찾음)
+   ① 만드는 동안 저장용 사본(.pxcap — 화면 뒤 z-index:-5)이 반투명 배경 너머로 비쳐 보이던 것 → 그동안은 배경을 가림
+   ② 'PDF 저장 · 닫기' 줄을 창 아래에 붙여 둠 — 끝까지 내리지 않아도 누름
+   ③ 여러 쪽 문서(직책별 체크리스트 등)는 첫 쪽 이름('회장 체크리스트')이 아니라 창 제목으로 파일 이름 */
+{ const _pdf188 = pdfSave; pdfSave = async function(btn){ const P = [...document.querySelectorAll('#modal .px')], fns = [...new Set(P.map(x => x.dataset.fn || ''))], h = document.querySelector('#modal .head h3'), p0 = P[0], keep = p0 ? p0.dataset.fn : null;
+    if (p0 && fns.length > 1 && h) p0.dataset.fn = h.textContent.replace(/\s*[—-]\s*/g, ' ').trim();
+    document.body.classList.add('pxbusy188'); try { return await _pdf188.apply(this, arguments); } finally { document.body.classList.remove('pxbusy188'); if (p0 && keep !== null) p0.dataset.fn = keep; } }; }
+{ const st188c = document.createElement('style'); st188c.textContent = `
+body.pxbusy188 .modal{background:#8a8178!important}
+@media screen{.modal .px-bt{position:sticky;bottom:0;z-index:3;background:var(--paper,#fff);margin:12px -4px 0;padding:10px 4px;border-top:1px solid var(--line)}}`; document.head.appendChild(st188c); }
+/* v188 — 번개 회의록(회장 12-05)
+   ① 제목에 '번개 —'를 붙이지 않음(종류는 문서 아래 '번개 회의록'으로 보임). 주제를 고치면 제목 · PDF 이름 · 그 결정에서 나온 할 일의 묶음 이름도 따라감
+   ② 서버에서 다시 불러오면 회의 종류(d.mt)가 빠져 번개 · 사역 준비 회의록이 '정기 임원회'로 열리고 PDF도 임원회 틀로 나오던 것 — 칸 내용으로 종류를 알아냄(주제 칸 = 번개, 사역 = 사역 준비)
+   ③ PDF 저장 때 제목 글꼴 크기 · 자간(v183)이 빠져 글자 사이가 벌어지던 것 — 저장용 사본에도 같은 규칙 */
+function mnQTitle188(d, subj){ const old = d.title, f = d.f || {}, auto = !f.subject || old === `번개 — ${f.subject}` || old === f.subject;
+  if (!auto || old === subj) return old; const nw = subj;
+  TASKS.forEach(t => { if (t.ev === `${old} 결정`) t.ev = `${nw} 결정`; }); d.title = nw;
+  if (d.pdf && f.subject) { const o = '_번개_' + f.subject.replace(/\s/g, '').slice(0, 24) + '.pdf'; if (d.pdf.endsWith(o)) d.pdf = d.pdf.slice(0, -o.length) + '_번개_' + subj.replace(/\s/g, '').slice(0, 24) + '.pdf'; }
+  return nw; }
+{ const st188b = document.createElement('style'); st188b.textContent = `
+.px.pxcap .px-ttl.t183{letter-spacing:.03em;line-height:1.28;word-break:keep-all;max-width:440px}
+.px.pxcap .px-ttl.t183.k1{font-size:28px;letter-spacing:.12em}.px.pxcap .px-ttl.t183.k2{font-size:24px}.px.pxcap .px-ttl.t183.k3{font-size:21px;letter-spacing:.01em}
+.px.pxcap .px-ttl.t183 small{font-family:inherit;font-size:15px;font-weight:500;letter-spacing:0;color:#555;white-space:nowrap}
+.px.pxcap.land .px-ttl.t183{max-width:620px}`; document.head.appendChild(st188b); }
+/* ================================================================ v188 (2026-12-05 — 회장 20:16) 다락방 › 개선 요청 · 서버 2026-12-05a '개선요청' */
+const SRV188 = '2026-12-05a'; SRV_WANT = SRV188;
+const FB188 = {rows:null, at:0, busy:false, err:''};
+const FBKIND188 = ['불편', '오류', '새 기능'], FBST188 = {받음:'warn', 살펴봄:'navy', 고침:'ok', '안 함':'grey'};
+let FBLOCAL188 = [   // 예시 판 — 이 기기 메모리
+  {No:2, 날짜:'2026-10-27', 종류:'새 기능', 내용:'사역 보드에서 지난해 사진을 바로 볼 수 있으면 좋겠어요', 화면:'사역 보드', 판:'v150', 자리:'문화국장', 이름:'문화국장', 상태:'살펴봄', 답:'사역 폴더에 사진 칸을 두는 쪽으로 보고 있습니다', '고친 판':'', '답한 사람':'관리자', '답한 날':'2026-10-29'},
+  {No:1, 날짜:'2026-10-20', 종류:'불편', 내용:'폰에서 출석 저장 단추가 화면 아래에 있어 찾기 어려워요', 화면:'우리 셀', 판:'v140', 자리:'은혜셀 셀리더', 이름:'셀리더', 상태:'고침', 답:'저장 단추를 위에도 두었습니다', '고친 판':'v141', '답한 사람':'관리자', '답한 날':'2026-10-21'}];
+const fbSrv188 = () => typeof SRV !== 'undefined' && SRV.on && SRV.ready && !!SRV.tok;
+const fbAdm188 = () => S.role === '마스터' || S.role === '회장';
+const fbMe188 = () => ({seat:S.role === '셀리더' && S.cell ? S.cell + ' 셀리더' : S.role === '마스터' ? '관리자' : S.role, name:S.name || ''});
+const fbMine188 = r => { const m = fbMe188(); return String(r['자리']) === m.seat && (!fbSrv188() || String(r['이름']) === m.name); };
+const fbScreen188 = () => { const t = (document.getElementById('crumbt') || {}).textContent || ''; return String(t || location.hash.replace('#', '') || '첫 화면').trim().slice(0, 60); };
+async function fbLoad188(force){ if (!S.role) return [];
+  if (!fbSrv188()) { FB188.rows = FBLOCAL188.filter(r => r['상태'] !== '삭제' && (fbAdm188() || fbMine188(r))); FB188.err = ''; return FB188.rows; }
+  if (!srvAtLeast(SRV188)) { FB188.rows = []; FB188.err = 'old'; return []; }
+  if (!force && FB188.rows && Date.now() - FB188.at < 60e3) return FB188.rows;
+  let j = null; try { j = await api('load', {tabs:['개선요청']}); } catch (e) { j = null; } const T = j && j.ok && j.tabs && j.tabs['개선요청'];
+  if (!T || T.error) { FB188.err = (j && j.error) || (T && T.error) || '불러오지 못했습니다'; return FB188.rows || []; }
+  FB188.rows = T.rows.map(a => Object.fromEntries(T.cols.map((c, i) => [c, a[i] === undefined || a[i] === null ? '' : String(a[i])]))).filter(r => r['상태'] !== '삭제'); FB188.at = Date.now(); FB188.err = ''; fbLink188(); return FB188.rows; }
+async function fbWrite188(op, row){ if (!fbSrv188()) { if (op === 'insert') { const m = fbMe188(); FBLOCAL188.unshift(Object.assign({No:Math.max(0, ...FBLOCAL188.map(r => +r.No || 0)) + 1, 날짜:TODAYISO, 자리:m.seat, 이름:m.name, 답:'', '고친 판':'', '답한 사람':'', '답한 날':''}, row)); }
+    else { const r = FBLOCAL188.find(x => String(x.No) === String(row.No)); if (r) { Object.assign(r, row); if (fbAdm188() && ('답' in row || ('상태' in row && row['상태'] !== '삭제'))) { r['답한 사람'] = S.role === '마스터' ? '관리자' : S.role; r['답한 날'] = TODAYISO; } } } return {ok:true}; }
+  const j = await api('write', {tab:'개선요청', op, rows:[row]}); FB188.at = 0; return j; }
+const fbSeenKey188 = () => 'sein_fb_seen:' + (S.name || '') + ':' + (S.role || '');
+function fbLink188(){ const a = document.getElementById('fblink'), sp = document.getElementById('fbsep'); if (!a) return; a.hidden = !S.role; if (sp) sp.hidden = !S.role; if (!S.role) return;
+  const R = FB188.rows || [], seen = (() => { try { return localStorage.getItem(fbSeenKey188()) || ''; } catch (e) { return ''; } })();
+  const n = fbAdm188() ? R.filter(r => r['상태'] === '받음').length : R.filter(r => fbMine188(r) && r['답한 날'] && r['답한 날'] > seen).length;
+  a.textContent = n ? `개선 요청 (${fbAdm188() ? '받음 ' : '새 답 '}${n})` : '개선 요청'; }
+let FBKICK188 = ''; { const _r188 = render; render = function(){ const r = _r188.apply(this, arguments); try { const k = (S.role || '') + '|' + (S.name || '') + '|' + (fbSrv188() ? 1 : 0); if (S.role && FBKICK188 !== k) { FBKICK188 = k; FB188.rows = null; const go188 = () => { if (FBKICK188 === k) fbLoad188(true).then(fbLink188).catch(() => {}); }; if (fbSrv188()) setTimeout(go188, 15000); else go188(); } /* 실제 판: 로그인 한 번에 다녀오는 것을 지키려고 15초 뒤 따로(메뉴 숫자만) */ } catch (e) {} return r; }; }
+
+function fbRow188(r, adm){ const st = r['상태'] || '받음', mine = fbMine188(r), can = !S.arch && mine && st === '받음';
+  return `<div class="fbr188" data-no="${esc(r.No)}"><div class="fbh188"><span class="pill ${FBST188[st] || 'grey'}">${esc(st)}${st === '고침' && r['고친 판'] ? ' ' + esc(r['고친 판']) : ''}</span><span class="pill grey">${esc(r['종류'] || '')}</span><small class="note">${esc(mdS(r['날짜']))} · ${esc(r['화면'] || '')}${r['판'] ? ' · ' + esc(r['판']) : ''}${adm ? ' · ' + esc(r['자리'] || '') + (r['이름'] && r['이름'] !== r['자리'] ? ' ' + esc(r['이름']) : '') : ''}</small></div>
+    <div class="fbt188">${esc(r['내용'] || '')}</div>${r['답'] ? `<div class="fba188"><b>답</b> ${esc(r['답'])} <small class="note">— ${esc(r['답한 사람'] || '')} · ${esc(mdS(r['답한 날'] || ''))}</small></div>` : ''}
+    ${adm && !S.arch ? `<div class="fbw188"><select class="fbs" aria-label="상태">${['받음', '살펴봄', '고침', '안 함'].map(x => `<option ${x === st ? 'selected' : ''}>${x}</option>`).join('')}</select><input class="fbv" placeholder="고친 판 (예: ${esc(APPV)})" value="${esc(r['고친 판'] || '')}"><input class="fbaw" placeholder="답 한 줄 — 요청한 사람이 봅니다" value="${esc(r['답'] || '')}"><button type="button" class="btn s p" onclick="fbReply188(this)">답 저장</button></div>` : ''}
+    ${can ? `<div class="fbm188"><button type="button" class="btn s ghost" onclick="fbEdit188('${esc(r.No)}')">고치기</button><button type="button" class="btn s ghost" onclick="fbDrop188('${esc(r.No)}')">거두기</button></div>` : ''}</div>`; }
+async function fbOpen188(tab, edit){ if (!S.role) { toast('로그인한 뒤에 보낼 수 있습니다'); return; } const adm = fbAdm188(); V2.fbTab188 = tab || (document.getElementById('fb188') ? V2.fbTab188 : '') || (adm ? '받은 요청' : '쓰기');
+  if (!adm && V2.fbTab188 === '받은 요청') V2.fbTab188 = '쓰기';
+  const draw = () => { const R = FB188.rows || [], old = FB188.err === 'old', mineR = R.filter(fbMine188), all = R.slice().sort((a, b) => (a['상태'] === '받음' ? 0 : a['상태'] === '살펴봄' ? 1 : 2) - (b['상태'] === '받음' ? 0 : b['상태'] === '살펴봄' ? 1 : 2) || String(b['날짜']).localeCompare(String(a['날짜'])) || (+b.No - +a.No)), t = V2.fbTab188, e = edit ? R.find(r => String(r.No) === String(edit)) : null;
+    const tabs = [...(adm ? [['받은 요청', all.filter(r => r['상태'] === '받음').length]] : []), ['쓰기', 0], ['내 요청', mineR.length]].map(([k, n]) => `<button type="button" class="${t === k ? 'on' : ''}" onclick="fbOpen188('${k}')">${k}${n ? ` <small>${n}</small>` : ''}</button>`).join('');
+    const body = old ? `<div class="empty" id="fbold188">서버를 새 판(${SRV188})으로 올리면 열립니다 — 관리자에게 알려 주세요.</div>` : FB188.err ? `<div class="empty">${esc(FB188.err)}</div>`
+      : t === '받은 요청' ? (all.length ? all.map(r => fbRow188(r, true)).join('') : '<div class="empty">받은 요청이 없습니다.</div>')
+      : t === '내 요청' ? (mineR.length ? mineR.map(r => fbRow188(r, false)).join('') : '<div class="empty">보낸 요청이 없습니다.</div>')
+      : `<form class="form" id="fbf188"><div class="fbk188" role="radiogroup" aria-label="종류">${FBKIND188.map((k, i) => `<label><input type="radio" name="fbk" value="${k}" ${(e ? e['종류'] === k : i === 0) ? 'checked' : ''}> ${k}</label>`).join('')}</div>
+          <label>무엇이 · 어떻게 <textarea id="fbx188" rows="5" maxlength="1000" placeholder="예: 폰에서 사역 보드의 문서 줄이 두 줄로 밀려 보여요 / 청구할 때 영수증을 두 장 이상 한 번에 올리고 싶어요" required>${esc(e ? e['내용'] : '')}</textarea></label>
+          <p class="note" style="margin:0">같이 보내는 것: 화면 <b>${esc(e ? e['화면'] : fbScreen188())}</b> · 판 <b>${esc(e ? e['판'] : APPV)}</b> · ${esc(S.role === '마스터' ? '관리자' : S.role)}${S.name && S.name !== S.role ? ' ' + esc(S.name) : ''}. 관리자 · 회장이 읽고 '내 요청'에 답을 남깁니다.</p>
+          <div style="display:flex;gap:8px"><button class="btn p">${e ? '고친 것 저장' : '보내기'}</button>${e ? `<button type="button" class="btn" onclick="fbOpen188('내 요청')">취소</button>` : ''}</div></form>`;
+    modal(`<div class="head"><div><small>다락방 · 개선 요청</small><h3>${adm ? '개선 요청 — 받기 · 답하기' : '운영자에게 개선 요청'}</h3><small>불편한 곳 · 오류 · 있었으면 하는 기능을 한 줄로. 화면 · 판은 자동으로 붙습니다.</small></div><button class="x" onclick="closeModal()">×</button></div>
+      <div class="cont" id="fb188"><span class="tabs" id="fbtabs188" style="margin-bottom:10px">${tabs}</span>${body}</div>`, () => { const f = document.getElementById('fbf188'); if (!f) return; const sc = fbScreen188();
+      f.onsubmit = async ev => { ev.preventDefault(); const x = document.getElementById('fbx188').value.trim(), k = (f.querySelector('input[name=fbk]:checked') || {}).value || '불편'; if (!x) { toast('내용을 적어 주세요'); return; }
+        const btn = f.querySelector('button.p'); btn.disabled = true; const j = e ? await fbWrite188('update', {No:e.No, 종류:k, 내용:x}) : await fbWrite188('insert', {종류:k, 내용:x, 화면:V2.fbScr188 || sc, 판:APPV, 상태:'받음'});
+        if (!j.ok) { btn.disabled = false; toast(j.error || '보내지 못했습니다 — 잠시 뒤 다시'); return; } log('다락방', e ? '개선 요청 고침' : '개선 요청 보냄', k); await fbLoad188(true); toast(e ? '고쳤습니다' : "보냈습니다 — 답은 '내 요청'에서 봅니다"); fbOpen188('내 요청'); }; });
+    if (t === '내 요청' && !adm) { try { localStorage.setItem(fbSeenKey188(), TODAYISO); } catch (x) {} fbLink188(); } };
+  if (!document.getElementById('fb188')) V2.fbScr188 = fbScreen188();
+  if (FB188.rows === null || !fbSrv188()) await fbLoad188(); draw(); if (fbSrv188()) { await fbLoad188(); if (document.getElementById('fb188')) draw(); } }
+async function fbReply188(btn){ const w = btn.closest('.fbr188'), No = w.dataset.no, r = (FB188.rows || []).find(x => String(x.No) === String(No)); if (!r) return;
+  const st = w.querySelector('.fbs').value, v = w.querySelector('.fbv').value.trim(), a = w.querySelector('.fbaw').value.trim(), row = {No};
+  if (st !== r['상태']) row['상태'] = st; if (v !== (r['고친 판'] || '')) row['고친 판'] = v; if (a !== (r['답'] || '')) row['답'] = a;
+  if (Object.keys(row).length < 2) { toast('바뀐 것이 없습니다'); return; } if (st === '고침' && !v && !r['고친 판']) { toast("고친 판을 적어 주세요 (예: " + APPV + ")"); w.querySelector('.fbv').focus(); return; }
+  btn.disabled = true; const j = await fbWrite188('update', row); if (!j.ok) { btn.disabled = false; toast(j.error || '저장하지 못했습니다'); return; } log('다락방', '개선 요청 답', `${No} · ${st}`); await fbLoad188(true); toast('답을 저장했습니다 — 요청한 사람이 봅니다'); fbOpen188('받은 요청'); }
+function fbEdit188(No){ fbOpen188('쓰기', No); }
+async function fbDrop188(No){ const j = await fbWrite188('update', {No, 상태:'삭제'}); if (!j.ok) { toast(j.error || '거두지 못했습니다'); return; } log('다락방', '개선 요청 거둠', String(No)); await fbLoad188(true); toast('요청을 거뒀습니다'); fbOpen188('내 요청'); }
+{ const st188 = document.createElement('style'); st188.id = 'v188css'; st188.textContent = `
+.fbr188{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}.fbr188:first-of-type{border-top:0}
+.fbh188{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.fbh188 .pill{font-size:11px}.fbt188{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fba188{font-size:13px;background:var(--inset,#F7F2EA);border-radius:8px;padding:6px 10px}.fba188 b{margin-right:4px}
+.fbw188{display:grid;grid-template-columns:92px 130px minmax(0,1fr) auto;gap:6px;align-items:center}.fbm188{display:flex;gap:6px}
+.fbk188{display:flex;gap:14px;flex-wrap:wrap}.fbk188 label{display:flex;gap:4px;align-items:center;font-size:14px}
+@media (max-width:700px){.fbw188{grid-template-columns:1fr 1fr}.fbw188 .fbaw{grid-column:1/-1}}
+`; document.head.appendChild(st188); }
+CHANGELOG.unshift(['2026-12-05', '', '다락방 › 개선 요청 (서버 2026-12-05a)', [
+  "옆 메뉴(폰은 서랍) 맨 아래 '개선 요청' — 불편 · 오류 · 새 기능을 한 줄로 운영자(관리자 · 회장)에게. 지금 보던 화면과 판은 자동으로 붙습니다",
+  "보낸 요청은 '내 요청'에서 상태(받음 → 살펴봄 → 고침 v번호 · 안 함)와 답을 봅니다. 받음인 동안은 고치거나 거둘 수 있습니다",
+  "관리자 · 회장은 '받은 요청'에서 상태 · 답 · 고친 판을 적어 답합니다. 메뉴 링크에 받음 개수(요청한 사람은 새 답 개수)",
+  "번개 회의록 — 제목 앞에 '번개 —'를 붙이지 않습니다. 주제(왜 모였나)를 고치면 제목과 PDF 이름도 새 주제로 바뀝니다",
+  "번개 · 사역 준비 회의록을 다시 열면 '정기 임원회'로 뜨고 PDF도 임원회 틀로 나오던 것을 고쳤습니다",
+  "PDF로 저장할 때 긴 제목의 글자 사이가 벌어지던 것을 고쳤습니다(화면 미리보기와 같게)",
+  "실무진 매뉴얼 — 빈 칸 사이에 '·'가 남던 것을 없앴고, 비상 연락망은 자리 · 이름 · 번호로 한 줄씩. 번호나 장소 자료(병원 · 구급함 · 대피)가 없으면 손으로 적을 줄이 나옵니다",
+  "실무진 매뉴얼을 큐시트에 합쳤습니다 — 매뉴얼에만 있던 집결 · 이동과 비상 칸이 큐시트 아래에 붙고, 실무진 매뉴얼 단추는 없어졌습니다(회고 일정은 사역 보드에)",
+  "PDF 저장 — 만드는 동안 뒤 배경이 비쳐 보이던 것을 가렸고, 'PDF 저장' 단추가 창 아래에 늘 붙어 있습니다. 직책별 체크리스트처럼 여러 쪽이면 창 제목으로 파일 이름을 붙입니다",
+  '서버 2026-12-05a부터 — 시트 사역마스터의 개선요청 탭']]);
 
 autoBdayNotice();
 render();
