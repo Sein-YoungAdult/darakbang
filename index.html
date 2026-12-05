@@ -3805,7 +3805,7 @@ function renderChrome(r){
   }).join('')).join('');
   const w = document.getElementById('who');
   w.innerHTML = S.role
-    ? `<span class="av">${esc((S.name || S.role).slice(0,1))}</span><span><small>${esc(S.role === '마스터' ? '관리자 (별도 직책)' : S.role)}${myCell() ? ' · ' + myCell() : S.role === '팀장' ? ' · ' + myKey() : ''}</small><b>${esc(S.name || '')}</b></span><button onclick="logout()">나가기</button>`
+    ? `<span class="av">${esc((S.name || S.role).slice(0,1))}</span><span><small>${esc(S.role === '마스터' ? '관리자 (별도 직책)' : S.role)}${myCell() ? ' · ' + myCell() : S.role === '팀장' ? ' · ' + myKey() : ''}</small><b>${esc(S.name || '')}</b></span><button onclick="logout()">나가기</button>${seatBtns197()}`
     : `<span class="av">?</span><span><small>로그인 안 함</small><b>공개 화면만</b></span><button onclick="V2.ldoor=null;go('login')">로그인</button>`;
   const ta = document.getElementById('topauth');
   ta.textContent = S.role ? `${S.name || S.role} · 나가기` : '로그인'; document.body.classList.toggle('master', S.role === '마스터'); document.body.classList.toggle('landing', !S.role && r === 'home'); document.body.classList.toggle('loginpg', !S.role && r === 'login'); document.body.classList.toggle('pubcal', !S.role && !!STAB[r]); document.body.classList.toggle('wide', !!S.role && r === 'calendar');   // 로그인 전 연간 달력도 메뉴 없이   // 시작 화면은 메뉴 없이 ta.className = S.role ? 'btn s' : 'btn s p';
@@ -7577,7 +7577,8 @@ function render(){ RN++; const bl = document.getElementById('blogo'); if (bl && 
   else if (R.ev) html = V.event(R.ev);
   else if (R.sv) html = V.survey(R.sv);
   else html = V[R.r]();
-  if (S.role && S.role !== '마스터' && !S.arch && !R.ev && !R.sv && R.r === homeDoor() && allowed(R.r)) html = first192() + html;   /* v192 — 예시 · 올해 띠 아래 */
+  if (S.role && S.role !== '마스터' && !S.arch && !R.ev && !R.sv && R.r === homeDoor() && allowed(R.r)) html = first192() + html;
+  if (S.role && S.role !== '마스터' && !R.ev && !R.sv && (R.r === 'cell' || groupOf(R.r) === 'care')) html = seatBar197() + html;   /* v197 겸직 — 내 셀은 셀리더 자리에서 */   /* v192 — 예시 · 올해 띠 아래 */
   if (S.role && S.role !== '마스터') html = (S.arch ? `<div class="callout" id="archnote" style="margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-left-color:var(--navy)"><div style="flex:1"><b>불러온 해 — ${archName(S.arch)}</b> · 읽기 전용. 저장은 막혀 있고, 눌러서 바뀐 것도 나가면 원래대로입니다.</div><button class="btn s p" onclick="archClose()">${THIS_YEAR + 1}년(올해)으로</button></div>`
     : S.year > THIS_YEAR ? !ynoteOn149(R) ? '' : `<div class="callout" id="ynote" style="margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>${S.year}년 (올해)</b> — ${ck27On() ? `사역 ${EVENTS.length} · 할 일 ${TASKS.length}줄이 사역 체크리스트에서 들어와 있습니다. 셀 · 재정 · 기록은 넣는 대로 쌓입니다.` : '아직 비어 있습니다. 연간 달력 · 계획표에는 확정 일정이 들어 있고, 사역 · 할 일 · 셀 · 재정은 넣는 대로 쌓입니다.'}</div><button class="btn s" onclick="S.year=THIS_YEAR;save();render()">예시 보기</button></div>`
     : `<div class="exbar" id="exnote"><b>예시</b> — 연습용 가상 자료<span class="exlong">입니다(기준일 ${md(TODAYISO)}). 여기서 바꾼 것은 ${THIS_YEAR + 1}년(올해)에 들어가지 않습니다.</span> <a href="javascript:void 0" onclick="S.year=THIS_YEAR+1;save();render()">${THIS_YEAR + 1}년(올해)으로 →</a></div>`) + html;
@@ -11561,7 +11562,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v196';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v197';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13871,6 +13872,40 @@ CHANGELOG.unshift(['2026-12-06', '', '국 매뉴얼 — 사역 가이드를 국�
   "가이드를 쓸 때 붙일 할 일을 고르면, 그 할 일 줄에 '가이드: 이름 ↗'이 보이고 사역 보드 '이 사역의 자료'에도 나옵니다",
   "할 일 실무자는 직접 정한 줄에만 들어갑니다 — '같은 줄에도 붙이기 · 같이 비우기'를 없앴고, 지금까지 붙어 있던 실무자는 한 번 모두 비웠습니다(회장 화면을 처음 열 때)",
   '매뉴얼의 노하우 · 연락 · 인수인계 장을 뺐습니다(가이드 · 자료집 · 인수인계와 겹침). 적혀 있던 글은 접힌 칸에 남아 있습니다. 배운 것 장에는 그 국 사역 회고의 개선 과제가 함께 보입니다']]);
+
+/* v197 겸직 자리 바꾸기 ================================================ (2026-12-06) 총무 + 셀리더처럼 두 자리면 나갔다 들어오지 않고 바꿈 */
+var SRV197 = '2026-12-05e'; SRV_WANT = SRV197;
+{ const st = document.createElement('style'); st.id = 'v197css'; st.textContent = `
+.who{flex-wrap:wrap}.who .sw197{flex-basis:100%;display:flex;flex-direction:column;gap:4px;margin-top:2px;padding-top:8px;border-top:1px dashed var(--line,#E5D9C6)}
+.who .sw197 button{margin:0;text-align:left;font-size:12.5px;font-weight:700;color:#9A4A16;padding:6px 8px;border-radius:8px;background:#FFF3E6;min-height:34px}
+.who .sw197 button:hover{background:#FFE6CC}
+#seatbar197{margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-left-color:#D9691F}#seatbar197 .t{flex:1;min-width:200px;font-size:13.5px;line-height:1.45}
+`; document.head.appendChild(st); }
+const seatName197 = x => x.role === '셀리더' ? `셀리더(${cn(x.cell || '')})` : x.role === '팀장' ? x.team : x.role;
+/* 내 다른 자리 — 실제 판은 서버가 준 seats, 예시 판은 USERS의 같은 이름 줄 */
+function seats197(){ if (!S.role || S.role === '마스터' || S.arch) return [];
+  if (typeof SRV !== 'undefined' && SRV.on && SRV.state === 'in') return ((SRV.user && SRV.user.seats) || []).map(x => Object.assign(srvSeat({name:S.name, role:x.role, rk:x.rk, seat:x.seat}), {rk:x.rk, seat:x.seat || ''})).filter(x => x.role !== '마스터');
+  return USERS.filter(u => u.name === S.name && !(u.role === S.role && (u.cell || null) === (S.cell || null) && (u.team || null) === (S.team || null))).map(u => ({role:u.role, name:u.name, cell:u.cell || null, team:u.team || null, rk:u.role === '팀장' ? u.team : u.role, seat:u.cell || u.team || ''})); }
+function seatBtns197(){ const L = seats197(); return L.length ? `<div class="sw197" id="sw197">${L.map((x, i) => `<button type="button" onclick="seatGo197(${i})" title="비밀번호 없이 이 자리로 바꿉니다">⇄ ${esc(x.role === '팀장' ? x.team : x.role)} 자리로 바꾸기${x.role === '셀리더' ? ` <small style="font-weight:400;color:#6B6259">${esc(cn(x.cell || ''))}</small>` : ''}</button>`).join('')}</div>` : ''; }
+function seatBar197(){ if (myCell()) return ''; const i = seats197().findIndex(x => x.role === '셀리더'); if (i < 0) return ''; const x = seats197()[i];
+  return `<div class="callout" id="seatbar197" role="status"><div class="t"><b>셀리더 자리도 맡고 계세요 — ${esc(cn(x.cell || ''))}</b><br><span class="note">우리 셀 목양 노트 · 출석 적기 · 목양일지는 셀리더 자리에서 열립니다.</span></div><button class="btn s p" onclick="seatGo197(${i})">셀리더 자리로 바꾸기</button></div>`; }
+async function seatGo197(i){ const x = seats197()[i]; if (!x || seatGo197.busy) return;
+  const done = () => { VUNLOCK.until = 0; VUNLOCK.who = null; DISMISS.clear(); V2.cellv = null; V2.nbt189 = null; V2.mopen = null; V2.tscope = null; V2.tperson = null; V2.ttype = null; V2.inboxAll = false; V2.monthOpen = false;
+    go(S.role === '셀리더' ? 'cell' : homeDoor()); toast(`${S.name} · ${seatName197({role:S.role, cell:S.cell, team:S.team})} 자리로 바꿨습니다`); };
+  if (typeof SRV !== 'undefined' && SRV.on && SRV.state === 'in') {
+    seatGo197.busy = true;
+    try { if (SRV.ready && srvPending()) { await srvSync(); if (SRV.err) { toast('저장이 아직 안 끝나 자리를 바꾸지 않았습니다 — 잠시 뒤 다시'); return; } }
+      srvWait('자리 바꾸는 중'); const j = await api('seat', {role:x.rk, seat:x.seat || '', load:true, tabs:CVORDER});
+      if (!j.ok) { srvWaitDone(true); toast(j.error || '자리를 바꾸지 못했습니다'); return; }
+      let kp = !!S.keep; try { kp = !!localStorage.getItem(SRVTK); } catch (e) {} SRV.tok = j.token; srvTokSet(j.token, kp);   /* 로그인 유지를 골랐던 대로 */ const ok = await srvLoad(j.data ? {data:j.data} : {}); if (!ok) { srvWaitDone(true); return; }
+      srvWaitDone(); log('로그인', '자리 바꿈', seatName197(x)); done(); }
+    finally { seatGo197.busy = false; }
+    return; }
+  S.role = x.role; S.cell = x.cell || null; S.team = x.team || null; save(); log('로그인', '자리 바꿈', seatName197(x)); done(); }
+CHANGELOG.unshift(['2026-12-06', '', '두 자리를 맡은 사람 — 자리 바꾸기', [
+  "총무 · 예배국장처럼 셀리더도 맡은 사람은 왼쪽 내 이름 칸 아래 '⇄ 셀리더 · ○○셀로'를 누르면 비밀번호 없이 그 자리로 바뀝니다(다시 누르면 돌아옴)",
+  "목양 화면에서 내 셀이 안 보이는 자리라면 맨 위에 '셀리더 자리로 바꾸기' 한 줄",
+  "권한은 자리마다 따로입니다 — 셀리더 자리에서는 셀리더만큼, 총무 자리에서는 총무만큼"]]);
 
 autoBdayNotice();
 render();
