@@ -4228,9 +4228,9 @@ function taskDoer(id){ const t = TASKS.find(x => x.id === id); if (!t) return; c
   modal(`<div class="head"><div><small>할 일 · 실무자 정하기 · 담당 ${esc(t.owner)}${t.doer ? ` (${esc(t.doer)})` : ''}</small><h3>${esc(t.title)}</h3><small>${esc(t.ev || '')} · ${md(t.due)}</small></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><form class="form" id="tdf"><label>실제로 하는 사람 ${pick('td_n', {src, val:t.member || '', ph:'이름을 치고 고르세요 — 팀원 · 셀리더 · 청년', label:'실무자'})}</label>
   <p class="note" style="margin:0">명단에 없는 사람도 적을 수 있습니다. 정하면 이 줄에 이름이 붙어 누가 하는지 모두 봅니다. 완료 체크와 책임은 그대로 담당(${esc(t.owner)})에게 있습니다.</p>${(() => { const E = sameDoer(t).filter(x => !x.member), M = t.member ? sameDoer(t).filter(x => x.member === t.member) : [], ne = L => new Set(L.map(x => x.ev)).size, ev = L => ne(L) > 1 ? ` · 사역 ${ne(L)}개에 걸침` : '';
-    return (E.length ? `<label class="lgkeep" style="margin:0"><input type="checkbox" id="td_all"><span>같은 "${esc(t.doer)}" 줄 중 비어 있는 ${E.length}개에도 붙이기${ev(E)}</span></label>` : '') + (M.length ? `<label class="lgkeep" style="margin:0"><input type="checkbox" id="td_clrall"><span>비울 때 — ${esc(t.member)}이(가) 붙은 같은 "${esc(t.doer)}" 줄 ${M.length}개도${ev(M)}</span></label>` : ''); })()}
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p">정하기</button>${t.member ? `<button type="button" class="btn" id="td_clear">비우기</button>` : ''}<button type="button" class="btn ghost" onclick="closeModal()">닫기</button></div></form></div>`, () => {
-    document.getElementById('tdf').onsubmit = ev => { ev.preventDefault(); const w = document.querySelector('#tdf .pk'), v = pkVals(w)[0] || w.querySelector('.pki').value.trim(); if (!v) { toast('이름을 적어 주세요'); return; } const all = (document.getElementById('td_all') || {}).checked; closeModal(); taskMember(id, v, all); if (!all) toast(`${v}${memberTag(v) ? ' (' + memberTag(v) + ')' : ''} — 이 줄의 실무자로 붙였습니다`); };
+    return (E.length ? `<label class="lgkeep" style="margin:0"><input type="checkbox" id="td_all"><span>${/ 담당$/.test(t.doer) ? `같은 "${esc(t.doer)}" 줄 중 비어 있는 ${E.length}개에도 붙이기` : `같은 일 "${esc(t.title)}" — 다른 사역 ${E.length}개에도 붙이기`} <small class="note">(${esc([...new Set(E.map(x => x.ev))].slice(0, 4).join(' · '))}${new Set(E.map(x => x.ev)).size > 4 ? ' …' : ''})</small></span></label>` : '') + (M.length ? `<label class="lgkeep" style="margin:0"><input type="checkbox" id="td_clrall"><span>비울 때 — ${esc(t.member)}이(가) 붙은 ${/ 담당$/.test(t.doer) ? `같은 "${esc(t.doer)}" 줄` : '같은 일'} ${M.length}개도${ev(M)}</span></label>` : ''); })()}
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p">정하기</button>${t.member ? `<button type="button" class="btn" id="td_clear">비우기</button>` : ''}<button type="button" class="btn ghost" onclick="closeModal()">닫기</button></div>${mOther195(t)}</form></div>`, () => {
+    mOther195Bind(id); document.getElementById('tdf').onsubmit = ev => { ev.preventDefault(); const w = document.querySelector('#tdf .pk'), v = pkVals(w)[0] || w.querySelector('.pki').value.trim(); if (!v) { toast('이름을 적어 주세요'); return; } const all = (document.getElementById('td_all') || {}).checked; closeModal(); taskMember(id, v, all); if (!all) toast(`${v}${memberTag(v) ? ' (' + memberTag(v) + ')' : ''} — 이 줄의 실무자로 붙였습니다`); };
     const c = document.getElementById('td_clear'); if (c) c.onclick = () => { const all = (document.getElementById('td_clrall') || {}).checked; closeModal(); taskMember(id, '', all); };
     const i = document.querySelector('#tdf .pki'); if (i) i.focus(); }); }
 
@@ -7392,7 +7392,7 @@ function taskReown(id){ const t = TASKS.find(x => x.id === id); if (!t || t.ckr 
       t.chg = {std, why:w.value, by:S.role, name:S.name, at:TODAYISO}; t.owner = o; delete t.doer; delete t.member; t.added = {by:S.role, name:S.name, at:TODAYISO, ack:[], moved:true};
       log('할 일', '담당 바꾸기', `${t.title} · ${std} → ${o} · ${w.value}`); closeModal(); render(); toast(`${o}에게 넘겼습니다 — '바꾼 기록'에 남고, ${o} 화면에 새 일로 뜹니다`); }; }); }
 /* 담당 임원이 실무자 이름을 적어 둠(v96 — 팀원뿐 아니라 셀리더 · 청년 · 그 밖도: taskDoer). 괄호 담당 줄(노방전도 담당 · 군선교 담당 …)은 같은 담당의 남은 줄에 한 번에 */
-const sameDoer = t => t.doer ? TASKS.filter(x => x !== t && x.owner === t.owner && x.doer === t.doer && x.status !== '완료') : [];   // 같은 담당 · 같은 자리(괄호) 줄 — 매월 노방전도처럼 여러 사역에 걸침
+const sameDoer = t => t.doer ? TASKS.filter(x => x !== t && x.owner === t.owner && x.doer === t.doer && (/ 담당$/.test(t.doer) || x.title === t.title) && x.status !== '완료') : [];   /* v195 — 'OO 담당'(노방전도 담당 등 한 사람이 맡는 묶음)은 그 줄 전체 · 팀장 자리(새가족팀장 등)는 같은 이름의 일만 */   // 같은 담당 · 같은 자리(괄호) 줄 — 매월 노방전도처럼 여러 사역에 걸침
 function taskMember(id, v, all){ const t = TASKS.find(x => x.id === id); if (!t) return; const was = t.member; t.member = v || undefined; let n = 0;   // v102 — 기본은 이 줄만(회장 11-23). all = 같은 자리 줄에도(붙이기는 빈 줄에만 · 비우기는 같은 이름 줄만)
   if (all) sameDoer(t).forEach(x => { if (v ? !x.member : was && x.member === was) { x.member = v || undefined; n++; } });
   log('국 · 팀', '할 일 팀원', (v || '해제') + (n ? ` · ${t.doer} 줄 ${n + 1}개` : '')); render(); if (n) toast(`${t.doer} 줄 ${n + 1}개${v ? `에 ${v}` : ' 비움'} — 줄마다 따로 바꿀 수 있습니다`); else if (!v) toast('실무자를 비웠습니다'); }
@@ -11561,7 +11561,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v194';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v195';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13772,6 +13772,18 @@ CHANGELOG.unshift(['2026-12-06', '', '목양 노트 — PC 한 화면', [
   "손글씨는 늘 켜 두고 켜고 끄는 단추는 뺐습니다",
   "셀원 카드를 펼치면 지난 기도제목 몇 줄과 '이 사람 쪽 펼치기' · '한 사람 보기'만 — 기도제목 흐름 전체와 정보 수정은 그 사람 쪽에서",
   "폰 · 패드 세로는 그대로입니다"]]);
+
+/* v195 — 이 실무자가 붙은 다른 줄(같은 담당) — 잘못 붙은 것을 골라서 뺌 */
+function mOther195L(t){ return t.member ? TASKS.filter(x => x !== t && x.member === t.member && x.owner === t.owner && st(x) !== '완료').sort((a, b) => String(a.due).localeCompare(String(b.due))) : []; }
+function mOther195(t){ const L = mOther195L(t); if (!L.length) return '';
+  return `<div class="m195" style="margin-top:12px;border-top:1px solid var(--line,#e5e5e5);padding-top:10px"><b style="font-size:13px">${esc(t.member)}이(가) 실무자로 붙은 다른 줄 ${L.length}개</b><p class="note" style="margin:2px 0 6px">잘못 붙은 줄이 있으면 골라서 빼세요. 이 줄(${esc(t.title)})은 그대로입니다.</p>
+  <div style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto">${L.map(x => `<label class="lgkeep" style="margin:0"><input type="checkbox" data-m195="${x.id}"><span>${esc(x.title)} <small class="note">${esc(x.ev || '')} · ${md(x.due)}</small></span></label>`).join('')}</div>
+  <div style="margin-top:6px"><button type="button" class="btn s" id="td_rm195">고른 줄에서 빼기</button></div></div>`; }
+function mOther195Bind(id){ const b = document.getElementById('td_rm195'); if (!b) return; b.onclick = () => { const t = TASKS.find(x => x.id === id), ids = [...document.querySelectorAll('#tdf [data-m195]:checked')].map(c => +c.dataset.m195); if (!ids.length) { toast('뺄 줄을 고르세요'); return; }
+  let n = 0; TASKS.forEach(x => { if (ids.includes(x.id) && t && x.member === t.member) { delete x.member; n++; } }); log('국 · 팀', '할 일 팀원', `${t ? t.member : ''} 뺌 · ${n}줄`); closeModal(); render(); toast(`${n}줄에서 ${t ? t.member : '실무자'}을(를) 뺐습니다`); }; }
+CHANGELOG.unshift(['2026-12-06', '', '할 일 실무자 — 다른 일에 같이 붙던 것', [
+  "실무자를 정할 때 '같은 줄에도 붙이기'가 새가족팀장 줄 전체(새가족 초대 · 정착 결과 · 초청자 후속 등)에 붙던 것을 고쳤습니다 — 이제 같은 이름의 일(다른 달 · 다른 사역)에만 붙고, 어느 사역인지 보입니다. 노방전도 담당처럼 'OO 담당' 줄은 전처럼 그 담당 줄 전체",
+  "실무자 창 아래에 '이 이름이 붙은 다른 줄' 목록 — 잘못 붙은 줄을 골라서 뺄 수 있습니다"]]);
 
 autoBdayNotice();
 render();
