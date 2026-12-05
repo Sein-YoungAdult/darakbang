@@ -11559,7 +11559,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v186';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v187';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13276,6 +13276,41 @@ CHANGELOG.unshift(['2026-12-05', '', '사역 예비비 · 영수증 승인번호
   '영수증 사진을 올리는 곳마다 "카드 · 현금영수증의 승인번호가 보이게" 안내가 나옵니다',
   "사역 보드 단계 막대 아래 '문서' 줄 — 기획안 · 현장 한 장 · 회의록 · 회고 보고서 · 재정 결산을 한곳에서 열고 씁니다",
   '사역 재정 결산이 A4 문서가 됐습니다 — 예산 대비(소항목별) · 예비비 · 재원별 · 수련회비 수지 · 예산 조정 · 거래 내역. 장부에서 그때그때 셈 · PDF · 글로 복사']]);
+
+/* ================================================================ v187 (2026-12-05 — 회장 13:44) 셀 편성판 — 셀리더는 머리에만 · 인원에 포함 · 초기화 · 성별순 */
+const cbLeadCell187 = n => Object.keys(CELLS).find(c => n && cellLeader(c) === n) || '';
+const cbIsLead187 = m => { const c = m && cbLeadCell187(m.n); return !!c && (CELLS[c] || []).includes(m); };   // 자기 셀에 든 셀리더
+function cbLeadIn187(){ if (!cbCan() || S.arch) return; const all = Object.values(CELLS).flat(); let n = 0;
+  Object.keys(CELLS).forEach(c => { const L = cellLeader(c); if (!L || all.some(m => m.n === L)) return; const P = POOL.filter(m => m.n === L && !isSp161(m)); if (P.length !== 1) return;
+    const m = P[0]; POOL.splice(POOL.indexOf(m), 1); if (m.att && m.att.length < WBASE()) m.att = m.att.concat(WEEKS.slice(m.att.length, WBASE()).map(() => null)); CELLS[c].push(m); PRAY.filter(p => p.n === m.n).forEach(p => p.c = c); n++;
+    log('관리', '셀 편성', `${m.n} · 미배정 → ${cn(c)} (셀리더 — 자동)`); });
+  if (n) setTimeout(() => toast(`셀리더 ${n}명을 자기 셀에 넣었습니다 — 교적부에 셀이 비어 있던 사람`), 50); }
+{ const _ch187 = cbChip; cbChip = function(m){ return cbIsLead187(m) ? '' : _ch187.apply(this, arguments); }; }
+{ const _cs187 = cbSorted; cbSorted = function(L){ if (V2.cbSort !== 'sex') return _cs187.apply(this, arguments); const k = m => m.sex === '남' ? 0 : m.sex === '여' ? 1 : 2; return L.slice().sort((a, b) => k(a) - k(b) || a.n.localeCompare(b.n, 'ko')); }; }
+{ const _cm187 = cbMove; cbMove = function(n, to){ const c = cbLeadCell187(n); if (c && cbCan() && to !== c && (CELLS[c] || []).some(m => m.n === n)) { V2.cbSel = null; toast(`${n} — ${cn(c)} 셀리더라 셀에서 빼지 않습니다. 셀리더를 바꾸려면 관리자 › 사용자에서`); cbDraw(); return; } return _cm187.apply(this, arguments); }; }
+function cbReset187(step){ if (!cbCan() || S.arch) return;
+  if (step === 'ask') { V2.cbRst187 = 1; cbDraw(); return; } if (step === 'no') { V2.cbRst187 = 0; cbDraw(); return; }
+  if (step === 'undo') { const U = V2.cbUndo187; if (!U) return; let n = 0; Object.entries(U).forEach(([c, L]) => L.forEach(nm => { const i = POOL.findIndex(m => m.n === nm); if (i < 0 || !CELLS[c]) return; const m = POOL.splice(i, 1)[0]; if (m.att && m.att.length < WBASE()) m.att = m.att.concat(WEEKS.slice(m.att.length, WBASE()).map(() => null)); CELLS[c].push(m); PRAY.filter(p => p.n === nm).forEach(p => p.c = c); n++; }));
+    V2.cbUndo187 = null; log('관리', '셀 편성', `초기화 되돌리기 · ${n}명`); toast(`되돌렸습니다 — ${n}명이 원래 셀로`); cbDraw(); return; }
+  const U = {}; let n = 0; Object.keys(CELLS).forEach(c => { const out = CELLS[c].filter(m => !cbIsLead187(m) && !isSp161(m)); U[c] = out.map(m => m.n); out.forEach(m => { CELLS[c].splice(CELLS[c].indexOf(m), 1); POOL.push(m); PRAY.filter(p => p.n === m.n).forEach(p => p.c = ''); n++; }); });
+  V2.cbRst187 = 0; V2.cbSel = null; V2.cbUndo187 = n ? U : null; log('관리', '셀 편성', `초기화 · ${n}명 → 미배정 (셀리더는 그대로)`); toast(n ? `초기화했습니다 — ${n}명을 미배정으로. 셀리더는 그대로` : '옮길 사람이 없습니다'); cbDraw(); }
+{ const _cb187 = cellBoardHtml; cellBoardHtml = function(){ try { cbLeadIn187(); } catch (e) { console.error('셀리더 자동', e); } let h = _cb187.apply(this, arguments); if (typeof h !== 'string') return h;
+  try { Object.keys(CELLS).forEach(c => { const n = cbCount(CELLS[c]), L = cellLeader(c), inC = !!L && CELLS[c].some(m => m.n === L), tag = L && !inC ? '*' : '';
+      const a = `<small>${esc(c)} · ${n[0]}</small>`, b = `<small title="${!L ? '' : inC ? '인원 · 성별에 셀리더가 들어 있습니다' : '셀리더가 교적부에 없어 인원 · 성별에 들지 않았습니다'}">${esc(c)} · ${n[0]}${tag}</small>`; h = h.replace(a, b);
+      if (inC && !CELLS[c].some(m => !cbIsLead187(m))) h = h.replace(`<div class="cbz" data-c="${esc(c)}"><span class="cbe">비어 있음</span>`, `<div class="cbz" data-c="${esc(c)}"><span class="cbe">셀리더만 — 셀원을 끌어 놓으세요</span>`); });
+    const sx = V2.cbSort === 'sex'; if (sx) h = h.replace(`class="on" onclick="V2.cbSort='name';cbDraw()"`, `class="" onclick="V2.cbSort='name';cbDraw()"`);
+    const can = cbCan() && !S.arch, rst = !can ? '' : V2.cbRst187 ? `<span class="cbrst187" id="cbrst187"><b>모두 미배정으로?</b> <small class="note">셀리더 · 특별관리는 그대로</small> <button type="button" class="btn s p" onclick="cbReset187('go')">초기화</button><button type="button" class="btn s ghost" onclick="cbReset187('no')">취소</button></span>` : `<span class="cbrst187" id="cbrst187">${V2.cbUndo187 ? `<button type="button" class="btn s p" onclick="cbReset187('undo')">초기화 되돌리기</button>` : ''}<button type="button" class="btn s ghost" onclick="cbReset187('ask')">초기화</button></span>`;
+    h = h.replace(`onclick="V2.cbSort='grade';cbDraw()">분류순</button></span>`, `onclick="V2.cbSort='grade';cbDraw()">분류순</button><button type="button" class="${sx ? 'on' : ''}" onclick="V2.cbSort='sex';cbDraw()">성별순</button></span>${rst}`);
+    h = h.replace('<em class="cbs">★</em> 임리더</span>', '<em class="cbs">★</em> 임리더</span><span>셀리더는 셀 머리에 · 인원 · 성별에 포함 (* 셀리더가 교적부에 없음)</span>');
+  } catch (e) { console.error('셀 편성판 v187', e); } return h; }; }
+{ const st187 = document.createElement('style'); st187.id = 'v187css'; st187.textContent = `
+.cbrst187{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:8px}.cbrst187 b{font-size:13px;color:#B42318}
+`; document.head.appendChild(st187); }
+CHANGELOG.unshift(['2026-12-05', '', '셀 편성판 — 셀리더는 셀 머리에 · 인원에 포함 · 초기화 · 성별순', [
+  '셀리더는 셀 칸의 이름표로 나오지 않고 셀 머리에만 있습니다 — 끌어서 뺄 수 없고, 인원 · 성별에는 들어갑니다(셀리더 포함)',
+  '교적부에 셀 없이 들어 있던 셀리더는 편성판을 열 때 자기 셀로 들어갑니다',
+  "초기화 — 셀리더 · 특별관리를 뺀 모두를 미배정으로(한 번 더 눌러 확인). 바로 '초기화 되돌리기'",
+  '정렬에 성별순(남 → 여)을 더했습니다 — 셀 안과 미배정 칸 모두 같은 정렬']]);
 
 autoBdayNotice();
 render();
