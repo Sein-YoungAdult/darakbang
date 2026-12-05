@@ -3591,7 +3591,7 @@ const TEMPLATES = [
   {id:'noworship', name:'청년부 예배 없는 주', f:['날짜','이유','대신'],
    text:'[{날짜} 청년부 예배 안내]\n\n이번 주는 {이유}(으)로 청년부 예배가 없습니다.\n{대신}\n\n처음 오신 분은 새가족팀장에게 연락해 주세요.'},
   {id:'claim', name:'청구 마감 안내', f:['행사명','마감'],
-   text:'[{행사명} 청구 마감]\n\n{마감}까지 다락방 › 사역 › 할 일 › 요청하기 › 청구로 올려 주세요.\n영수증 사진은 꼭 함께 — 늦으면 장부 정리가 어려워요.'},
+   text:'[{행사명} 청구 마감]\n\n{마감}까지 다락방 › 사역 › 할 일 › 요청하기 › 청구로 올려 주세요.\n영수증 사진은 꼭 함께(카드 · 현금영수증 승인번호가 보이게) — 늦으면 장부 정리가 어려워요.'},
 ];
 
 const DOCACL = {1:[3],2:[1],3:[1],4:[2],5:[1],6:[0,['회장','목양국장']],7:[0,['회장','회계']],8:[1],9:[1],10:[1],11:[2],12:[1],13:[1],14:[2],15:[2],16:[2],17:[0,['회장','총무','목양국장','회계']],18:[0,['회장','총무']],19:[1],20:[1],21:[1],22:[1],23:[1],24:[0,['회장','목양국장']],25:[0,['회장','회계']],26:[1],27:[0,['회장','목양국장']],28:[0,['회장','회계']]};
@@ -5302,7 +5302,7 @@ V.event = id => {
   <div class="eyebrow" style="margin-top:12px"><b id="evboard" style="color:var(--fg)">사역 보드</b> · ${e.dept} · 주담당 ${e.owner}${e.gen ? ` · <span class="note">할 일 ${TASKS.filter(t => t.ev === e.name && st(t) === '완료').length} / ${TASKS.filter(t => t.ev === e.name).length} · 준비 ${e.prepW || '—'}주${(e.ck27 || e.form127) && e.prep ? ` (${mdS(e.prep)}부터)` : ''} · ${ckName(e)} — 막대를 누르면 그 단계 할 일</span>` : ''}</div>
   <h1 class="display sm" style="margin-bottom:12px">${e.name}${yrTag164(e)}${e.ck27 && e.ck27.state !== '확정' ? ` <span class="pill warn" id="evstate" style="font-size:12px;vertical-align:5px">${e.ck27.state}</span>` : ''}<em>${md(e.date)}${e.end ? ' ~ ' + md(e.end) : ''} · ${evDday(e)}</em></h1>
   <div class="facts"><div><small>장소</small><b>${e.place}</b></div><div><small>인원</small><b>${e.people}${attNames(e).length ? ` <span class="note" style="font-weight:400">· 참석 체크 ${attNames(e).length}명</span>` : ''}</b></div>${finFull156() ? `<button type="button" class="factbtn" id="evmbtn" onclick="evMoney('${e.id}')" title="예산 · 쓴 돈 자세히">` : '<div>'}<small>현재 예산 · 쓴 돈 (장부)${finFull156() ? '<em>자세히 ›</em>' : ''}</small><b>${budgetInfo(e.item, e.budget).cur ? won(budgetInfo(e.item, e.budget).cur) + '원' : '—'}${spentOf(e.item) ? ' · ' + won(spentOf(e.item)) : ''}</b>${budgetInfo(e.item, e.budget).cur ? `<span class="bar" style="display:block;margin-top:6px"><i style="width:${Math.min(100, budgetInfo(e.item, e.budget).pct)}%"></i></span>` : ''}${finFull156() ? '</button>' : '</div>'}${e.recurring ? `<div><small>반복</small><b>${e.recurring}</b></div>` : ''}</div>
-  ${stepsBar(e, true)}${weekBar(e)}
+  ${stepsBar(e, true)}${evDocStrip186(e)}${weekBar(e)}
   <div class="two sec">
     <div class="stack">
       ${attNear(e) ? evAttCard(e) : ''}
@@ -5408,7 +5408,7 @@ function openClaim(id){
   modal(`<div class="head"><div><small>청구 · <span class="pill ${REV[t.review]}">${t.review}</span>${t.ledger ? ` · 장부 ${t.ledger}` : ''}</small><h3>${esc(t.title)}</h3><small>${who} → 회계 · ${t.ev}</small></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><style>.modal .box{width:min(860px,100%)}</style>${t.review === '반려' ? `<div class="callout" style="margin:0 0 14px;border-color:var(--bad);display:grid;gap:8px"><div><b style="color:var(--bad)">반려됨</b> <span class="note">· 회계 · ${md(t.rejectAt)}</span><br>${esc(t.reject)}</div>${mineUp ? `<label style="display:grid;gap:4px;font-size:12.5px">고친 것 · 회계에게 할 말 <textarea id="rs_${id}" rows="2" placeholder="예: 영수증을 다시 찍어 올렸습니다 / 금액을 영수증대로 고쳤습니다"></textarea></label><button class="btn s p" type="button" style="justify-self:start" onclick="resubmitClaim(${id})">고쳐서 다시 내기</button><span class="note">영수증 · 실지출일은 아래에서 다시 올릴 수 있습니다. 금액이나 목적이 달라졌으면 위 칸에 적어 주세요 — 회계가 보고 고칩니다.</span>` : `<span class="note">${who}의 할 일로 갔습니다 — 고쳐서 다시 내면 '접수'로 돌아옵니다.</span>`}</div>` : t.reject ? `<p class="note" style="margin:0 0 12px">↻ 다시 낸 청구 — 앞선 반려 사유: ${esc(t.reject)}${t.reNote ? ` / 청구자: ${esc(t.reNote)}` : ''}</p>` : ''}<div class="two claim2 claimw" style="gap:14px">
     <div class="docbody" style="margin:0"><b style="font-size:12px;color:var(--muted)">신청자가 적은 것</b><dl style="margin-top:6px"><dt>누가</dt><dd>${who}</dd><dt>목적</dt><dd>${esc(t.title)}</dd><dt>일자</dt><dd>${t.paid ? '지출 ' + md(t.paid) : '필요 ' + md(t.due)}</dd><dt>금액</dt><dd>${won(t.amt)}원${t.people ? ` · ${t.people}명 (1인 ${won(Math.round(t.amt / t.people))}원)` : ''}</dd><dt>구매처</dt><dd>${esc(t.shop || t.link || '—')}</dd><dt>승인</dt><dd>${esc(apprTxt117(t))}</dd><dt>결제 수단</dt><dd>${esc(t.account || '—')}</dd>${t.over ? `<dt>단가 초과</dt><dd><span class="pill warn" style="white-space:normal">${esc(t.over)}</span></dd>` : ''}<dt>실지출일</dt><dd>${t.paid ? `${md(t.paid)} <small class="note">· 청구자 기입${t.paidBy ? ' (' + t.paidBy + ')' : ''}</small>` : '<span class="pill warn" style="font-size:10.5px">미기입</span> <small class="note">영수증 올릴 때 적음</small>'}</dd></dl>
-      ${mineUp && t.review !== '확정' ? `<div class="callout" style="margin:10px 0 0;display:grid;gap:6px"><b style="font-size:12.5px">영수증 올리기 — 청구자</b><label>실지출일 <span class="note">(영수증에 찍힌 날짜 · 필수)</span> <input type="date" id="rp_${id}" value="${t.paid || ''}"></label><label>사진 <input type="file" id="rc_${id}" accept="image/*" capture="environment" multiple style="font-size:12px"></label><button class="btn s p" type="button" style="justify-self:start" onclick="attachReceipt(${id})">첨부 ${t.receipt ? '(더 올리기)' : ''}</button><span class="note">폰이면 바로 촬영. 올리면 번호가 붙고 회계가 확정할 때 날짜를 한 번 더 봅니다.</span></div>` : ''}</div>
+      ${mineUp && t.review !== '확정' ? `<div class="callout" style="margin:10px 0 0;display:grid;gap:6px"><b style="font-size:12.5px">영수증 올리기 — 청구자</b><label>실지출일 <span class="note">(영수증에 찍힌 날짜 · 필수)</span> <input type="date" id="rp_${id}" value="${t.paid || ''}"></label><label>사진 <input type="file" id="rc_${id}" accept="image/*" capture="environment" multiple style="font-size:12px"><small class="note rctip186">${RCTIP186}</small></label><button class="btn s p" type="button" style="justify-self:start" onclick="attachReceipt(${id})">첨부 ${t.receipt ? '(더 올리기)' : ''}</button><span class="note">폰이면 바로 촬영. 올리면 번호가 붙고 회계가 확정할 때 날짜를 한 번 더 봅니다.</span></div>` : ''}</div>
     <div class="docbody" style="margin:0;border-color:var(--navy)"><b style="font-size:12px;color:var(--navy)">판정 — 어디에 · 무엇을 · 어느 돈 ${acct ? '' : '(회계가 정함)'}</b>
       <div class="form" style="margin-top:8px;gap:8px"><div id="jb_c">${judgeHTML('c')}</div>
       <label>승인 등급 <span class="pill ${grade(t)[1]}" style="justify-self:start;white-space:normal">${grade(t)[0]}</span><span class="note">한 번에 살 것을 나눠 결제해도 합한 금액으로 봅니다 (재정 규정 4.1)</span></label>${apprBox117(t)}
@@ -5506,7 +5506,7 @@ function openRequest(pref){
     <div class="row"><label>누구에게 <select id="r_to">${tos.map(o => `<option value="${esc(o)}">${esc(reqLab133(o))}</option>`).join('')}</select></label><label><span id="r_duel">언제까지</span> <input id="r_due" type="date" value="${shift(TODAYISO, 7)}"></label></div>
     <label>무엇을 <input id="r_what" placeholder="예: 임리더 MT 숙소 예약 확인"></label>
     <label>사역 <select id="r_ev"><option value="">(없음)</option>${EVENTS.map(e => `<option ${pref.ev === e.name ? 'selected' : ''}>${e.name}</option>`).join('')}</select></label>
-    <div class="row" id="r_claim" hidden><label><span id="r_amtl">금액(원)</span> <input id="r_amt" type="text" inputmode="numeric" autocomplete="off" data-won min="0" step="100"></label><label id="r_rcw">영수증 사진 <span class="note">(필수)</span> <input id="r_rc" type="file" accept="image/*" capture="environment" multiple></label><label id="r_linkw" hidden>구매 링크 <input id="r_link" placeholder="살 곳 주소 · 품목"></label><label><span id="r_payl">결제</span> <select id="r_pay"></select></label></div>
+    <div class="row" id="r_claim" hidden><label><span id="r_amtl">금액(원)</span> <input id="r_amt" type="text" inputmode="numeric" autocomplete="off" data-won min="0" step="100"></label><label id="r_rcw">영수증 사진 <span class="note">(필수)</span> <input id="r_rc" type="file" accept="image/*" capture="environment" multiple><small class="note rctip186">${RCTIP186}</small></label><label id="r_linkw" hidden>구매 링크 <input id="r_link" placeholder="살 곳 주소 · 품목"></label><label><span id="r_payl">결제</span> <select id="r_pay"></select></label></div>
     <button class="btn p">요청 보내기</button></form></div>`, () => {
     const f = document.getElementById('rf'), to = document.getElementById('r_to');
     const RK = {기타:['언제까지', shift(TODAYISO, 7), ''], 청구:['지출 날짜 (영수증에 찍힌 날)', TODAYISO, '이미 쓴 돈을 돌려받거나 영수증을 내는 것 — 영수증 사진과 지출 날짜가 있어야 합니다. 회계가 검토 · 확정합니다.'], 구매요청:['필요한 날', shift(TODAYISO, 7), '아직 사지 않은 것 — 회계가 대신 사거나 청년부 카드를 건넵니다. 산 뒤 영수증은 회계가 장부에 붙입니다.']};
@@ -6383,7 +6383,7 @@ function bdNames(){ const ev = ck27On() ? [...new Set(EVENTS.filter(e => !e.ck27
 function bdSeed(n){ const by = {}; (bdPrev().LEDGER || []).filter(r => r.cat && bdSame(r.cat[1], n)).forEach(r => { const k = r.cat[2] + '|' + r.fund; by[k] = (by[k] || 0) + r.amt; }); const L = Object.entries(by).map(([k, v]) => { const [sub, fund] = k.split('|'); return {sub:SUBS.includes(sub) ? sub : '기타', what:'작년에 쓴 돈 기준', amt:Math.ceil(v / 10000) * 10000, fund:FUNDS.includes(fund) ? fund : '회비'}; }).sort((a, b) => b.amt - a.amt), pb = bdPrevBudget(n); return L.length ? L : pb ? [{sub:'기타', what:'작년 예산 기준', amt:pb, fund:n === '예비비' ? '회비' : '교회지원금'}] : []; }
 const bdOf = () => BUDGETDRAFT[S.year] || (BUDGETDRAFT[S.year] = {status:'작성 중', items:Object.fromEntries(bdNames().map(n => [n, bdSeed(n)]))});
 const bdCan = () => ['회장', '총무', '회계'].includes(S.role) && !S.arch && bdOf().status !== '확정';
-const bdRow = l => `<div class="drow bdl" data-id="${(l && l.id) || ''}" style="display:grid;grid-template-columns:92px minmax(0,1fr) 108px 108px auto;gap:4px;align-items:center"><select class="b0" aria-label="소항목">${SUBS.map(x => `<option ${x === (l && l.sub) ? 'selected' : ''}>${x}</option>`).join('')}</select><input class="b1" value="${esc((l && l.what) || '')}" placeholder="내용 · 산출 근거 (예: 30명 × 2만 원)"><input class="b2" type="text" inputmode="numeric" autocomplete="off" data-won min="0" step="1000" value="${(l && l.amt) || ''}" placeholder="원" oninput="bdSum()"><select class="b3" aria-label="재원" onchange="bdSum()">${FUNDS.map(x => `<option ${x === (l && l.fund) ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="btn s ghost" onclick="this.parentNode.remove();bdSum()" aria-label="이 줄 빼기">−</button></div>`;
+const bdRow = l => `<div class="drow bdl" data-id="${(l && l.id) || ''}" style="display:grid;grid-template-columns:92px minmax(0,1fr) 108px 108px auto;gap:4px;align-items:center"><select class="b0" aria-label="소항목">${SUBS186.map(x => `<option ${x === (l && l.sub) ? 'selected' : ''}>${x}</option>`).join('')}</select><input class="b1" value="${esc((l && l.what) || '')}" placeholder="내용 · 산출 근거 (예: 30명 × 2만 원)"><input class="b2" type="text" inputmode="numeric" autocomplete="off" data-won min="0" step="1000" value="${(l && l.amt) || ''}" placeholder="원" oninput="bdSum()"><select class="b3" aria-label="재원" onchange="bdSum()">${FUNDS.map(x => `<option ${x === (l && l.fund) ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="btn s ghost" onclick="this.parentNode.remove();bdSum()" aria-label="이 줄 빼기">−</button></div>`;
 function bdRead(){ const D = bdOf(); document.querySelectorAll('#bdf .bdg').forEach(g => { D.items[g.dataset.n] = [...g.querySelectorAll('.bdl')].map(r => ({id:+r.dataset.id || undefined, sub:r.querySelector('.b0').value, what:r.querySelector('.b1').value.trim(), amt:+String(r.querySelector('.b2').value).replace(/,/g, '') || 0, fund:r.querySelector('.b3').value})).filter(l => l.amt > 0); }); return D; }
 function bdTotals(D){ const f = Object.fromEntries(FUNDS.map(x => [x, 0])); let t = 0; Object.values(D.items).flat().forEach(l => { f[l.fund] = (f[l.fund] || 0) + l.amt; t += l.amt; }); return {t, f}; }
 function bdSum(){ const f = Object.fromEntries(FUNDS.map(x => [x, 0])); let t = 0; document.querySelectorAll('#bdf .bdg').forEach(g => { let s = 0; g.querySelectorAll('.bdl').forEach(r => { const a = +r.querySelector('.b2').value || 0; s += a; f[r.querySelector('.b3').value] += a; }); t += s; const pb = +g.dataset.pb, el = g.querySelector('.bds'); el.textContent = won(s) + '원'; el.title = pb ? `작년 예산 대비 ${s >= pb ? '+' : '−'}${won(Math.abs(s - pb))}` : ''; }); const el = document.getElementById('bdtot'); if (el) el.innerHTML = `<b>합계 ${won(t)}원</b> — ${FUNDS.map(x => `${x} ${won(f[x])}`).join(' · ')}`; }
@@ -6569,7 +6569,7 @@ function nfvForm(){ const team = (DEPTS['목양국'] ? DEPTS['목양국'].teams[
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="note">인원 (자동)</span><b id="nv_n">0명</b><span class="note">단가 1인 ${won(VISIT_CAP.per)}원 · 1회 ${won(VISIT_CAP.once)}원 이내</span></div>
     <label id="nv_ov" hidden style="color:var(--warn)">단가를 넘었습니다 — 사유 한 줄 (장부 비고에 들어갑니다) <input id="nv_o" placeholder="예: 목사님 동행 식사"></label>
     <div class="seg" role="radiogroup" aria-label="결제 수단"><label><input type="radio" name="nvp" value="팀장 카드" checked> 새가족팀장 카드</label><label><input type="radio" name="nvp" value="개인 카드"> 개인 카드 → 청구 (돌려받기)</label></div>
-    <label>영수증 사진 <input id="nv_r" type="file" accept="image/*" capture="environment" multiple><span class="note">폰이면 바로 촬영. 올리면 번호가 붙고 회계 확인으로 넘어갑니다.</span></label>
+    <label>영수증 사진 <input id="nv_r" type="file" accept="image/*" capture="environment" multiple><small class="note rctip186">${RCTIP186}</small><span class="note">폰이면 바로 촬영. 올리면 번호가 붙고 회계 확인으로 넘어갑니다.</span></label>
     ${vNew167() ? '<label class="opt" id="nv_vl173l" style="justify-self:start"><input type="checkbox" id="nv_vl174"> 저장한 뒤 심방일지에도 한 줄 적기 <small class="note">(만난 이야기 — 공개 · 비밀을 고름)</small></label>' : ''}<div style="display:flex;gap:8px"><button class="btn p">기록 → 회계 확인으로</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form></div>`, () => { nfvCalc();
     document.getElementById('nvf').onsubmit = e => { e.preventDefault(); const c = nfvCalc(), g = k => document.getElementById(k).value.trim(), targets = [...document.querySelectorAll('.nv_t:checked')].map(x => x.value), withs_ = [...document.querySelectorAll('.nv_w:checked')].map(x => x.value), files = [...(document.getElementById('nv_r').files || [])], pay = document.getElementById('nvf').nvp.value;
       if (!targets.length) { toast('대상을 새가족 명단에서 골라 주세요'); return; } if (c.youth.length && !g('nv_w')) { toast('청년과 함께 간 이유를 한 줄 적어 주세요'); document.getElementById('nv_w').focus(); return; } if (c.over && !g('nv_o')) { toast('단가를 넘었습니다 — 사유를 한 줄 적어 주세요'); document.getElementById('nv_o').focus(); return; } if (!files.length) { toast('영수증 사진을 올려 주세요 — 교회지원금은 증빙이 있어야 합니다'); return; }
@@ -6580,10 +6580,10 @@ function nfvForm(){ const team = (DEPTS['목양국'] ? DEPTS['목양국'].teams[
 
 /* ---------------- 기획안 예산표 — 소항목별 줄, 간식 줄 따로. 수련회비를 걷는 사역만 줄마다 재원 (최종안 3.2) */
 const PLAN_SUBS_FEE = ['대관비','사례비','식비','간식비','교통비','진행비','홍보비','물품비'], PLAN_SUBS = ['사례비','식비','간식비','진행비','홍보비','물품비'];
-const planLineRow = (r, fee) => `<div class="drow" style="display:grid;grid-template-columns:96px minmax(0,1fr) 108px ${fee ? '112px ' : ''}auto;gap:4px;align-items:center"><select class="l0">${SUBS.map(o => `<option ${o === r.sub ? 'selected' : ''}>${o}</option>`).join('')}</select><input class="l1" value="${esc(r.what || '')}" placeholder="${r.sub === '간식비' ? '인원 × 3천 원 내외' : '내용 · 산출 근거'}"><input class="l2" type="text" inputmode="numeric" autocomplete="off" data-won min="0" step="1000" value="${r.amt || ''}" placeholder="원" oninput="planSum()">${fee ? `<select class="l3" onchange="planSum()"><option value="">재원 —</option>${['교회지원금','수련회비'].map(o => `<option ${o === r.fund ? 'selected' : ''}>${o}</option>`).join('')}</select>` : ''}<button type="button" class="btn s ghost" onclick="this.parentNode.remove();planSum()">−</button></div>`;
+const planLineRow = (r, fee) => `<div class="drow" style="display:grid;grid-template-columns:96px minmax(0,1fr) 108px ${fee ? '112px ' : ''}auto;gap:4px;align-items:center"><select class="l0">${SUBS186.map(o => `<option ${o === r.sub ? 'selected' : ''}>${o}</option>`).join('')}</select><input class="l1" value="${esc(r.what || '')}" placeholder="${r.sub === '간식비' ? '인원 × 3천 원 내외' : '내용 · 산출 근거'}"><input class="l2" type="text" inputmode="numeric" autocomplete="off" data-won min="0" step="1000" value="${r.amt || ''}" placeholder="원" oninput="planSum()">${fee ? `<select class="l3" onchange="planSum()"><option value="">재원 —</option>${['교회지원금','수련회비'].map(o => `<option ${o === r.fund ? 'selected' : ''}>${o}</option>`).join('')}</select>` : ''}<button type="button" class="btn s ghost" onclick="this.parentNode.remove();planSum()">−</button></div>`;
 const planRead = () => [...document.querySelectorAll('#pl_lines .drow')].map(r => ({sub:r.querySelector('.l0').value, what:r.querySelector('.l1').value.trim(), amt:+r.querySelector('.l2').value || 0, fund:(r.querySelector('.l3') || {}).value || ''}));
 function planSum(){ const L = planRead().filter(l => l.amt), el = document.getElementById('pl_sum'); if (!el) return; const tot = L.reduce((a, l) => a + l.amt, 0), bud = +el.dataset.b || 0, fee = el.dataset.fee === '1', by = f => L.filter(l => l.fund === f).reduce((a, l) => a + l.amt, 0), snack = L.filter(l => l.sub === '간식비').reduce((a, l) => a + l.amt, 0);
-  el.innerHTML = `합계 <b>${won(tot)}</b>${bud ? ` / 사역 예산 ${won(bud)} ${tot === bud ? '<span class="pill ok" style="font-size:10px">같음</span>' : `<span class="pill bad" style="font-size:10px">${tot > bud ? '+' : '−'}${won(Math.abs(tot - bud))}</span>`}` : ''}${fee ? ` · 교회지원금 ${won(by('교회지원금'))} · 수련회비 ${won(by('수련회비'))}${by('') ? ` · <span style="color:var(--bad)">재원 없는 줄 ${won(by(''))}</span>` : ''}` : ''} · 간식비 ${won(snack)}`; }
+  el.innerHTML = `합계 <b>${won(tot)}</b>${bud ? ` / 사역 예산 ${won(bud)} ${tot === bud ? '<span class="pill ok" style="font-size:10px">같음</span>' : `<span class="pill bad" style="font-size:10px">${tot > bud ? '+' : '−'}${won(Math.abs(tot - bud))}</span>`}` : ''}${fee ? ` · 교회지원금 ${won(by('교회지원금'))} · 수련회비 ${won(by('수련회비'))}${by('') ? ` · <span style="color:var(--bad)">재원 없는 줄 ${won(by(''))}</span>` : ''}` : ''} · 간식비 ${won(snack)}${L.some(l => l.sub === '예비비') ? ` · 예비비 ${won(L.filter(l => l.sub === '예비비').reduce((a, l) => a + l.amt, 0))} <span class="note">(쓰지 않으면 남음)</span>` : ''}`; }
 /* 재원 자동 제안 — 교회지원금 줄: 대관비 → 사례비 → 식비 → 홍보비 → 물품비 순으로 배정액이 찰 때까지(걸치는 줄은 둘로 쪼갬), 나머지는 수련회비 줄 */
 function planPropose(){ let left = +document.getElementById('pl_cb').value || 0; const L = planRead().filter(l => l.amt), out = [];
   const ord = l => { const i = CHURCH_ORDER.indexOf(l.sub); return i < 0 ? 99 : i; };
@@ -9296,7 +9296,7 @@ function placePick113(el){ if (!el || el.dataset.pk113) return; el.dataset.pk113
 { const _modal113 = modal; modal = function(){ const r = _modal113.apply(this, arguments); try { const m = document.getElementById('modal'); if (m) ['ne_p', 'ee_p', 'pl_l'].forEach(id => placePick113(m.querySelector('#' + id))); } catch (e) { console.error('장소 고르기', e); } return r; }; }
 
 /* ---------- ④ 기획안 ③ 예산 ← 예산 등록 ---------- */
-function planBd113(e){ const D = BUDGETDRAFT[S.year], L = D && D.items && (D.items[e.item || e.name] || D.items[e.name]); return L && L.some(l => +l.amt > 0) ? L.filter(l => +l.amt > 0).map(l => ({sub:SUBS.includes(l.sub) ? l.sub : '기타', what:l.what || '', amt:+l.amt, fund:l.fund || ''})) : null; }
+function planBd113(e){ const D = BUDGETDRAFT[S.year], L = D && D.items && (D.items[e.item || e.name] || D.items[e.name]); return L && L.some(l => +l.amt > 0) ? L.filter(l => +l.amt > 0).map(l => ({sub:SUBS186.includes(l.sub) ? l.sub : '기타', what:l.what || '', amt:+l.amt, fund:l.fund || ''})) : null; }
 function planBdLoad113(name, fee){ const L = planBd113({item:name, name}), box = document.getElementById('pl_lines'); if (!L || !box) { toast('예산 등록에 이 사역의 줄이 없습니다'); return; }
   box.innerHTML = L.map(r => planLineRow(r, fee)).join(''); planSum(); toast(`예산 등록의 ${L.length}줄을 불러왔습니다 — 고칠 곳만 고치세요`); }
 
@@ -11559,7 +11559,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v185';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v186';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13200,6 +13200,82 @@ CHANGELOG.unshift(['2026-12-04', '', '사역 화면 다듬기 · 문서 제목 �
   "모든 문서 제목: 첫 줄 '무엇'(신년 밤샘기도회 · 선교국 …), 둘째 줄 문서 이름(사역 기획안 · 사역 기록 (10월) …) — 문서 이름은 줄바꿈으로 자르지 않습니다",
   '문서 맨 아래와 미리보기 머리의 파일 이름 = 실제로 내려받는 PDF 이름(옛 드라이브 경로를 걷음)',
   "기획안 ③ '어떻게 준비하나요?'의 준비 일정은 사역 보드를 따릅니다 — 보드에서 날짜를 옮기면 기획안도 바뀝니다(다시 쓸 필요 없음 · 'M/D 기준' 표시)"]]);
+
+/* ================================================================ v186 (2026-12-05 — 회장 09:13) 사역 예비비 · 영수증 승인번호 · 사역 보드 문서 줄 · 사역 재정 결산 문서 */
+const SUBS186 = [...SUBS, '예비비'];   // 기획안 · 예산 등록에서만 — 청구 · 지출 입력은 SUBS(예비비 없음)
+const RCTIP186 = '카드 · 현금영수증의 <b>승인번호</b>가 보이게 찍어 주세요 — 주문 내역 · 이체 화면만으로는 안 됩니다';
+/* 사역 예비비 — 계획 줄(기획안 → 예산 등록)의 '예비비'와, 계획보다 많이 나간 소항목을 메운 몫 */
+function planLines186(name){ const e = EVENTS.find(x => (x.item || x.name) === name), pd = e && DOCREC.filter(d => d.kind === '기획안' && d.ev === e.name && !d._ver).slice(-1)[0];
+  if (pd && pd.f && pd.f.lines && pd.f.lines.some(l => +l.amt)) return {L:pd.f.lines, src:'기획안'};
+  const D = BUDGETDRAFT[S.year], L = D && D.items && (D.items[name] || (e && D.items[e.name])); return L && L.some(l => +l.amt) ? {L, src:'예산 등록'} : {L:[], src:''}; }
+function rsv186(name){ const P = planLines186(name), plan = {}, spent = {}; P.L.forEach(l => { if (+l.amt) plan[l.sub] = (plan[l.sub] || 0) + +l.amt; });
+  LEDGER.filter(r => r.cat && r.cat[1] === name).forEach(r => { spent[r.cat[2]] = (spent[r.cat[2]] || 0) + r.amt; });
+  const R = plan['예비비'] || 0, over = Object.entries(spent).reduce((a, [k, v]) => a + (k === '예비비' ? 0 : Math.max(0, v - (plan[k] || 0))), 0), used = Math.min(R, over);
+  return {R, used, left:R - used, over, plan, spent, src:P.src}; }
+{ const _mc186 = moneyCard; moneyCard = function(name){ const h = _mc186.apply(this, arguments); try { const r = rsv186(name); if (!r.R || typeof h !== 'string') return h; const i = h.lastIndexOf('</div>');
+  return h.slice(0, i) + `<div class="rsv186" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13px"><b>사역 예비비</b> ${won(r.R)} — 넘친 줄을 메운 것 ${won(r.used)} · 남은 예비비 <b style="color:${r.left <= 0 ? 'var(--bad)' : 'inherit'}">${won(r.left)}</b><small class="note" style="display:block">예비비 줄은 청구 · 지출에서 고르지 않습니다. 다른 소항목이 ${r.src || '계획'}보다 많이 나가면 그만큼 여기서 메운 것으로 봅니다.</small></div>` + h.slice(i); } catch (e) { return h; } }; }
+
+/* 사역 보드 — 문서 줄 */
+const evDocCan186 = e => !!e && (S.role === e.owner || isBoss() || OFFICERS.includes(S.role));
+function evDocStrip186(e){ if (!e || !S.role || e.recurring) return ''; try {
+  const D = evDocs147(e), of = k => D.filter(d => d.kind === k), last = k => of(k).slice(-1)[0], nm = esc(e.name), id = esc(String(e.id));
+  const plan = last('기획안'), retro = last('회고'), site = e.site ? DOCREC.find(d => d.id === e.site.id) || e.site : last('현장'), mins = of('회의록');
+  const end = e.end || e.date, after = days(end) < 0, near = days(e.date) <= 0, can = evDocCan186(e);
+  const pill = d => { try { const [c, t] = docStatus(d); return `<span class="pill ${c}">${esc(t)}</span>`; } catch (x) { return '<span class="pill ok">저장됨</span>'; } };
+  const slot = (k, sub, st, on, key) => `<button type="button" class="ds186${on ? '' : ' off'}" data-k="${key}" ${on ? `onclick="${on}"` : 'disabled'}><small>${k}</small><b>${sub}</b>${st || ''}</button>`;
+  const none = t => `<span class="pill grey">${t}</span>`;
+  const out = [
+    plan ? slot('기획안', '열기', pill(plan), `docView(${+plan.id})`, 'plan') : slot('기획안', can ? '+ 쓰기' : '아직 없음', none('아직'), can ? `openForm('F01','${nm}')` : '', 'plan'),
+    site ? slot('현장 한 장', '큐시트 · 매뉴얼', '<span class="pill ok">저장됨</span>', `cuePDF(${+site.id})`, 'site') : slot('현장 한 장', can ? '+ 쓰기' : '아직 없음', none('아직'), can ? `openForm('F03','${nm}')` : '', 'site'),
+    mins.length ? slot('회의록', `${mins.length}개`, `<span class="pill grey">마지막 ${esc(mdS(mins[mins.length - 1].date))}</span>`, mins.length === 1 ? `docView(${+mins[0].id})` : `evMins186(event,this,'${id}')`, 'min') : slot('회의록', can ? '+ 준비 회의록' : '아직 없음', none('없음'), can ? `V2.mnEv='${id}';minutesForm(null,'사역')` : '', 'min'),
+    retro ? slot('회고 보고서', '열기', pill(retro), `docView(${+retro.id})`, 'retro') : slot('회고 보고서', near && can ? '+ 쓰기' : '사역 뒤', none('아직'), near && can ? `openForm('F06','${nm}')` : '', 'retro')];
+  if (finFull156()) out.push(slot('재정 결산', after ? '보기' : '지금까지 보기', `<span class="pill ${after ? 'ok' : 'grey'}">${after ? '장부 기준' : '진행 중'}</span>`, `settleDoc186('${id}')`, 'fin'));
+  return `<div class="dstrip186" id="evdocs186" style="--n:${out.length}"><div class="dsh186"><b>문서</b><small class="note">이 사역의 문서를 한곳에 — 작성하기 · 자료에도 같은 문서가 있습니다</small></div><div class="dsg186">${out.join('')}</div></div>`; } catch (x) { console.error('문서 줄', x); return ''; } }
+function evMins186(ev, btn, id){ const e = EVENTS.find(x => String(x.id) === String(id)); if (!e) return; const M = evDocs147(e).filter(d => d.kind === '회의록').slice().reverse();
+  pm149(ev, btn, M.map(d => [`${mdS(d.date)} · ${d.title || '회의록'}`, `docView(${+d.id})`]).concat([['+ 준비 회의록 쓰기', `V2.mnEv='${esc(String(e.id))}';minutesForm(null,'사역')`]]), '이 사역의 회의록'); }
+{ const _er186 = evRes147; evRes147 = function(){ const h = _er186.apply(this, arguments); return typeof h === 'string' ? h.replace(/<div class="er147"><span class="k">다락방 문서<\/span>[\s\S]*?<\/div>/, '') : h; }; }
+
+/* 사역 재정 결산 — A4 문서(장부에서 그때그때 셈) */
+function settleData186(e){ const name = e.item || e.name, b = budgetInfo(name, e.budget), rows = LEDGER.filter(r => r.cat && r.cat[1] === name).sort((a, c) => String(a.paid || a.date).localeCompare(String(c.paid || c.date))), spent = rows.reduce((a, r) => a + r.amt, 0);
+  const att = attNames(e).length, per = parseInt(String(e.people || '').replace(/[^0-9]/g, '')) || 0, ppl = att || per, R = rsv186(name), m = minOf(name), adjs = BUDGET_ADJ.filter(r => r.from === name || r.to === name);
+  const fee = !!(m && m.fee && (feeIn(name) || feeSpent(name)));
+  return {name, b, rows, spent, ppl, att, R, m, adjs, fee, after:days(e.end || e.date) < 0}; }
+function settleDoc186(id){ const e = EVENTS.find(x => String(x.id) === String(id)); if (!e) return; if (!finFull156()) { noPerm('임원 · 목사 · 부장 — 재정 결산'); return; }
+  const X = settleData186(e), {name, b, rows, spent, ppl, R} = X, n = (() => { let i = 0; return () => ++i; })();
+  const subs = [...new Set([...Object.keys(R.plan), ...Object.keys(R.spent)])].filter(k => k !== '예비비').sort((a, c) => (R.spent[c] || 0) - (R.spent[a] || 0) || (R.plan[c] || 0) - (R.plan[a] || 0)), pT = Object.values(R.plan).reduce((a, v) => a + v, 0);
+  const t1 = subs.map(k => { const p = R.plan[k] || 0, s = R.spent[k] || 0; return `<tr><td>${esc(k)}</td><td class="n">${p ? won(p) : '—'}</td><td class="n">${won(s)}</td><td class="n"${p - s < 0 ? ' style="color:#B42318"' : ''}>${p || s ? sgn(p - s) : ''}</td></tr>`; });
+  if (R.R) t1.push(`<tr><td>예비비</td><td class="n">${won(R.R)}</td><td class="n">${R.used ? won(R.used) + ' 메움' : '0'}</td><td class="n">${sgn(R.left)}</td></tr>`);
+  t1.push(`<tr class="sum"><td>합계</td><td class="n">${pT ? won(pT) : '—'}</td><td class="n">${won(spent)}</td><td class="n">${pT ? sgn(pT - spent) : ''}</td></tr>`);
+  const t2 = FUNDS.map(f => [f, fundSpent(f, rows)]).filter(x => x[1]).map(([f, v]) => `<tr><td>${f}</td><td class="n">${won(v)}</td><td>${f === '교회지원금' && X.m && X.m.church ? `배정 ${won(X.m.church)} 중 ${Math.round(100 * v / X.m.church)}%` : spent ? Math.round(100 * v / spent) + '%' : ''}</td></tr>`);
+  let body = pxH(n(), '예산 대비 — 소항목별', R.src ? `${R.src}의 줄과 견줌` : '계획 줄 없음 — 쓴 돈만') + pxT([['소항목', '28%'], ['계획', '24%', 1], ['쓴 돈', '24%', 1], ['남음 (−는 넘침)', '24%', 1]], t1);
+  if (R.R) body += `<p style="font-size:11.5px;margin:4px 0 0;color:#555">예비비는 지출 항목이 아닙니다. 계획보다 많이 나간 소항목 합계 ${won(R.over)}원 가운데 ${won(R.used)}원을 예비비에서 메운 것으로 봅니다.</p>`;
+  body += pxH(n(), '재원별', '') + pxT([['재원', '34%'], ['쓴 돈', '26%', 1], ['비고', '40%']], t2.length ? t2 : ['<tr><td colspan="3">장부에 거래 없음</td></tr>']);
+  if (X.fee) { const net = feeNet(name), mv = feeMove(name); body += pxH(n(), '수련회비 수지', '') + pxT(null, [`<tr><td>걷은 돈 ${won(feeIn(name))} − 수련회비 줄 지출 ${won(feeSpent(name))}${mv ? ` ${mv > 0 ? '+' : '−'} 정산 ${won(Math.abs(mv))}` : ''} = <b>${sgn(net)}</b>${net === 0 ? (mv ? ' · 정산 끝' : ' · 맞음') : net > 0 ? ' · 남은 돈은 회비로 넘김(회계)' : ' · 모자란 돈은 회비에서 채움(회계)'}</td></tr>`]); }
+  if (X.adjs.length) body += pxH(n(), '예산 조정', `${X.adjs.length}건`) + pxT([['날짜', '14%'], '내용', ['금액', '18%', 1]], X.adjs.map(r => `<tr><td>${mdS(r.date)}</td><td>${esc(r.from)} → ${esc(r.to)} · ${esc(r.why)} <small>(승인 ${esc(r.ok)})</small></td><td class="n">${won(r.amt)}</td></tr>`));
+  body += pxH(n(), '거래 내역', `${rows.length}건`) + pxT([['날짜', '12%'], '내용', ['소항목', '14%'], ['재원', '14%'], ['금액', '16%', 1]], rows.length ? rows.map(r => `<tr><td>${mdS(r.paid || r.date)}</td><td>${esc(r.what)}</td><td>${esc(r.cat[2])}</td><td>${esc(r.fund)}</td><td class="n">${won(r.amt)}</td></tr>`) : ['<tr><td colspan="5">장부에 거래 없음</td></tr>']);
+  const fn = `${e.name} 재정 결산`;
+  modal(`<div class="head"><div><small>사역 보드 · 재정 결산 · 장부에서 자동</small><h3>${esc(e.name)}</h3><small>${esc(fn)}.pdf</small></div><button class="x" onclick="closeModal()">×</button></div><div class="cont" id="settle186">${printShell('', '', {px:{kind:'사역 재정 결산', title:e.name, fn, subLine:`${mdS(TODAYISO)} 장부 기준`, pill:X.after ? ['사역 끝남', 'ok'] : ['진행 중 — 사역 전', 'warn'], path:fn + '.pdf',
+    keys:[['현재 예산', b.cur ? won(b.cur) + '원' : '—', b.adj ? `당초 ${won(b.orig)} · 조정 ${b.adj > 0 ? '+' : '−'}${won(Math.abs(b.adj))}` : ''], ['쓴 돈', won(spent) + '원', b.cur ? Math.round(100 * spent / b.cur) + '%' : ''], ['남음', b.cur ? sgn(b.cur - spent) + '원' : '—', b.cur && spent > b.cur ? (spent >= b.cur * 1.2 ? '20% 넘김' : '초과 — 회고에 이유 한 줄') : ''], ['인원', ppl ? ppl + '명' : '—', ppl ? `1인당 ${won(Math.round(spent / ppl))}원${X.att ? ' · 참석 체크' : ''}` : '']],
+    body, close:`<p style="font-size:12px;margin:14px 0 0">위 금액은 ${mdS(TODAYISO)} 장부 기준입니다. 영수증 정리가 끝나면 회계가 확인하고, 회고 보고서의 예산 칸에 붙입니다.</p>`}}, '장부가 원본이라 따로 저장하지 않습니다 — 열 때마다 그날 장부로 다시 셉니다. PDF는 이 기기에 내려받습니다.', false, {btns:`<button class="btn" onclick="settleCopy186('${esc(String(e.id))}')">글로 복사 (톡방 · 회고)</button>`})}</div>`); }
+function settleCopy186(id){ const e = EVENTS.find(x => String(x.id) === String(id)); if (!e) return; const X = settleData186(e), {b, rows, spent, ppl, R} = X;
+  const txt = [`[${e.name} 결산 — ${mdS(TODAYISO)} 장부 기준]`, `예산 ${won(b.cur)} / 실지출 ${won(spent)}${b.cur ? ` (${Math.round(100 * spent / b.cur)}%) · 차액 ${spent <= b.cur ? '−' : '+'}${won(Math.abs(b.cur - spent))}` : ''}`, R.R ? `예비비 ${won(R.R)} 중 ${won(R.used)} 씀 · 남음 ${won(R.left)}` : '', `재원: ${FUNDS.map(f => `${f} ${won(fundSpent(f, rows))}`).join(' · ')}`, ppl ? `참석 ${ppl}명 · 1인당 ${won(Math.round(spent / ppl))}원` : '', `항목: ${Object.entries(R.spent).sort((a, c) => c[1] - a[1]).map(([k, v]) => `${k} ${won(v)}`).join(' · ') || '장부에 거래 없음'}`].filter(Boolean).join('\n');
+  copy(txt, '결산을 글로 복사했습니다 — 톡방 · 회고 보고서에'); }
+settle = function(id){ settleDoc186(id); };
+{ const _t186 = t183; t183 = function(o){ if (o && !o.doc && o.kind === '사역 재정 결산') return {n:String(o.title || ''), t:'사역 재정 결산', sub:t183Dec(o.subLine || '')}; return _t186.apply(this, arguments); }; }
+{ const st186 = document.createElement('style'); st186.id = 'v186css'; st186.textContent = `
+.dstrip186{margin:10px 0 4px}.dsh186{display:flex;gap:8px;align-items:baseline;margin:0 0 6px}.dsh186 b{font-size:14px}
+.dsg186{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.ds186{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font:inherit;color:inherit;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;min-width:0}
+.ds186:hover{border-color:var(--navy)}.ds186:focus-visible{outline:2px solid var(--navy)}.ds186 small{font-size:11.5px;color:var(--muted)}.ds186 b{font-size:13.5px}.ds186 .pill{font-size:10.5px}
+.ds186.off{cursor:default;background:transparent;border-style:dashed}.ds186.off b{color:var(--muted);font-weight:500}
+.rctip186{display:block;margin-top:3px;font-size:11.5px}
+@media (max-width:700px){.dsg186{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`; document.head.appendChild(st186); }
+CHANGELOG.unshift(['2026-12-05', '', '사역 예비비 · 영수증 승인번호 · 사역 보드 문서 줄 · 사역 재정 결산 문서', [
+  "기획안 · 예산 등록의 예산 줄에 '예비비'를 둘 수 있습니다. 청구 · 지출에서는 고르지 않고, 다른 소항목이 계획보다 많이 나가면 그만큼 예비비에서 메운 것으로 봅니다",
+  '영수증 사진을 올리는 곳마다 "카드 · 현금영수증의 승인번호가 보이게" 안내가 나옵니다',
+  "사역 보드 단계 막대 아래 '문서' 줄 — 기획안 · 현장 한 장 · 회의록 · 회고 보고서 · 재정 결산을 한곳에서 열고 씁니다",
+  '사역 재정 결산이 A4 문서가 됐습니다 — 예산 대비(소항목별) · 예비비 · 재원별 · 수련회비 수지 · 예산 조정 · 거래 내역. 장부에서 그때그때 셈 · PDF · 글로 복사']]);
 
 autoBdayNotice();
 render();
