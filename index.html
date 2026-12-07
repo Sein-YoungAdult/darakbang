@@ -5853,7 +5853,7 @@ const talkRow = r => `<div class="drow trow" data-s="${(r && r[2]) || ''}" style
 const planGoalRow = r => `<div class="drow grow" style="display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr) auto;gap:6px;align-items:center"><input class="gk" value="${esc((r && r[0]) || '')}" placeholder="무엇을 (참석 · 초청 · 남는 것)"><input class="gv" value="${esc((r && r[1]) || '')}" placeholder="이만큼 · 선택"><input class="gm" value="${esc((r && r[2]) || '')}" placeholder="이렇게 확인 (접수 명단)"><button type="button" class="btn s ghost" onclick="this.parentNode.remove()">−</button></div>`;
 const planRiskRow = r => `<div class="drow rrow" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center"><input class="rk" value="${esc((r && r[0]) || '')}" placeholder="걸리는 것 (강사 당일 사정)"><input class="rv" value="${esc((r && r[1]) || '')}" placeholder="대비 (1주 전 재확인)"><button type="button" class="btn s ghost" onclick="this.parentNode.remove()">−</button></div>`;
 function printShell98(title, sub, inner, note, land){ return `${inner && inner.px ? pxSheet(inner.px) : `${PXCSS}<div class="px pxo ${land ? 'print-land' : ''}"><div class="px-top"><div><small>세인교회</small><b class="px-ttl">${title}</b></div><div class="px-meta">${sub} <small class="note">· A4 ${land ? '가로' : '세로'}</small></div></div>${inner}</div>`}
-  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn p" onclick="try{window.print()}catch(e){};toast('A4로 저장 — 운영 사이트에서는 바로 PDF, 이 미리보기 틀에서는 인쇄가 막혀 있음')">PDF로 저장 · A4</button><button class="btn" onclick="closeModal()">닫기</button></div>${note ? `<p class="note" style="margin-top:10px">${note}</p>` : ''}`; }
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn p" onclick="try{window.print()}catch(e){};toast('A4로 저장 — 운영 사이트에서는 바로 PDF, 이 미리보기 틀에서는 인쇄가 막혀 있음')">PDF로 저장 · A4</button><button class="btn" onclick="closeModal()">닫기</button>${note ? hlpB221() : ''}</div>${note ? hlpN221(note) : ''}`; }
 function twoMode(key, txt, printHtml, label){ const mode = V2[key] || '글'; return `<span class="tabs" style="margin-bottom:10px">${['글','인쇄용'].map(t => `<button class="${mode === t ? 'on' : ''}" onclick="V2['${key}']='${t}';${label}()">${t === '글' ? '톡방용 글' : t}</button>`).join('')}</span>
   ${mode === '글' ? `<pre class="preview">${esc(txt)}</pre><div style="display:flex;gap:8px;margin-top:10px"><button class="btn p" onclick="copy(${JSON.stringify(txt).replace(/"/g, '&quot;')}, '복사했습니다')">복사</button><button class="btn" onclick="closeModal()">닫기</button></div>` : printHtml}`; }
 const sec = (t, body) => `<tr><th style="width:96px;vertical-align:top;text-align:left">${t}</th><td>${body}</td></tr>`;
@@ -7728,7 +7728,7 @@ function pxSheet(o){ const d = o.doc, title = o.big || DKTTL(o.kind), sub = o.su
 function printShell(title, sub, inner, note, land, opt){ opt = opt || {};
   const T = String(title).replace(/^세인교회\s*/, '').replace(/^제1청년부\s*/, '');
   const sheet = inner && inner.px ? pxSheet(Object.assign({land}, inner.px)) : pxSheet(Object.assign({big:T, subLine:sub, body:inner, land, box:'', no:'', close:'', fn:T}, opt));
-  return `${sheet}${opt.nobtn ? '' : `<div class="px-bt noprint"><button class="btn p" onclick="pdfSave(this)">PDF 저장</button><button class="btn" onclick="closeModal()">닫기</button>${opt.btns || ''}</div>`}${note ? `<p class="note noprint" style="margin-top:10px">${note}</p>` : ''}`; }
+  return `${sheet}${opt.nobtn ? '' : `<div class="px-bt noprint"><button class="btn p" onclick="pdfSave(this)">PDF 저장</button><button class="btn" onclick="closeModal()">닫기</button>${opt.btns || ''}${note ? hlpB221() : ''}</div>`}${note ? hlpN221(note, opt.nobtn) : ''}`; }
 const pxH = (n, t, tag, auto) => { const tg = String(tag || ''), isA = auto === 'A' || (auto && /^자동/.test(tg)), dsc = tg.replace(/^자동\s*(—|-)?\s*/, ''); return `<h5><i>${n}</i><b>${t}</b>${isA ? '<u>자동</u>' : ''}${dsc ? `<em>${dsc}</em>` : ''}</h5>`; };   // 번호 뒤 점은 CSS(글로 읽을 때는 '1 보고')
 const pxUL = txt => { const L = pxLines(txt); return `<div class="pb">${L.length > 1 ? `<ul class="pl">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : L.length ? esc(L[0]) : '<span class="pe">—</span>'}</div>`; };
 const dkT = (head, rows, cls) => `<table class="pt ${cls || ''}">${head ? `<tr>${head.map(h => { const [t, w] = Array.isArray(h) ? h : [h]; return `<th${w ? ` style="width:${w}"` : ''}>${t}</th>`; }).join('')}</tr>` : ''}${rows.join('')}</table>`;
@@ -8102,7 +8102,7 @@ async function pxShots(pg){ const land = pg.classList.contains('land'), M = 40, 
         const h5 = T.previousElementSibling && T.previousElementSibling.tagName === 'H5' ? T.previousElementSibling : null, st0 = h5 || T, s0 = rt(st0), atTop = s0 <= limit + BOT - H + M + 2;
         const th = T.getBoundingClientRect().height + (h5 ? h5.getBoundingClientRect().height : 0);
         if (!T.dataset.pk && !atTop && (th <= H * .3 || isHead || idx < 2)) { T.dataset.pk = 1; push(st0, limit - s0 + M); limit += H; continue; }   // 짧은 표 · 머리만 남거나 한두 줄만 남으면 통째로
-        T.dataset.pk = 1; const v = !isHead && idx >= 3 && rows.length - idx < 2 ? rows[rows.length - 2] : u;   // 끝 한 줄만 넘어가지 않게
+        T.dataset.pk = 1; let v = !isHead && idx >= 3 && rows.length - idx < 2 ? rows[rows.length - 2] : u; if (T.classList.contains('mmt213')) { let k = rows.indexOf(v); while (k > 0 && /^(h|s)$/.test(rows[k - 1].className) && rt(rows[k - 1]) > limit + BOT - H + M + 2) v = rows[--k]; }   /* v221 — 메모 항목 머리만 쪽 끝에 남지 않게 */   // 끝 한 줄만 넘어가지 않게
         if (isHead || v === rows[0] && !heads.length) { push(st0, limit - s0 + M); limit += H; continue; }
         splitAt(T, v, isHead ? [] : heads); }
       else if (pxLast178(u, rt, limit, H, M, BOT, push)) {} else { const pv = u.previousElementSibling, ps = pv && pv.tagName === 'H5' ? rt(pv) : -1; if (pv && pv.tagName === 'H5' && r.height <= H * .6 && ps > limit + BOT - H + M + 2) push(pv, limit - ps + M); else push(u, limit - t + M); }   // 구역 머리와 같이
@@ -11565,7 +11565,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v220';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v221';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14271,16 +14271,17 @@ async function pngSave214(btn){ if (btn && btn._f220) return pngShare220(btn); c
     HTMLCanvasElement.prototype.toDataURL = function(t, q){ return T0.call(this, t === 'image/jpeg' ? 'image/png' : t, q); };   // 쪽 그림을 PNG로(글씨가 덜 뭉개짐)
     const urls = []; for (const pg of pages) { const {out} = await pxShots(pg); urls.push(...out.map(pxImg153)); }
     HTMLCanvasElement.prototype.toDataURL = T0;
-    const base = (pages[0].dataset.fn || '다락방 회의록').replace(/[\\/:*?"<>|]/g, ' ').trim(), N = urls.length, files = [];
-    for (let i = 0; i < N; i++) { let u = urls[i]; if (i === N - 1) u = await pngTrim214(u); const b = dataBlob220(u); files.push(new File([b], `${base}${N > 1 ? ` ${i + 1}쪽` : ''}.png`, {type:'image/png'})); }
+    const base = (pages[0].dataset.fn || '다락방 회의록').replace(/[\\/:*?"<>|]/g, ' ').trim(), files = []; let N = urls.length;
+    for (let i = 0; i < N; i++) { let u = urls[i]; if (i === N - 1) { u = await pngTrim214(u); if (!u) { urls.pop(); break; } } const b = dataBlob220(u); files.push(new File([b], `${base}${N > 1 ? ` ${i + 1}쪽` : ''}.png`, {type:'image/png'})); }
+    if (files.length < N) { N = files.length; if (N === 1) files[0] = new File([files[0]], `${base}.png`, {type:'image/png'}); }
     window.__png214 = files.map(f => [f.name, f.size]);
     if (PXMOB153 && navigator.canShare && navigator.share && navigator.canShare({files})) { try { await navigator.share({files, title:base}); toast(`사진 ${N}장을 공유했습니다`); } catch (e) { if (e && e.name === 'NotAllowedError' && btn) { btn._f220 = {files, base}; } else if (!(e && e.name === 'AbortError')) throw e; } }
     else { const dl = await dlNS(); let n = 0; for (const f of files) { if (dl) { const r = await dl.save({filename:f.name, data:f}); if (r && r.status === 'saved') n++; } else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); n++; } } if (n) toast(`사진 ${n}장을 저장했습니다${N > 1 ? ' — 쪽마다 한 장' : ''}`); }
   } catch (e) { const c = e && e.code; toast(c === 'declined' ? '저장을 취소했습니다' : '사진을 만들지 못했습니다' + (e && e.message ? ` — ${e.message}` : '')); }
   finally { HTMLCanvasElement.prototype.toDataURL = T0; if (btn) { btn.disabled = false; btn.textContent = old; if (btn._f220) { btn.textContent = `공유하기 — 사진 ${btn._f220.files.length}장`; btn.classList.add('p'); toast('사진이 준비됐습니다 — 단추를 한 번 더 누르면 공유 창이 뜹니다'); } } } }
 async function pngTrim214(u){ const im = new Image(); im.src = u; await im.decode(); const w = im.width, h = im.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
-  const D = g.getImageData(0, 0, w, h).data; let y = h - 1; for (; y > 0; y--) { let ink = false; for (let x = 0; x < w; x += 3) { const k = (y * w + x) * 4; if (D[k] < 235 || D[k + 1] < 235 || D[k + 2] < 235) { ink = true; break; } } if (ink) break; }
-  const keep = Math.min(h, y + Math.round(h * 0.04)); if (keep >= h - 4) return u; const c2 = document.createElement('canvas'); c2.width = w; c2.height = keep; const g2 = c2.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, w, keep); g2.drawImage(cv, 0, 0); return T0png214(c2); }
+  const D = g.getImageData(0, 0, w, h).data; let y = h - 1; for (; y >= 0; y--) { let ink = false; for (let x = 0; x < w; x += 3) { const k = (y * w + x) * 4; if (D[k] < 235 || D[k + 1] < 235 || D[k + 2] < 235) { ink = true; break; } } if (ink) break; }
+  if (y < 0) return null; const keep = Math.min(h, y + Math.round(h * 0.04)); if (keep >= h - 4) return u;   /* v221 — 잉크가 없으면 빈 쪽 */ const c2 = document.createElement('canvas'); c2.width = w; c2.height = keep; const g2 = c2.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, w, keep); g2.drawImage(cv, 0, 0); return T0png214(c2); }
 const T0png214 = cv => HTMLCanvasElement.prototype.toDataURL.call(cv, 'image/png');
 { const _mp214 = minutesPDF; minutesPDF = function(){ const r = _mp214.apply(this, arguments); try { const bt = document.querySelector('#modal .px-bt'); if (bt && !bt.querySelector('.png214')) { const b = document.createElement('button'); b.className = 'btn png214'; b.textContent = '사진 저장 (카톡용)'; b.title = 'PDF와 같은 쪽 나눔으로 쪽마다 사진 한 장'; b.onclick = () => pngSave214(b); const p = bt.querySelector('.btn.p'); p ? p.after(b) : bt.prepend(b); } } catch (e) {} return r; }; }
 CHANGELOG.unshift(['2026-12-07', '', '회의록 사진 저장(카톡용)', [
@@ -14387,6 +14388,27 @@ CHANGELOG.unshift(['2026-12-07', '', '폰에서 문서 보기 · 저장 단추 �
   '폰에서 문서함의 쓴 문서(회의록 · 기획안 · 회고 · 국 기록)를 누르면 PDF 미리보기부터 뜹니다. 고칠 수 있는 문서면 미리보기 아래 \'고치기\'를 누르면 고치기 창으로 갑니다. 컴퓨터 · 패드는 그대로입니다',
   '폰에서 입력 창의 저장 · 확인 단추 줄은 창 아래에 늘 붙어 있어 끝까지 내리지 않아도 됩니다',
   "회의록 '사진 저장 (카톡용)'이 'Load failed'로 멈추던 것을 고쳤습니다. iPhone은 사진이 준비되면 단추가 '공유하기 — 사진 N장'으로 바뀌고, 한 번 더 누르면 공유 창(카톡)이 뜹니다"]]);
+
+/* ==================== v221 — iPhone 사진 · PDF 쪽 나눔 · 안내 글 (?) (12-07 회장) ==================== */
+function hlpB221(){ return `<button type="button" class="hlpb221" aria-label="도움말" aria-expanded="false" title="도움말" onclick="hlpT221(this)">?</button>`; }
+function hlpN221(note, alone){ return `${alone ? `<div class="noprint" style="margin-top:8px">${hlpB221()}</div>` : ''}<p class="note noprint hlpn221" hidden>${note}</p>`; }
+function hlpT221(b){ const box = b.closest('.cont') || b.parentElement.parentElement, n = box && box.querySelector('.hlpn221'); if (!n) return; n.hidden = !n.hidden; b.setAttribute('aria-expanded', String(!n.hidden)); b.classList.toggle('on', !n.hidden); }
+/* PDF — 잉크 없는 마지막 쪽은 빼기 */
+function blank221(cv){ try { const im = typeof cv === 'string' ? null : cv; if (!im) return false; const w = im.width, h = im.height, g = im.getContext('2d'), D = g.getImageData(0, 0, w, h).data;
+  for (let k = 0; k < D.length; k += 4 * 7) if (D[k] < 235 || D[k + 1] < 235 || D[k + 2] < 235) return false; return true; } catch (e) { return false; } }
+{ const _ps221 = pxSlice153; pxSlice153 = function(big, W, H, pages){ if (pages > 1) { try { const bh = big.height || H * pages, ky = bh / (pages * H), bw = big.width || W, y0 = Math.round((pages - 1) * H * ky), sh = Math.max(1, bh - y0);
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bw / 4)); c.height = Math.max(1, Math.round(sh / 4)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(big, 0, y0, bw, sh, 0, 0, c.width, c.height);
+      if (blank221(c)) pages--; } catch (e) {} } return _ps221.call(this, big, W, H, pages); }; }
+{ const st221 = document.createElement('style'); st221.id = 'v221css'; st221.textContent = `
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.px,.pxcap,.px *{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+.hlpb221{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--muted);font-weight:700;font-size:14px;line-height:1;padding:0;cursor:pointer;align-self:center;margin-left:auto}
+.hlpb221.on{background:var(--fg);color:var(--paper)}
+.hlpn221{margin-top:10px}`; document.head.appendChild(st221); }
+CHANGELOG.unshift(['2026-12-07', '', 'iPhone 사진 · PDF 쪽 나눔 · 안내 글 접기', [
+  "iPhone에서 '사진 저장'과 'PDF 저장'의 쪽 나눔이 어긋나 쪽 중간에 큰 빈칸이 생기고 얇은 빈 사진이 한 장 더 나오던 것을 고쳤습니다(iPhone이 넓은 문서의 글씨를 스스로 키우던 탓)",
+  "회의록 메모의 항목 머리(예: '5. 기타')만 쪽 끝에 남지 않고 내용과 함께 다음 쪽으로 넘어갑니다. 비어 있는 마지막 쪽은 만들지 않습니다",
+  "문서 미리보기 아래 긴 안내 글은 단추 줄 끝 (?)를 누르면 보입니다"]]);
 
 autoBdayNotice();
 render();
