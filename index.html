@@ -4032,12 +4032,13 @@ function monthGrid(y, m, extra){ const items = monthItems(y, m); Object.entries(
 function monthCal(){
   const cur = V2.hm || `${TODAY.getFullYear()}-${String(TODAY.getMonth() + 1).padStart(2, '0')}`, [y, m] = cur.split('-').map(Number), items = monthItems(y, m);
   const first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate(), mv = n => { const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
-  const cell = d => { const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, it = items[iso] || [], today = iso === TODAYISO; return `<div class="mc ${today ? 'today' : ''} ${pd(iso).getDay() === 0 ? 'sun' : ''}"><b>${d}</b>${it.map(x => `<span class="mi ${x.cls}" ${x.go ? `onclick="go('${x.go}')" style="cursor:pointer"` : ''}>${esc(x.t)}</span>`).join('')}</div>`; };
+  const sel = mSel204(cur);
+  const cell = d => { const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, it = items[iso] || [], today = iso === TODAYISO; let k = 0; const more = it.filter(x => !/^(sat|sun)$/.test(x.cls)).length - 3;
+    return `<div class="mc ${today ? 'today' : ''} ${pd(iso).getDay() === 0 ? 'sun' : ''} ${iso === sel ? 'sel' : ''}" data-d="${iso}" onclick="mcTap204('${iso}')"><b>${d}</b>${it.map(x => { const x3 = !/^(sat|sun)$/.test(x.cls) && ++k > 3; return `<span class="mi ${x.cls}${x3 ? ' x204' : ''}" ${x.go ? `onclick="event.stopPropagation();go('${x.go}')" style="cursor:pointer"` : ''}>${esc(x.t)}</span>`; }).join('')}${more > 0 ? `<i class="mmore204">+${more}</i>` : ''}</div>`; };
   const days_ = [...Array(first)].map(() => '<div class="mc pad"></div>').concat([...Array(last)].map((_, i) => cell(i + 1)));
-  const list = Object.keys(items).sort().map(d => `<div class="ml"><b>${+d.slice(8)}일 <small class="note">${DOW[pd(d).getDay()]}</small></b><div>${items[d].map(x => `<span class="mi ${x.cls}" ${x.go ? `onclick="go('${x.go}')" style="cursor:pointer"` : ''}>${esc(x.t)}</span>`).join('')}</div></div>`).join('');
   return `<div class="card"><div class="sechead"><button class="btn s ghost" onclick="V2.hm='${mv(-1)}';render()">‹</button><h2 style="font-size:16px;margin:0 4px">${y}년 ${m}월</h2><button class="btn s ghost" onclick="V2.hm='${mv(1)}';render()">›</button>${cur !== TODAYISO.slice(0, 7) ? `<button class="btn s" onclick="V2.hm=null;render()">이번 달</button>` : ''}<span class="note" style="margin-left:auto"><a class="more" href="#calendar">연간 ↗</a></span></div>
-    <div class="mgrid hide-s">${DOW.map(d => `<div class="mh">${d}</div>`).join('')}${days_.join('')}</div>
-    <div class="only-s">${list || '<div class="empty">이 달엔 적힌 일정이 없습니다.</div>'}</div>
+    <div class="mgrid mg204 ${meetCanAdd170() ? 'add204' : ''}">${DOW.map(d => `<div class="mh">${d}</div>`).join('')}${days_.join('')}</div>
+    <div class="mday204 only-s" id="mday204">${mdayHtml204(sel)}</div>
     <div class="mlegend" aria-label="달력 색"><span class="mi ev">사역</span><span class="mi prep">준비 시작</span><span class="mi due">마감</span><span class="mi meet">임원회</span><span class="mi church">교회 일정</span><span class="mi sun">주일 · 셀리더모임</span></div></div>`;
 }
 function sceneHTML(inner, cls){ const vid = SCENE.video && cls !== 'band' && !SCENE.played && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -4080,13 +4081,12 @@ function sceneBand(){ const x = sceneSOS();
 V.home = () => S.role && S.role !== '마스터' ? (() => {
   const att = MONTHLY['10월'].length ? MONTHLY['10월'].reduce((a, x) => a + x[1], 0) / MONTHLY['10월'].length : 0, roster = rollN122(Object.values(CELLS).flat()), sermon = WORSHIP.items.find(i => i.k === 'sermon'), duty = WORSHIP.items.find(i => i.k === 'duty');
   const dl = DEADLINES.filter(x => days(x.due) >= 0).slice(0, 3);
-  return `${homeMast()}${overloadBar()}${sceneBand()}
+  return `${homeMast()}${overloadBar()}<div class="hcal204">${monthCal()}</div>${sceneBand()}
   <div class="cards c2" style="gap:10px">
     <div class="card"><div class="sechead"><h2 style="font-size:15px">이번 주일 ${md(WORSHIP.date)}</h2><a class="more" href="#week">예배 정보 ↗</a></div><div style="font-size:13px;display:grid;gap:4px">${sermon && sermon.done ? sermon.fields.map((f, n) => `<div><span class="note">${f}</span> ${esc((sermon.vals || [])[n] || '—')}</div>`).join('') : '<div class="note">설교 정보 아직</div>'}${duty && duty.done ? `<div><span class="note">위원</span> ${esc(duty.value)}</div>` : ''}<div><span class="note">준비</span> ${WORSHIP.items.filter(i => i.done).length} / ${WORSHIP.items.length} · 마감 금 18:00</div></div></div>
     <div class="card"><div class="sechead"><h2 style="font-size:15px">가까운 마감 · 공지</h2></div><div style="font-size:13px;display:grid;gap:4px">${dl.map(x => `<div><b>${md(x.due).slice(0, -4)}</b> ${esc(x.t)} <span class="note">· ${x.who} · ${dday(x.due)}</span></div>`).join('')}${promoted().length && TODAY.getMonth() <= 1 ? `<div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)"><span class="pill coral" style="font-size:10px">진급</span> 고3 새내기 ${promoted().length}명 — 2월까지 함께 챙깁니다 <a class="more" href="#newfam">명단 ↗</a></div>` : ''}${bdayWeek().length ? `<div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)"><span class="pill coral" style="font-size:10px">🎂 이번 주</span> ${bdayWeek().map(x => `${x.n} <span class="note">${+x.md.slice(0, 2)}/${+x.md.slice(3)} · ${cn(x.c)}</span>`).join(' · ')}</div>` : ''}${NOTICES.slice(0, 2).map(n => `<div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)"><span class="pill ${n.kind === '사역' ? 'ok' : n.important ? 'coral' : 'navy'}" style="font-size:10px">${n.important ? '중요' : n.kind}</span> ${esc(n.text)} <span class="note">· ${n.by} ${md(n.date).slice(0, -4)}</span></div>`).join('')}<div style="margin-top:6px;display:flex;gap:8px"><a class="more" href="#" onclick="event.preventDefault();noticeList()">지난 공지 ${NOTICES.length} ↗</a>${S.role && S.role !== '마스터' ? `<a class="more" href="#" onclick="event.preventDefault();noticeForm()">+ 공지</a>` : `<a class="more" href="#" style="opacity:.5" onclick="event.preventDefault();noPerm('회장 · 총무')">+ 공지</a>`}</div></div></div>
   </div>
   <div class="cards sec" style="margin-top:10px">${MONTHLY['10월'].length ? statCard('◍', `${Math.round(att)}명`, `청년부 예배 출석 · 10월 평균 (최근 ${MONTHLY['10월'].at(-1)[1]})`) : statCard('◍', '—', '청년부 예배 출석 · 아직 입력 없음')}${statCard('☰', roster ? `${roster}명` : '—', roster ? '재적 (교적부 상태 출석 · 새가족)' : '재적 · 교적부가 아직 비어 있음')}${statCard('⊕', `${NEWFAM.length}명`, `새가족 · 정착 관찰 ${NEWFAM.filter(f => f.stage === '정착 관찰').length} · 교육 ${NEWFAM.filter(f => f.stage === '교육').length}`)}${statCard('▦', `${EVENTS.filter(e => !e.cx125 && days(e.date) >= 0 && days(e.date) <= 60).length}건`, '두 달 안 사역')}</div>
-  <div class="sec">${monthCal()}</div>
   `; })() : !S.role ? startView() : `
   <div class="eyebrow">Sein Young Adult · 2026 → 2027</div>
   <h1 class="display">세인 1청년부<em>다락방에 오신 것을 환영합니다.</em></h1>
@@ -8687,7 +8687,7 @@ function srvUsersHtml(){ if (!SRV.users) { srvUsers(); return '<div class="empty
   const L = SRV.users.filter(u => u.role !== '관리자'), ad = SRV.users.find(u => u.role === '관리자');
   const st = u => [u.state === '중지' ? '<span class="pill grey">중지</span>' : '', u.locked ? `<span class="pill bad">잠김 ${u.locked}분</span>` : u.fails ? `<span class="pill warn">틀림 ${u.fails}</span>` : '', u.temp ? '<span class="pill warn">임시 비밀번호</span>' : u.changed ? `<span class="pill ok">바꿈 ${esc(String(u.changed).slice(5))}</span>` : '<span class="pill grey">처음 비밀번호</span>', u.visitPw ? '<span class="pill navy">심방 비밀번호</span>' : ''].filter(Boolean).join(' ');
   const btn = (u, a, l, c) => `<button class="btn s ${c || ''}" onclick="srvAdm('${a}','${esc(u.id)}')">${l}</button>`;
-  return `<div class="tblwrap"><table class="tbl mtbl" id="srvutbl"><thead><tr><th>이름</th><th>직책 · 자리</th><th>상태</th><th>마지막 로그인</th><th></th></tr></thead><tbody>${L.concat(ad ? [ad] : []).map(u => `<tr><td class="full"><b>${esc(u.name)}</b> <small class="note">${esc(u.id)}</small></td><td data-l="직책">${esc(u.role)}${u.seat ? ' · ' + esc(u.seat) : ''}</td><td data-l="상태">${st(u) || '—'}</td><td data-l="마지막">${esc(u.last || '—')}</td><td data-l="" style="white-space:nowrap">${suItems149(u).length ? `<button type="button" class="tm149" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(u.name)} — 비밀번호 · 상태" title="비밀번호 · 상태" onclick="suOpen149(event,this,'${esc(u.id)}')">⋯</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+  return `<div class="tblwrap"><table class="tbl mtbl" id="srvutbl"><thead><tr><th>이름</th><th>직책 · 자리</th><th>상태</th><th>마지막 로그인</th><th></th></tr></thead><tbody>${L.concat(ad ? [ad] : []).map(u => `<tr><td class="full"><b>${esc(u.name)}</b> <small class="note">${esc(u.id)}</small></td><td data-l="직책">${esc(u.role)}${u.seat ? ' · ' + esc(u.seat) : ''}</td><td data-l="상태">${st(u) || '—'}</td><td data-l="마지막">${esc(u.last || '—')}</td><td data-l="" style="white-space:nowrap">${suItems149(u).length ? `<button type="button" class="tm149" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(u.name)} — 비밀번호 · 상태" title="비밀번호 · 상태" onclick="suOpen149(event,this,'${esc(u.id)}',${SRV.users.indexOf(u)})">⋯</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="btn s" onclick="SRV.users=null;render()">목록 새로</button><span class="note">사람을 바꾸는 것(새 사용자 · 자리 옮김)은 지금은 시트의 '사용자' · '조직' 탭에서 — 관리자 매뉴얼(M05) 6장</span></div>`; }
 async function srvUsers(){ if (SRV.uload) return; SRV.uload = true; const j = await api('admin.users'); SRV.uload = false; if (!j.ok) { toast(j.error || '사용자 목록을 못 불러왔습니다'); SRV.users = []; } else SRV.users = safeDeep(j.users, 0) || []; if (S.role === '마스터') _render0(); }
 async function srvAdm(a, id){ const u = (SRV.users || []).find(x => x.id === id); if (!u) return;
@@ -10861,14 +10861,15 @@ const ynoteOn149 = R => !R.ev && !R.sv && (R.r === 'home' || R.r === 'mine' || R
 /* 7. 관리자 › 사용자 — 줄 끝 ⋯ */
 const umSeat149 = u => userSeats().findIndex(x => x.role === u.role && (!x.cell || x.cell === u.cell) && (!x.team || x.team === u.team));
 function umItems149(i){ const u = USERS[i]; if (!u || userVac(u)) return [];
-  return [[PW_TEST ? '0000으로 재발급' : '임시 비밀번호 재발급', `pwReissue('${u.name}')`], ['교체 — 이 자리의 사람 바꾸기', `userForm(${umSeat149(u)})`]]
+  return [['이 직책으로 보기', `va201x(${i})`], [PW_TEST ? '0000으로 재발급' : '임시 비밀번호 재발급', `pwReissue('${u.name}')`], ['교체 — 이 자리의 사람 바꾸기', `userForm(${umSeat149(u)})`]]
     .concat(['지도목사','부장','회장','목양국장'].includes(u.role) ? [['심방 비밀번호 초기화', `vpwClear149('${u.name}')`]] : []); }
 function umOpen149(ev, btn, i){ const u = USERS[i]; pm149(ev, btn, umItems149(i), u ? u.name + ' · ' + u.role : ''); }
 function vpwClear149(name){ delete VPW['*']; log('관리', '심방 비밀번호 초기화', name); render(); toast(`${name} 심방 비밀번호를 지웠습니다 — 다음에 열 때 다시 정합니다`); }
 function suItems149(u){ if (!u) return []; const id = esc(String(u.id));
   return [u.locked || u.fails ? ['잠금 풂', `srvAdm('unlock','${id}')`] : null, u.role === '관리자' ? null : ['비밀번호 새로', `srvAdm('reissue','${id}')`], u.visitPw ? ['심방 비번 지움', `srvAdm('clearVpw','${id}')`] : null,
-    u.role === '관리자' ? null : [u.state === '중지' ? '다시 사용' : '중지', `srvAdm('state','${id}')`, u.state === '중지' ? '' : 'bad']].filter(Boolean); }
-function suOpen149(ev, btn, id){ const u = (SRV.users || []).find(x => String(x.id) === String(id)); pm149(ev, btn, suItems149(u), u ? u.name + ' · ' + u.role : ''); }
+    u.role === '관리자' ? null : [u.state === '중지' ? '다시 사용' : '중지', `srvAdm('state','${id}')`, u.state === '중지' ? '' : 'bad'],
+    u.role !== '관리자' && u.state !== '중지' && srvAtLeast('2026-12-05f') ? ['이 직책으로 보기', `va201(${(SRV.users || []).indexOf(u)})`] : null].filter(Boolean); }
+function suOpen149(ev, btn, id, ix){ const u = (ix !== undefined && (SRV.users || [])[ix] && String(SRV.users[ix].id) === String(id)) ? SRV.users[ix] : (SRV.users || []).find(x => String(x.id) === String(id)); pm149(ev, btn, suItems149(u), u ? u.name + ' · ' + u.role : ''); }
 
 /* 8. 매월 사역 카드 — 다음 달 칩 + 다른 달 고르기 */
 function famPick149(p){ const evs = p.evs, nx = p.ev, M = e => pd(e.date).getMonth() + 1, past = e => days(e.end || e.date) < 0;
@@ -11562,7 +11563,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v203';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v204';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13969,6 +13970,68 @@ function ck27Mig200(){ if (!ck27On() || ckSh() || !TASKS.some(t => t.ckr !== und
 CHANGELOG.unshift(['2026-12-07', '', '수련회 — 본문 받기 · 기획안 설명도 새 글로', [
   '이미 시트에 있던 수련회 할 일의 설명이 옛 글(받으면 콘티 짜기)로 남아 있던 것을 고쳤습니다 — 임원 누구든 들어올 때 한 번 맞춥니다(고쳐 쓴 설명은 그대로)']]);
 
+/* v201 관리자 '이 직책으로 보기' ================================================ (2026-12-07) 마스터 비밀번호 대신 — 읽기 전용 · 기록에 남음 */
+var SRV201 = '2026-12-05f'; SRV_WANT = SRV201;
+const VAK201 = 'sein_va_adm';
+{ const st = document.createElement('style'); st.id = 'v201css'; st.textContent = `
+#va201{position:fixed;top:0;left:0;right:0;z-index:9000;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 12px calc(7px);padding-top:calc(env(safe-area-inset-top,0px) + 7px);background:#22314A;color:#fff;font-size:13.5px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#va201 b{color:#FFD9A8}#va201 .n{opacity:.8;font-size:12px}
+#va201 button{margin:0;padding:5px 12px;border-radius:8px;border:0;background:#fff;color:#22314A;font-weight:800;font-size:13px;min-height:32px;cursor:pointer}
+body.va201{padding-top:46px}@media (max-width:900px){body.va201{padding-top:64px}}
+`; document.head.appendChild(st); }
+const va201On = () => typeof SRV !== 'undefined' && SRV.on ? !!(SRV.user && SRV.user.va && SRV.state === 'in') : !!S.va201;
+const vaAdm201 = () => { try { return sessionStorage.getItem(VAK201); } catch (e) { return null; } };
+const vaClr201 = () => { try { sessionStorage.removeItem(VAK201); } catch (e) {} };
+const vaSeat201 = () => `${S.role === '마스터' ? '관리자' : S.role}${S.cell ? ' · ' + cn(S.cell) : S.team && S.team !== S.role ? ' · ' + S.team : ''}`;
+function va201Bar(){ let el = document.getElementById('va201'); const on = va201On(); document.body.classList.toggle('va201', on);
+  if (!on) { if (el) el.remove(); if (typeof SRV !== 'undefined' && SRV.on && SRV.state === 'in' && SRV.user && !SRV.user.va) vaClr201(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'va201'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  const left = SRV.on && SRV.exp201 ? Math.max(0, Math.round((SRV.exp201 - Date.now()) / 60000)) : 0;
+  el.innerHTML = `<span>👁 관리자 보기 — <b>${esc(S.name || '')} · ${esc(vaSeat201())}</b> 화면 · 읽기 전용${SRV.on ? ' · 바꿔도 저장되지 않음' : ''}</span>${left ? `<span class="n">${left}분 남음</span>` : ''}<button type="button" onclick="vaBack201()">관리자로 돌아가기</button>`; }
+/* 들어가기 — 실제 판 */
+async function va201(i){ const u = (SRV.users || [])[i]; if (!u || va201.busy) return;
+  if (!confirm(`${u.name} · ${u.role}${u.seat && u.seat !== u.role ? ' ' + u.seat : ''} — 이 자리의 화면을 읽기 전용으로 봅니다(1시간). 작업 기록에 남습니다. 볼까요?`)) return;
+  va201.busy = true;
+  try { if (SRV.ready && srvPending()) { await srvSync(); if (SRV.err) { toast('저장이 아직 안 끝났습니다 — 잠시 뒤 다시'); return; } }
+    const adm = SRV.tok; srvWait('그 자리 화면을 불러오는 중'); const j = await api('admin.viewas', {id:u.id, role:u.role, seat:u.seat || '', load:true, tabs:CVORDER});
+    if (!j.ok) { srvWaitDone(true); toast(j.error || '열지 못했습니다'); return; }
+    try { sessionStorage.setItem(VAK201, adm); } catch (e) {} SRV.tok = j.token; srvTokSet(j.token, false); SRV.exp201 = Date.now() + (+j.left || 0); SRV.ready = false; SRV.base = null;
+    const ok = await srvLoad(j.data ? {data:j.data} : {}); if (!ok) { srvWaitDone(true); return; }
+    VUNLOCK.until = 0; VUNLOCK.who = null; DISMISS.clear(); V2.tscope = null; V2.tperson = null; V2.ttype = null; V2.inboxAll = false; V2.monthOpen = false; V2.cellv = null;
+    srvWaitDone(); go(homeDoor()); va201Bar(); toast(`${S.name} · ${vaSeat201()} 화면을 봅니다 — 읽기 전용`); }
+  finally { va201.busy = false; } }
+/* 들어가기 — 예시 판 */
+function va201x(i){ const u = USERS[i]; if (!u) return; S.va201 = 1; S.role = u.role; S.name = u.name; S.cell = u.cell || null; S.team = u.team || null; save();
+  VUNLOCK.until = 0; VUNLOCK.who = null; DISMISS.clear(); log('관리', '이 직책으로 봄', vaSeat201()); go(homeDoor()); va201Bar(); toast(`${S.name} · ${vaSeat201()} 화면을 봅니다`); }
+/* 돌아가기 */
+async function vaBack201(){
+  if (!(typeof SRV !== 'undefined' && SRV.on)) { delete S.va201; S.role = '마스터'; S.name = '관리자'; S.cell = null; S.team = null; save(); VUNLOCK.until = 0; DISMISS.clear(); go('admin'); va201Bar(); toast('관리자 화면으로 돌아왔습니다'); return; }
+  if (vaBack201.busy) return; const adm = vaAdm201(), vt = SRV.tok;
+  if (!adm) { srvGone('관리자로 다시 로그인해 주세요'); return; }
+  vaBack201.busy = true;
+  try { try { fetch(SRV.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({a:'logout', token:vt}), keepalive:true}); } catch (e) {}
+    vaClr201(); SRV.tok = adm; srvTokSet(adm, false); SRV.ready = false; SRV.base = null; SRV.exp201 = 0; srvWait('관리자 화면으로 돌아가는 중');
+    const ok = await srvLoad(); if (!ok) { srvWaitDone(true); return; }
+    VUNLOCK.until = 0; VUNLOCK.who = null; DISMISS.clear(); SRV.users = null; srvWaitDone(); go('admin'); va201Bar(); toast('관리자 화면으로 돌아왔습니다'); }
+  finally { vaBack201.busy = false; } }
+/* 보기 중에는 시트로 보내지 않음(서버도 거절) — 바꾼 것은 이 화면에만 남고 돌아가면 사라짐 */
+{ const _sync201 = srvSync;
+  srvSync = async function(){ if (!va201On()) return _sync201(); if (!SRV.ready || !SRV.base) return; const cur = srvEnc();
+    const n = SYNC.some(t => srvDiff(t, cur[t], SRV.base[t]).n); SRV.base = cur; SRV.dirty = false; SRV.err = '';
+    if (n && Date.now() - (SRV.loadedAt || 0) > 5000) toast('관리자 보기는 읽기 전용입니다 — 바꾼 것은 시트에 저장되지 않습니다'); srvPill(); }; }   /* 불러온 직후 화면이 스스로 맞추는 것에는 말하지 않음 */
+{ const _load201 = srvLoad; srvLoad = async function(o){ const r = await _load201(o); try { va201Bar(); } catch (e) {} return r; }; }
+/* 보기 세션이 끝나면(1시간) 관리자로 — 관리자 로그인도 끝났으면 로그인 화면 */
+{ const _gone201 = srvGone;
+  srvGone = function(msg){ const adm = vaAdm201(); if (adm && SRV.user && SRV.user.va) { vaClr201(); SRV.leaving = true; SRV.tok = adm; srvTokSet(adm, false); try { sessionStorage.setItem('sein_srv_msg', '보기 시간이 끝나 관리자 화면으로 돌아왔습니다'); } catch (e) {} location.reload(); return; }
+    vaClr201(); _gone201(msg); }; }
+/* 보기 중 '나가기'는 관리자로 돌아가기 */
+{ const _out201 = logout; logout = function(){ if (va201On()) { vaBack201(); return; } return _out201(); }; }
+{ const _r201 = render; render = function(){ const r = _r201.apply(this, arguments); try { va201Bar(); } catch (e) {} return r; }; }
+CHANGELOG.unshift(['2026-12-07', '', '관리자 — 이 직책으로 보기', [
+  "관리자 › 사용자에서 한 줄의 ⋯ › '이 직책으로 보기'를 누르면 그 자리의 화면을 읽기 전용으로 1시간 봅니다 — 시험하려고 비밀번호를 따로 두지 않아도 됩니다",
+  "보는 동안 화면 맨 위에 띠가 있고 '관리자로 돌아가기'로 돌아옵니다. 바꿔 보아도 시트에는 저장되지 않고, 심방 내용은 열리지 않습니다",
+  "누가 언제 어느 자리로 보았는지 작업 기록에 남습니다"]]);
+
 /* ================================================================ v202 (2026-12-07 — 회장 '목양국장 자리야') 판 152 맞춤은 임원 누구든 들어올 때 */
 CHANGELOG.unshift(['2026-12-07', '', '수련회 새 순서 — 임원 누구든 들어오면 맞춤', [
   '수련회 본문 받기 · 섭외 마감과 설명을 새 순서로 맞추는 일이 회장 · 총무 자리로 들어올 때만 돌던 것을, 임원 누구든 들어오면 돌게 고쳤습니다(손으로 옮긴 마감 · 끝낸 줄 · 고쳐 쓴 설명은 그대로)']]);
@@ -13988,6 +14051,40 @@ CHANGELOG.unshift(['2026-12-07', '', '수련회 — 섭외 → 본문 받기(미
   "'주제 정하기'를 따로 두지 않고 기획안 작성에서 정합니다 — 강사가 준 집회별 말씀 안에서 주제를 정합니다",
   '집회별 주제 · 본문 받기는 기획안보다 먼저라 미리 잡기 단계로 옮겼습니다(수련회만)',
   "이미 시트에 있는 '주제 정하기' 줄은 '안 함 — 기획안 작성에 포함'으로 닫습니다(마감을 손으로 옮긴 줄은 그대로 둠)"]]);
+
+/* ==================== v204 — 이번 달: 달력 먼저 · 폰도 달력 격자 · 날짜 칸 누르면 일정 넣기 (12-07 회장) ==================== */
+const isPhone204 = () => !!(window.matchMedia && matchMedia('(max-width:560px)').matches);
+/* 폰에서 고른 날 — 그 달 안에서만. 없으면 오늘(이번 달) · 아니면 1일 */
+function mSel204(cur){ const v = V2.mday204; if (v && v.slice(0, 7) === cur) return v; return TODAYISO.slice(0, 7) === cur ? TODAYISO : cur + '-01'; }
+function mdayHtml204(iso){ const [y, m] = iso.split('-').map(Number), it = monthItems(y, m)[iso] || [];
+  return `<div class="ml"><b>${+iso.slice(8)}일 <small class="note">${DOW[pd(iso).getDay()]}</small></b><div>${it.length ? it.map(x => `<span class="mi ${x.cls}" ${x.go ? `onclick="go('${x.go}')" style="cursor:pointer"` : ''}>${esc(x.t)}</span>`).join('') : '<span class="note">적힌 일정 없음</span>'}${meetCanAdd170() ? `<div style="margin-top:6px"><button type="button" class="btn s" id="mdadd204" onclick="meetForm204('${iso}')">+ 이 날 일정</button></div>` : ''}</div></div>`; }
+function meetForm204(iso){ meetForm170(); const el = document.getElementById('mt_d'); if (el && /^\d{4}-\d\d-\d\d$/.test(iso)) el.value = iso; const t = document.getElementById('mt_t'); if (t) t.focus(); }
+/* 날짜 칸 누르기 — PC: 넣을 수 있는 자리면 바로 일정 넣기. 폰: 처음 누르면 그 날을 고르고(아래에 그 날 일정), 고른 날을 다시 누르면 일정 넣기 */
+function mcTap204(iso){ if (isPhone204() && !document.querySelector(`.mg204 .mc.sel[data-d="${iso}"]`)) { V2.mday204 = iso; document.querySelectorAll('.mg204 .mc.sel').forEach(x => x.classList.remove('sel')); const c = document.querySelector(`.mg204 .mc[data-d="${iso}"]`); if (c) c.classList.add('sel'); const pn = document.getElementById('mday204'); if (pn) pn.innerHTML = mdayHtml204(iso); return; }
+  if (meetCanAdd170()) meetForm204(iso); }
+{ const st204 = document.createElement('style'); st204.id = 'v204css'; st204.textContent = `
+.hcal204 .card{margin-top:0}
+.mmore204{display:none}
+.mg204.add204 .mc:not(.pad){cursor:pointer}
+.mg204.add204 .mc:not(.pad):hover{border-color:var(--primary)}
+.mg204.add204 .mc:not(.pad)::after{content:'+';margin-top:auto;align-self:flex-end;color:var(--muted);font-size:13px;line-height:1;opacity:0}
+.mg204.add204 .mc:not(.pad):hover::after{opacity:.8}
+.mday204 .ml{border-top:0;padding-top:10px}
+@media (max-width:560px){
+  .mg204{gap:0;margin-top:4px}
+  .mg204 .mh{font-size:10.5px;padding:2px 0 4px}
+  .mg204 .mc{min-height:64px;border:0;border-top:1px solid var(--line);border-radius:0;padding:3px 1px 2px;gap:1px;font-size:9px;background:none;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mg204 .mc.pad{border-top:1px solid var(--line)}
+  .mg204 .mc b{display:block;width:22px;height:22px;line-height:22px;margin:0 auto 1px;border-radius:50%;text-align:center;font-size:12px}
+  .mg204 .mc.today{background:none;box-shadow:none}
+  .mg204 .mc.today b{background:var(--primary);color:var(--on)}
+  .mg204 .mc.sel{background:#FFF6D6;border-radius:8px}
+  .mg204 .mi{font-size:9px;line-height:1.35;padding:0 2px;border-radius:3px;pointer-events:none}
+  .mg204 .mi.sat,.mg204 .mi.sun,.mg204 .mi.x204{display:none}
+  .mg204 .mmore204{display:block;font-style:normal;font-size:9px;line-height:1.2;color:var(--muted);text-align:center}
+  .mg204.add204 .mc:not(.pad)::after{display:none}
+  .mg204.add204 .mc:not(.pad):hover{border-color:var(--line)}
+}`; document.head.appendChild(st204); }
 
 autoBdayNotice();
 render();
