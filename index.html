@@ -7025,8 +7025,8 @@ function deptRecordForm(dept, d){ if (docGate(d)) return; const ym = d ? d.ym : 
   const evs = EVENTS.filter(e => !e.cx125 && e.dept === dept && (inM(e.date) || (e.end && e.end >= ym + '-01' && e.date <= ym + '-31'))), logs = ROUTLOG.filter(r => r.dept === dept && inM(r.date)), spent = LEDGER.filter(r => inM(r.date) && (r.cat[1] === dept || evs.some(e => e.item === r.cat[1]))).reduce((a, r) => a + r.amt, 0), people = logs.reduce((a, r) => a + r.people, 0);
   const auto = drAuto168(dept, evs, logs, people, spent);
   const f = d ? d.f : {started:'', went:'', next:''};
-  modal(`<div class="head"><div><small>국 기록 · ${dept} · ${d ? '저장됨' : '매달 첫 주 · 5분'}</small><h3>${y}년 ${m}월 ${dept} 기록</h3></div><button class="x" onclick="closeModal()">×</button></div>
-  <div class="cont"><form class="form" id="drf">${autoBlk('dr_auto', '이달 한눈에 — 사역 · 수시 기록 · 지출', `<div id="dr_auto168" style="font-size:13px;line-height:1.6">${pxKVm168(auto).map(([k, v]) => `<div class="ak168"><b>${esc(k)}</b><span>${pxBr168(v)}</span></div>`).join('')}</div><p class="note" style="margin:6px 0 0">사역 · 수시 기록 · 장부에서 가져옵니다. 고칠 수 없고, 틀리면 원래 입력을 고칩니다. 체크를 끄면 이달 기록 PDF에서만 빠집니다.</p>`, (f.inc || {}).auto)}
+  modal(`<div class="head"><div><small>국 기록 · ${dept} · ${d ? '저장됨' : (ym === prevYM() && !TODAYISO.startsWith(ym) ? `지난달(${m}월) 것을 씀 · ` : '') + '매달 첫 주 · 5분'}</small><h3>${y}년 ${m}월 ${dept} 기록</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><form class="form" id="drf">${autoBlk('dr_auto', `${m}월 한눈에 — 사역 · 수시 기록 · 지출`, `<div id="dr_auto168" style="font-size:13px;line-height:1.6">${pxKVm168(auto).map(([k, v]) => `<div class="ak168"><b>${esc(k)}</b><span>${pxBr168(v)}</span></div>`).join('')}</div><p class="note" style="margin:6px 0 0">사역 · 수시 기록 · 장부에서 가져옵니다. 고칠 수 없고, 틀리면 원래 입력을 고칩니다. 체크를 끄면 이달 기록 PDF에서만 빠집니다.</p>`, (f.inc || {}).auto)}
     <p class="note" style="margin:0">아래 세 칸은 <b>한 줄에 하나씩</b> — 문서에는 목록으로 나옵니다.</p>${docRow('새로 시작한 것 (기도회 · 모임 · 바뀐 것)', 'dr_s', f.started, '예: 수요 저녁 중보기도 시작 (3명)', 'area')}${docRow('다녀온 것 · 한 것', 'dr_w', f.went, '예: 홍천 수송교육단 군위문 — 7명', 'area')}${docRow('다음 달', 'dr_n', f.next, '예: 노방전도 장소 바꿔 봄 (중앙동)', 'area')}${docRow('막힌 것 · 도움이 필요한 것 (선택)', 'dr_h', f.help, '예: 군선교 차량 1대 부족 — 운전할 사람', 'area')}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn p">${d ? '수정 저장' : '저장 → PDF'}</button>${d ? `<button type="button" class="btn" onclick="deptRecordPDF(${d.id})">PDF 미리보기</button>` : ''}<span class="note">저장 위치 4_사역/국기록/${ym} · 1쪽</span></div></form></div>`, () => {
     document.getElementById('dr_s').focus(); document.getElementById('drf').onsubmit = e => { e.preventDefault(); const g = k => document.getElementById(k).value.trim();
@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v228';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v229';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -11997,11 +11997,11 @@ const yrTag164 = e => { let y = 0; try { y = yrOf164(e); } catch (x) { y = 0; } 
 /* ---------- ③ 국 기록 — '수시 기록 가져오기': 그달 수시 기록을 '다녀온 것 · 한 것' 칸에 한 줄씩(이미 있는 줄은 건너뜀) → 이어서 고쳐 씀 */
 const routLine164 = r => `${md(r.date)} ${r.what}${r.people ? ` (${r.people}명)` : ''}${r.memo ? ' — ' + String(r.memo).replace(/\s*\n+\s*/g, ' ') : ''}${routPics163(r).length ? ` · 사진 ${routPics163(r).length}장` : ''}`;
 function routPull164(dept, ym){ const ta = document.getElementById('dr_w'); if (!ta) return; const L = routSorted163(ROUTLOG.filter(r => r.dept === dept && String(r.date).startsWith(ym))).reverse(), have = new Set(String(ta.value).split('\n').map(x => x.trim()).filter(Boolean)), add = L.map(routLine164).filter(x => !have.has(x));
-  if (!L.length) { toast('이 달에 적은 수시 기록이 없습니다'); return; } if (!add.length) { toast('이미 모두 들어 있습니다'); return; }
+  if (!L.length) { toast(routNone229(dept, ym)); return; } if (!add.length) { toast('이미 모두 들어 있습니다'); return; }
   ta.value = (String(ta.value).trim() ? String(ta.value).replace(/\s+$/, '') + '\n' : '') + add.join('\n'); ta.dispatchEvent(new Event('input', {bubbles:true})); ta.focus(); toast(`수시 기록 ${add.length}건을 넣었습니다 — 이어서 고쳐 쓰면 됩니다`); }
 { const _dr164 = deptRecordForm; deptRecordForm = function(dept, d){ const r = _dr164.apply(this, arguments);
     try { const ta = document.getElementById('dr_w'); if (ta && !document.getElementById('rtp164')) { const ym = d ? d.ym : prevYM(), n = ROUTLOG.filter(x => x.dept === dept && String(x.date).startsWith(ym)).length, lab = ta.closest('label') || ta.parentNode;
-        lab.insertAdjacentHTML('beforebegin', `<div class="rti164" id="rti164"><button type="button" class="btn s${n ? ' p' : ''}" id="rtp164" data-d="${esc(dept)}" data-y="${ym}" onclick="routPull164(this.dataset.d,this.dataset.y)">${routName163(dept)} 가져오기 ${n}건</button><span class="note">그달에 그때그때 적은 것을 아래 칸에 채웁니다 — 넣은 뒤 고치거나 더 적으세요</span></div>`); } } catch (x) { console.error('국 기록 — 수시 기록 가져오기', x); }
+        lab.insertAdjacentHTML('beforebegin', `<div class="rti164" id="rti164"><button type="button" class="btn s${n ? ' p' : ''}" id="rtp164" data-d="${esc(dept)}" data-y="${ym}" onclick="routPull164(this.dataset.d,this.dataset.y)">${+ym.slice(5)}월 ${routName163(dept)} 가져오기 ${n}건</button>${n ? '<span class="note">그달에 그때그때 적은 것을 아래 칸에 채웁니다 — 넣은 뒤 고치거나 더 적으세요</span>' : `<span class="note" id="rtn229" style="color:var(--fg)">${esc(routNone229(dept, ym))}</span>`}</div>`); } } catch (x) { console.error('국 기록 — 수시 기록 가져오기', x); }
     return r; }; }
 
 /* ---------- ④ 수시 기록을 보는 길 — 조직 › 국 · 팀 머리에(리더 누구나) */
@@ -12202,7 +12202,7 @@ GROUPS.library = GROUPS.library.filter(([k]) => k !== 'roles');
 { const _dr166 = deptRecordForm; deptRecordForm = function(dept, d){ const r = _dr166.apply(this, arguments);
     try { const w = document.getElementById('dr_w'), s0 = document.getElementById('dr_s'); if (!w || !s0 || document.getElementById('drb166')) return r;
       const lw = w.closest('label'), ls = s0.closest('label'), pull = document.getElementById('rti164'), box = document.createElement('div'); if (!lw || !ls) return r;
-      box.className = 'drb166'; box.id = 'drb166'; ls.parentNode.insertBefore(box, ls); box.appendChild(lw); if (pull) { box.appendChild(pull); const nt = pull.querySelector('.note'); if (nt) nt.textContent = "그달에 그때그때 적은 것을 위 '다녀온 것 · 한 것' 칸에 채웁니다 — 넣은 뒤 고치거나 더 적으세요"; }
+      box.className = 'drb166'; box.id = 'drb166'; ls.parentNode.insertBefore(box, ls); box.appendChild(lw); if (pull) { box.appendChild(pull); const nt = pull.querySelector('.note:not(#rtn229)'); if (nt) nt.textContent = "그달에 그때그때 적은 것을 위 '다녀온 것 · 한 것' 칸에 채웁니다 — 넣은 뒤 고치거나 더 적으세요"; }
       w.rows = 4; ['dr_w', 'dr_s', 'dr_n', 'dr_h'].forEach(id => { const t = document.getElementById(id); if (!t) return; const fit = () => { t.style.height = 'auto'; t.style.height = Math.min(320, t.scrollHeight + 2) + 'px'; }; t.addEventListener('input', fit); setTimeout(fit, 0); });
       setTimeout(() => { try { w.focus(); } catch (x) {} }, 0); } catch (x) { console.error('국 기록 창', x); }
     return r; }; }
@@ -14531,6 +14531,13 @@ document.addEventListener('click', e => { const q = e.target.closest && e.target
 CHANGELOG.unshift(['2026-12-07', '', '설명 글은 (?)로', [
   '화면과 창에 늘 떠 있던 긴 설명 글을 작은 (?) 하나로 접었습니다. (?)를 누르면 그 자리에서 펼쳐지고, 다시 누르면 접힙니다',
   "빈 상태('아직 없습니다'), 짧은 안내, 경고 · 오류, 입력칸 이름표, 표 안 글, 문서 내용은 그대로 보입니다"]]);
+
+/* ==================== v229 — 국 기록: 기록 달을 또렷이 · 수시 기록 0건이면 다음 달 건수 안내 · 12-07 회장 ==================== */
+function routNone229(dept, ym){ const [y, m] = ym.split('-').map(Number), nd = new Date(y, m, 1), nym = `${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, '0')}`, k = ROUTLOG.filter(x => x.dept === dept && String(x.date).startsWith(nym)).length, rn = routName163(dept);
+  return `${m}월에 적은 ${rn}이 없어요${k ? ` — ${nd.getMonth() + 1}월 ${k}건은 다음 달 초 ${nd.getMonth() + 1}월 기록에 들어가요` : ''}`; }
+CHANGELOG.unshift(['2026-12-07', '', '국 기록 — 어느 달 것인지', [
+  "국 기록은 매달 첫 주에 지난달 것을 씁니다. 창 머리에 '지난달(11월) 것을 씀', 자동 칸에 '11월 한눈에'로 보입니다",
+  "'수시 기록 가져오기'도 그 달(예: 11월) 것만 가져옵니다. 그 달 기록이 없으면 '11월에 적은 수시 기록이 없어요 — 12월 3건은 다음 달 초 12월 기록에 들어가요'처럼 알려 줍니다"]]);
 
 autoBdayNotice();
 render();
