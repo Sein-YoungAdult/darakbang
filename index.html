@@ -5957,6 +5957,7 @@ function newEvent(pref){ pref = pref || {}; window._PREF = pref;
     <div class="grp" style="margin:8px 0 4px">준비 기간을 늘리는 것</div><div class="ckpk">${CK_ADDS.map(([k, l, n]) => `<label class="opt"><input type="checkbox" class="ne_a" value="${k}" ${(pref.adds || []).includes(k) ? 'checked' : ''} onchange="neForm('pack')"> ${l} <small class="note">+${n}주</small></label>`).join('')}</div></div>
     <div class="two" style="grid-template-columns:1fr 1fr;gap:10px"><label>주담당 <select id="ne_o">${OFFICERS.map(o => `<option ${o === (pref.owner || '예배국장') ? 'selected' : ''}>${o}</option>`).join('')}</select></label><label>예산 <input id="ne_b" type="text" inputmode="numeric" autocomplete="off" data-won step="10000" value="${ITEMBUDGET[pref.name] || 600000}"></label></div>
     <div class="two" style="grid-template-columns:1fr 1fr;gap:10px"><label>장소 <input id="ne_p" value="본당"></label><label>인원 <input id="ne_pp" value="약 60명"></label></div>
+    ${audField238(pref)}
     <label class="opt" style="margin:0"><input type="checkbox" id="ne_att" ${pref.attCheck ? 'checked' : ''}> 현장에서 참석 체크 <small class="note">누가 왔는지 이름으로 남깁니다 — 기도회 · 수련회처럼. 폰에서 이름을 눌러 체크</small></label>
     <div class="callout" id="ne_pv" style="margin:0;font-size:12.5px"></div>
     <div style="display:flex;gap:8px"><button class="btn p" type="submit">저장 → 배정 확인</button><button class="btn" type="button" onclick="closeModal()">취소</button></div></form></div>`, () => { document.getElementById('ne_w').onchange = () => neForm('week'); neForm(pref.packs ? 'back' : pref.W ? 'plan' : 'form'); });
@@ -6012,6 +6013,7 @@ function editEvent(id){ const e = EVENTS.find(x => x.id === id); if (!e) return;
     <div class="two" style="grid-template-columns:1fr 1fr;gap:10px"><label>실시일 <input id="ee_d" type="date" value="${e.date}" required></label><label>끝나는 날 (있으면) <input id="ee_e" type="date" value="${e.end || ''}"></label></div>${e.ck27 ? `<label>준비 시작 <input id="ee_pr" type="date" value="${e.prep || ''}"><small class="note">실시일만 옮기면 같은 간격으로 따라갑니다 · 따로 고치면 그 날짜로</small></label>` : ''}
     <div class="two" style="grid-template-columns:1fr 1fr;gap:10px"><label>주담당 <select id="ee_o">${OFFICERS.map(o => `<option ${o === e.owner ? 'selected' : ''}>${o}</option>`).join('')}</select></label><label>예산 <input id="ee_b" type="text" inputmode="numeric" autocomplete="off" data-won step="10000" value="${e.budget || 0}"></label></div>
     <div class="two" style="grid-template-columns:1fr 1fr;gap:10px"><label>장소 <input id="ee_p" value="${esc(e.place || '')}"></label><label>인원 <input id="ee_pp" value="${esc(e.people || '')}"></label></div>
+    ${audField238(e)}
     <label class="opt" style="margin:0"><input type="checkbox" id="ee_att" ${e.attCheck ? 'checked' : ''}> 현장에서 참석 체크 <small class="note">${attNames(e).length ? '지금 ' + attNames(e).length + '명 체크됨 — 꺼도 기록은 남습니다' : '누가 왔는지 이름으로 남깁니다'}</small></label>
     <div id="ee_prev" class="callout" style="margin:0;font-size:12.5px">바뀌는 것이 없습니다.</div>
     <div style="display:flex;gap:8px"><button class="btn p" type="submit">저장</button><button class="btn" type="button" onclick="closeModal()">취소</button></div></form></div>`, () => {
@@ -6027,7 +6029,7 @@ function saveEventEdit(ev, id){ ev.preventDefault(); const e = EVENTS.find(x => 
   if (d) { TASKS.filter(t => t.ev === e.name && st(t) !== '완료').forEach(t => { t.due = shift(t.due, d); }); if (e.prep) e.prep = shift(e.prep, d); if (e.end) e.end = shift(e.end, d); ch.push(`날짜 ${md(e.date)} → ${md(nd)} (할 일 기한 ${d > 0 ? '+' : ''}${d}일)`); e.date = nd; }
   const ne = g('ee_e'); if (ne !== end0) { e.end = ne || undefined; } if (e.end && e.end <= e.date) e.end = undefined; schedMove(e.name, shift(e.date, -d), e.date, e.end || '');   // 올해: 확정 일정 줄도 같이
   if (no !== e.owner) { const n = TASKS.filter(t => t.ev === e.name && st(t) !== '완료' && t.owner === e.owner).map(t => (t.owner = no, t)).length; ch.push(`주담당 ${e.owner} → ${no} (할 일 ${n}개 이전)`); e.owner = no; }
-  e.budget = +g('ee_b') || 0; ibSync(e); e.place = g('ee_p'); e.people = g('ee_pp'); { const pd = DOCREC.find(x => x.kind === '기획안' && x.ev === e.name && !x._ver); if (pd && pd.f && !docDone(pd)) { pd.f.place = e.place; pd.f.people = e.people; } } e.attCheck = document.getElementById('ee_att').checked;
+  e.budget = +g('ee_b') || 0; ibSync(e); e.place = g('ee_p'); e.people = g('ee_pp'); { const pd = DOCREC.find(x => x.kind === '기획안' && x.ev === e.name && !x._ver); if (pd && pd.f && !docDone(pd)) { pd.f.place = e.place; pd.f.people = e.people; } } e.attCheck = document.getElementById('ee_att').checked; audSet238(e);
   if (ch.length) { NOTICES.unshift({id:Math.max(0, ...NOTICES.map(n => n.id)) + 1, date:TODAYISO, by:S.role, kind:'사역', text:`사역 변경 — ${e.name}: ${ch.join(' · ')}`, important:false}); log('사역', '사역 수정', `${e.name} · ${ch.join(' · ')}`); }
   else log('사역', '사역 수정', `${e.name} · 장소 · 인원 · 예산`);
   closeModal(); render(); toast(ch.length ? '저장 — 할 일이 따라 움직였습니다. 담당자 안내를 다시 보내세요' : '저장했습니다'); return false; }
@@ -6041,7 +6043,7 @@ function saveEvent(ev){ ev.preventDefault(); const g = id => document.getElement
   if (days(date) <= 0) { toast('실시일이 오늘이거나 지났습니다 — 날짜를 확인해 주세요'); return false; }
   if (days(date) < W * 7) { W = Math.max(1, Math.floor(days(date) / 7)); toast(`실시일까지 ${days(date)}일뿐이라 준비 기간을 ${W}주로 줄여 할 일을 만듭니다`); }
   if (EVENTS.some(x => x.name === name)) { toast('같은 이름의 사역이 이미 있습니다'); return false; }
-  const e = {id:'n' + Date.now(), name, item:name, date, end:(window._PREF && window._PREF.end && window._PREF.date === date && window._PREF.end > date) ? window._PREF.end : undefined, dept:g('ne_g'), owner, church:!!(window._PREF && window._PREF.church), place:g('ne_p'), people:g('ne_pp'), budget:+g('ne_b') || 0, steps:[[0,0],[0,0],[0,0],[0,0],[0,0]], last:null, gen:true, prepW:W, prep:shift(date, -W * 7), recurring:g('ne_t') === 'monthly' ? '매월' : undefined, form:g('ne_t') === 'monthly' ? undefined : g('ne_t'), packs:['monthly', 'none'].includes(g('ne_t')) ? [] : [...document.querySelectorAll('.ne_p:checked')].map(c => c.value), adds:[...document.querySelectorAll('.ne_a:checked')].map(c => c.value), attCheck:document.getElementById('ne_att').checked};
+  const e = {id:'n' + Date.now(), name, item:name, date, end:(window._PREF && window._PREF.end && window._PREF.date === date && window._PREF.end > date) ? window._PREF.end : undefined, dept:g('ne_g'), owner, church:!!(window._PREF && window._PREF.church), place:g('ne_p'), people:g('ne_pp'), budget:+g('ne_b') || 0, steps:[[0,0],[0,0],[0,0],[0,0],[0,0]], last:null, gen:true, prepW:W, prep:shift(date, -W * 7), recurring:g('ne_t') === 'monthly' ? '매월' : undefined, form:g('ne_t') === 'monthly' ? undefined : g('ne_t'), packs:['monthly', 'none'].includes(g('ne_t')) ? [] : [...document.querySelectorAll('.ne_p:checked')].map(c => c.value), adds:[...document.querySelectorAll('.ne_a:checked')].map(c => c.value), attCheck:document.getElementById('ne_att').checked}; audSet238(e);
   if (e.form === 'none') { EVENTS.push(e); NOTICES.unshift({id:Math.max(0, ...NOTICES.map(n => n.id)) + 1, date:TODAYISO, by:S.role, kind:'사역', text:`새 사역 등록 — ${e.name} (${md(e.date)}) · 주담당 ${e.owner}`, important:false}); log('사역', '사역 등록', `${e.name} · 체크리스트 없음`); closeModal(); go('ev-' + e.id); toast('일정에 올렸습니다 — 체크리스트 없음'); return false; }
   assignConfirm(e, W); return false; }
 
@@ -7450,7 +7452,7 @@ function saveEventEdit27(e){ const g = k => (document.getElementById(k) || {}).v
   if (prepNew !== undefined) ch.push(`준비 시작 ${o0.prep ? mdS(o0.prep) : '—'} → ${e.prep ? mdS(e.prep) : '—'}`);
   if (no !== o0.owner) ch.push(`주담당 ${o0.owner} → ${no}`);
   if (r.due || r.own) ch.push(`할 일 다시 계산 — 마감 ${r.due}줄 · 담당 ${r.own}줄`);
-  e.budget = +g('ee_b') || 0; ibSync(e); e.place = g('ee_p'); e.people = g('ee_pp'); { const p0 = DOCREC.find(x => x.kind === '기획안' && x.ev === e.name && !x._ver); if (p0 && p0.f && !docDone(p0)) { p0.f.place = e.place; p0.f.people = e.people; } } e.attCheck = document.getElementById('ee_att').checked;
+  e.budget = +g('ee_b') || 0; ibSync(e); e.place = g('ee_p'); e.people = g('ee_pp'); { const p0 = DOCREC.find(x => x.kind === '기획안' && x.ev === e.name && !x._ver); if (p0 && p0.f && !docDone(p0)) { p0.f.place = e.place; p0.f.people = e.people; } } e.attCheck = document.getElementById('ee_att').checked; audSet238(e);
   if (ch.length) { NOTICES.unshift({id:Math.max(0, ...NOTICES.map(n => n.id)) + 1, date:TODAYISO, by:S.role, kind:'사역', text:`사역 변경 — ${e.name}: ${ch.join(' · ')}`, important:false}); log('사역', '사역 수정', `${e.name} · ${ch.join(' · ')}`); }
   else log('사역', '사역 수정', `${e.name} · 장소 · 인원 · 예산`);
   closeModal(); render(); toast(r.due || r.own ? '저장 — 할 일의 마감 · 담당을 기준에서 다시 계산했습니다' : '저장했습니다'); return false; }
@@ -8306,8 +8308,8 @@ function sheetTabs(lite){
   const ST = '예정,진행,막힘,완료', ROLES = [...OFFICERS, '지도목사', '부장', '셀리더', '팀장', '관리자'].join();
 
   // ================= 사역 마스터
-  tab(F1, '사역DB', '노랑', '다락방', '사역 한 줄. 체크리스트에서 온 사역은 틀 열쇠가 있음', ['No', '사역명', '유형', '담당국', '주담당', '부담당', '시작일', '종료일', '확정|확정,가안,확인,잠정', '준비 시작일', '상태', '예산', '장소', '인원', '단계 진행(JSON)', '승인자', '승인일', '회고(JSON)', '계열', '형태', '운영|나눠 맡음,주담당이 운영', '재원', '알아 둘 것', '포함하는 사역', '틀 열쇠', '교회 사역', ...(srvAtLeast('2026-11-27f') ? ['변경 기록(JSON)'] : []), ...(srvAtLeast('2026-11-27r') ? ['참석 체크'] : [])],
-    EVENTS.map(e => { const c = e.ck27 || {}; return [e.id, e.name, e.form || '', e.dept, e.owner, '', e.date, N(e.end), N(c.state), N(e.prep), cxSt125(e), e.budget || 0, e.place, e.people, J(e.steps), okBy125(e), okAt125(e), J(e.last), N(c.fam), N(c.form || e.form127), e.ck27 ? (c.op === 1 ? '주담당이 운영' : '나눠 맡음') : e.form127 ? (e.op127 === 1 ? '주담당이 운영' : '나눠 맡음') : '', N(c.fund), N(e.ck27 ? c.note : e.note140), (c.subs || []).map(s => s.name).join(' · '), N(c.key), Y(e.church), ...(srvAtLeast('2026-11-27f') ? [J(e.chg125)] : []), ...(srvAtLeast('2026-11-27r') ? [Y(e.attCheck)] : [])]; }));
+  tab(F1, '사역DB', '노랑', '다락방', '사역 한 줄. 체크리스트에서 온 사역은 틀 열쇠가 있음', ['No', '사역명', '유형', '담당국', '주담당', '부담당', '시작일', '종료일', '확정|확정,가안,확인,잠정', '준비 시작일', '상태', '예산', '장소', '인원', '단계 진행(JSON)', '승인자', '승인일', '회고(JSON)', '계열', '형태', '운영|나눠 맡음,주담당이 운영', '재원', '알아 둘 것', '포함하는 사역', '틀 열쇠', '교회 사역', ...(srvAtLeast('2026-11-27f') ? ['변경 기록(JSON)'] : []), ...(srvAtLeast('2026-11-27r') ? ['참석 체크'] : []), ...(srvAtLeast('2026-12-08a') ? ['대상|전체 청년,국 · 팀,리더'] : [])],
+    EVENTS.map(e => { const c = e.ck27 || {}; return [e.id, e.name, e.form || '', e.dept, e.owner, '', e.date, N(e.end), N(c.state), N(e.prep), cxSt125(e), e.budget || 0, e.place, e.people, J(e.steps), okBy125(e), okAt125(e), J(e.last), N(c.fam), N(c.form || e.form127), e.ck27 ? (c.op === 1 ? '주담당이 운영' : '나눠 맡음') : e.form127 ? (e.op127 === 1 ? '주담당이 운영' : '나눠 맡음') : '', N(c.fund), N(e.ck27 ? c.note : e.note140), (c.subs || []).map(s => s.name).join(' · '), N(c.key), Y(e.church), ...(srvAtLeast('2026-11-27f') ? [J(e.chg125)] : []), ...(srvAtLeast('2026-11-27r') ? [Y(e.attCheck)] : []), ...(srvAtLeast('2026-12-08a') ? [AUD238.includes(e.aud) ? e.aud : ''] : [])]; }));
   if (srvAtLeast('2026-11-27r')) tab(F1, '참석', '노랑', '다락방', '사역 현장 참석 체크 — 사역 · 사람마다 한 줄. 체크를 풀면 상태 칸에 취소(줄은 남음) · 체크한 사람 · 시각은 서버가', ['사역 No', '이름', '셀', '상태|참석,취소', '체크한 사람', '시각', ...(srvAtLeast(SRV163) ? ['회차'] : [])], attRows140());   // v140
   const plain = TASKS.filter(t => t.type !== '청구');
   tab(F1, '할일', '노랑', '다락방', '체크리스트 줄 · 회의록 결정 · 요청이 한 목록. 청구는 회계장부의 청구 탭 · 단계 칸은 번호(' + stepTxt() + ')', ['No', '제목', '사역', '담당', '기한', `상태|${ST}`, '막힘 사유', '설명', '출처', '요청자', '셀', '성격', '단계', '틀 줄 번호', '맡아서 하는 사람', '실무자', '바꾼 담당(JSON)', '받는 분|지도목사,부장,둘 다', '회의일', '포함 사역', ...(srvAtLeast(SRV26B) ? ['완료일', '대신(JSON)'] : []), ...(srvAtLeast('2026-11-27s') ? ['청구 No'] : [])],
@@ -11568,7 +11570,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v236';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v238';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14630,6 +14632,52 @@ CHANGELOG.unshift(['2026-12-07', '', '회의록 정한 것 — 고치면 같은 
 /* ==================== v236 — PC 이번 달 달력 칸을 화면 높이에 맞춰 (12-08 회장) ==================== */
 { const st235 = document.createElement('style'); st235.textContent = `@media (min-width:701px){.mg204 .mc{min-height:clamp(76px, calc((100vh - 420px) / 6), 150px)}}`; document.head.appendChild(st235); }
 CHANGELOG.unshift(['2026-12-08', '', '이번 달 달력 크게', ['PC에서 이번 달 달력의 날짜 칸이 화면 높이에 맞춰 커집니다 — 화면 위쪽에 몰려 보이지 않게']]);
+
+/* ==================== v237 — 달력: 여러 날 이어지는 일정은 한 줄 막대로 (12-08 회장) ==================== */
+function span237(g){ if (!g || !g.isConnected) return; g.querySelectorAll('.bar237').forEach(x => x.remove()); g.querySelectorAll('.sp237').forEach(x => x.remove()); g.querySelectorAll('.mi.hid237').forEach(x => x.classList.remove('hid237'));
+  const cells = [...g.querySelectorAll(':scope > .mc')]; if (cells.length < 7) return; const byD = {}; cells.forEach((c, i) => { c._i237 = i; if (c.dataset.d) byD[c.dataset.d] = c; });
+  const key = x => [...x.classList].filter(k => k !== 'mi' && k !== 'hid237').sort().join('.') + '|' + x.textContent.replace(/^↳\s*/, '').trim();
+  const chips = c => [...c.querySelectorAll(':scope > .mi')].filter(x => !x.classList.contains('sat') && !x.classList.contains('bday'));
+  const runs = [], used = new Set();
+  cells.forEach(c => { if (!c.dataset.d) return; chips(c).forEach(x => { if (used.has(x)) return; const k = key(x), prev = byD[shift(c.dataset.d, -1)];
+      if (/^↳/.test(x.textContent.trim()) && prev && chips(prev).some(y => key(y) === k)) return;   // 앞날에서 이미 시작
+      const R = [[c, x]]; let d = c.dataset.d; for (;;) { d = shift(d, 1); const n = byD[d]; if (!n) break; const y = chips(n).find(z => !used.has(z) && /^↳/.test(z.textContent.trim()) && key(z) === k); if (!y) break; R.push([n, y]); }
+      if (R.length < 2) return; R.forEach(([, y]) => used.add(y)); runs.push({R, name: x.textContent.replace(/^↳\s*/, '').trim(), cls: [...x.classList].filter(k => k !== 'hid237').join(' '), on: x.getAttribute('onclick'), title: x.title || ''}); }); });
+  if (!runs.length) return;
+  const weeks = {}; runs.forEach((r, ri) => { let seg = null; r.R.forEach(([c, x], j) => { const w = Math.floor(c._i237 / 7); if (!seg || seg.w !== w) { seg = {w, ri, a: c, b: c, first: j === 0, last: false, chips: []}; (weeks[w] = weeks[w] || []).push(seg); } seg.b = c; seg.chips.push(x); seg.last = j === r.R.length - 1; }); });
+  const lh = 19;
+  Object.values(weeks).forEach(S => { S.sort((p, q) => p.a._i237 - q.a._i237 || (q.b._i237 - q.a._i237) - (p.b._i237 - p.a._i237)); const lanes = [];
+    S.forEach(sg => { let L = lanes.findIndex(end => end < sg.a._i237); if (L < 0) { L = lanes.length; lanes.push(-1); } lanes[L] = sg.b._i237; sg.lane = L; });
+    const need = {}; S.forEach(sg => { for (let i = sg.a._i237; i <= sg.b._i237; i++) need[i] = Math.max(need[i] === undefined ? -1 : need[i], sg.lane); });
+    Object.keys(need).forEach(i => { const c = cells[i], b = c.querySelector(':scope > b'); let at = b; for (let L = 0; L <= need[i]; L++) { const sp = document.createElement('i'); sp.className = 'sp237'; sp.dataset.l = L; if (at) at.after(sp); else c.prepend(sp); at = sp; } });
+    S.forEach(sg => sg.chips.forEach(x => x.classList.add('hid237'))); });
+  const place = () => { g.querySelectorAll('.bar237').forEach(x => x.remove());
+    Object.values(weeks).flat().forEach(sg => { const r = runs[sg.ri], sp = sg.a.querySelector(`.sp237[data-l="${sg.lane}"]`); if (!sp) return; const el = document.createElement('span');
+      el.className = r.cls + ' bar237' + (sg.first ? '' : ' cont237') + (sg.last ? '' : ' more237'); el.textContent = (sg.first ? '' : '↳ ') + r.name; el.title = r.name;
+      if (r.on) { el.setAttribute('onclick', r.on); el.style.cursor = 'pointer'; } else el.setAttribute('onclick', 'event.stopPropagation()');
+      el.style.left = (sg.a.offsetLeft + 3) + 'px'; el.style.top = (sp.offsetParent === g ? sp.offsetTop : sg.a.offsetTop + sp.offsetTop) + 'px'; el.style.width = (sg.b.offsetLeft + sg.b.offsetWidth - sg.a.offsetLeft - 6) + 'px'; g.appendChild(el); }); };
+  place(); if (!g._ro237 && typeof ResizeObserver !== 'undefined') { let w0 = g.offsetWidth; g._ro237 = new ResizeObserver(() => { if (g.offsetWidth !== w0) { w0 = g.offsetWidth; g._pl237 && g._pl237(); } }); g._ro237.observe(g); } g._pl237 = place; }
+{ let raf237 = 0; const mo237 = new MutationObserver(() => { if (raf237) return; raf237 = requestAnimationFrame(() => { raf237 = 0; document.querySelectorAll('.mg204').forEach(g => { if (g.dataset.sp237 === '1' && g.querySelector('.bar237, .sp237')) return; if (g.dataset.sp237 === '1') return; g.dataset.sp237 = '1'; span237(g); }); }); });
+  mo237.observe(document.body, {childList:true, subtree:true}); }
+{ const st237 = document.createElement('style'); st237.textContent = `.mg204{position:relative}.mg204 .mi.hid237{display:none}.mg204 .sp237{display:block;height:17px;flex:none;margin:0}
+.mg204 .bar237{position:absolute;z-index:2;height:17px;line-height:17px;box-sizing:border-box;padding:0 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;margin:0}
+.mg204 .bar237.cont237{border-top-left-radius:0;border-bottom-left-radius:0}.mg204 .bar237.more237{border-top-right-radius:0;border-bottom-right-radius:0}
+@media (max-width:700px){.mg204 .sp237,.mg204 .bar237{height:14px;line-height:14px;font-size:9px}.mg204 .bar237{padding:0 3px}}`; document.head.appendChild(st237); }
+CHANGELOG.unshift(['2026-12-08', '', '달력 — 여러 날 일정은 한 줄로', ['겨울수련회처럼 며칠 이어지는 일정은 달력에서 날마다 끊긴 칸 대신 한 줄 막대로 이어 보입니다. 주가 바뀌면 다음 줄에서 이어집니다']]);
+
+/* ==================== v238 — 사역 '대상'(전체 청년 · 국 · 팀 · 리더) · 전체 청년이면 달력 금빛 (12-08 회장 · 서버 2026-12-08a) ==================== */
+const SRV238 = '2026-12-08a'; SRV_WANT = SRV238;
+const AUD238 = ['전체 청년', '국 · 팀', '리더'];
+function audField238(e){ const cur = e && AUD238.includes(e.aud) ? e.aud : '', live = typeof srvLive === 'function' && srvLive();
+  return `<fieldset class="vsec167 aud238" style="margin:0"><legend>대상 — 누가 오나</legend>${AUD238.map(v => `<label class="opt"><input type="radio" name="ev_aud" value="${v}" ${cur === v ? 'checked' : ''}> ${v === '전체 청년' ? '<span class="mi ev dy">전체 청년</span>' : v === '리더' ? '리더만' : '그 국 · 팀'}</label>`).join('')}<label class="opt"><input type="radio" name="ev_aud" value="" ${cur ? '' : 'checked'}> <span class="note">안 정함</span></label>${live && !srvAtLeast(SRV238) ? `<p class="note warn" style="margin:4px 0 0">서버 새 판(${SRV238})을 올리면 시트에 저장됩니다 — 그 전에는 이 화면에서만</p>` : ''}</fieldset>`; }
+function audSet238(e){ if (!e) return; const r = document.querySelector('input[name=ev_aud]:checked'); if (!r) return; if (r.value) e.aud = r.value; else delete e.aud; }
+{ const C = CODEC.사역DB, d0 = C.dec; C.dec = R => { const r = d0(R); try { R.forEach(row => { if (row['대상'] === undefined) return; const e = EVENTS.find(x => String(x.id) === String(CV.n(row['No']))); if (!e) return; const v = String(row['대상'] || '').trim(); if (AUD238.includes(v)) e.aud = v; else delete e.aud; }); } catch (x) { console.error('사역DB — 대상 읽기', x); } return r; }; }
+{ const _d238 = dOf206; dOf206 = function(e){ if (e && e.aud === '전체 청년') return DCOL206.find(x => x[1] === 'dy') || ['전체 청년', 'dy', '전체 청년']; return _d238.apply(this, arguments); }; }
+{ const st238 = document.createElement('style'); st238.textContent = `.aud238 .opt{display:inline-flex;align-items:center;gap:5px;margin:0 12px 0 0}.aud238 .opt input{width:auto;margin:0}`; document.head.appendChild(st238); }
+CHANGELOG.unshift(['2026-12-08', SRV238, "사역 '대상' · 전체 청년 색", [
+  "사역 만들기 · 고치기 창에서 '대상'(전체 청년 · 그 국 · 팀 · 리더만)을 고릅니다",
+  "대상이 전체 청년이면 달력에서 전체 청년 색(금빛)으로 보입니다 — 겨울수련회처럼 임원이 주관해도 모두 오는 사역",
+  '서버 새 판(2026-12-08a)을 올려야 시트에 저장됩니다. 같은 판에서 개선 요청은 관리자만 받고 답합니다']]);
 
 autoBdayNotice();
 render();
