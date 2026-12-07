@@ -4444,7 +4444,7 @@ function docLockBar(d){ if (_CAP || !d || d._ver || !d.id) return ''; const ed =
   else if (a && a.status === '대기') act = `<span class="pill warn">수정 요청 · 승인 대기</span>${docApprover(a) ? `<button class="btn s p" id="dappr" onclick="openSummary(${a.id})">요청 보기 · 승인</button>` : ''}`;
   else if (docCanAsk(d)) act = `<button class="btn s" id="dreq" onclick="docEditReq(${d.id})">수정 요청</button>`;
   return `<div class="dlock" id="dlock"><div class="dlockh"><span>🔒︎ ${d.kind !== '현장' ? `${KNAME(d)} — 결재 뒤 ${DOCGRACE}일이 지나 확정되었습니다.` : '끝난 사역의 문서 —'} 고치려면 수정 요청 → 지도목사 · 부장 · 회장 중 한 명이 승인합니다.</span><span class="dlacts">${act}</span></div>${a && a.status === '대기' ? `<small class="note">${a.owner}${a.by ? ' ' + esc(a.by) : ''} · ${a.date} — ${esc(a.why || '')}</small>` : a && a.status === '반려' ? `<small class="note">지난 요청은 반려됨 (${a.date})${a.no ? ' — ' + esc(a.no) : ''}</small>` : ''}${hist}</div>`; }
-function openDocRec(id){ const d = DOCREC.find(x => x.id === id); if (d.kind === '국기록') { deptRecordForm(d.dept, d); return; } if (d.kind === '회의록') minutesForm(d); else if (d.kind === '회고') retroForm(d.ev, d); else if (d.kind === '현장') cuePDF(d.id); else planForm(d.ev, d); }
+function openDocRec(id){ const d = DOCREC.find(x => x.id === id); if (d && pvFirst220(d)) { pvOpen220(d); return; } if (d.kind === '국기록') { deptRecordForm(d.dept, d); return; } if (d.kind === '회의록') minutesForm(d); else if (d.kind === '회고') retroForm(d.ev, d); else if (d.kind === '현장') cuePDF(d.id); else planForm(d.ev, d); }
 /* F02 회의록 — 보고 · 안건은 임원회 자료에서 자동, 결정은 칸으로 → 최근 결정 + 담당자 할 일 */
 /* ================================================================ v94 (2026-11-20) — 회장 피드백 2묶음
    사역 보드 예산 · 쓴 돈 창 / 담당 기준 창(직책별 카드) / 내 한 해에 사역 보드 모양의 '사역별' / 회의록 종류(정기 임원회 · 번개 회의 · 사역 준비 회의) */
@@ -11565,7 +11565,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v219';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v220';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14265,19 +14265,19 @@ function mnRetitle214(d, nt){ const old = String(d.title || ''); nt = String(nt 
   if (d.pdf) { const k = x => String(x || '').replace(/\s/g, '').replace(/\//g, '-'), k24 = x => k(x).slice(0, 24); let done = false;
     for (const [tag, f] of [['_회의록_', k], ['_번개_', k24], ['_수시_', k24]]) for (const base of [old, (d.f || {}).subject]) { const o = tag + f(base) + '.pdf'; if (!done && base && d.pdf.endsWith(o)) { d.pdf = d.pdf.slice(0, -o.length) + tag + f(nt) + '.pdf'; done = true; } } }
   d.title = nt; return nt; }
-async function pngSave214(btn){ const pages = [...document.querySelectorAll('#modal .px')]; if (!pages.length) return toast('저장할 문서가 없습니다');
+async function pngSave214(btn){ if (btn && btn._f220) return pngShare220(btn); const pages = [...document.querySelectorAll('#modal .px')]; if (!pages.length) return toast('저장할 문서가 없습니다');
   const old = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = '사진 만드는 중…'; } const T0 = HTMLCanvasElement.prototype.toDataURL;
   try { for (const src of PDFLIB) await loadJS(src); if (document.fonts && document.fonts.ready) await document.fonts.ready; if (!window.html2canvas) throw new Error('도구가 없음');
     HTMLCanvasElement.prototype.toDataURL = function(t, q){ return T0.call(this, t === 'image/jpeg' ? 'image/png' : t, q); };   // 쪽 그림을 PNG로(글씨가 덜 뭉개짐)
     const urls = []; for (const pg of pages) { const {out} = await pxShots(pg); urls.push(...out.map(pxImg153)); }
     HTMLCanvasElement.prototype.toDataURL = T0;
     const base = (pages[0].dataset.fn || '다락방 회의록').replace(/[\\/:*?"<>|]/g, ' ').trim(), N = urls.length, files = [];
-    for (let i = 0; i < N; i++) { let u = urls[i]; if (i === N - 1) u = await pngTrim214(u); const b = await (await fetch(u)).blob(); files.push(new File([b], `${base}${N > 1 ? ` ${i + 1}쪽` : ''}.png`, {type:'image/png'})); }
+    for (let i = 0; i < N; i++) { let u = urls[i]; if (i === N - 1) u = await pngTrim214(u); const b = dataBlob220(u); files.push(new File([b], `${base}${N > 1 ? ` ${i + 1}쪽` : ''}.png`, {type:'image/png'})); }
     window.__png214 = files.map(f => [f.name, f.size]);
-    if (PXMOB153 && navigator.canShare && navigator.share && navigator.canShare({files})) { try { await navigator.share({files, title:base}); toast(`사진 ${N}장을 공유했습니다`); } catch (e) { if (!(e && e.name === 'AbortError')) throw e; } }
+    if (PXMOB153 && navigator.canShare && navigator.share && navigator.canShare({files})) { try { await navigator.share({files, title:base}); toast(`사진 ${N}장을 공유했습니다`); } catch (e) { if (e && e.name === 'NotAllowedError' && btn) { btn._f220 = {files, base}; } else if (!(e && e.name === 'AbortError')) throw e; } }
     else { const dl = await dlNS(); let n = 0; for (const f of files) { if (dl) { const r = await dl.save({filename:f.name, data:f}); if (r && r.status === 'saved') n++; } else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); n++; } } if (n) toast(`사진 ${n}장을 저장했습니다${N > 1 ? ' — 쪽마다 한 장' : ''}`); }
   } catch (e) { const c = e && e.code; toast(c === 'declined' ? '저장을 취소했습니다' : '사진을 만들지 못했습니다' + (e && e.message ? ` — ${e.message}` : '')); }
-  finally { HTMLCanvasElement.prototype.toDataURL = T0; if (btn) { btn.disabled = false; btn.textContent = old; } } }
+  finally { HTMLCanvasElement.prototype.toDataURL = T0; if (btn) { btn.disabled = false; btn.textContent = old; if (btn._f220) { btn.textContent = `공유하기 — 사진 ${btn._f220.files.length}장`; btn.classList.add('p'); toast('사진이 준비됐습니다 — 단추를 한 번 더 누르면 공유 창이 뜹니다'); } } } }
 async function pngTrim214(u){ const im = new Image(); im.src = u; await im.decode(); const w = im.width, h = im.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
   const D = g.getImageData(0, 0, w, h).data; let y = h - 1; for (; y > 0; y--) { let ink = false; for (let x = 0; x < w; x += 3) { const k = (y * w + x) * 4; if (D[k] < 235 || D[k + 1] < 235 || D[k + 2] < 235) { ink = true; break; } } if (ink) break; }
   const keep = Math.min(h, y + Math.round(h * 0.04)); if (keep >= h - 4) return u; const c2 = document.createElement('canvas'); c2.width = w; c2.height = keep; const g2 = c2.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, w, keep); g2.drawImage(cv, 0, 0); return T0png214(c2); }
@@ -14362,6 +14362,31 @@ CHANGELOG.unshift(['2026-12-07', '', '개선 요청 — 관리자가 받음', [
   "관리자 화면 맨 위에 '개선 요청 — 받음 N · 모두 M'과 '열기'가 있습니다",
   "개선 요청 창이 바로 뜹니다 — 목록은 서버에서 다 오면 채워지고, 쓰던 글은 그대로 남습니다",
   "종류의 '새 기능'이 두 줄로 잘리던 것을 고쳤습니다"]]);
+
+/* ==================== v220 — 폰: 쓴 문서는 미리보기부터 · 저장 줄은 창 아래에 붙음 (12-07 회장) ==================== */
+const isPhone220 = () => !!(window.matchMedia && matchMedia('(max-width:700px)').matches);
+let PVEDIT220 = 0;
+/* 사진 저장 — data: 주소를 fetch하지 않고 바로 파일로(게시판 보안 규칙이 data: 불러오기를 막음 → iPhone 'Load failed') */
+function dataBlob220(u){ const i = u.indexOf(','), head = u.slice(0, i), raw = atob(u.slice(i + 1)), a = new Uint8Array(raw.length); for (let k = 0; k < raw.length; k++) a[k] = raw.charCodeAt(k);
+  return new Blob([a], {type:(head.match(/^data:([^;,]+)/) || [])[1] || 'image/png'}); }
+async function pngShare220(btn){ const {files, base} = btn._f220; btn._f220 = null; btn.classList.remove('p'); btn.textContent = '사진 저장 (카톡용)';
+  try { await navigator.share({files, title:base}); toast(`사진 ${files.length}장을 공유했습니다`); } catch (e) { if (!(e && e.name === 'AbortError')) toast('공유하지 못했습니다' + (e && e.message ? ` — ${e.message}` : '')); } }
+function pvFirst220(d){ return !PVEDIT220 && isPhone220() && !!d.id && ['회의록', '기획안', '회고', '국기록'].includes(d.kind); }
+function pvOpen220(d){ docView(d.id); const c = document.querySelector('#modal .cont'); if (!c) return;
+  if (docDone(d) && !docOpenFor(d)) return; const bt = c.querySelector('.px-bt'), btn = `<button type="button" class="btn" id="pvedit220" title="${docDone(d) ? '승인받은 고치기' : '아직 고칠 수 있는 문서'}" onclick="pvEdit220(${d.id})">고치기</button>`;
+  if (bt) { const p = bt.querySelector('.btn.p'); p ? p.insertAdjacentHTML('beforebegin', btn) : bt.insertAdjacentHTML('afterbegin', btn); }   // 미리보기 아래 붙은 단추 줄 맨 앞(PDF 저장 · 사진 저장 옆)
+  else c.insertAdjacentHTML('beforeend', `<div class="edrow220">${btn}</div>`); }
+function pvEdit220(id){ closeModal(); PVEDIT220 = 1; try { openDocRec(id); } finally { PVEDIT220 = 0; } }
+{ const st220 = document.createElement('style'); st220.id = 'v220css'; st220.textContent = `
+.edrow220{display:flex;gap:10px;align-items:center;margin-top:12px}
+@media (max-width:700px){
+  #modal .cont{overflow-x:clip}
+  #modal form > div:has(> button.btn.p), #modal .edrow220{position:sticky;bottom:0;z-index:6;background:var(--paper);margin:12px -22px -22px;padding:10px 22px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -8px 16px rgba(40,36,32,.06)}
+}`; document.head.appendChild(st220); }
+CHANGELOG.unshift(['2026-12-07', '', '폰에서 문서 보기 · 저장 단추 · 사진 저장', [
+  '폰에서 문서함의 쓴 문서(회의록 · 기획안 · 회고 · 국 기록)를 누르면 PDF 미리보기부터 뜹니다. 고칠 수 있는 문서면 미리보기 아래 \'고치기\'를 누르면 고치기 창으로 갑니다. 컴퓨터 · 패드는 그대로입니다',
+  '폰에서 입력 창의 저장 · 확인 단추 줄은 창 아래에 늘 붙어 있어 끝까지 내리지 않아도 됩니다',
+  "회의록 '사진 저장 (카톡용)'이 'Load failed'로 멈추던 것을 고쳤습니다. iPhone은 사진이 준비되면 단추가 '공유하기 — 사진 N장'으로 바뀌고, 한 번 더 누르면 공유 창(카톡)이 뜹니다"]]);
 
 autoBdayNotice();
 render();
