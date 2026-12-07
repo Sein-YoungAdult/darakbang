@@ -4502,7 +4502,7 @@ function minutesQuick(d, typ){ const f = d ? d.f : {time:'', place:'', attend:''
     ${docRow('어디서 · 어떻게', 'mn_p', f.place, '교회 · 온라인 · 통화 · 톡방')}${mnWho('모인 사람', f.attend)}${absRow215(f.absent)}
     ${mnDecBlock('정한 것', '내용 · 담당 · 기한 — 담당이 있으면 할 일로', f.decisions)}
     ${mnTalkBlock(f.talks)}
-    ${docRow('메모 (없어도 됨)', 'mn_m', f.memo, '다음에 다시 볼 것 · 참고', 'area')}
+    ${docRow('메모 (없어도 됨)', 'mn_m', f.memo, MN_PH230, 'area')}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn p">${d ? '수정 저장' : '저장 → 결정 · 할 일 · PDF'}</button>${d ? `<button type="button" class="btn" onclick="minutesPDF(${d.id})">PDF 미리보기</button>${docDelBtn(d)}` : ''}<span class="note">다음 정기 임원회 안건에 "번개 보고"로</span></div></form></div>`, () => {
     document.getElementById('mnf').onsubmit = ev => { ev.preventDefault(); const g = id => document.getElementById(id).value, subj = g('mn_s').trim(); if (!subj) { toast('왜 모였는지 한 줄을 적어 주세요'); return; }
       if (!d && g('mn_d')) date = g('mn_d'); const title = d ? mnQTitle188(d, subj) : subj, decisions = mnDecs();
@@ -4523,7 +4523,7 @@ function minutesEvForm(d, typ){ const L = mnEvList(), e = d ? EVENTS.find(x => x
     ${autoBlk('mn_r', '1. 진행 점검 — 지금 단계 · 남은 일 · 늦어진 일 · 다가오는 마감', `<textarea id="mn_r" rows="10">${esc(f.check || '')}</textarea>`, (f.inc || {}).check)}
     ${mnDecBlock('2. 정한 것', '내용 · 담당 · 기한 — 담당이 있으면 이 사역 보드의 할 일로', f.decisions)}
     ${mnTalkBlock(f.talks)}
-    ${docRow('메모 (없어도 됨)', 'mn_m', f.memo, '걸리는 것 · 참고', 'area')}
+    ${docRow('메모 (없어도 됨)', 'mn_m', f.memo, MN_PH230, 'area')}
     <label>다음 모임 (없으면 비움) <input id="mn_n" type="date" value="${/^\d{4}-\d\d-\d\d$/.test(f.next || '') ? f.next : ''}"></label>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn p">${d ? '수정 저장' : '저장 → 사역 보드 할 일 · PDF'}</button>${d ? `<button type="button" class="btn" onclick="minutesPDF(${d.id})">PDF 미리보기</button>${docDelBtn(d)}` : ''}<span class="note">이 사역의 기록에 함께 모입니다</span></div></form></div>`, () => {
     document.getElementById('mnf').onsubmit = ev => { ev.preventDefault(); const g = id => document.getElementById(id).value; if (!d && g('mn_d')) date = g('mn_d'); const title = d ? d.title : `${e.name} 준비 회의`, decisions = mnDecs();
@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v229';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v230';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14187,7 +14187,7 @@ function minutesSusi210(d, typ){ const raw = d ? mtRaw210(d) : '수시', f = d ?
     <div id="mn_chk210" style="${pre || f.check ? '' : 'display:none'}">${autoBlk('mn_r', '진행 점검 — 지금 단계 · 남은 일 · 늦어진 일 · 다가오는 마감', `<textarea id="mn_r" rows="8" data-auto="${d ? '' : '1'}" oninput="this.dataset.auto=''">${esc(chk || '')}</textarea>`, (f.inc || {}).check)}</div>
     <div><b style="font-size:13px">정한 것</b> <span class="note">줄마다 사역 · 내용 · 담당 · 기한 — 담당이 있으면 그 사역 보드의 할 일로("사역 밖"은 최근 결정 · 할 일)</span><div id="mn_dec" style="display:grid;gap:6px;margin-top:6px">${(rows.length ? rows : [['', '', '', pre]]).map(r => mnDecRow210(r, extra)).join('')}</div><button type="button" class="btn s" style="margin-top:6px" onclick="mnAddRow210()">＋ 한 줄</button></div>
     ${mnTalkBlock(f.talks)}
-    ${docRow('메모 (없어도 됨)', 'mn_m', f.memo, '다음에 다시 볼 것 · 참고', 'area')}
+    ${docRow('메모 (없어도 됨)', 'mn_m', f.memo, MN_PH230, 'area')}
     <label>다음 모임 (없으면 비움) <input id="mn_n" type="date" value="${/^\d{4}-\d\d-\d\d$/.test(f.next || '') ? f.next : ''}"></label>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn p">${d ? '수정 저장' : '저장 → 결정 · 할 일 · PDF'}</button>${d ? `<button type="button" class="btn" onclick="minutesPDF(${d.id})">PDF 미리보기</button>${docDelBtn(d)}` : ''}<span class="note">결재 없음 · 회의 날짜에서 7일까지 고침 · 다음 정기 임원회 안건에 "수시 보고"로</span></div></form></div>`, () => {
     document.getElementById('mnf').onsubmit = ev => { ev.preventDefault(); const g = id => (document.getElementById(id) || {}).value || '', subj = g('mn_s').trim(), main = g('mn_e'), E = EVENTS.find(x => x.name === main);
@@ -14538,6 +14538,16 @@ function routNone229(dept, ym){ const [y, m] = ym.split('-').map(Number), nd = n
 CHANGELOG.unshift(['2026-12-07', '', '국 기록 — 어느 달 것인지', [
   "국 기록은 매달 첫 주에 지난달 것을 씁니다. 창 머리에 '지난달(11월) 것을 씀', 자동 칸에 '11월 한눈에'로 보입니다",
   "'수시 기록 가져오기'도 그 달(예: 11월) 것만 가져옵니다. 그 달 기록이 없으면 '11월에 적은 수시 기록이 없어요 — 12월 3건은 다음 달 초 12월 기록에 들어가요'처럼 알려 줍니다"]]);
+
+/* ==================== v230 — 회의록 메모 칸 회색 예시(1. · 1-1. · -) (12-07 회장) ==================== */
+const MN_PH230 = ['(예시) 이 꼴로 쓰면 항목별로 정리됩니다',
+  '1. 겨울수련회 준비', '1-1. 숙소 · 차량', '- 숙소 계약금은 12/13까지 납부 (회계)', '- 차량은 교회 버스 2대로',
+  '', '2. 예배 공간 운영', '2-1. 4층 예배실 이동 검토', '- 이동 시기는 다음 임원회에서 논의',
+  '', '3. 셀 편성', '- 셀 희망 설문 결과 반영 (12/13)'].join('&#10;');
+{ const st230 = document.createElement('style'); st230.textContent = `#mn_m:placeholder-shown{min-height:20em}`; document.head.appendChild(st230); }
+CHANGELOG.unshift(['2026-12-07', '', '회의록 메모 예시', [
+  "회의록 메모 칸이 비어 있으면 '1. · 1-1. · -' 꼴의 회색 예시가 보입니다. 이 꼴로 적으면 PDF · 사진에서 항목별로 정리됩니다",
+  '예시 글은 저장되지 않습니다']]);
 
 autoBdayNotice();
 render();
