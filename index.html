@@ -12439,7 +12439,7 @@ const meetCanEdit170 = x => !!x && meetCanAdd170() && (!srvLive() || !!x.no) && 
 const meetKey170 = x => x.no ? String(x.no) : 'L' + x.lid;
 function meetAdd170(x, add){ if (!x || !x.d) return; if (x.vis === '임원만' && !meetTop170()) return; const end = x.end && x.end > x.d ? x.end : x.d; let d = x.d, n = 0;
   while (d <= end && n < 40) { add(d, (d === x.d ? '' : '↳ ') + x.t + (d === x.d && meetN175(x) ? ' · ' + meetN175(x) : ''), 'meet' + (x.vis === '임원만' ? ' lock170' : ''), 'meet170-' + meetKey170(x)); d = shift(d, 1); n++; } }
-{ const _md170 = CODEC['연간일정'].dec; CODEC['연간일정'].dec = R => { _md170(R); const L = R.filter(r => r['종류'] === '모임' && r['상태'] !== '삭제').map(r => { const x = {d:CV.s(r['시작']), t:CV.s(r['이름']), lid:++MLID170}; cvSet(x, 'end', CV.o(r['끝'])); cvSet(x, 'note', CV.o(r['비고'])); cvSet(x, 'by', CV.o(r['담당'])); cvSet(x, 'no', CV.n(r['No'])); if (CV.s(r['분류']) === '임원만') x.vis = '임원만'; return x; }); MEET.splice(0, MEET.length, ...L); }; }
+{ const _md170 = CODEC['연간일정'].dec; CODEC['연간일정'].dec = R => { _md170(R); const L = R.filter(r => r['종류'] === '모임' && r['상태'] !== '삭제').map(r => { const x = {d:CV.s(r['시작']), t:CV.s(r['이름']), lid:++MLID170}; cvSet(x, 'end', CV.o(r['끝'])); cvSet(x, 'note', CV.o(r['비고'])); cvSet(x, 'by', CV.o(r['담당'])); cvSet(x, 'no', CV.n(r['No'])); if (CV.s(r['분류']) === '임원만') x.vis = '임원만'; { const g = CV.s(r['주관']); if (MTG217.some(m => m[0] === g)) x.dept = g; } return x; }); MEET.splice(0, MEET.length, ...L); }; }
 { const _go170 = go; go = function(h){ const m = /^meet170-(L?\d+)$/.exec(String(h || '')); if (m) { meetOpen170(m[1]); return; } return _go170.apply(this, arguments); }; }
 const meetFind170 = k => MEET.find(x => meetKey170(x) === String(k));
 function meetOpen170(k){ const x = meetFind170(k); if (!x) { toast('이 일정을 찾지 못했습니다 — 새로 불러온 뒤 다시'); return; }
@@ -12451,12 +12451,12 @@ function meetForm170(k){ if (!meetCanAdd170()) { toast(on170() ? '임원 · 목�
     <div class="cards c2" style="gap:10px"><label>날짜 <input id="mt_d" type="date" value="${esc(d0)}"></label><label>끝나는 날 (여러 날이면) <input id="mt_e" type="date" value="${x && x.end ? esc(x.end) : ''}"></label></div>
     <label>시간 · 장소 (선택) <input id="mt_n" maxlength="60" value="${x ? esc(meetN175(x)) : ''}" placeholder="예: 18:30 · 교회 앞 식당"></label>
     <label>세부 내용 (선택) — 달력에서 이 일정을 누르면 보입니다 <textarea id="mt_x" rows="4" maxlength="1000" placeholder="예: 안건 — 겨울수련회 장소 · 회비&#10;준비물 — 지난 회의록">${x ? esc(meetX175(x)) : ''}</textarea></label>
-    <fieldset class="vsec167" style="margin:0"><legend>누가 보나</legend><label class="opt"><input type="radio" name="mt_v" value="" ${!x || x.vis !== '임원만' ? 'checked' : ''}> <span>리더 모두</span></label><label class="opt"><input type="radio" name="mt_v" value="임원만" ${x && x.vis === '임원만' ? 'checked' : ''}> <span>임원 · 목사 · 부장만</span></label></fieldset>
+    ${mtGrpField217(x)}<fieldset class="vsec167" style="margin:0"><legend>누가 보나</legend><label class="opt"><input type="radio" name="mt_v" value="" ${!x || x.vis !== '임원만' ? 'checked' : ''}> <span>리더 모두</span></label><label class="opt"><input type="radio" name="mt_v" value="임원만" ${x && x.vis === '임원만' ? 'checked' : ''}> <span>임원 · 목사 · 부장만</span></label></fieldset>
     <div style="display:flex;gap:8px"><button class="btn p">저장</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form></div>`, () => {
     let busy = false; document.getElementById('mtf170').onsubmit = async e => { e.preventDefault(); if (busy) return; const g = id => String(document.getElementById(id).value || '').trim(), t = g('mt_t').replace(/[<>]/g, ''), d = g('mt_d'), en = g('mt_e'), note = g('mt_n').replace(/[<>]/g, ''), vis = (document.querySelector('input[name="mt_v"]:checked') || {}).value || '';
       if (!t) { toast('이름을 적어 주세요'); return; } if (!/^\d{4}-\d\d-\d\d$/.test(d)) { toast('날짜를 골라 주세요'); return; } if (en && en < d) { toast('끝나는 날이 앞섭니다'); return; }
-      const mx = String((document.getElementById('mt_x') || {}).value || '').replace(/[<>]/g, '').replace(/\r/g, '').trim(), rec = {d, t, end:en && en > d ? en : '', note:note.replace(/\n/g, ' ') + (mx ? '\n' + mx : ''), vis};
-      busy = true; try { if (srvLive()) { const row = {시작:d, 끝:rec.end, 이름:t, 분류:vis, 비고:rec.note}; const j = x ? await api('write', {tab:'연간일정', op:'update', rows:[Object.assign({No:x.no}, row)]}) : await api('write', {tab:'연간일정', op:'insert', rows:[Object.assign({종류:'모임', 주관:'청년부', 상태:'', '사역 열쇠':'', 담당:S.role}, row)]}); if (!j.ok) { toast('저장하지 못했습니다 — ' + (j.error || '다시 해 주세요')); return; } await reload170('연간일정'); }
+      const mx = String((document.getElementById('mt_x') || {}).value || '').replace(/[<>]/g, '').replace(/\r/g, '').trim(), rec = {d, t, end:en && en > d ? en : '', note:note.replace(/\n/g, ' ') + (mx ? '\n' + mx : ''), vis, dept:mtGrpVal217()};
+      busy = true; try { if (srvLive()) { const row = {시작:d, 끝:rec.end, 이름:t, 분류:vis, 비고:rec.note, 주관:rec.dept || '청년부'}; const j = x ? await api('write', {tab:'연간일정', op:'update', rows:[Object.assign({No:x.no}, row)]}) : await api('write', {tab:'연간일정', op:'insert', rows:[Object.assign({종류:'모임', 주관:'청년부', 상태:'', '사역 열쇠':'', 담당:S.role}, row)]}); if (!j.ok) { toast('저장하지 못했습니다 — ' + (j.error || '다시 해 주세요')); return; } await reload170('연간일정'); }
         else if (x) { Object.assign(x, rec); if (!rec.end) delete x.end; if (!vis) delete x.vis; } else MEET.push(Object.assign({lid:++MLID170, by:S.role}, rec, rec.end ? {} : {end:undefined})); } finally { busy = false; }
       log('달력', x ? '일정 고침' : '일정 넣음', `${mdS(d)} ${t}`); closeModal(); V2.hm = d.slice(0, 7); render(); toast(x ? '고쳤습니다' : (vis === '임원만' ? '넣었습니다 — 임원 · 목사 · 부장 달력에 보입니다' : '넣었습니다 — 리더 모두의 달력에 보입니다')); }; }); }
 function meetDel170(k){ const x = meetFind170(k); if (!meetCanEdit170(x)) { toast('이 일정은 지울 수 없습니다'); return; }
@@ -14312,6 +14312,24 @@ CHANGELOG.unshift(['2026-12-07', '', '정기 임원회 매주', [
   '부장 결재는 그 달 첫 임원회만 합니다. 나머지 주의 회의록은 기록 · 공유 · 확정이고 회의 날짜에서 7일까지 고칠 수 있습니다',
   '목양 · 재정 · 사역 보고는 그 달 첫 임원회에서 합니다 — 다른 주는 회의록의 보고 칸이 꺼진 채로 열리고(켜면 넣음), 안건지에도 보고가 빠집니다',
   '회장 · 총무 지금 할 것의 임원회 자료는 회의 2일 전부터 뜹니다']]);
+
+/* ==================== v217 — 달력 일정에 주관(예배 · 목양 · 선교 · 문화 · 임원 · 전체 청년) · 그 색으로 (12-07 회장) ==================== */
+const MTG217 = [['예배국', 'dw', '예배'], ['목양국', 'dc', '목양'], ['선교국', 'dm', '선교'], ['문화국', 'dk', '문화'], ['임원', 'do', '임원'], ['전체 청년', 'dy', '전체 청년']];
+if (typeof DCOL206 !== 'undefined' && !DCOL206.some(x => x[1] === 'dy')) DCOL206.push(['전체 청년', 'dy', '전체 청년']);
+function mtGrpField217(x){ const cur = x && x.dept || '';
+  return `<fieldset class="vsec167 mtg217" style="margin:0"><legend>주관 — 달력 색</legend>${MTG217.map(([v, k, l]) => `<label class="opt"><input type="radio" name="mt_g" value="${v}" ${cur === v ? 'checked' : ''}> <span class="mi ev ${k}">${l}</span></label>`).join('')}<label class="opt"><input type="radio" name="mt_g" value="" ${cur ? '' : 'checked'}> <span class="note">고르지 않음(회색)</span></label></fieldset>`; }
+function mtGrpVal217(){ const v = (document.querySelector('input[name="mt_g"]:checked') || {}).value || ''; return MTG217.some(m => m[0] === v) ? v : ''; }
+/* 달력 항목: 일정(모임)에 주관 색 · 골라 보기 */
+{ const _mi217 = monthItems; monthItems = function(y, m){ const out = _mi217.apply(this, arguments), f = V2.mdept206;
+  Object.keys(out).forEach(d => { out[d] = out[d].map(x => { const mm = /^meet170-(L?\d+)$/.exec(x.go || ''); if (!mm) return x; const it = (typeof meetFind170 === 'function') ? meetFind170(mm[1]) : null, G = it && it.dept ? MTG217.find(g => g[0] === it.dept) : null;
+      return G ? Object.assign({}, x, {cls:x.cls + ' ' + G[1], dk206:G[1], dn206:G[2] + ' · '}) : x; }).filter(x => !f || !x.dk206 || x.dk206 === f); if (!out[d].length) delete out[d]; });
+  return out; }; }
+{ const st217 = document.createElement('style'); st217.id = 'v217css'; const C = {dw:'#9682C4', dc:'#7FA878', dm:'#7FA3CC', dk:'#D08FA3', do:'#B49A72', dy:'#D9B441'}, T = {dw:'#E6DFF4', dc:'#DCEBD7', dm:'#DCE8F5', dk:'#F5DEE5', do:'#EFE5D3', dy:'#FAEDB8'}, K = {dw:'#4A3A7C', dc:'#2F5530', dm:'#24507C', dk:'#7E2E48', do:'#5C4524', dy:'#5E4700'};
+  st217.textContent = Object.keys(C).map(k => `.mi.meet.${k}{background:${T[k]};color:${K[k]};font-weight:400}`).join('\n') + `
+.mi.ev.dy{background:${T.dy};color:${K.dy};font-weight:600}.mi.prep.dy{border:1px dashed ${C.dy};color:${K.dy};background:none}.mi.due.dy{background:none;color:${K.dy};box-shadow:inset 3px 0 0 ${C.dy};padding-left:6px;font-weight:600}
+fieldset.vsec167.mtg217{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}fieldset.mtg217 label.opt{display:inline-flex!important;width:auto!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;align-items:center;gap:5px;margin:0}fieldset.mtg217 label.opt input{margin:0}fieldset.mtg217 .opt .mi{display:inline-block;font-size:12.5px;padding:2px 9px;line-height:1.4}`; document.head.appendChild(st217); }
+/* 일정 창 머리에 주관 */
+{ const _mo217 = meetOpen170; meetOpen170 = function(k){ _mo217.apply(this, arguments); const x = meetFind170(k), sm = document.querySelector('#modal .head small'); if (x && x.dept && sm && !/ · 주관 /.test(sm.textContent)) { const G = MTG217.find(g => g[0] === x.dept); if (G) sm.insertAdjacentHTML('beforeend', ` · 주관 <span class="mi meet ${G[1]}" style="display:inline-block">${G[2]}</span>`); } }; }
 
 /* ==================== v218 — 메모 (1) 왼쪽 · 종류 줄 '회의록' · 담당 여러 명(임원 · 국장 · 이름 다) · 12-07 회장 ==================== */
 const HEADS218 = OFFICERS.filter(x => /국장$/.test(x));
