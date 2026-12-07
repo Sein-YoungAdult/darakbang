@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v230';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v231';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -12718,10 +12718,10 @@ function ideaRow177(x){ const act = S.arch ? '' : x.st === '안건' ? '' : x.st 
 /* (5) 고친 회의록 — 새로 담당이 정해진 결정만 할 일로 · 이미 있는 줄은 담당 · 기한만 맞춤(끝난 줄은 그대로) */
 let MNADD177 = 0;
 function mnSync177(decs, ev, by, date, dd, pushDec){ let n = 0; (decs || []).forEach(([w, who, due]) => { if (!w) return; if (pushDec && !EX.decisions.some(x => x.what === w)) EX.decisions.unshift({date:mdS(date), what:w}); if (!who || who === '임원회') return;
-    if (who198(who).length > 1) { who198(who).forEach(o => { const t = TASKS.find(x => x.ev === ev && x.title === w && x.by === by && x.owner === o); if (!t) { TASKS.push({id:mnNewId(), title:w, ev, owner:o, by, due:due || shift(date, dd), status:'예정', fresh:TODAYISO}); n++; } else if (st(t) !== '완료' && due && t.due !== due && !t.dfix) t.due = due; }); return; }   /* v198 — 여러 명: 사람마다 */
+    if (who198(who).length > 1) { who198(who).forEach(o => { const t = TASKS.find(x => x.ev === ev && x.title === w && x.by === by && okey231(x) === o); if (!t) { TASKS.push({id:mnNewId(), title:w, ev, owner:o, by, due:due || shift(date, dd), status:'예정', fresh:TODAYISO}); n++; } else if (st(t) !== '완료' && due && t.due !== due && !t.dfix) t.due = due; }); return; }   /* v198 — 여러 명: 사람마다 */
     const t = TASKS.find(x => x.ev === ev && x.title === w && x.by === by);
     if (!t) { TASKS.push({id:mnNewId(), title:w, ev, owner:who, by, due:due || shift(date, dd), status:'예정', fresh:TODAYISO}); n++; return; }
-    if (st(t) !== '완료') { if (t.owner !== who) t.owner = who; if (due && t.due !== due && !t.dfix) t.due = due; } }); MNADD177 = n; return n; }
+    if (st(t) !== '완료') { if (okey231(t) !== who) setOwn231(t, who); if (due && t.due !== due && !t.dfix) t.due = due; } }); MNADD177 = n; return n; }
 const mnAddTxt177 = () => { const n = MNADD177; MNADD177 = 0; return n ? ` — 담당이 새로 정해진 결정 ${n}건을 할 일로 넣었습니다` : ''; };
 /* (6) 시간표 — 큐시트를 소요 시간만큼의 칸 높이로. 현장 한 장과 따로 뽑는 문서 */
 const TTCOL177 = ['#FDE7D3', '#DCEBF7', '#E3F1E4', '#EEE5F6', '#FFF1C9', '#F9DDE2', '#DDF1EF', '#ECE8E2'];
@@ -13916,11 +13916,11 @@ CHANGELOG.unshift(['2026-12-06', '', '두 자리를 맡은 사람 — 자리 바
   "권한은 자리마다 따로입니다 — 셀리더 자리에서는 셀리더만큼, 총무 자리에서는 총무만큼"]]);
 
 /* ==================== v198 — 할 일 하나를 여러 명에게(사람마다 한 줄 + 묶어 보기 · 12-06 회장) ==================== */
-function who198(w){ w = String(w || '').trim(); if (w === '임원 모두') return OFFICERS.slice(); if (w === '국장 모두') return HEADS218.slice(); if (w.indexOf(' · ') < 0) return w ? [w] : []; const L = w.split(' · ').map(x => x.trim()).filter(Boolean), ok = [...ASSIGNEES, ...TEAMS, '지도목사', '부장'];
+function who198(w){ w = String(w || '').trim(); if (w === '임원 모두') return OFFICERS.slice(); if (w === '국장 모두') return HEADS218.slice(); if (w === '셀리더 모두') return CL231(); if (w.indexOf(' · ') < 0) return w ? [w] : []; const L = w.split(' · ').map(x => x.trim()).filter(Boolean), ok = [...ASSIGNEES, ...TEAMS, ...CL231(), '지도목사', '부장'];
   return L.length > 1 && L.every(x => ok.includes(x)) ? [...new Set(L)] : [w]; }
-function dwOpts198(cur){ const L = ['', ...OFFICERS, '임원 모두', '국장 모두']; if (cur === '__multi') cur = '';   /* v215 — '임원회 (할 일 없음)' 뺌: 담당을 비우면 같음 */ cur = cur || ''; if (cur && !L.includes(cur)) L.push(cur);
+function dwOpts198(cur){ const L = ['', ...OFFICERS, '임원 모두', '국장 모두', ...TEAMS, '셀리더 모두']; if (cur === '__multi') cur = '';   /* v215 — '임원회 (할 일 없음)' 뺌: 담당을 비우면 같음 */ cur = cur || ''; if (cur && !L.includes(cur)) L.push(cur);
   return L.map(o => `<option value="${esc(o)}" ${o === cur ? 'selected' : ''}>${o === '임원회' ? '임원회 (할 일 없음)' : o.indexOf(' · ') > 0 ? esc(dwLbl218(o)) : esc(o) || '담당'}</option>`).join('') + '<option value="__multi">여러 명 고르기…</option>'; }
-function dwPick198(sel){ if (sel.value !== '__multi') { sel.dataset.prev = sel.value; return; } const list = sel.dataset.list === 'all' ? ASG205() : OFFICERS, prev = who198(sel.dataset.prev || ''), host = sel.closest('.drow, .row') || sel.parentNode;
+function dwPick198(sel){ if (sel.value !== '__multi') { sel.dataset.prev = sel.value; return; } const list = sel.dataset.list === 'all' ? ASG205() : [...OFFICERS, ...TEAMS, ...CL231()], prev = who198(sel.dataset.prev || ''), host = sel.closest('.drow, .row') || sel.parentNode;
   const old = host.parentNode.querySelector('.wp198'); if (old) old.remove();
   const div = document.createElement('div'); div.className = 'wp198'; div.style.cssText = 'grid-column:1/-1;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--navy-soft,#f4f6fa);font-size:13px';
   div.innerHTML = `<b style="font-size:12.5px">함께 맡을 사람</b>${list.map(r => `<label style="display:inline-flex;gap:4px;align-items:center;margin:0"><input type="checkbox" value="${esc(r)}"${prev.includes(r) ? ' checked' : ''}>${esc(r)}</label>`).join('')}<button type="button" class="btn s p">정하기</button><small class="note">사람마다 할 일이 한 줄씩 생기고 각자 체크합니다</small>`;
@@ -13935,7 +13935,7 @@ function dwPick198(sel){ if (sel.value !== '__multi') { sel.dataset.prev = sel.v
     L.slice(1).forEach(o => { const c = deepCopy(t); c.owner = o; c.id = ++id; out.push(c); }); log('할 일', '여러 명에게', `${t.title} → ${L.join(' · ')}`); });
   return AP.apply(this, out); }; })();
 /* 묶어 보기 — 같은 사역 · 같은 이름 · 같은 출처로 담당이 다른 줄(체크리스트 틀 줄은 빼고) */
-function gPeers198(t){ if (!t || t.by === '체크리스트' || t.type || t.ckr !== undefined) return []; const L = TASKS.filter(x => x.title === t.title && x.ev === t.ev && x.by === t.by && !x.type); return new Set(L.map(x => x.owner)).size > 1 ? L : []; }
+function gPeers198(t){ if (!t || t.by === '체크리스트' || t.type || t.ckr !== undefined) return []; const L = TASKS.filter(x => x.title === t.title && x.ev === t.ev && x.by === t.by && !x.type); return new Set(L.map(okey231)).size > 1 ? L : []; }
 function gTeam198(t){ try { const L = gPeers198(t); if (!L.length) return ''; const k = L.filter(x => st(x) === '완료').length;
   return ` · <a class="more t198" style="margin:0;padding:0 4px;min-height:0" onclick="event.stopPropagation();team198(${t.id})">함께 ${L.length}명 · 끝 ${k}/${L.length}</a>`; } catch (e) { return ''; } }
 function team198(id){ const t = TASKS.find(x => x.id === id), L = gPeers198(t); if (!L.length) return;
@@ -14339,8 +14339,8 @@ fieldset.vsec167.mtg217{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:cen
 /* ==================== v218 — 메모 (1) 왼쪽 · 종류 줄 '회의록' · 담당 여러 명(임원 · 국장 · 이름 다) · 12-07 회장 ==================== */
 const HEADS218 = OFFICERS.filter(x => /국장$/.test(x));
 function dwJoin218(v){ v = [...new Set(v)]; if (v.length === 1) return v[0]; const all = L => L.length === v.length && L.every(x => v.includes(x));
-  return all(OFFICERS) ? '임원 모두' : all(HEADS218) ? '국장 모두' : v.join(' · '); }
-function dwLbl218(w){ w = String(w || '').trim(); if (!w || w === '__multi') return '—'; if (w === '임원 모두') return '임원'; if (w === '국장 모두') return '국장';
+  return all(OFFICERS) ? '임원 모두' : all(HEADS218) ? '국장 모두' : CL231().length > 1 && all(CL231()) ? '셀리더 모두' : v.join(' · '); }
+function dwLbl218(w){ w = String(w || '').trim(); if (!w || w === '__multi') return '—'; if (w === '임원 모두') return '임원'; if (w === '국장 모두') return '국장'; if (w === '셀리더 모두') return '셀리더 모두';
   const L = who198(w); return L.length > 1 ? (L.length === HEADS218.length && HEADS218.every(x => L.includes(x)) ? '국장' : L.join(' · ')) : w; }
 /* 여러 명 고르기 — 체크하는 대로 담당이 바뀜('정하기'를 안 눌러도) */
 document.addEventListener('change', e => { const c = e.target; if (!c || c.type !== 'checkbox' || !c.closest('.wp198')) return; const div = c.closest('.wp198'), host = div.previousElementSibling, sel = host && host.querySelector('select.dw, select#ea_w'); if (!sel) return;
@@ -14548,6 +14548,17 @@ const MN_PH230 = ['(예시) 이 꼴로 쓰면 항목별로 정리됩니다',
 CHANGELOG.unshift(['2026-12-07', '', '회의록 메모 예시', [
   "회의록 메모 칸이 비어 있으면 '1. · 1-1. · -' 꼴의 회색 예시가 보입니다. 이 꼴로 적으면 PDF · 사진에서 항목별로 정리됩니다",
   '예시 글은 저장되지 않습니다']]);
+
+/* ==================== v231 — 회의록 담당에 팀장 · 셀리더(셀마다 한 줄) · 12-07 회장 ==================== */
+function CL231(){ try { return Object.keys(CELLS).map(c => `${c} 셀리더`); } catch (e) { return []; } }   // 셀마다 셀리더 — '은혜셀 셀리더'
+const okey231 = x => x.owner === '셀리더' && x.cell ? `${x.cell} 셀리더` : x.owner === '팀장' && x.team ? x.team : x.owner;   // 저장 모양(셀리더 + 셀 · 팀장 + 팀) ↔ 고른 이름
+function setOwn231(t, who){ const m = /^(.+) 셀리더$/.exec(who); if (m && CELLS[m[1]]) { t.owner = '셀리더'; t.cell = m[1]; delete t.team; } else if (TEAMS.includes(who)) { t.owner = '팀장'; t.team = who; delete t.cell; } else { t.owner = who; delete t.cell; delete t.team; } }
+/* 넣을 때 — '○○셀 셀리더'는 담당 셀리더 + 그 셀(그 셀리더에게만) */
+(() => { const prev = TASKS.push; TASKS.push = function(...items){ const n0 = this.length, r = prev.apply(this, items); for (let i = n0; i < this.length; i++) { const t = this[i], m = t && !t.type && /^(.+) 셀리더$/.exec(String(t.owner || '')); if (m && CELLS[m[1]]) { t.owner = '셀리더'; t.cell = m[1]; delete t.team; } } return r; }; })();
+CHANGELOG.unshift(['2026-12-07', '', '회의록 담당 — 팀장 · 셀리더', [
+  "회의록 '정한 것' 담당에 새가족팀장 · 한가족팀장 · 셀리더 모두가 생겼습니다",
+  "'셀리더 모두'는 셀마다 한 줄씩 그 셀 셀리더에게 갑니다 — 각자 자기 줄을 체크하고, 줄에 '함께 N명 · 끝 k/N'이 보입니다",
+  "몇 셀만 맡기려면 '여러 명 고르기…'에서 '은혜셀 셀리더'처럼 골라 주세요"]]);
 
 autoBdayNotice();
 render();
