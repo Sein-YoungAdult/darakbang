@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v226';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v228';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14500,6 +14500,37 @@ CHANGELOG.unshift(['2026-12-07', '', '사역 전체 — 달마다 상자', [
 CHANGELOG.unshift(['2026-12-07', '', '예산 등록 — 총무 · 회계', [
   "예산 등록은 총무 · 회계가 적고 확정합니다. 회장 화면에서는 '지금 할 것'의 예산 등록 줄과 재정 보고의 '예산 등록' 단추가 없어졌습니다",
   "예산 등록 창 아래 단추를 정리했습니다 — 위에 '저장' · '확정' 두 큰 단추, 아래 줄에 작은 단추 '예산안 PDF · 엑셀로 받기 · 엑셀 올리기'"]]);
+
+/* ==================== v228 — 늘 떠 있는 긴 설명 글은 (?)로 접기 (12-07 회장) ==================== */
+const F228_KEEP = 'td,th,label,.empty,.callout,.px,.pxw,button,a,h1,h2,h3,h4,h5,.wqh,.sechead,.pill,.alert-bar,.f228b,.mtyp,#srvst,.toast';
+const F228_MIN = 40;
+function fold228ok(n){ if (n.dataset.f228) return false; n.dataset.f228 = '1';
+  if (n.id || n.hidden || n.classList.contains('hlpn221') || n.classList.contains('warn') || n.classList.contains('bad') || n.closest(F228_KEEP)) return false;
+  if (n.querySelector('input,select,textarea,button,.btn')) return false;
+  const st = (n.getAttribute('style') || '') + [...n.querySelectorAll('[style]')].map(x => x.getAttribute('style')).join(';'); if (/--bad|--warn|color:\s*#?(b4|c0|d0)/i.test(st)) return false;
+  const t = n.textContent.replace(/\s+/g, ' ').trim(); if (t.length < F228_MIN) return false;
+  if (/^(없음|아직)|없습니다\s*[—-]/.test(t)) return false;   // 빈 상태
+  if ((t.match(/\d+/g) || []).length >= 3 && t.length < 90) return false;   // 숫자 요약 줄(현황)
+  if (/수집 안내|개인정보|지워 주세요|비밀번호/.test(t)) return false;   // 개인정보 · 보안 안내는 늘 보임
+  return true; }
+function fold228(root){ try { (root || document).querySelectorAll('p.note, div.note, p.hint').forEach(n => { if (!n.isConnected || !fold228ok(n)) return;
+    const pv = n.previousElementSibling; if (pv && pv.classList.contains('f228w')) { pv.querySelector('.f228b').appendChild(n); return; }   // 이어진 설명은 (?) 하나
+    const w = document.createElement('div'); w.className = 'f228w'; w.innerHTML = '<button type="button" class="f228q" aria-expanded="false" aria-label="설명 보기" title="설명 보기">?</button><div class="f228b"></div>';
+    n.before(w); w.querySelector('.f228b').appendChild(n); }); } catch (e) { console.error('설명 접기', e); } }
+document.addEventListener('click', e => { const q = e.target.closest && e.target.closest('.f228q'); if (!q) return; e.preventDefault(); e.stopPropagation(); const w = q.parentElement, on = !w.classList.contains('on'); w.classList.toggle('on', on); q.setAttribute('aria-expanded', String(on)); q.title = on ? '설명 접기' : '설명 보기'; }, true);
+{ let raf228 = 0; const mo228 = new MutationObserver(() => { if (raf228) return; raf228 = requestAnimationFrame(() => { raf228 = 0; fold228(document.body); }); }); mo228.observe(document.body, {childList:true, subtree:true}); }
+{ const st228 = document.createElement('style'); st228.id = 'v228css'; st228.textContent = `
+.f228w{display:flex;align-items:flex-start;gap:8px;margin:6px 0}
+.f228q{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--muted);font:700 13px/1 inherit;padding:0;cursor:pointer}
+.f228w.on .f228q{background:var(--fg);color:var(--paper);border-color:var(--fg)}
+.f228b{flex:1;min-width:0}
+.f228w:not(.on) .f228b{max-height:0;overflow:hidden;opacity:0}
+.f228w:not(.on) .f228b > *{margin:0}
+.f228w.on .f228b > :first-child{margin-top:2px}
+@media print{.f228q{display:none}.f228w .f228b{max-height:none!important;opacity:1!important}}`; document.head.appendChild(st228); }
+CHANGELOG.unshift(['2026-12-07', '', '설명 글은 (?)로', [
+  '화면과 창에 늘 떠 있던 긴 설명 글을 작은 (?) 하나로 접었습니다. (?)를 누르면 그 자리에서 펼쳐지고, 다시 누르면 접힙니다',
+  "빈 상태('아직 없습니다'), 짧은 안내, 경고 · 오류, 입력칸 이름표, 표 안 글, 문서 내용은 그대로 보입니다"]]);
 
 autoBdayNotice();
 render();
