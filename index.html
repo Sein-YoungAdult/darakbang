@@ -4082,7 +4082,7 @@ function sceneBand(){ const x = sceneSOS();
 V.home = () => S.role && S.role !== '마스터' ? (() => {
   const att = MONTHLY['10월'].length ? MONTHLY['10월'].reduce((a, x) => a + x[1], 0) / MONTHLY['10월'].length : 0, roster = rollN122(Object.values(CELLS).flat()), sermon = WORSHIP.items.find(i => i.k === 'sermon'), duty = WORSHIP.items.find(i => i.k === 'duty');
   const dl = DEADLINES.filter(x => days(x.due) >= 0).slice(0, 3);
-  return `${homeMast()}${overloadBar()}<div class="hcal204">${monthCal()}</div>
+  return `${homeMast()}<div class="hcal204">${monthCal()}</div>
   <div class="cards c2" style="gap:10px">
     <div class="card"><div class="sechead"><h2 style="font-size:15px">이번 주일 ${md(WORSHIP.date)}</h2><a class="more" href="#week">예배 정보 ↗</a></div><div style="font-size:13px;display:grid;gap:4px">${sermon && sermon.done ? sermon.fields.map((f, n) => `<div><span class="note">${f}</span> ${esc((sermon.vals || [])[n] || '—')}</div>`).join('') : '<div class="note">설교 정보 아직</div>'}${duty && duty.done ? `<div><span class="note">위원</span> ${esc(duty.value)}</div>` : ''}<div><span class="note">준비</span> ${WORSHIP.items.filter(i => i.done).length} / ${WORSHIP.items.length} · 마감 금 18:00</div></div></div>
     <div class="card"><div class="sechead"><h2 style="font-size:15px">가까운 마감 · 공지</h2></div><div style="font-size:13px;display:grid;gap:4px">${dl.map(x => `<div><b>${md(x.due).slice(0, -4)}</b> ${esc(x.t)} <span class="note">· ${x.who} · ${dday(x.due)}</span></div>`).join('')}${promoted().length && TODAY.getMonth() <= 1 ? `<div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)"><span class="pill coral" style="font-size:10px">진급</span> 고3 새내기 ${promoted().length}명 — 2월까지 함께 챙깁니다 <a class="more" href="#newfam">명단 ↗</a></div>` : ''}${bdayWeek().length ? `<div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)"><span class="pill coral" style="font-size:10px">🎂 이번 주</span> ${bdayWeek().map(x => `${x.n} <span class="note">${+x.md.slice(0, 2)}/${+x.md.slice(3)} · ${cn(x.c)}</span>`).join(' · ')}</div>` : ''}${NOTICES.slice(0, 2).map(n => `<div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)"><span class="pill ${n.kind === '사역' ? 'ok' : n.important ? 'coral' : 'navy'}" style="font-size:10px">${n.important ? '중요' : n.kind}</span> ${esc(n.text)} <span class="note">· ${n.by} ${md(n.date).slice(0, -4)}</span></div>`).join('')}<div style="margin-top:6px;display:flex;gap:8px"><a class="more" href="#" onclick="event.preventDefault();noticeList()">지난 공지 ${NOTICES.length} ↗</a>${S.role && S.role !== '마스터' ? `<a class="more" href="#" onclick="event.preventDefault();noticeForm()">+ 공지</a>` : `<a class="more" href="#" style="opacity:.5" onclick="event.preventDefault();noPerm('회장 · 총무')">+ 공지</a>`}</div></div></div>
@@ -4479,7 +4479,7 @@ const MTYPES = {
   사역:{name:'사역 준비 회의', tag:'사역 준비', sub:'사역 하나를 놓고 · 진행 점검', dir:'4_사역/<사역 폴더>/회의', hint:'고른 사역의 진행(단계 · 4주 안 남은 일 · 가까운 마감)을 다락방이 채웁니다. 결정은 그 사역 보드의 할 일로 갑니다.'}};
 const mtOf = d => mtRaw210(d) === '정기' ? '정기' : '수시';   /* v210 — 번개 · 사역 준비는 모두 수시(원래 종류는 mtRaw210) */   // v188 — 서버에서 불러온 줄에는 mt가 없음 → 칸으로
 const mtCan = k => !!S.role && S.role !== '마스터' && tier() === 1;   // v104 — 정기 임원회도 임원 누구나(전에는 회장 · 총무). 같은 날 정기 회의록이 있으면 새로 만들지 않음
-const mtBar = (d, mt) => { const M = MTYPES[mt]; return d ? `<div class="mtfix"><span class="pill navy">${M.name}</span><span class="note">${M.sub}</span></div>` : `<div class="mtyp" id="mtyp" role="tablist" aria-label="회의 종류">${['정기', '수시'].filter(mtCan).map(k => `<button type="button" role="tab" aria-selected="${k === mt}" class="${k === mt ? 'on' : ''}" data-t="${k}" onclick="minutesForm(null,'${k}')"><b>${MTYPES[k].name}</b><small>${MTYPES[k].sub}</small></button>`).join('')}</div><p class="note mthint">${M.hint}</p>`; };
+const mtBar = (d, mt) => { const M = MTYPES[mt]; return d ? `<div class="mtfix"><span class="pill navy">${M.name}</span><span class="note">${M.sub}</span>${mtConvBtn222(d, mt)}</div>` : `<div class="mtyp" id="mtyp" role="tablist" aria-label="회의 종류">${['정기', '수시'].filter(mtCan).map(k => `<button type="button" role="tab" aria-selected="${k === mt}" class="${k === mt ? 'on' : ''}" data-t="${k}" onclick="minutesForm(null,'${k}')"><b>${MTYPES[k].name}</b><small>${MTYPES[k].sub}</small></button>`).join('')}</div><p class="note mthint">${M.hint}</p>`; };
 const mtQuickSince = () => { const reg = DOCREC.filter(x => x.kind === '회의록' && !x._ver && mtOf(x) === '정기').map(x => x.date).sort().pop() || ''; return DOCREC.filter(x => x.kind === '회의록' && !x._ver && mtOf(x) === '수시' && x.date > reg).sort((a, b) => a.date.localeCompare(b.date)); };   // 지난 정기 임원회 뒤에 한 번개 회의 — 다음 정기 안건에 '번개 보고'
 const mnDecRow = r => `<div class="drow" style="display:grid;grid-template-columns:minmax(0,1fr) 110px 130px auto;gap:6px;align-items:center"><input class="dc" value="${esc(r[0])}" placeholder="정한 내용"><select class="dw" onchange="dwPick198(this)">${dwOpts198(r[1])}</select><input class="dd" type="date" value="${r[2] || ''}"><button type="button" class="btn s ghost" onclick="this.parentNode.remove()">−</button></div>`;
 const mnDecBlock = (label, note, L) => `<div><b style="font-size:13px">${label}</b> <span class="note">${note}</span><div id="mn_dec" style="display:grid;gap:6px;margin-top:6px">${(L && L.length ? L : [['', '', '']]).map(mnDecRow).join('')}</div><button type="button" class="btn s" style="margin-top:6px" onclick="document.getElementById('mn_dec').insertAdjacentHTML('beforeend', mnDecRow(['', '', '']))">＋ 한 줄</button></div>`;
@@ -11565,7 +11565,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v221';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v223';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14281,7 +14281,7 @@ async function pngSave214(btn){ if (btn && btn._f220) return pngShare220(btn); c
   finally { HTMLCanvasElement.prototype.toDataURL = T0; if (btn) { btn.disabled = false; btn.textContent = old; if (btn._f220) { btn.textContent = `공유하기 — 사진 ${btn._f220.files.length}장`; btn.classList.add('p'); toast('사진이 준비됐습니다 — 단추를 한 번 더 누르면 공유 창이 뜹니다'); } } } }
 async function pngTrim214(u){ const im = new Image(); im.src = u; await im.decode(); const w = im.width, h = im.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
   const D = g.getImageData(0, 0, w, h).data; let y = h - 1; for (; y >= 0; y--) { let ink = false; for (let x = 0; x < w; x += 3) { const k = (y * w + x) * 4; if (D[k] < 235 || D[k + 1] < 235 || D[k + 2] < 235) { ink = true; break; } } if (ink) break; }
-  if (y < 0) return null; const keep = Math.min(h, y + Math.round(h * 0.04)); if (keep >= h - 4) return u;   /* v221 — 잉크가 없으면 빈 쪽 */ const c2 = document.createElement('canvas'); c2.width = w; c2.height = keep; const g2 = c2.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, w, keep); g2.drawImage(cv, 0, 0); return T0png214(c2); }
+  if (y < 0) return null; return u;   /* v222 — 마지막 쪽도 A4 그대로(빈 쪽만 뺌) */ const keep = Math.min(h, y + Math.round(h * 0.04)); if (keep >= h - 4) return u;   /* v221 — 잉크가 없으면 빈 쪽 */ const c2 = document.createElement('canvas'); c2.width = w; c2.height = keep; const g2 = c2.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, w, keep); g2.drawImage(cv, 0, 0); return T0png214(c2); }
 const T0png214 = cv => HTMLCanvasElement.prototype.toDataURL.call(cv, 'image/png');
 { const _mp214 = minutesPDF; minutesPDF = function(){ const r = _mp214.apply(this, arguments); try { const bt = document.querySelector('#modal .px-bt'); if (bt && !bt.querySelector('.png214')) { const b = document.createElement('button'); b.className = 'btn png214'; b.textContent = '사진 저장 (카톡용)'; b.title = 'PDF와 같은 쪽 나눔으로 쪽마다 사진 한 장'; b.onclick = () => pngSave214(b); const p = bt.querySelector('.btn.p'); p ? p.after(b) : bt.prepend(b); } } catch (e) {} return r; }; }
 CHANGELOG.unshift(['2026-12-07', '', '회의록 사진 저장(카톡용)', [
@@ -14409,6 +14409,35 @@ CHANGELOG.unshift(['2026-12-07', '', 'iPhone 사진 · PDF 쪽 나눔 · 안내 
   "iPhone에서 '사진 저장'과 'PDF 저장'의 쪽 나눔이 어긋나 쪽 중간에 큰 빈칸이 생기고 얇은 빈 사진이 한 장 더 나오던 것을 고쳤습니다(iPhone이 넓은 문서의 글씨를 스스로 키우던 탓)",
   "회의록 메모의 항목 머리(예: '5. 기타')만 쪽 끝에 남지 않고 내용과 함께 다음 쪽으로 넘어갑니다. 비어 있는 마지막 쪽은 만들지 않습니다",
   "문서 미리보기 아래 긴 안내 글은 단추 줄 끝 (?)를 누르면 보입니다"]]);
+
+/* ==================== v222 — 정기로 저장된 회의록을 수시로 바꾸기 · 사진 마지막 쪽도 A4 (12-07 회장) ==================== */
+function mtConvBtn222(d, mt){ return mt === '정기' && d && d.kind === '회의록' && !d._ver && ['회장', '총무'].includes(S.role) ? ` <button type="button" class="btn s ghost" id="mtconv222" onclick="mtConv222(${d.id}, this)">수시 회의로 바꾸기</button>` : ''; }
+function mtConv222(id, btn){ const d = DOCREC.find(x => x.id === id); if (!d || mtOf(d) !== '정기') return;
+  if (btn && btn.dataset.ok !== '1') { btn.dataset.ok = '1'; btn.textContent = '한 번 더 누르면 수시로 바꿉니다'; clearTimeout(btn._t222); btn._t222 = setTimeout(() => { btn.dataset.ok = ''; btn.textContent = '수시 회의로 바꾸기'; }, 5000); return; }
+  const f = d.f || {}, ag = String(Array.isArray(f.agenda) ? f.agenda.join('\n') : f.agenda || '').trim(), rp = String(f.report || '').trim(), rn = String(f.rnote || '').trim(), old = String(f.memo || '').trim();
+  const memo = [ag ? `안건\n${ag}` : '', old, rp ? `보고\n${rp}${rn ? `\n${rn}` : ''}` : ''].filter(Boolean).join('\n');
+  const nf = {mt:'수시', subject:String(f.subject || d.title || '').trim(), time:f.time || '', place:f.place || '', attend:f.attend || '', absent:f.absent || '', decisions:(f.decisions || []).map(r => r.slice(0, 3)), talks:f.talks || [], memo, next:f.next || ''};
+  if (f.prevChk) nf.prevChk = f.prevChk;
+  const ev = `${d.title} 결정`; TASKS.forEach(t => { if (t.ev === ev && t.by === '임원회') t.by = '수시 회의'; });
+  d.mt = '수시'; d.f = nf; if (d.pdf) d.pdf = d.pdf.replace('_회의록_', '_수시_');
+  try { docEdited(d); } catch (e) {} log('임원회', '회의록 종류 바꿈', `${d.title} · 정기 → 수시`); closeModal(); render(); toast('수시 회의로 바꿨습니다 — 안건 · 보고는 메모에 옮겼습니다'); if (btn && btn.dataset.pv) minutesPDF(d.id); else minutesForm(d); }
+/* 미리보기에도(확정돼 고치기 창이 잠긴 회의록도 종류는 바꿀 수 있게 — 내용은 그대로) */
+{ const _mp222 = minutesPDF; minutesPDF = function(id){ const r = _mp222.apply(this, arguments); try { const d = typeof id === 'object' ? id : DOCREC.find(x => x.id === id), bt = document.querySelector('#modal .px-bt');
+    if (bt && d && mtOf(d) === '정기' && !bt.querySelector('#mtconv222')) { const h = mtConvBtn222(d, '정기'); if (h) { bt.insertAdjacentHTML('beforeend', h.replace('class="btn s ghost"', 'class="btn ghost" data-pv="1"')); } } } catch (e) {} return r; }; }
+CHANGELOG.unshift(['2026-12-07', '', '사진 마지막 쪽도 A4 · 회의록 종류를 수시로', [
+  "회의록 '사진 저장 (카톡용)'은 마지막 쪽도 A4 크기 그대로 저장합니다(아래 빈 곳을 자르지 않음)",
+  "정기 임원회로 저장된 회의록의 고치기 창과 PDF 미리보기에서 회장 · 총무에게 '수시 회의로 바꾸기'가 보입니다(확정된 회의록도). 두 번 누르면 수시가 되고, 안건 · 보고 글은 메모로 옮겨져 내용은 그대로 남습니다"]]);
+
+/* ==================== v223 — 이번 달은 달력만 · 폰 그 날 일정 칸 구분 · 폰 '이 날 일정' 단추 없음 (12-07 회장) ==================== */
+{ const st223 = document.createElement('style'); st223.id = 'v223css'; st223.textContent = `
+.mday204{margin-top:16px;background:#F8F2EA;border:1px solid var(--line);border-radius:14px;padding:4px 12px 8px;box-shadow:inset 4px 0 0 var(--edge-p,#D9731F)}
+.mday204 .ml{grid-template-columns:58px minmax(0,1fr)}
+.mday204 .ml > b{font-size:16px}
+@media (max-width:700px){#mdadd204{display:none!important}}`; document.head.appendChild(st223); }
+CHANGELOG.unshift(['2026-12-07', '', '이번 달은 달력만', [
+  "이번 달 맨 위 '할 일이 쌓였습니다' 띠를 없앴습니다. 지연 · 이번 주 마감은 내 화면과 들어올 때 뜨는 창에서 그대로 봅니다",
+  '폰에서 날짜를 누르면 나오는 그 날 일정은 달력 아래 따로 된 칸에 보입니다',
+  "폰에서는 '+ 이 날 일정' 단추를 뺐습니다 — 위 '+ 일정'을 누르거나 고른 날을 한 번 더 누르면 일정 넣기가 열립니다"]]);
 
 autoBdayNotice();
 render();
