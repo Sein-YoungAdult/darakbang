@@ -4730,7 +4730,7 @@ function evChecklist(id, who){ const e = EVENTS.find(x => String(x.id) === Strin
   const dw = t => { const w = Math.round((days(e.date) - days(t.due)) / 7); return w > 0 ? `D-${w}주` : w === 0 ? '그 주' : `D+${-w}주`; };
   const RO = ['지도목사', '부장', ...OFFICERS, '셀리더', '팀장'], ro = r => { const i = RO.indexOf(r); return i < 0 ? 99 : i; }, own = t => t.owner || '—', of = r => all.filter(t => own(t) === r);
   const roles = [...new Set(all.map(own))].sort((x, y) => ro(x) - ro(y) || x.localeCompare(y, 'ko')); if (who && who !== '*' && !roles.includes(who)) who = '';
-  const table = ts => `<table class="ilji" style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12px"><tr><th style="width:24px"></th><th>할 일</th><th>${e.ck27 || e.form127 ? '성격' : '묶음'}</th><th>담당</th><th>기한</th><th>상태</th></tr>${[5, 0, 1, 2, 3, 4, 9].map(i => { const x = ts.filter(t => sp(t) === i); return x.length ? `<tr><th colspan="6" style="text-align:left">${i === 9 ? '그 밖의 일' : i === 5 ? STEPN[5] : `${i + 1}. ${STEPN[i]}`} — ${x.filter(t => st(t) === '완료').length} / ${x.length}</th></tr>` + x.map(t => `<tr${st(t) === '완료' ? ' style="color:var(--muted)"' : ''}><td style="text-align:center">${st(t) === '완료' ? '✓' : '☐'}</td><td>${esc(t.title)}</td><td style="white-space:nowrap">${esc(t.ck || (t.by === '체크리스트' ? '' : '요청'))}</td><td style="white-space:nowrap">${esc(t.owner)}${t.doer ? ` (${esc(t.doer)})` : ''}${t.member ? ` › ${esc(t.member)}` : ''}</td><td style="white-space:nowrap">${mdS(t.due)} · ${dw(t)}</td><td style="white-space:nowrap">${['지연','막힘'].includes(st(t)) ? `<b style="color:var(--bad)">${st(t)}</b>` : st(t)}</td></tr>`).join('') : ''; }).join('')}</table>`;
+  const table = ts => `<table class="ilji ckl224" style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12px"><tr><th style="width:24px"></th><th>할 일</th><th>${e.ck27 || e.form127 ? '성격' : '묶음'}</th><th>담당</th><th>기한</th><th>상태</th></tr>${[5, 0, 1, 2, 3, 4, 9].map(i => { const x = ts.filter(t => sp(t) === i); return x.length ? `<tr class="pxgrp"><th colspan="6" style="text-align:left">${i === 9 ? '그 밖의 일' : i === 5 ? STEPN[5] : `${i + 1}. ${STEPN[i]}`} — ${x.filter(t => st(t) === '완료').length} / ${x.length}</th></tr>` + x.map(t => `<tr${st(t) === '완료' ? ' style="color:var(--muted)"' : ''}><td style="text-align:center">${st(t) === '완료' ? '✓' : '☐'}</td><td>${esc(t.title)}</td><td style="white-space:nowrap">${esc(t.ck || (t.by === '체크리스트' ? '' : '요청'))}</td><td style="white-space:nowrap">${esc(t.owner)}${t.doer ? ` (${esc(t.doer)})` : ''}${t.member ? ` › ${esc(t.member)}` : ''}</td><td style="white-space:nowrap">${mdS(t.due)}<span class="dw224"> · </span>${dw(t)}</td><td style="white-space:nowrap">${['지연','막힘'].includes(st(t)) ? `<b style="color:var(--bad)">${st(t)}</b>` : st(t)}</td></tr>`).join('') : ''; }).join('')}</table>`;
   const sub = (L, r) => `${esc(e.name)} · ${md(e.date)} · ${r ? '담당 ' + esc(r) : '주담당 ' + esc(e.owner)} · 완료 ${fin(L)} / ${L.length}`, L = who && who !== '*' ? of(who) : all;
   const body = who === '*' ? roles.map((r, i) => printShell(`${esc(r)} 체크리스트`, sub(of(r), r), table(of(r)), '', false, {nobtn:i < roles.length - 1, fn:`${e.name} ${r} 체크리스트`})).join('')
     : printShell(who ? `${esc(who)} 체크리스트` : '전체 체크리스트', sub(L, who), table(L), '', false, {fn:`${e.name} ${who || '전체'} 체크리스트`});
@@ -8080,7 +8080,7 @@ function annualReport(){ V2.dkRe = annualReport; const Y = YNOW();
   <div class="cont">${yearCover()}<div style="height:14px"></div>${annualDetailSheet()}<div class="px-bt noprint"><button class="btn p" onclick="pdfSave(this)">PDF 저장</button><button class="btn" onclick="closeModal()">닫기</button></div></div>`); }
 
 /* ---------- PDF 쪽 나눔 v100 — 짧은 표는 통째로 · 쪼개진 표는 머리 다시 · 머리 줄은 다음 줄과 같이 ---------- */
-const pxHeadRows = t => { const out = []; if (!t) return out; for (const r of t.rows) { if (r.classList.contains('sum') || r.classList.contains('pxsp') || !r.cells.length || ![...r.cells].every(c => c.tagName === 'TH')) break; out.push(r); } return out.length === t.rows.length ? [] : out; };
+const pxHeadRows = t => { const out = []; if (!t) return out; for (const r of t.rows) { if (r.classList.contains('sum') || r.classList.contains('pxgrp') || r.classList.contains('pxsp') || !r.cells.length || ![...r.cells].every(c => c.tagName === 'TH')) break; out.push(r); } return out.length === t.rows.length ? [] : out; };
 async function pxShots(pg){ const land = pg.classList.contains('land'), M = 40, BOT = 30; let W = land ? 1123 : 794, H = land ? 794 : 1123;
   const c = pg.cloneNode(true); c.classList.add('pxcap'); if (!c.classList.contains('px')) { c.classList.add('px'); c.style.border = '0'; } c.style.zoom = ''; c.style.width = W + 'px'; c.querySelectorAll('.noprint').forEach(x => x.remove()); document.body.appendChild(c);
   try { const fsp153 = pxFontSpecs153(c); await pxFontsLoad153(document, fsp153); const top0 = () => c.getBoundingClientRect().top, rt = el => el.getBoundingClientRect().top - top0(); c.style.minHeight = '0'; { const f178 = pxFit178(c, W, H); if (f178) { W = f178[0]; H = f178[1]; } } let limit = H - BOT, guard = 0; const one = c.scrollHeight <= H + 2; if (!one) c.querySelectorAll('.px-cl').forEach(x => x.style.setProperty('margin-top', '26px', 'important'));   /* v178 — 조금 넘으면 한 쪽에 맞춤 · 여러 쪽이면 맺음말은 내용 바로 뒤 */
@@ -11565,7 +11565,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v223';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v224';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14438,6 +14438,22 @@ CHANGELOG.unshift(['2026-12-07', '', '이번 달은 달력만', [
   "이번 달 맨 위 '할 일이 쌓였습니다' 띠를 없앴습니다. 지연 · 이번 주 마감은 내 화면과 들어올 때 뜨는 창에서 그대로 봅니다",
   '폰에서 날짜를 누르면 나오는 그 날 일정은 달력 아래 따로 된 칸에 보입니다',
   "폰에서는 '+ 이 날 일정' 단추를 뺐습니다 — 위 '+ 일정'을 누르거나 고른 날을 한 번 더 누르면 일정 넣기가 열립니다"]]);
+
+/* ==================== v224 — 전체 체크리스트 폰 표 · PDF 2쪽 머리 · 창이 열리면 시트 시간 알약 숨김 (12-07 회장) ==================== */
+{ const st224 = document.createElement('style'); st224.id = 'v224css'; st224.textContent = `
+body:has(#modal .modal) #srvst{display:none!important}
+@media (max-width:700px){
+  .px:not(.pxcap) table.ckl224{display:table!important;width:100%!important;table-layout:auto;font-size:12px!important}
+  .px:not(.pxcap) .ckl224 th,.px:not(.pxcap) .ckl224 td{white-space:normal!important;padding:5px 4px!important;word-break:keep-all;overflow-wrap:anywhere}
+  .px:not(.pxcap) .ckl224 tr > :nth-child(1){width:18px!important;padding:5px 2px!important}
+  .px:not(.pxcap) .ckl224 tr:not(.pxgrp) > :nth-child(2){min-width:7em;width:38%}
+  .px:not(.pxcap) .ckl224 tr:not(.pxgrp) > :nth-child(5),.px:not(.pxcap) .ckl224 tr:not(.pxgrp) > :nth-child(6){white-space:nowrap!important;word-break:normal}
+  .px:not(.pxcap) .ckl224 .dw224{display:block;height:0;overflow:hidden}
+}`; document.head.appendChild(st224); }
+CHANGELOG.unshift(['2026-12-07', '', '체크리스트 폰 표 · 시간 알약', [
+  "폰에서 전체 체크리스트 미리보기의 '할 일' 칸이 한 글자 폭으로 눌리고 기한이 잘리던 것을 고쳤습니다 — 칸 안에서 줄을 바꾸고, 기한은 날짜 아래 줄에 'D-○주'",
+  "전체 체크리스트 PDF 2쪽부터 표 머리 아래 첫 단계 이름이 다시 붙던 것을 고쳤습니다",
+  '창이 열려 있는 동안에는 오른쪽 위 시트 갱신 시간 알약을 숨깁니다 — 창의 닫기(X) · 단추와 겹쳐 잘못 눌리지 않게']]);
 
 autoBdayNotice();
 render();
