@@ -3905,6 +3905,7 @@ function inbox98(){
   DOCREC.filter(d => docOpenFor(d)).forEach(d => it.push({id:'du' + d.id, pri:0.9, due:TODAYISO, tag:['due','수정'], title:`${d.title} — 수정 승인됨`, meta:`${d.unlock.ok} 승인 · 한 번 고치면 이전 판과 이력이 남습니다`, act:`<button class="btn s p" onclick="docEditNow(${d.id})">고치기</button>`}));
   EX.approvals.filter(a => a.type === '문서 수정' && a.status === '반려' && a.owner === S.role).forEach(a => it.push({id:'dn' + a.id, pri:2, due:TODAYISO, tag:['ask','반려'], title:`${a.name} — 반려`, meta:`${a.date}${a.no ? ' · ' + a.no : ''}`, act:`<button class="btn s" onclick="dismiss('dn${a.id}','확인했습니다')">확인</button>`}));
   if (S.role === '셀리더') cellAlerts(myCell()).forEach(a => it.push(a));
+  mem205().filter(t => days(t.due) <= 14).forEach(t => it.push({id:'mb' + t.id, pri:3.1, due:t.due, tag:['', '맡겨진 일'], title:t.title, meta:`${esc(t.ev || '')} · ${md(t.due)}까지 · 실무자로 맡겨짐 — 완료 체크는 담당 ${esc(own133(t))}`}));   /* v205 — 실무자에게도 */
   if (S.role === '셀리더') TASKS.filter(t => t.doer === '셀리더' && st(t) !== '완료' && days(t.due) <= 7 && days(t.due) >= -7).forEach(t => it.push({id:'cl' + t.id, pri:3.2, due:t.due, tag:['cell','안내'], title:t.title, meta:`${t.ev} · ${md(t.due)}까지 · 목양국장이 셀리더들과 함께 하고 확인합니다${t.desc ? ' — ' + esc(t.desc) : ''}`, act:`<button class="btn s ghost" onclick="dismiss('cl${t.id}','확인했습니다')">확인</button>`}));   // v88 — 목양국장 (셀리더) 줄: 셀리더 화면에는 안내만
   it.forEach(x => { if (ackable(x)) x.act = (x.act || '') + ` <button class="btn s ghost" onclick="dismiss('${S.role}|${String(x.id).replace(/'/g, '')}','목록에서 내렸습니다')" title="내 목록에서만 내립니다">확인</button>`; });
   return it.filter(x => !DISMISS.has(x.id) && !DISMISS.has(S.role + '|' + String(x.id).replace(/'/g, '')) && !(YSTORE.mode === 'empty' && (x.tag || []).includes('예배') && x.due > shift(TODAYISO, 7))).sort((a, b) => a.pri - b.pri || (a.due || '').localeCompare(b.due || ''));
@@ -4744,7 +4745,7 @@ function evAddTask(id, step){ const e = EVENTS.find(x => x.id === id); if (!e) r
   modal(`<div class="head"><div><small>사역 보드 · 체크리스트</small><h3>${esc(e.name)} — 할 일 추가</h3><small>틀에 없는 일을 이 사역의 체크리스트에 더합니다. 돈 청구나 부탁은 "요청하기"로.</small></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><form class="form" id="eaf" style="gap:10px">
     <label>할 일 <input id="ea_t" placeholder="예: 강사 숙소 예약"></label>
-    <div class="row"><label>단계 <select id="ea_s">${(e.ck27 || e.form127 ? [5, 0, 1, 2, 3, 4] : [0, 1, 2, 3, 4]).map(i => `<option value="${i}" ${i === s0 ? 'selected' : ''}>${i === 5 ? '' : (i + 1) + '. '}${STEPN[i]}</option>`).join('')}</select></label><label>담당 <select id="ea_w" data-list="all" onchange="dwPick198(this)">${ASSIGNEES.map(a => `<option ${a === e.owner ? 'selected' : ''}>${a}</option>`).join('')}<option value="__multi">여러 명 고르기…</option></select></label><label>기한 <input id="ea_d" type="date" value="${d0 < TODAYISO ? TODAYISO : d0}"></label></div>
+    <div class="row"><label>단계 <select id="ea_s">${(e.ck27 || e.form127 ? [5, 0, 1, 2, 3, 4] : [0, 1, 2, 3, 4]).map(i => `<option value="${i}" ${i === s0 ? 'selected' : ''}>${i === 5 ? '' : (i + 1) + '. '}${STEPN[i]}</option>`).join('')}</select></label><label>담당 <select id="ea_w" data-list="all" onchange="dwPick198(this)">${ASG205().map(a => `<option ${a === e.owner ? 'selected' : ''}>${a}</option>`).join('')}<option value="__multi">여러 명 고르기…</option></select></label><label>기한 <input id="ea_d" type="date" value="${d0 < TODAYISO ? TODAYISO : d0}"></label></div>
     <label>설명 <span class="note">(선택)</span> <input id="ea_x" placeholder="어떻게 하는지 한 줄"></label>
     <div style="display:flex;gap:8px"><button class="btn p">추가</button><button class="btn" type="button" onclick="closeModal()">취소</button></div></form></div>`, () => {
     document.getElementById('ea_t').focus();
@@ -5498,7 +5499,7 @@ function blockTask(id){
 }
 function openRequest(pref){
   pref = pref || {};
-  const tos = [...OFFICERS, ...LEADERS.map(l => l.key)].filter(o => o !== S.role && o !== myKey());   // v133 — 셀리더 · 팀장은 자리마다
+  const tos = [...OFFICERS, ...LEADERS.map(l => l.key)].filter(o => o !== S.role && o !== myKey()); if (S.role === '목양국장') { tos.sort((a, b) => TEAMS.includes(b) - TEAMS.includes(a)); tos.splice(TEAMS.length, 0, TEAMS.join(' · ')); }   /* v205 — 목양국장은 두 팀장이 맨 위 + 두 팀장 모두 */   // v133 — 셀리더 · 팀장은 자리마다
   modal(`<div class="head"><div><small>요청하기</small><h3>이거 해 줄 수 있을까요?</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><form class="form" id="rf">
     <div class="seg" role="radiogroup" aria-label="종류"><label><input type="radio" name="rk" value="기타" checked> 부탁 (보고서 · 확인 등)</label><label><input type="radio" name="rk" value="청구"> 쓴 돈 청구 (영수증 있음)</label><label><input type="radio" name="rk" value="구매요청"> 구매 요청 (아직 안 삼)</label></div>
@@ -11563,7 +11564,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v204';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v205';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13910,11 +13911,11 @@ CHANGELOG.unshift(['2026-12-06', '', '두 자리를 맡은 사람 — 자리 바
   "권한은 자리마다 따로입니다 — 셀리더 자리에서는 셀리더만큼, 총무 자리에서는 총무만큼"]]);
 
 /* ==================== v198 — 할 일 하나를 여러 명에게(사람마다 한 줄 + 묶어 보기 · 12-06 회장) ==================== */
-function who198(w){ w = String(w || '').trim(); if (w === '임원 모두') return OFFICERS.slice(); if (w.indexOf(' · ') < 0) return w ? [w] : []; const L = w.split(' · ').map(x => x.trim()).filter(Boolean), ok = [...ASSIGNEES, '지도목사', '부장'];
+function who198(w){ w = String(w || '').trim(); if (w === '임원 모두') return OFFICERS.slice(); if (w.indexOf(' · ') < 0) return w ? [w] : []; const L = w.split(' · ').map(x => x.trim()).filter(Boolean), ok = [...ASSIGNEES, ...TEAMS, '지도목사', '부장'];
   return L.length > 1 && L.every(x => ok.includes(x)) ? [...new Set(L)] : [w]; }
 function dwOpts198(cur){ const L = ['', ...OFFICERS, '임원 모두', '임원회']; cur = cur || ''; if (cur && !L.includes(cur)) L.push(cur);
   return L.map(o => `<option value="${esc(o)}" ${o === cur ? 'selected' : ''}>${o === '임원회' ? '임원회 (할 일 없음)' : esc(o) || '담당'}</option>`).join('') + '<option value="__multi">여러 명 고르기…</option>'; }
-function dwPick198(sel){ if (sel.value !== '__multi') { sel.dataset.prev = sel.value; return; } const list = sel.dataset.list === 'all' ? ASSIGNEES : OFFICERS, prev = who198(sel.dataset.prev || ''), host = sel.closest('.drow, .row') || sel.parentNode;
+function dwPick198(sel){ if (sel.value !== '__multi') { sel.dataset.prev = sel.value; return; } const list = sel.dataset.list === 'all' ? ASG205() : OFFICERS, prev = who198(sel.dataset.prev || ''), host = sel.closest('.drow, .row') || sel.parentNode;
   const old = host.parentNode.querySelector('.wp198'); if (old) old.remove();
   const div = document.createElement('div'); div.className = 'wp198'; div.style.cssText = 'grid-column:1/-1;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--navy-soft,#f4f6fa);font-size:13px';
   div.innerHTML = `<b style="font-size:12.5px">함께 맡을 사람</b>${list.map(r => `<label style="display:inline-flex;gap:4px;align-items:center;margin:0"><input type="checkbox" value="${esc(r)}"${prev.includes(r) ? ' checked' : ''}>${esc(r)}</label>`).join('')}<button type="button" class="btn s p">정하기</button><small class="note">사람마다 할 일이 한 줄씩 생기고 각자 체크합니다</small>`;
@@ -14085,6 +14086,19 @@ function mcTap204(iso){ if (isPhone204() && !document.querySelector(`.mg204 .mc.
   .mg204.add204 .mc:not(.pad)::after{display:none}
   .mg204.add204 .mc:not(.pad):hover{border-color:var(--line)}
 }`; document.head.appendChild(st204); }
+
+/* ==================== v205 — 실무자에게 보이기(A) · 팀장 담당을 새가족 · 한가족으로(B) · 12-07 회장 ==================== */
+function ASG205(){ return [...OFFICERS, '셀리더', ...TEAMS]; }
+/* 담당이 팀장 자리 이름이면 — 담당 '팀장' + 팀(그 팀장에게만) */
+(() => { const prev = TASKS.push; TASKS.push = function(...items){ const n0 = this.length, r = prev.apply(this, items); for (let i = n0; i < this.length; i++) { const t = this[i]; if (t && !t.type && TEAMS.includes(t.owner)) { t.team = t.owner; t.owner = '팀장'; delete t.cell; } } return r; }; })();
+/* 내가 실무자인 줄 — 담당이 내 자리면 이미 내 것이라 뺌 */
+function mem205(){ const me = String(S.name || '').trim(); if (!me || !S.role) return []; return TASKS.filter(t => t.member && t.member === me && !isMine(t) && st(t) !== '완료').sort((a, b) => String(a.due).localeCompare(String(b.due))); }
+{ const _vt205 = V.tasks; V.tasks = function(){ let h = _vt205.apply(this, arguments); const scope = V2.tscope || '내 것'; if (scope !== '내 것') return h; const L = mem205(); if (!L.length) return h;
+  return h + `<div class="grp mb205">맡겨진 일 <span class="pill grey">${L.length}</span> <span class="note" style="font-weight:400;letter-spacing:0">실무자로 이름이 붙은 일 — 완료 체크는 담당이 합니다</span></div><div class="tlist">${L.map(t => `<div class="trow" style="grid-template-columns:minmax(0,1fr) auto"><div style="min-width:0"><b>${esc(t.title)}</b><small>${esc(t.ev || '')} · 담당 <b style="display:inline;font-weight:600;color:var(--fg)">${esc(own133(t))}</b>${t.doer ? ` (${esc(t.doer)})` : ''}</small></div><span style="display:flex;gap:6px;align-items:center"><small class="note">${mdS(t.due)}까지</small><span class="pill ${['지연', '막힘'].includes(st(t)) ? 'bad' : 'grey'}" style="font-size:10.5px">${st(t)}</span></span></div>`).join('')}</div>`; }; }
+CHANGELOG.unshift(['2026-12-07', '', '실무자에게도 보이기 · 팀장에게 나눠 주기', [
+  "실무자로 이름이 붙은 사람이 다락방에 들어오면 '지금 할 것'과 할 일 '내 것' 아래 '맡겨진 일'에 보입니다 — 완료 체크는 그대로 담당이 합니다",
+  "사역 보드 '할 일 추가'의 담당 '팀장'을 새가족팀장 · 한가족팀장으로 나눴습니다 — 고른 팀장에게만 갑니다(여러 명 고르기에서도)",
+  "목양국장의 '요청하기'는 누구에게 맨 위에 새가족팀장 · 한가족팀장, 그리고 '두 팀장 모두'(사람마다 한 줄)"]]);
 
 autoBdayNotice();
 render();
