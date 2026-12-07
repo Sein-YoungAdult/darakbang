@@ -4537,7 +4537,7 @@ function minutesPDF2(d){ const f = d.f, mt = mtOf(d), M = MTYPES[mt], dec = f.de
   docPDF(d, {px:{kind:`${M.name} 회의록`, title:d.title, pill:done ? ['확정', 'grey'] : lock ? [`${mdS(lock)}까지 고칠 수 있음`, 'warn'] : ['결재 전 — 고칠 수 있음', 'grey'], meta:[`기록 ${d.by} · ${md(d.date)}`], path:d.pdf,
     keys:[['언제 · 어디서', `${md(d.date)}${f.time ? ' ' + esc(f.time) : ''}`, esc(f.place || '')], ['모인 사람', pxNames168(f.attend || '—'), f.absent ? '불참 ' + esc(f.absent) : ''], ['결정', dec.length ? `${dec.length}건` : '없음', [toTask ? `할 일로 ${toTask}건` : '', talks.length ? `나눈 이야기 ${talks.length}건` : ''].filter(Boolean).join(' · ')], mt === '사역' ? ['다음 모임', f.next && /^\d{4}-\d\d-\d\d$/.test(f.next) ? md(f.next) : '—', esc(d.ev || '')] : ['이어지는 곳', '다음 정기 임원회', '안건에 번개 보고']],
     body:`${mt === '번개' ? pxH(++n, '왜 모였나') + `<p style="margin:2px 0 8px">${esc(f.subject || '')}</p>` : pxH(++n, '진행 점검', inc.check === false ? '' : '자동 — 회의 날 다락방 숫자', 1) + (inc.check === false ? '<p class="pe">자동 점검 넣지 않음 — 구두로</p>' : pxT([['영역', '84px'], '내용'], pxKVm168(f.check).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${pxBr168(v)}</td></tr>`)))}
-    ${pxH(++n, '정한 것', '무엇을 · 누가 · 언제까지')}${dec.length ? pxT([['#', '28px'], '결정', ['담당', '92px'], ['기한', '84px', 1]], dec.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td><b>${r[1] || '—'}</b></td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td></tr>`)) : '<p class="pe">결정 없음</p>'}
+    ${pxH(++n, '정한 것', '무엇을 · 누가 · 언제까지')}${dec.length ? pxT([['#', '28px'], '결정', ['담당', '92px'], ['기한', '84px', 1]], dec.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td><b>${esc(dwLbl218(r[1]))}</b></td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td></tr>`)) : '<p class="pe">결정 없음</p>'}
     ${talks.length ? pxH(++n, '나눈 이야기', '결정이 아닌 것 — 비전 · 아이디어 · 고민') + pxT(null, talks.map(([k, v]) => `<tr><td style="width:84px"><span class="tg">${esc(k)}</span></td><td>${esc(v)}</td></tr>`), 'top') : ''}
     ${f.memo ? pxH(++n, '메모') + memo213(f.memo) : ''}`,
     sign:[['기록', d.by, md(d.date)], ['고칠 수 있는 날', done ? '잠김' : lock ? mdS(lock) + '까지' : '—', done ? '고치려면 수정 요청' : ''], ['수정', `${(d.edits || []).length}회`, ''], ['결정 → 할 일', `${toTask}건`, mt === '사역' ? '사역 보드로' : '']]}}); }
@@ -4577,7 +4577,7 @@ function minutesPDF(id){ const d = typeof id === 'object' ? id : DOCREC.find(x =
     body:`${pxH(++n, '보고', inc.report === false ? '' : '자동 — 회의 날 다락방 숫자', 1)}${inc.report === false ? '<p class="pe">자동 보고 넣지 않음 — 구두 보고</p>' : pxT([['영역', '84px'], '내용'], pxKVm168(String(f.report || '') + (f.rnote ? '\n덧붙임: ' + f.rnote : '')).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${pxBr168(v)}</td></tr>`))}
     ${pd.length ? pxH(++n, '지난 결정 확인', `자동 — ${esc(prev.title)}의 결정과 할 일`, 1) + pxT([`${esc(prev.title)}에서 결정한 것`, ['담당', '92px'], ['기한', '84px', 1], [f.prevChk ? '회의 때' : '지금', '96px']], pd.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1] || '—'}</td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td><td>${now(r)}</td></tr>`)) : ''}
     ${inc.agenda === false || !ag.length ? '' : pxH(++n, '안건') + pxT(null, ag.map(([k, v], i) => `<tr><td style="width:${ag.some(x => x[0]) ? 84 : 28}px">${ag.some(x => x[0]) ? (k ? `<span class="tg">${esc(k)}</span>` : '') : i + 1}</td><td>${esc(v)}</td></tr>`), 'top')}
-    ${pxH(++n, '결정', '무엇을 · 누가 · 언제까지')}${dec.length ? pxT([['#', '28px'], '결정', ['담당', '92px'], ['기한', '84px', 1]], dec.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td><b>${r[1] || '—'}</b></td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td></tr>`)) : '<p class="pe">결정 없음</p>'}
+    ${pxH(++n, '결정', '무엇을 · 누가 · 언제까지')}${dec.length ? pxT([['#', '28px'], '결정', ['담당', '92px'], ['기한', '84px', 1]], dec.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td><b>${esc(dwLbl218(r[1]))}</b></td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td></tr>`)) : '<p class="pe">결정 없음</p>'}
     ${talks.length ? pxH(++n, '나눈 이야기', '결정이 아닌 것 — 비전 · 아이디어 · 고민') + pxT(null, talks.map(([k, v]) => `<tr><td style="width:84px"><span class="tg">${esc(k)}</span></td><td>${esc(v)}</td></tr>`), 'top') : ''}`,
     sign:[['기록', d.by, md(d.date)], ['고칠 수 있는 날', done ? '잠김' : lock ? mdS(lock) + '까지' : '—', done ? '고치려면 수정 요청' : ''], ['수정', `${(d.edits || []).length}회`, ''], ['결정 → 할 일', `${toTask}건`, '']]}}); }
 /* F06 회고 — 숫자는 장부 · 사역 보드에서 자동, 개선 과제는 칸으로 → 다음 해 같은 사역 기획안 ⑥ · README 4줄 자동 */
@@ -11565,7 +11565,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v216';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v218';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13090,7 +13090,7 @@ function t183(o){ const d = o.doc, K = String(o.kind || ''), B = String(o.big ||
   if (d && !d._ver && d.kind === '국기록' && d.dept) { const [y, m] = String(d.ym || '').split('-').map(Number); return {n:d.dept, t:'사역 기록', s:m ? `${yy(y)}${m}월` : ''}; }
   if (d && !d._ver && d.kind === '회의록') { const ti = String(d.title || '');
     if (K === '임원회 회의록') { const m = /^(?:(\d{4})년\s*)?(\d{1,2})월\s*(.+)$/.exec(ti); return m ? {n:m[3], t:'회의록', s:`${yy(m[1])}${+m[2]}월`} : {n:ti, t:'회의록'}; }
-    if (/수시/.test(K)) return {n:ti, t:'수시 회의록'}; if (/번개/.test(K)) return {n:ti.replace(/^번개\s*[—-]\s*/, ''), t:'번개 회의록'}; if (/사역 준비/.test(K)) return {n:ti.replace(/\s*(사역\s*)?준비\s*회의$/, ''), t:'사역 준비 회의록'}; return null; }
+    if (/수시/.test(K)) return {n:ti, t:'회의록'}; if (/번개/.test(K)) return {n:ti.replace(/^번개\s*[—-]\s*/, ''), t:'회의록'}; if (/사역 준비/.test(K)) return {n:ti.replace(/\s*(사역\s*)?준비\s*회의$/, ''), t:'회의록'}; return null; }
   if (d) return null;
   if (B === '셀 보고서' && seg[0]) return {n:seg[0].replace(/셀$/, ''), t:'셀 보고서', s:rest(1).replace(/\s*\([^)]*\)$/, '')};
   if (B === '심방일지' && seg[0]) return {n:seg[0], t:'심방일지', sub:rest(1)};
@@ -13912,17 +13912,17 @@ CHANGELOG.unshift(['2026-12-06', '', '두 자리를 맡은 사람 — 자리 바
   "권한은 자리마다 따로입니다 — 셀리더 자리에서는 셀리더만큼, 총무 자리에서는 총무만큼"]]);
 
 /* ==================== v198 — 할 일 하나를 여러 명에게(사람마다 한 줄 + 묶어 보기 · 12-06 회장) ==================== */
-function who198(w){ w = String(w || '').trim(); if (w === '임원 모두') return OFFICERS.slice(); if (w.indexOf(' · ') < 0) return w ? [w] : []; const L = w.split(' · ').map(x => x.trim()).filter(Boolean), ok = [...ASSIGNEES, ...TEAMS, '지도목사', '부장'];
+function who198(w){ w = String(w || '').trim(); if (w === '임원 모두') return OFFICERS.slice(); if (w === '국장 모두') return HEADS218.slice(); if (w.indexOf(' · ') < 0) return w ? [w] : []; const L = w.split(' · ').map(x => x.trim()).filter(Boolean), ok = [...ASSIGNEES, ...TEAMS, '지도목사', '부장'];
   return L.length > 1 && L.every(x => ok.includes(x)) ? [...new Set(L)] : [w]; }
-function dwOpts198(cur){ const L = ['', ...OFFICERS, '임원 모두'];   /* v215 — '임원회 (할 일 없음)' 뺌: 담당을 비우면 같음 */ cur = cur || ''; if (cur && !L.includes(cur)) L.push(cur);
-  return L.map(o => `<option value="${esc(o)}" ${o === cur ? 'selected' : ''}>${o === '임원회' ? '임원회 (할 일 없음)' : esc(o) || '담당'}</option>`).join('') + '<option value="__multi">여러 명 고르기…</option>'; }
+function dwOpts198(cur){ const L = ['', ...OFFICERS, '임원 모두', '국장 모두']; if (cur === '__multi') cur = '';   /* v215 — '임원회 (할 일 없음)' 뺌: 담당을 비우면 같음 */ cur = cur || ''; if (cur && !L.includes(cur)) L.push(cur);
+  return L.map(o => `<option value="${esc(o)}" ${o === cur ? 'selected' : ''}>${o === '임원회' ? '임원회 (할 일 없음)' : o.indexOf(' · ') > 0 ? esc(dwLbl218(o)) : esc(o) || '담당'}</option>`).join('') + '<option value="__multi">여러 명 고르기…</option>'; }
 function dwPick198(sel){ if (sel.value !== '__multi') { sel.dataset.prev = sel.value; return; } const list = sel.dataset.list === 'all' ? ASG205() : OFFICERS, prev = who198(sel.dataset.prev || ''), host = sel.closest('.drow, .row') || sel.parentNode;
   const old = host.parentNode.querySelector('.wp198'); if (old) old.remove();
   const div = document.createElement('div'); div.className = 'wp198'; div.style.cssText = 'grid-column:1/-1;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--navy-soft,#f4f6fa);font-size:13px';
   div.innerHTML = `<b style="font-size:12.5px">함께 맡을 사람</b>${list.map(r => `<label style="display:inline-flex;gap:4px;align-items:center;margin:0"><input type="checkbox" value="${esc(r)}"${prev.includes(r) ? ' checked' : ''}>${esc(r)}</label>`).join('')}<button type="button" class="btn s p">정하기</button><small class="note">사람마다 할 일이 한 줄씩 생기고 각자 체크합니다</small>`;
   host.insertAdjacentElement('afterend', div);
   div.querySelector('button').onclick = () => { const v = [...div.querySelectorAll('input:checked')].map(c => c.value); div.remove(); if (!v.length) { sel.value = sel.dataset.prev || ''; return; }
-    const w = v.length === 1 ? v[0] : (v.length === OFFICERS.length && OFFICERS.every(x => v.includes(x)) && list === OFFICERS) ? '임원 모두' : v.join(' · ');
+    const w = dwJoin218(v);
     if (![...sel.options].some(o => o.value === w)) { const o = document.createElement('option'); o.value = w; o.textContent = w; sel.insertBefore(o, sel.querySelector('option[value="__multi"]')); }
     sel.value = w; sel.dataset.prev = w; }; }
 /* 만드는 곳(회의록 · 사역 보드 · 다시 맞추기)이 여러 군데라 — 담당이 여럿인 줄은 넣을 때 사람마다 한 줄로 */
@@ -14210,7 +14210,7 @@ minutesPDF2 = function(d){ const f = d.f || {}, dec = f.decisions || [], talks =
   docPDF(d, {px:{kind:'수시 회의록', title:d.title, pill:done ? ['확정', 'grey'] : lock ? [`${mdS(lock)}까지 고칠 수 있음`, 'warn'] : ['고칠 수 있음', 'grey'], meta:[`기록 ${d.by} · ${md(d.date)}`], path:d.pdf,
     keys:[['언제 · 어디서', `${md(d.date)}${f.time ? ' ' + esc(f.time) : ''}`, esc(f.place || '')], ['모인 사람', pxNames168(f.attend || '—'), f.absent ? '불참 ' + esc(f.absent) : ''], ['결정', dec.length ? `${dec.length}건` : '없음', [toTask ? `할 일로 ${toTask}건` : '', talks.length ? `나눈 이야기 ${talks.length}건` : ''].filter(Boolean).join(' · ')], ['관련 사역', d.ev ? esc(d.ev) : '—', evs.filter(v => v !== d.ev).length ? '결정 → ' + evs.filter(v => v !== d.ev).map(esc).join(' · ') : f.next && /^\d{4}-\d\d-\d\d$/.test(f.next) ? '다음 모임 ' + md(f.next) : '']],
     body:`${f.subject ? pxH(++n, '왜 모였나') + `<p style="margin:2px 0 8px">${esc(f.subject)}</p>` : ''}${hasChk ? pxH(++n, '진행 점검', inc.check === false ? '' : '자동 — 회의 날 다락방 숫자', 1) + (inc.check === false ? '<p class="pe">자동 점검 넣지 않음 — 구두로</p>' : pxT([['영역', '84px'], '내용'], pxKVm168(f.check).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${pxBr168(v)}</td></tr>`))) : ''}
-    ${pxH(++n, '정한 것', '무엇을 · 누가 · 언제까지 · 어느 사역')}${dec.length ? pxT([['#', '28px'], '결정', ['사역', '104px'], ['담당', '88px'], ['기한', '76px', 1]], dec.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td>${mnRowEv210(d, r) ? esc(mnRowEv210(d, r)) : '<span class="mu">사역 밖</span>'}</td><td><b>${r[1] || '—'}</b></td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td></tr>`)) : '<p class="pe">결정 없음</p>'}
+    ${pxH(++n, '정한 것', '무엇을 · 누가 · 언제까지 · 어느 사역')}${dec.length ? pxT([['#', '28px'], '결정', ['사역', '104px'], ['담당', '88px'], ['기한', '76px', 1]], dec.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td>${mnRowEv210(d, r) ? esc(mnRowEv210(d, r)) : '<span class="mu">사역 밖</span>'}</td><td><b>${esc(dwLbl218(r[1]))}</b></td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td></tr>`)) : '<p class="pe">결정 없음</p>'}
     ${talks.length ? pxH(++n, '나눈 이야기', '결정이 아닌 것 — 비전 · 아이디어 · 고민') + pxT(null, talks.map(([k, v]) => `<tr><td style="width:84px"><span class="tg">${esc(k)}</span></td><td>${esc(v)}</td></tr>`), 'top') : ''}
     ${f.memo ? pxH(++n, '메모') + memo213(f.memo) : ''}`,
     sign:[['기록', d.by, md(d.date)], ['고칠 수 있는 날', done ? '잠김' : lock ? mdS(lock) + '까지' : '—', done ? '고치려면 수정 요청' : ''], ['수정', `${(d.edits || []).length}회`, ''], ['결정 → 할 일', `${toTask}건`, evs.length ? '사역 보드로' : '']]}}); };
@@ -14242,7 +14242,7 @@ function mnTitle213(d, subj){ const old = String(d.title || ''), f = d.f || {}, 
   if (d.pdf) { const k = x => String(x || '').replace(/\s/g, '').slice(0, 24), nk = k(nw); for (const tag of ['_번개_', '_수시_']) for (const base of [f.subject, old, old.replace(/^번개\s*[—-]\s*/, '')]) { const o = tag + k(base) + '.pdf'; if (base && d.pdf.endsWith(o)) { d.pdf = d.pdf.slice(0, -o.length) + tag + nk + '.pdf'; break; } } }
   d.title = nw; return nw; }
 function memo213(txt){ const rows = pxLines(txt).map(l => { let c = 'p', h = esc(l);
-    if (/^\d+\.\s/.test(l)) c = 'h'; else if (/^\d+\s*[-.]\s*\d+\.?\s/.test(l)) c = 's'; else if (/^[-•·*]\s*/.test(l)) { c = 'b'; h = esc(l.replace(/^[-•·*]\s*/, '')); } else if (/^(\(\d+\)|[①-⑳])/.test(l)) c = 'n';
+    if (/^\d+\.\s/.test(l)) c = 'h'; else if (/^\d+\s*[-.]\s*\d+\.?\s/.test(l)) c = 's'; else if (/^[-•·*]\s*/.test(l)) { c = 'b'; h = esc(l.replace(/^[-•·*]\s*/, '')); } else if (/^(\(\d+\)|[①-⑳])/.test(l)) c = 'nn';
     return `<tr class="${c}"><td>${h}</td></tr>`; });
   return pxT(null, rows, 'top mmt213'); }   // 메모 — 번호 줄은 항목 머리, '- '는 글머리표, 항목 안 줄 사이 선 없음
 { const st213 = document.createElement('style'); st213.textContent = `
@@ -14252,7 +14252,7 @@ function memo213(txt){ const rows = pxLines(txt).map(l => { let c = 'p', h = esc
 .px .pt.mmt213 tr.s td{font-weight:700;padding-left:16px;padding-top:6px}
 .px .pt.mmt213 tr.b td{padding-left:34px;position:relative}
 .px .pt.mmt213 tr.b td::before{content:'•';position:absolute;left:22px}
-.px .pt.mmt213 tr.n td{padding-left:34px}`; document.head.appendChild(st213); }
+.px .pt.mmt213 tr.nn td{text-align:left;padding-left:34px}`; document.head.appendChild(st213); }
 CHANGELOG.unshift(['2026-12-07', '', '회의록 고치면 제목도 · 메모 항목별로', [
   "회의록 메모가 항목별로 묶여 보입니다 — '1.'처럼 번호로 시작하는 줄은 항목 머리(회색 띠), '2-1.'은 작은 제목, '- '는 들여쓴 글머리표. 항목 안 줄 사이 선이 없어 큰 항목마다 칸 하나로 보입니다. 적는 법은 그대로입니다",
   '수시 회의록(지난 번개 · 사역 준비 회의록 포함)을 고칠 때 주제를 바꾸면 제목도 그 주제로 바뀝니다 — 전에는 제목이 예전 주제와 똑같을 때만 바뀌었습니다',
@@ -14312,6 +14312,24 @@ CHANGELOG.unshift(['2026-12-07', '', '정기 임원회 매주', [
   '부장 결재는 그 달 첫 임원회만 합니다. 나머지 주의 회의록은 기록 · 공유 · 확정이고 회의 날짜에서 7일까지 고칠 수 있습니다',
   '목양 · 재정 · 사역 보고는 그 달 첫 임원회에서 합니다 — 다른 주는 회의록의 보고 칸이 꺼진 채로 열리고(켜면 넣음), 안건지에도 보고가 빠집니다',
   '회장 · 총무 지금 할 것의 임원회 자료는 회의 2일 전부터 뜹니다']]);
+
+/* ==================== v218 — 메모 (1) 왼쪽 · 종류 줄 '회의록' · 담당 여러 명(임원 · 국장 · 이름 다) · 12-07 회장 ==================== */
+const HEADS218 = OFFICERS.filter(x => /국장$/.test(x));
+function dwJoin218(v){ v = [...new Set(v)]; if (v.length === 1) return v[0]; const all = L => L.length === v.length && L.every(x => v.includes(x));
+  return all(OFFICERS) ? '임원 모두' : all(HEADS218) ? '국장 모두' : v.join(' · '); }
+function dwLbl218(w){ w = String(w || '').trim(); if (!w || w === '__multi') return '—'; if (w === '임원 모두') return '임원'; if (w === '국장 모두') return '국장';
+  const L = who198(w); return L.length > 1 ? (L.length === HEADS218.length && HEADS218.every(x => L.includes(x)) ? '국장' : L.join(' · ')) : w; }
+/* 여러 명 고르기 — 체크하는 대로 담당이 바뀜('정하기'를 안 눌러도) */
+document.addEventListener('change', e => { const c = e.target; if (!c || c.type !== 'checkbox' || !c.closest('.wp198')) return; const div = c.closest('.wp198'), host = div.previousElementSibling, sel = host && host.querySelector('select.dw, select#ea_w'); if (!sel) return;
+  const v = [...div.querySelectorAll('input:checked')].map(x => x.value); if (!v.length) return; const w = dwJoin218(v);
+  if (![...sel.options].some(o => o.value === w)) { const o = document.createElement('option'); o.value = w; o.textContent = v.length > 1 ? dwLbl218(w) : w; sel.insertBefore(o, sel.querySelector('option[value="__multi"]')); }
+  sel.value = w; sel.dataset.prev = w; });
+document.addEventListener('submit', e => { (e.target && e.target.querySelectorAll ? e.target.querySelectorAll('select') : []).forEach(sel => { if (sel.value === '__multi') sel.value = sel.dataset.prev && sel.dataset.prev !== '__multi' ? sel.dataset.prev : ''; }); }, true);
+CHANGELOG.unshift(['2026-12-07', '', '회의록 메모 · 제목 · 여러 담당', [
+  "메모의 '(1)' 줄이 오른쪽으로 붙던 것을 고쳤습니다 — 글머리표 줄처럼 왼쪽에서 들여씁니다",
+  "회의록 머리의 종류 줄은 '수시 회의록' 대신 '회의록'으로만 적습니다",
+  "담당 '여러 명 고르기…'에서 사람을 체크하는 대로 담당이 정해집니다 — 전에는 '정하기'를 안 누르고 저장하면 담당이 이상한 글자(_multi)로 남았습니다. 그렇게 남은 줄은 담당을 다시 골라 저장해 주세요",
+  "담당 목록에 '국장 모두'가 생겼습니다. 회의록에는 '임원' · '국장'으로, 그 밖에 여러 명이면 모두 적힙니다"]]);
 
 autoBdayNotice();
 render();
