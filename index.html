@@ -4550,7 +4550,7 @@ function minutesForm(d, mt0){ if (docGate(d)) return; if (mt0 === '번개' || mt
   let date = d ? d.date : yearMode() === 'empty' ? TODAYISO : '2026-11-11', title = d ? d.title : `${MONTHS[+date.slice(5, 7) - 1]} 임원회`;
   const decRow = (r, i) => `<div class="drow" style="display:grid;grid-template-columns:minmax(0,1fr) 110px 130px auto;gap:6px;align-items:center"><input class="dc" value="${esc(r[0])}" placeholder="결정 내용"><select class="dw" onchange="dwPick198(this)">${dwOpts198(r[1])}</select><input class="dd" type="date" value="${r[2] || ''}"><button type="button" class="btn s ghost" onclick="this.parentNode.remove()">−</button></div>`;
   modal(`<div class="head"><div><small>회의록 · ${d ? '저장됨 · ' + d.by : S.role + ' · 회의 중 기록'}</small><h3>${esc(title)} — ${md(date)}</h3></div><button class="x" onclick="closeModal()">×</button></div>
-  <div class="cont"><style>.modal .box{width:min(820px,100%)}</style><form class="form" id="mnf">${typ}
+  <div class="cont"><style>.modal .box{width:min(820px,100%)}</style><form class="form" id="mnf">${typ}${d ? docRow('제목', 'mn_title', d.title) : ''}
     <div class="cards c2" style="gap:10px"><label>회의 날짜 <input id="mn_d" type="date" value="${date}" ${d ? 'disabled' : ''}></label><label>시작 시간 <input id="mn_t" type="time" value="${esc(auto.time || '20:00')}"></label></div>
     ${docRow('장소', 'mn_p', auto.place)}${mnWho('참석', auto.attend)}${docRow('불참 (이름 · 사유)', 'mn_x', auto.absent, '없으면 비워 둡니다')}
     ${autoBlk('mn_r', '1. 보고 — 목양 · 재정 · 사역 (다락방 집계)', `<textarea id="mn_r" rows="3">${esc(auto.report)}</textarea>`, (auto.inc || {}).report)}${noteHtml168('mn_rn168', d && d.f ? d.f.rnote : '', '예: 새가족이 없는 것은 방학이라 — 1월 신입 맞이 때 다시 봄')}${autoBlk('mn_g', '2. 안건 — 막힘 · 승인 대기 · 결정할 것 · 개정 제안 (추가 가능)', `<textarea id="mn_g" rows="3">${esc(Array.isArray(auto.agenda) ? auto.agenda.join('\n') : auto.agenda)}</textarea>`, (auto.inc || {}).agenda)}
@@ -4561,6 +4561,7 @@ function minutesForm(d, mt0){ if (docGate(d)) return; if (mt0 === '번개' || mt
     document.getElementById('mnf').onsubmit = e => { e.preventDefault(); const g = id => document.getElementById(id).value; if (!d && g('mn_d')) { date = g('mn_d'); title = `${MONTHS[+date.slice(5, 7) - 1]} 임원회`; }
       if (!d && DOCREC.some(x => x.kind === '회의록' && !x._ver && mtOf(x) === '정기' && x.date === date)) { toast('그날 정기 임원회 회의록이 이미 있습니다 — 문서함에서 그 회의록을 열어 주세요'); return; }
       const decisions = [...document.querySelectorAll('#mn_dec .drow')].map(r => [r.querySelector('.dc').value.trim(), r.querySelector('.dw').value === '담당' ? '' : r.querySelector('.dw').value, r.querySelector('.dd').value]).filter(r => r[0]);
+      if (d) { const nt = String((document.getElementById('mn_title') || {}).value || '').trim(); if (nt && nt !== d.title) title = mnRetitle214(d, nt); }   /* v214 — 제목 고치기 */
       const rec = d || {id:DOCSEQ++, kind:'회의록', title, date, by:S.role, pdf:`1_운영/회의록/${date.replace(/-/g, '')}_회의록_${title.replace(/\s/g, '')}.pdf`};
       rec.f = {time:g('mn_t') || '20:00', place:g('mn_p'), attend:g('mn_a'), absent:g('mn_x').trim(), report:g('mn_r'), rnote:String((document.getElementById('mn_rn168') || {}).value || '').trim(), agenda:g('mn_g'), decisions, talks:[...document.querySelectorAll('#mn_talk .trow')].map(r => [r.querySelector('.tk').value, r.querySelector('.tt').value.trim(), r.dataset.s || '']).filter(r => r[1]), next:g('mn_n'), inc:{report:autoOn('mn_r'), agenda:autoOn('mn_g')}};
       if (!d) { DOCREC.push(rec); mnSnap(rec); decisions.forEach(([w, who, due]) => { EX.decisions.unshift({date:mdS(date), what:w}); if (who && who !== '임원회') TASKS.push({id:Math.max(0, ...TASKS.map(t => t.id)) + 1, title:w, ev:`${title} 결정`, owner:who, by:'임원회', due:due || shift(date, 14), status:'예정', fresh:TODAYISO}); }); } else mnSync177(decisions, `${title} 결정`, '임원회', date, 14, true);
@@ -11564,7 +11565,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v213';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v214';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14175,7 +14176,7 @@ function minutesSusi210(d, typ){ const raw = d ? mtRaw210(d) : '수시', f = d ?
   const E0 = EVENTS.find(x => x.name === pre), chk = f.check !== undefined ? f.check : E0 ? mnEvAuto(E0) : '';
   modal(`<div class="head"><div><small>회의록 · ${d ? '저장됨 · ' + d.by : S.role + ' · 수시 회의'}</small><h3>${d ? esc(d.title) : '수시 회의'} — ${md(date)}</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><style>.modal .box{width:min(860px,100%)}</style><form class="form" id="mnf">${typ}
-    ${docRow('주제 — 왜 모였나 한 줄', 'mn_s', f.subject, '예: 겨울수련회 준비 · 숙소 계약금 납부일이 당겨짐')}
+    ${d ? docRow('제목 <span class="note">그대로 두면 주제를 따라감</span>', 'mn_title', d.title) : ''}${docRow('주제 — 왜 모였나 한 줄', 'mn_s', f.subject, '예: 겨울수련회 준비 · 숙소 계약금 납부일이 당겨짐')}
     <label>관련 사역 <span class="note">한 사역을 놓고 모였으면 고르세요 — 진행 점검이 채워지고, 정한 것의 사역도 처음엔 이것</span><select id="mn_e" data-v="${esc(pre)}" onchange="mnMain210(this)">${mnEvOpts210(pre, extra).replace('>사역 밖<', '>고르지 않음 (여러 이야기 · 사역 밖)<')}</select></label>
     <div class="cards c2" style="gap:10px"><label>날짜 <input id="mn_d" type="date" value="${date}" ${d ? 'disabled' : ''}></label><label>시작 시간 <input id="mn_t" type="time" value="${esc(f.time || '')}"></label></div>
     ${docRow('어디서 · 어떻게', 'mn_p', f.place, '교회 · 온라인 · 통화 · 톡방')}${mnWho('모인 사람', f.attend)}${docRow('불참 (이름 · 사유)', 'mn_x', f.absent, '없으면 비워 둡니다')}
@@ -14188,7 +14189,7 @@ function minutesSusi210(d, typ){ const raw = d ? mtRaw210(d) : '수시', f = d ?
     document.getElementById('mnf').onsubmit = ev => { ev.preventDefault(); const g = id => (document.getElementById(id) || {}).value || '', subj = g('mn_s').trim(), main = g('mn_e'), E = EVENTS.find(x => x.name === main);
       if (!subj && !main) { toast('주제 한 줄을 적거나 관련 사역을 골라 주세요'); return; }
       if (!d && g('mn_d')) date = g('mn_d'); const decisions = mnDecs210(), old = d ? (d.f.decisions || []).map(r => mnRowEv210(d, r)) : [];
-      const title = d ? mnTitle213(d, subj) : subj || `${main} 회의`, ymd = date.replace(/-/g, '');
+      const tt214 = d ? String((document.getElementById('mn_title') || {}).value || '').trim() : '', title = d ? (tt214 && tt214 !== d.title ? mnRetitle214(d, tt214) : mnTitle213(d, subj)) : subj || `${main} 회의`, ymd = date.replace(/-/g, '');
       if (d && d.pdf && d.f.subject && subj && subj !== d.f.subject) { const o2 = '_수시_' + d.f.subject.replace(/\s/g, '').slice(0, 24) + '.pdf'; if (d.pdf.endsWith(o2)) d.pdf = d.pdf.slice(0, -o2.length) + '_수시_' + subj.replace(/\s/g, '').slice(0, 24) + '.pdf'; }   // 주제를 고치면 PDF 이름도(번개는 mnQTitle188)
       const rec = d || {id:DOCSEQ++, kind:'회의록', mt:'수시', title, date, by:S.role, pdf:E ? `${mnEvDir(E)}/${ymd}_회의록_${(subj || main).replace(/\s/g, '').slice(0, 24)}.pdf` : `${MTYPES['수시'].dir}/${ymd}_수시_${subj.replace(/\s/g, '').slice(0, 24)}.pdf`};
       if (main) rec.ev = main; else if (d && raw !== '사역') delete rec.ev;   // 지난 사역 준비 회의록은 사역을 비워도 그 사역에 둠(할 일 묶음)
@@ -14256,6 +14257,36 @@ CHANGELOG.unshift(['2026-12-07', '', '회의록 고치면 제목도 · 메모 �
   "회의록 메모가 항목별로 묶여 보입니다 — '1.'처럼 번호로 시작하는 줄은 항목 머리(회색 띠), '2-1.'은 작은 제목, '- '는 들여쓴 글머리표. 항목 안 줄 사이 선이 없어 큰 항목마다 칸 하나로 보입니다. 적는 법은 그대로입니다",
   '수시 회의록(지난 번개 · 사역 준비 회의록 포함)을 고칠 때 주제를 바꾸면 제목도 그 주제로 바뀝니다 — 전에는 제목이 예전 주제와 똑같을 때만 바뀌었습니다',
   "주제를 비워 두면 제목은 그대로 두고, 앞에 붙은 '번개 —'만 뺍니다. 제목이 바뀌면 PDF 이름과 사역 밖 결정의 할 일 묶음도 따라갑니다"]]);
+
+/* ==================== v214 — 회의록 제목 고치기(정기 · 수시) · 12-07 회장 ==================== */
+function mnRetitle214(d, nt){ const old = String(d.title || ''); nt = String(nt || '').trim(); if (!nt || nt === old) return old;
+  TASKS.forEach(t => { if (t.ev === `${old} 결정`) t.ev = `${nt} 결정`; });
+  if (d.pdf) { const k = x => String(x || '').replace(/\s/g, ''), k24 = x => k(x).slice(0, 24); let done = false;
+    for (const [tag, f] of [['_회의록_', k], ['_번개_', k24], ['_수시_', k24]]) for (const base of [old, (d.f || {}).subject]) { const o = tag + f(base) + '.pdf'; if (!done && base && d.pdf.endsWith(o)) { d.pdf = d.pdf.slice(0, -o.length) + tag + f(nt) + '.pdf'; done = true; } } }
+  d.title = nt; return nt; }
+async function pngSave214(btn){ const pages = [...document.querySelectorAll('#modal .px')]; if (!pages.length) return toast('저장할 문서가 없습니다');
+  const old = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = '사진 만드는 중…'; } const T0 = HTMLCanvasElement.prototype.toDataURL;
+  try { for (const src of PDFLIB) await loadJS(src); if (document.fonts && document.fonts.ready) await document.fonts.ready; if (!window.html2canvas) throw new Error('도구가 없음');
+    HTMLCanvasElement.prototype.toDataURL = function(t, q){ return T0.call(this, t === 'image/jpeg' ? 'image/png' : t, q); };   // 쪽 그림을 PNG로(글씨가 덜 뭉개짐)
+    const urls = []; for (const pg of pages) { const {out} = await pxShots(pg); urls.push(...out.map(pxImg153)); }
+    HTMLCanvasElement.prototype.toDataURL = T0;
+    const base = (pages[0].dataset.fn || '다락방 회의록').replace(/[\\/:*?"<>|]/g, ' ').trim(), N = urls.length, files = [];
+    for (let i = 0; i < N; i++) { let u = urls[i]; if (i === N - 1) u = await pngTrim214(u); const b = await (await fetch(u)).blob(); files.push(new File([b], `${base}${N > 1 ? ` ${i + 1}쪽` : ''}.png`, {type:'image/png'})); }
+    window.__png214 = files.map(f => [f.name, f.size]);
+    if (PXMOB153 && navigator.canShare && navigator.share && navigator.canShare({files})) { try { await navigator.share({files, title:base}); toast(`사진 ${N}장을 공유했습니다`); } catch (e) { if (!(e && e.name === 'AbortError')) throw e; } }
+    else { const dl = await dlNS(); let n = 0; for (const f of files) { if (dl) { const r = await dl.save({filename:f.name, data:f}); if (r && r.status === 'saved') n++; } else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); n++; } } if (n) toast(`사진 ${n}장을 저장했습니다${N > 1 ? ' — 쪽마다 한 장' : ''}`); }
+  } catch (e) { const c = e && e.code; toast(c === 'declined' ? '저장을 취소했습니다' : '사진을 만들지 못했습니다' + (e && e.message ? ` — ${e.message}` : '')); }
+  finally { HTMLCanvasElement.prototype.toDataURL = T0; if (btn) { btn.disabled = false; btn.textContent = old; } } }
+async function pngTrim214(u){ const im = new Image(); im.src = u; await im.decode(); const w = im.width, h = im.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+  const D = g.getImageData(0, 0, w, h).data; let y = h - 1; for (; y > 0; y--) { let ink = false; for (let x = 0; x < w; x += 3) { const k = (y * w + x) * 4; if (D[k] < 235 || D[k + 1] < 235 || D[k + 2] < 235) { ink = true; break; } } if (ink) break; }
+  const keep = Math.min(h, y + Math.round(h * 0.04)); if (keep >= h - 4) return u; const c2 = document.createElement('canvas'); c2.width = w; c2.height = keep; const g2 = c2.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, w, keep); g2.drawImage(cv, 0, 0); return T0png214(c2); }
+const T0png214 = cv => HTMLCanvasElement.prototype.toDataURL.call(cv, 'image/png');
+{ const _mp214 = minutesPDF; minutesPDF = function(){ const r = _mp214.apply(this, arguments); try { const bt = document.querySelector('#modal .px-bt'); if (bt && !bt.querySelector('.png214')) { const b = document.createElement('button'); b.className = 'btn png214'; b.textContent = '사진 저장 (카톡용)'; b.title = 'PDF와 같은 쪽 나눔으로 쪽마다 사진 한 장'; b.onclick = () => pngSave214(b); const p = bt.querySelector('.btn.p'); p ? p.after(b) : bt.prepend(b); } } catch (e) {} return r; }; }
+CHANGELOG.unshift(['2026-12-07', '', '회의록 사진 저장(카톡용)', [
+  "회의록 보기 아래 '사진 저장 (카톡용)' — PDF와 같은 쪽 나눔으로 쪽마다 사진(PNG) 한 장. 폰에서는 공유 창이 떠 카톡으로 바로 보낼 수 있고, 컴퓨터에서는 쪽마다 내려받습니다. 마지막 쪽 아래 빈 곳은 잘라 냅니다"]]);
+CHANGELOG.unshift(['2026-12-07', '', '회의록 제목 고치기', [
+  '저장한 회의록을 다시 열면 맨 위에 제목 칸이 있어 제목을 바로 고칠 수 있습니다 — 정기 임원회 · 수시 회의 모두. 잠긴 회의록은 지금처럼 수정 요청이 승인된 뒤에 고칩니다',
+  '수시 회의록은 제목 칸을 그대로 두면 주제를 따라가고, 제목 칸을 바꾸면 그 제목이 됩니다. 제목이 바뀌면 PDF 이름과 그 회의의 결정 할 일 묶음도 따라갑니다']]);
 
 autoBdayNotice();
 render();
