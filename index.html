@@ -5760,8 +5760,8 @@ function weekEntry(cell){
     <div class="tg">${tog('w' + i + 'd', entered ? m.dayAtt === 1 : false, '낮예배')}${tog('w' + i + 'a', entered ? last : false, '청년부예배')}${tog('w' + i + 'c', entered ? m.cellAtt === 1 : false, '셀모임')}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${stp('w' + i + 'w', m.word, 7)}<small class="note" style="align-self:center">말씀</small>${stp('w' + i + 'q', m.qt, 7)}<small class="note" style="align-self:center">큐티</small>${stp('w' + i + 'e', m.ev, 9)}<small class="note" style="align-self:center">전도</small></div>
     <div class="pr" id="w${i}pl"><div style="display:flex;gap:6px;align-items:center"><input type="text" class="pl" placeholder="기도제목 (하나씩)" value=""><button type="button" class="btn s" onclick="addPray(${i})" title="기도제목 한 줄 더">＋</button></div></div></div>`; }).join('')}
-  <label style="display:block;margin:12px 0 0;font-size:13px">이번 주 우리 셀 한 줄 <span class="note">선택 — 분위기 · 특별한 일 · 나누고 싶은 것. 셀 보고서에 실립니다</span><input type="text" id="wk_note" style="margin-top:4px" value="${esc((CELLNOTE[S.year + ':' + cell] || {}).t || '')}" placeholder="예: 새가족이 처음으로 기도제목을 나눴어요"></label>
-  <label style="display:block;margin:10px 0 0;font-size:13px">셀 기도제목 <span class="note">선택 — 셀리더가 셀 모두를 위해. 셀 보고서에 그대로 실립니다(셀원 개인 기도제목은 싣지 않음)</span><input type="text" id="wk_pray" style="margin-top:4px" value="${esc((CELLNOTE[S.year + ':' + cell] || {}).p || '')}" placeholder="예: 시험 기간인 셀원들이 지치지 않도록"></label>
+  <div class="wkx234"><div class="wkh234"><b>이번 주 우리 셀 한 줄</b><span class="opt234">선택</span></div><p class="note">분위기 · 특별한 일 · 나누고 싶은 것. 셀 보고서에 실립니다</p><input type="text" id="wk_note" aria-label="이번 주 우리 셀 한 줄" value="${esc((CELLNOTE[S.year + ':' + cell] || {}).t || '')}" placeholder="예: 새가족이 처음으로 기도제목을 나눴어요"></div>
+  <div class="wkx234"><div class="wkh234"><b>셀 기도제목</b><span class="opt234">선택</span></div><p class="note">셀 모두를 위한 기도제목 · 셀 보고서에 실립니다</p><input type="text" id="wk_pray" aria-label="셀 기도제목" value="${esc((CELLNOTE[S.year + ':' + cell] || {}).p || '')}" placeholder="예: 시험 기간인 셀원들이 지치지 않도록"></div>
   <div class="callout" id="wkblock" role="alert" hidden style="margin:10px 0 6px;border-left-color:var(--bad)"></div><div class="wksave"><button class="btn p" onclick="saveWeek('${cell}')">저장 → 예배일지 · 집계</button><span class="note">결석은 비워 두면 됩니다.</span></div></div>`);
 }
 function addPray(i){ const box = document.getElementById('w' + i + 'pl'); box.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="text" class="pl" placeholder="기도제목 ${box.querySelectorAll('.pl').length + 1}"><button type="button" class="btn s ghost" onclick="this.parentNode.remove()" title="지우기">−</button></div>`); box.querySelector('div:last-child input').focus(); }
@@ -6842,7 +6842,7 @@ function docBox(){
   return `<div class="sechead" style="flex-wrap:wrap;gap:8px"><div><div class="eyebrow">자료</div><h2>문서함</h2></div><button class="btn s p" style="margin-left:auto" onclick="go('ask')">+ 새로 쓰기</button><span class="tabs"><button class="on">문서함</button><button onclick="V2.dview='규정 · 안내';render()">규정 · 안내</button></span></div>
   <div class="dfil sec"><label class="dsel149">기간 <select class="yr" id="dper149" onchange="docPer149(this.value)">${DPERS.concat(['기간']).map(p => `<option value="${p}" ${per === p ? 'selected' : ''}>${p === '기간' ? '직접 고르기' : p}</option>`).join('')}</select></label>
     ${per === '기간' ? `<span class="drange"><input type="date" class="btn" aria-label="시작일" value="${V2.dfrom || ''}" onchange="docSetRange(this.value,null)"><i>~</i><input type="date" class="btn" aria-label="끝일" value="${V2.dto || ''}" onchange="docSetRange(null,this.value)"></span>` : per !== '전체' && iso(ra) ? `<small class="note" id="drng149">${md(ra)} ~ ${md(rb)}</small>` : ''}
-    <label class="dsel149 dgrp">묶기 <select class="yr" id="dgrp149" onchange="V2.dgrp=this.value;render()">${['날짜','주','월'].map(g => `<option value="${g}" ${grp === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
+    ${mnGrpSel233()}<label class="dsel149 dgrp">묶기 <select class="yr" id="dgrp149" onchange="V2.dgrp=this.value;render()">${['날짜','주','월'].map(g => `<option value="${g}" ${grp === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
     <input class="btn" id="dq2" placeholder="제목 · 작성자 · 내용" value="${esc(q)}" oninput="V2.dq2=this.value;clearTimeout(window._dq2);window._dq2=setTimeout(()=>{render();const k=document.getElementById('dq2');if(k){k.focus();k.setSelectionRange(k.value.length,k.value.length)}},250)">
     <button class="btn s" onclick="docBatch()" ${nprint ? '' : 'disabled'}>기간 전체 인쇄 (${nprint}건)</button></div>
   <div class="dbox"><div class="dkinds folds">${[['전체', 'grey'], ...have.map(k => [k, DKCLS[k]])].map(([k, c]) => { const L = base.filter(it => k === '전체' || it.kind === k), last = L.map(it => it.date).filter(d => /^\d{4}-/.test(d)).sort().pop(); return `<button type="button" class="fold ${kk === k ? 'on' : ''}" style="--fc:${FOLDC[c] || FOLDC.grey}" title="${k} ${L.length}건${last ? ' · 가장 최근 문서 ' + mdS(last) : ''}" onclick="V2.dk='${k}';render()"><span>${k}</span><i>${L.length}</i><small>${last ? mdS(last) : ''}</small></button>`; }).join('')}</div>
@@ -9800,11 +9800,11 @@ function inRoll122(m){ return !!m && m.status !== '특별관리'; }   // 출석�
 function rollN122(ms){ return (ms || []).filter(inRoll122).length; }
 function spN122(ms){ const k = (ms || []).length - rollN122(ms); return k ? ` · 특별관리 ${k}` : ''; }
 function privNote122(kind){ const wk = kind === 'week';
-  return `<details class="priv122 note" style="margin:${wk ? '0 18px 2px' : '8px 0 0'};font-size:12px"><summary style="cursor:pointer">개인정보 안내 — 왜 받고 · 누가 보고 · 언제 지우나</summary><div style="margin-top:6px;display:grid;gap:4px;line-height:1.55">
+  return `<div class="f228w priv122" style="margin:${wk ? '0 18px 2px' : '8px 0 0'}"><button type="button" class="f228q" aria-expanded="false" aria-label="개인정보 안내 보기" title="개인정보 안내 — 왜 받고 · 누가 보고 · 언제 지우나">?</button><div class="f228b"><div class="note" style="font-size:12px;display:grid;gap:4px;line-height:1.55"><div><b>개인정보 안내</b> — 왜 받고 · 누가 보고 · 언제 지우나</div>
     <div><b>수집 목적</b> 출석 · 정착 관리, 셀 · 사역 운영, 생일 알림, 회비 안내, 외부 기관 출입 명단</div>
     <div><b>보는 사람</b> ${wk ? '지도목사 · 부장 · 임원, 셀리더는 자기 셀. 기도제목은 지도목사 · 부장 · 회장 · 목양국장과 자기 셀 셀리더만' : '지도목사 · 부장 · 회장 · 목양국장 · 새가족팀장(명부는 총무도)'}</div>
     <div><b>보관 기간</b> ${wk ? '주간 입력과 기도제목은 2년 뒤 이름을 지우고 통계만 남깁니다. 교적 정보는 재적인 동안 두고, 재적에서 빠지면 3년 뒤 파기합니다' : '등록 확정일 1년 뒤까지 파송되지 않으면 명부에서 지웁니다. 파송되면 교적부로 옮겨 재적인 동안 둡니다'}</div>
-    <div>주소 · 학교/직장은 원하지 않으면 적지 않아도 됩니다. 주민등록번호는 받지 않습니다 (목양 규정 3장 · 10장)</div></div></details>`; }
+    <div>주소 · 학교/직장은 원하지 않으면 적지 않아도 됩니다. 주민등록번호는 받지 않습니다 (목양 규정 3장 · 10장)</div></div></div></div>`; }
 
 CHANGELOG.unshift(['2026-11-27', '', '목양 — 인원은 특별관리를 빼고 셈 · 개인정보 안내문', [
   '셀과 전체의 출석 · 응답 인원, 예배일지와 월 목양 보고의 재적, 셀 편성판의 셀 인원은 특별관리인 사람을 빼고 셉니다(셀 명단에는 그대로 있고 "특별관리 n"으로 따로 적힙니다)',
@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v232';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v234';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14181,6 +14181,7 @@ function minutesSusi210(d, typ){ const raw = d ? mtRaw210(d) : '수시', f = d ?
   modal(`<div class="head"><div><small>회의록 · ${d ? '저장됨 · ' + d.by : S.role + ' · 수시 회의'}</small><h3>${d ? esc(d.title) : '수시 회의'} — ${md(date)}</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><style>.modal .box{width:min(860px,100%)}</style><form class="form" id="mnf">${typ}
     ${d ? docRow('제목 <span class="note">그대로 두면 주제를 따라감</span>', 'mn_title', d.title) : ''}${docRow('주제 — 왜 모였나 한 줄', 'mn_s', f.subject, '예: 겨울수련회 준비 · 숙소 계약금 납부일이 당겨짐')}
+    ${mnGrpField233(d)}
     <label>관련 사역 <span class="note">한 사역을 놓고 모였으면 고르세요 — 진행 점검이 채워지고, 정한 것의 사역도 처음엔 이것</span><select id="mn_e" data-v="${esc(pre)}" onchange="mnMain210(this)">${mnEvOpts210(pre, extra).replace('>사역 밖<', '>고르지 않음 (여러 이야기 · 사역 밖)<')}</select></label>
     <div class="cards c2" style="gap:10px"><label>날짜 <input id="mn_d" type="date" value="${date}" ${d ? 'disabled' : ''}></label><label>시작 시간 <input id="mn_t" type="time" value="${esc(f.time || '')}"></label></div>
     ${docRow('어디서 · 어떻게', 'mn_p', f.place, '교회 · 온라인 · 통화 · 톡방')}${mnWho('모인 사람', f.attend)}${absRow215(f.absent)}
@@ -14197,7 +14198,7 @@ function minutesSusi210(d, typ){ const raw = d ? mtRaw210(d) : '수시', f = d ?
       if (d && d.pdf && d.f.subject && subj && subj !== d.f.subject) { const o2 = '_수시_' + d.f.subject.replace(/\s/g, '').slice(0, 24) + '.pdf'; if (d.pdf.endsWith(o2)) d.pdf = d.pdf.slice(0, -o2.length) + '_수시_' + subj.replace(/\s/g, '').slice(0, 24) + '.pdf'; }   // 주제를 고치면 PDF 이름도(번개는 mnQTitle188)
       const rec = d || {id:DOCSEQ++, kind:'회의록', mt:'수시', title, date, by:S.role, pdf:E ? `${mnEvDir(E)}/${ymd}_회의록_${(subj || main).replace(/\s/g, '').slice(0, 24)}.pdf` : `${MTYPES['수시'].dir}/${ymd}_수시_${subj.replace(/\s/g, '').slice(0, 24)}.pdf`};
       if (main) rec.ev = main; else if (d && raw !== '사역') delete rec.ev;   // 지난 사역 준비 회의록은 사역을 비워도 그 사역에 둠(할 일 묶음)
-      rec.f = {mt:raw, subject:subj, time:g('mn_t'), place:g('mn_p'), attend:g('mn_a'), absent:g('mn_x').trim(), ...(main || (d && d.f.check !== undefined) ? {check:g('mn_r'), inc:{check:autoOn('mn_r')}} : {}), decisions, talks:mnTalks(), memo:g('mn_m').trim(), next:g('mn_n')};
+      rec.f = {grp:mnGrpRead233(), mt:raw, subject:subj, time:g('mn_t'), place:g('mn_p'), attend:g('mn_a'), absent:g('mn_x').trim(), ...(main || (d && d.f.check !== undefined) ? {check:g('mn_r'), inc:{check:autoOn('mn_r')}} : {}), decisions, talks:mnTalks(), memo:g('mn_m').trim(), next:g('mn_n')};
       const by = mnBy210(rec), evs = new Set([...old.map(v => v || `${rec.title} 결정`), ...decisions.map(r => mnTEv210(rec, r))]);
       if (d) decisions.forEach(r => { const to = mnTEv210(rec, r); TASKS.forEach(t => { if (t.by === by && t.title === r[0] && evs.has(t.ev) && t.ev !== to && t.type !== '청구') t.ev = to; }); });   // 줄의 사역을 바꾸면 할 일도 그 사역으로
       if (!d) DOCREC.push(rec); let add = 0; const grp = {}; decisions.forEach(r => { (grp[mnTEv210(rec, r)] = grp[mnTEv210(rec, r)] || []).push(r); });
@@ -14511,7 +14512,7 @@ function fold228ok(n){ if (n.dataset.f228) return false; n.dataset.f228 = '1';
   const t = n.textContent.replace(/\s+/g, ' ').trim(); if (t.length < F228_MIN) return false;
   if (/^(없음|아직)|없습니다\s*[—-]/.test(t)) return false;   // 빈 상태
   if ((t.match(/\d+/g) || []).length >= 3 && t.length < 90) return false;   // 숫자 요약 줄(현황)
-  if (/수집 안내|개인정보|지워 주세요|비밀번호/.test(t)) return false;   // 개인정보 · 보안 안내는 늘 보임
+  if (/지워 주세요|비밀번호/.test(t)) return false;   // 보안 안내는 늘 보임(개인정보 안내는 v234부터 (?)로)
   return true; }
 function fold228(root){ try { (root || document).querySelectorAll('p.note, div.note, p.hint').forEach(n => { if (!n.isConnected || !fold228ok(n)) return;
     const pv = n.previousElementSibling; if (pv && pv.classList.contains('f228w')) { pv.querySelector('.f228b').appendChild(n); return; }   // 이어진 설명은 (?) 하나
@@ -14570,6 +14571,30 @@ document.addEventListener('input', e => { if (e.target && e.target.tagName === '
 window.addEventListener('resize', () => document.querySelectorAll('#modal textarea').forEach(fit232));
 CHANGELOG.unshift(['2026-12-08', '', '긴 글 칸은 글 길이만큼', [
   '회의록 메모처럼 긴 글 칸은 창을 열 때 적힌 글이 다 보이는 높이로 열리고, 쓰는 동안에도 맞춰 늘어납니다']]);
+
+/* ==================== v233 — 수시 회의 '주관' 체크 · 문서함에서 주관으로 걸러 보기 (12-08 회장) ==================== */
+const MNG233 = ['임원', '예배국', '목양국', '선교국', '문화국', '전체 청년'];
+function mnGrpRole233(r){ r = String(r || ''); const dp = deptOfRole(r); if (dp) return dp; if (/새가족|한가족|셀리더|셀 리더/.test(r)) return '목양국'; if (/회장|총무|서기|회계|부장|목사/.test(r)) return '임원'; return ''; }
+function mnGrpOf233(d){ if (!d) return []; if (mtOf(d) === '정기') return ['임원']; const g = d.f && Array.isArray(d.f.grp) ? d.f.grp.filter(x => MNG233.includes(x)) : null; if (g && g.length) return g; const r = mnGrpRole233(d.by); return r ? [r] : []; }
+function mnGrpField233(d){ const cur = d ? mnGrpOf233(d) : [mnGrpRole233(S.role)].filter(Boolean);
+  return `<div class="mng233"><b style="font-size:13px">주관</b> <span class="note">어느 자리 회의인가 — 문서함에서 이걸로 걸러 봅니다</span><div class="mng233o">${MNG233.map(g => `<label class="opt"><input type="checkbox" name="mn_g" value="${g}" ${cur.includes(g) ? 'checked' : ''}> ${g}</label>`).join('')}</div></div>`; }
+function mnGrpRead233(){ return [...document.querySelectorAll('#mnf input[name=mn_g]:checked')].map(x => x.value); }
+function mnGrpSel233(){ if ((V2.dk || '전체') !== '회의록') return ''; const v = V2.mg233 || '';
+  return `<label class="dsel149 dmg233">주관 <select class="yr" id="dmg233" onchange="V2.mg233=this.value;render()"><option value="">전체</option>${MNG233.map(g => `<option value="${g}" ${v === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label>`; }
+{ const _df233 = docFiltered; docFiltered = function(anyKind){ const L = _df233.apply(this, arguments), g = V2.mg233;
+    if (!g || (V2.dk || '전체') !== '회의록') return L; return L.filter(it => !(it.d && it.d.kind === '회의록') || mnGrpOf233(it.d).includes(g)); }; }
+{ const st233 = document.createElement('style'); st233.textContent = `.mng233 .mng233o{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.mng233 .opt{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;margin:0}.mng233 .opt input{width:auto;margin:0}`; document.head.appendChild(st233); }
+CHANGELOG.unshift(['2026-12-08', '', '회의록 주관으로 걸러 보기', [
+  "수시 회의를 쓸 때 '주관'(임원 · 예배국 · 목양국 · 선교국 · 문화국 · 전체 청년)을 체크합니다. 쓴 사람 자리 것이 처음부터 체크돼 있습니다",
+  "문서함 › 회의록에서 '주관'을 고르면 그 자리 회의록만 보입니다. 정기 임원회는 '임원'에 들어갑니다"]]);
+
+/* ==================== v234 — 개인정보 안내도 (?) · 셀 한 줄 / 셀 기도제목 칸 나눔 (12-08 회장) ==================== */
+{ const st234 = document.createElement('style'); st234.textContent = `.wkx234{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--inset)}
+.wkx234 + .wkx234{margin-top:10px}.wkh234{display:flex;align-items:center;gap:8px;font-size:14px}.wkh234 .opt234{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 7px;line-height:18px}
+.wkx234 > .note{margin:4px 0 0}.wkx234 .f228w{margin:4px 0 0}.wkx234 input{display:block;width:100%;margin:8px 0 0;font:inherit;padding:9px 12px;border:1px solid #D8CEC3;border-radius:10px;background:#fff;color:var(--fg)}`; document.head.appendChild(st234); }
+CHANGELOG.unshift(['2026-12-08', '', '개인정보 안내도 (?) · 셀 한 줄 칸 정리', [
+  '주간 입력 · 새가족 입력 창의 개인정보 안내를 다른 설명처럼 (?) 하나로 접었습니다',
+  "이번 주 출석 · 경건 창 아래 '이번 주 우리 셀 한 줄'과 '셀 기도제목'을 칸마다 따로 상자로 나눴습니다 — 이름표 위, 입력칸은 그 아래 넓게"]]);
 
 autoBdayNotice();
 render();
