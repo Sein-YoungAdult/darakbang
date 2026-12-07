@@ -5830,7 +5830,7 @@ function statusReport(){
       ${sec('조사', svs.map(x => `${esc(x.t)} — 응답 ${x.r}명 · ${md(x.d)} 마감`).join('<br>') || '없음')}
       ${sec('결정 필요', (L => L.length ? L.map(esc).join('<br>') : '없음')(typeof decide142 === 'function' ? decide142() : []))}
     </table></div><style>.ilji th,.ilji td{border:1px solid var(--fg);padding:5px 8px}.ilji th{background:var(--line);font-weight:600}</style>
-    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" onclick="pdfSave(this)">PDF 저장</button><button class="btn" onclick="closeModal()">닫기</button></div>`}
+    <div class="px-bt noprint"><button class="btn p" onclick="pdfSave(this)">PDF 저장</button><button class="btn" onclick="closeModal()">닫기</button></div>`}
   </div>`);
 }
 /* ---------------- v0.7: 목양 · 사역 · 재정 · 공통 */
@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v226';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v227';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14500,6 +14500,20 @@ CHANGELOG.unshift(['2026-12-07', '', '사역 전체 — 달마다 상자', [
 CHANGELOG.unshift(['2026-12-07', '', '예산 등록 — 총무 · 회계', [
   "예산 등록은 총무 · 회계가 적고 확정합니다. 회장 화면에서는 '지금 할 것'의 예산 등록 줄과 재정 보고의 '예산 등록' 단추가 없어졌습니다",
   "예산 등록 창 아래 단추를 정리했습니다 — 위에 '저장' · '확정' 두 큰 단추, 아래 줄에 작은 단추 '예산안 PDF · 엑셀로 받기 · 엑셀 올리기'"]]);
+
+/* ==================== v227 — 창 단추 줄을 위로 (12-07 회장) ==================== */
+function btTop225(){ document.querySelectorAll('#modal .cont .px-bt').forEach(bt => { const c = bt.closest('.cont'); if (!c) return;
+    let f = c.firstElementChild; while (f && f.tagName === 'STYLE') f = f.nextElementSibling; if (f === bt) return;
+    const nt = bt.nextElementSibling && bt.nextElementSibling.classList.contains('hlpn221') ? bt.nextElementSibling : null;
+    c.insertBefore(bt, f); if (nt) bt.after(nt); });
+  const h = document.querySelector('#modal .head'), hh = h && getComputedStyle(h).position === 'sticky' ? h.offsetHeight : 0;
+  document.querySelectorAll('#modal .cont > .px-bt').forEach(bt => { const v = hh + 'px'; if (bt.style.top !== v) bt.style.top = v; }); }
+addEventListener('resize', () => { clearTimeout(btTop225._t); btTop225._t = setTimeout(btTop225, 150); });
+{ const m = document.getElementById('modal'); if (m && window.MutationObserver) new MutationObserver(() => btTop225()).observe(m, {childList:true, subtree:true}); }
+{ const st226 = document.createElement('style'); st226.id = 'v227css'; st226.textContent = `
+@media screen{.modal .px-bt{top:0;bottom:auto;z-index:2;margin:0 -4px 12px;border-top:0;border-bottom:1px solid var(--line)}.modal .px-bt + .hlpn221{margin-top:0}}`; document.head.appendChild(st226); }
+CHANGELOG.unshift(['2026-12-07', '', '창 단추를 위로', [
+  "미리보기 창의 'PDF 저장 · 닫기' 같은 단추 줄이 이제 창 맨 위에 있습니다. 아래로 내려 읽는 동안에도 위에 붙어 있습니다"]]);
 
 autoBdayNotice();
 render();
