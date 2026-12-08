@@ -3960,7 +3960,7 @@ function manualAutoUI(dept, key){ const head = DEPTS[dept] ? DEPTS[dept].head : 
     const mk = c => /◆/.test(c) ? 'm1' : /■/.test(c) ? 'm2' : /□/.test(c) ? 'm3' : '';
     return `<div class="mauto my">${rows.map(p => { const mo = p.recurring ? '매월' : ((p.month % 12) + 12) % 12 + 1 + '월', cues = (p.recurring ? [String(p.cue || '').replace(/^매월 · /, '')] : String(p.cue || '').split(' · ')).filter(Boolean), nm = `<b>${esc(p.base)}</b>`;
       return `<div class="myr"><span class="mmo${p.recurring ? ' rc' : ''}">${mo}</span><span class="mnm">${p.ev ? `<a href="#ev-${p.ev.id}" title="사역 보드로">${nm}</a>` : nm}${p.ev ? '' : ' <span class="pill grey" style="font-size:10px">미등록</span>'}</span><span class="mcue">${cues.map(c => `<i class="${mk(c)}">${esc(c)}</i>`).join('')}</span></div>`; }).join('')}</div><p class="note mfoot">사역 화면에 등록한 것과 연간 계획에서 가져옵니다 · 이름을 누르면 사역 보드</p>`; }
-  if (key === 'teams') { const D = DEPTS[dept], T = D ? Object.entries(D.teams) : []; if (!T.length) return `<p class="note" style="margin:0">${D ? '팀이 없습니다.' : '국이 없습니다.'}</p>`;
+  if (key === 'teams') { const D = DEPTS[dept], T = D ? Object.entries(D.teams).map(([t, ms]) => [t, tmHead262(dept, t, ms)]) : []; if (!T.length) return `<p class="note" style="margin:0">${D ? '팀이 없습니다.' : '국이 없습니다.'}</p>`;
     return `<div class="mauto mt">${T.map(([t, ms]) => `<div class="mtm"><div class="mth"><b>${esc(t)}</b><small>${ms.filter(m => m.n).length}명${ms.some(m => !m.n) ? ` · 공석 ${ms.filter(m => !m.n).length}` : ''}</small></div><div class="mtc">${ms.length ? ms.map(m => m.n ? `<span class="mch"><b>${esc(m.n)}</b><small>${esc(m.role)}</small></span>` : `<span class="mch vac"><b>공석</b><small>${esc(m.role)}</small></span>`).join('') : '<span class="note">팀원 없음</span>'}</div></div>`).join('')}</div><p class="note mfoot">조직 › 국 · 팀에 적은 명단 그대로 <a class="more" style="margin:0 0 0 6px;padding:0;min-height:0" onclick="V2.otab='국 · 팀';render()">국 · 팀 열기 ↗</a></p>`; }
   if (key === 'money') { const names = [dept, ...EVENTS.filter(e => e.dept === dept).map(e => e.item || e.name)].filter((x, i, a) => ITEMBUDGET[x] && a.indexOf(x) === i); if (!names.length) return `<p class="note" style="margin:0">이 국 이름으로 잡힌 예산이 없습니다.</p>`;
     const by = {}; LEDGER.filter(r => names.includes(r.cat[1])).forEach(r => { by[r.cat[2]] = (by[r.cat[2]] || 0) + r.amt; }); const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -5570,7 +5570,7 @@ function svCard(sv){
 V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 · 묻기/부탁. 권한 없는 단추는 아예 안 보임
   const mine = SURVEYS.filter(needsMe), open = SURVEYS.filter(sv => !sv.closed && visible(sv) && !needsMe(sv)), nclosed = SURVEYS.filter(sv => sv.closed && visible(sv)).length;
   const dept = deptOfRole(S.role), k = myKey(), top = ['회장','총무'].includes(S.role), G = {}, GN = [['내 자리', '내 직책에서 넣는 것'], ['회의', '회의 전 자료 · 회의 뒤 기록'], ['사역 문서', '기획안 → 현장 한 장 → 회고'], ['정기 보고', '매달 · 반기 · 연말'], ['묻기 · 부탁', tier() === 2 ? '요청 · 질문 · 말씀드리기' : '조사 · 요청 · 질문']];   // v110 — 다섯 묶음 · v133 — 셀리더 · 팀장은 조사 만들기 없음(v131)
-  const LATER174 = [], add = (ok, g, label, sub, oc) => { if (!ok) return; const h = `<div class="wbtn" title="${sub}" onclick="${oc}"><b>+ ${label}</b><small>${sub}</small></div>`; if (offSeason174(label)) LATER174.push([label, h]); else (G[g] = G[g] || []).push(h); };   // v174
+  const LATER174 = [], add = (ok, g, label, sub, oc) => { if (!ok) return; const h = `<div class="wbtn" title="${sub}" onclick="${oc}"><b>+ ${label}</b><small>${sub}</small></div>`; (G[g] = G[g] || []).push(h); };   // v174 · v262 — '그 밖' 없앰(회장 12-08: 현장 한 장은 사역 문서에)
   add(S.role === '셀리더', 0, '주간 입력', '우리 셀 출석 · 경건 · 기도제목', 'weekEntry(myCell())');
   add(S.role === '회계', 0, '지출 입력', '장부에 한 줄 · 영수증', 'expenseEntry()');
   add(S.role === '회계', 0, '수입 입력', '회비 · 헌금 · 지원금', 'incomeEntry()');
@@ -7067,7 +7067,7 @@ const manualCur = dept => { const v = manualOf(dept).versions, Y = yearMode() ==
 function manualAuto(dept, key){ const head = DEPTS[dept] ? DEPTS[dept].head : dept + '장';
   if (key === 'yearly') { const rows = planRows().filter(p => p.owner === head || (p.ev && p.ev.dept === dept)); return rows.length ? rows.sort((a, b) => a.month - b.month).map(p => `${p.recurring ? '매월' : ((p.month % 12) + 12) % 12 + 1 + '월'} · ${p.base}${p.ev ? ' (등록됨)' : ''} — ${p.cue}`).join('\n') : '(연간 계획에 이 국 사역 없음)'; }
   if (key === 'money') { const names = [dept, ...EVENTS.filter(e => e.dept === dept).map(e => e.item || e.name)].filter((x, i, a) => ITEMBUDGET[x] && a.indexOf(x) === i), L = names.map(k => { const b = ITEMBUDGET[k], v = spentOf(k); return `${k}: 예산 ${won(b)} · 쓴 돈 ${won(v)} (${b ? Math.round(100 * v / b) : 0}%)`; }), by = {}; LEDGER.filter(r => names.includes(r.cat[1])).forEach(r => { by[r.cat[2]] = (by[r.cat[2]] || 0) + r.amt; }); const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${won(v)}`); return L.length ? L.join('\n') + (top.length ? '\n많이 쓴 곳: ' + top.join(' · ') : '') : '(이 국 이름으로 잡힌 예산 없음)'; }
-  if (key === 'teams') { const D = DEPTS[dept]; return D ? Object.entries(D.teams).map(([t, ms]) => `${t}: ${ms.map(m => m.n ? `${m.n}(${m.role})` : `공석(${m.role})`).join(', ') || '팀원 없음'}`).join('\n') || '(팀 없음)' : '(국 없음)'; }
+  if (key === 'teams') { const D = DEPTS[dept]; return D ? Object.entries(D.teams).map(([t, ms]) => [t, tmHead262(dept, t, ms)]).map(([t, ms]) => `${t}: ${ms.map(m => m.n ? `${m.n}(${m.role})` : `공석(${m.role})`).join(', ') || '팀원 없음'}`).join('\n') || '(팀 없음)' : '(국 없음)'; }
   return ''; }
 function manualView(){ const mine = deptOfRole(S.role), depts = Object.keys(DEPTS), dept = depts.includes(V2.mdept) ? V2.mdept : (mine || depts[0]), M = manualOf(dept), cur = manualCur(dept), w = manualWindow(), canEdit = mine === dept || ['회장','총무'].includes(S.role), isHead = S.role === '부장', pend = M.proposals.filter(p => p.status === '대기');
   const wtxt = w === 'revise' ? `<b>12월 — 연말 개정</b>: ${mNext136()}판 초안을 쓰고 "승인 요청"하면 부장이 확인한 뒤 공개됩니다.` : w === 'free' ? `<b>6월 — 자유 수정</b>: 바로 반영되고 기록만 남습니다(부장 알림).` : `<b>지금은 승인 기간</b>: 고치려면 '수정 제안' → 부장 승인 → 반영. 12월엔 개정판, 6월엔 자유 수정.`;
@@ -7076,11 +7076,11 @@ function manualView(){ const mine = deptOfRole(S.role), depts = Object.keys(DEPT
   if (!V_) return `<div class="sechead" style="flex-wrap:wrap;gap:8px"><h2 style="font-size:15px">국 매뉴얼</h2><span class="tabs">${depts.map(d => `<button class="${d === dept ? 'on' : ''}" onclick="V2.mdept='${d}';V2.mver=null;render()">${d}</button>`).join('')}</span></div><div class="empty">${dept} 매뉴얼이 아직 없습니다. ${canEdit ? '<button class="btn s p" onclick="manualNew(\'' + dept + '\')">새로 쓰기</button>' : '국장이 12월에 씁니다.'}</div>`;
   const secBox = ([k, t]) => { if (k === 'guide') return gBox196(dept, V_, canEdit, isHead); const auto = MAUTO(k), txt = auto ? manualAuto(dept, k) : (V_.sec[k] || ''), prop = pend.filter(p => p.key === k);
     return `<div class="card" style="margin-bottom:8px"><div class="sechead" style="margin-bottom:4px"><b style="font-size:13.5px">${t}</b>${auto ? '<span class="pill grey" style="font-size:10px">자동</span>' : ''}${prop.length ? `<span class="pill warn" style="font-size:10px">제안 ${prop.length}</span>` : ''}${!auto && canEdit && V_.year >= THIS_YEAR ? `<button class="btn s ghost" style="margin-left:auto" onclick="manualEdit('${dept}','${k}')">${w === 'free' ? '수정' : w === 'revise' ? '개정' : '수정 제안'}</button>` : ''}</div>${k === 'contacts' ? `<div class="mlink"><span>양식 · 템플릿 · 지난 문서는 자료에 모여 있습니다 — 여기에는 이 국만 쓰는 연락처 · 폴더만.</span><a class="more" href="#kit">자료집 · 템플릿 ↗</a><a class="more" href="#docs">문서 ↗</a></div>` : ''}${k === 'lessons' ? mLes196(dept) : ''}${auto ? manualAutoUI(dept, k) : txt ? manualBody(k, txt) : `<div style="font-size:13px;line-height:1.55"><span class="note">(비어 있음)${MHINT[k] ? ' — ' + MHINT[k] : ''}</span></div>`}${prop.map(p => `<div class="callout" style="margin:8px 0 0;border-left-color:var(--warn);background:var(--warn-bg);font-size:12.5px"><b>제안 · ${esc(p.by)} · ${esc(mdS(p.date))}</b><div style="white-space:pre-wrap;margin-top:4px">${esc(p.text)}</div>${isHead ? `<div style="display:flex;gap:6px;margin-top:6px"><button class="btn s p" onclick="manualDecide('${dept}',${p.id},'승인')">승인 → 반영</button><button class="btn s" onclick="manualDecide('${dept}',${p.id},'반려')">반려</button></div>` : '<small class="note">부장 승인 기다림</small>'}</div>`).join('')}</div>`; };
-  return `<div class="sechead" style="flex-wrap:wrap;gap:8px"><h2 style="font-size:15px">국 매뉴얼</h2><span class="tabs">${depts.map(d => `<button class="${d === dept ? 'on' : ''}" onclick="V2.mdept='${d}';V2.mver=null;render()">${d}${manualOf(d).proposals.some(p => p.status === '대기') || manualOf(d).versions.some(v => v.status === '승인 대기') ? ' !' : ''}</button>`).join('')}</span><span style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${vsel}<span class="pill ${V_.status === '공개' ? 'ok' : V_.status === '승인 대기' ? 'warn' : 'grey'}">${V_.year}판 · ${V_.status}</span><button class="btn s" onclick="manualPDF('${dept}',${V_.year})">PDF</button>${M.versions.length > 1 ? `<button class="btn s ghost" onclick="manualDiff('${dept}')">지난 판과 비교</button>` : ''}</span></div>
-  <div class="callout" style="margin:0 0 10px;font-size:12.5px">${wtxt} ${V_.approved ? `승인: ${V_.approved}.` : ''} 항목마다 따로 씁니다 — 국 소개 · 목적 · 비전 · 한 해 말씀 · 올해 목표, 하는 일 · 하는 일 · 배운 것 · 사역 가이드는 국장이, 연간 사역과 팀 명단은 다락방이 채웁니다. 8쪽 이내.</div>
-  ${V_.status === '승인 대기' && isHead ? `<div class="callout" style="margin:0 0 10px;border-left-color:var(--warn);background:var(--warn-bg);display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${V_.year}판 승인 요청</b><span class="note">${dept}장이 올린 개정판 — 바뀐 줄은 '지난 판과 비교'</span><button class="btn s p" style="margin-left:auto" onclick="manualApprove('${dept}',${V_.year},true)">승인 → 공개</button><button class="btn s" onclick="manualApprove('${dept}',${V_.year},false)">반려</button></div>` : ''}
-  ${w === 'revise' && canEdit && !M.versions.some(v => v.year === mNext136()) ? `<div class="callout" style="margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${mNext136()}판 개정</b><span class="note">올해 판을 복사해 시작 — 고치고 "승인 요청"</span><button class="btn s p" style="margin-left:auto" onclick="manualNew('${dept}')">${mNext136()}판 초안 만들기</button></div>` : ''}
-  ${V_.status === '초안' && canEdit ? `<div class="callout" style="margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${V_.year}판 초안</b><span class="note">다 썼으면 부장께 승인 요청 — 승인되면 '공개'</span><button class="btn s p" style="margin-left:auto" onclick="manualRequest('${dept}',${V_.year})">승인 요청</button></div>` : ''}
+  return `<div class="sechead" style="flex-wrap:wrap;gap:8px"><h2 style="font-size:15px">국 매뉴얼</h2><span class="tabs">${depts.map(d => `<button class="${d === dept ? 'on' : ''}" onclick="V2.mdept='${d}';V2.mver=null;render()">${d}${manualOf(d).proposals.some(p => p.status === '대기') || manualOf(d).versions.some(v => v.status === '승인 대기') ? ' !' : ''}</button>`).join('')}</span><span style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${vsel}<span class="pill ${V_.status === '공개' ? 'ok' : V_.status === '승인 대기' ? 'warn' : 'grey'}">${V_.year}판 · ${V_.status}</span>${V_.status === '승인 대기' && isHead ? `<button class="btn s p" onclick="manualApprove('${dept}',${V_.year},true)">승인 → 공개</button><button class="btn s" onclick="manualApprove('${dept}',${V_.year},false)">반려</button>` : ''}${w === 'revise' && canEdit && !M.versions.some(v => v.year === mNext136()) ? `<button class="btn s p" onclick="manualNew('${dept}')">${mNext136()}판 초안 만들기</button>` : ''}${V_.status === '초안' && canEdit ? `<button class="btn s p" onclick="manualRequest('${dept}',${V_.year})">승인 요청</button>` : ''}<button class="btn s" onclick="manualPDF('${dept}',${V_.year})">PDF</button>${M.versions.length > 1 ? `<button class="btn s ghost" onclick="manualDiff('${dept}')">지난 판과 비교</button>` : ''}${ck262Btn('man', '안내 · 할 차례 보기')}</span></div>
+  <div class="callout mck262" style="margin:0 0 10px;font-size:12.5px">${wtxt} ${V_.approved ? `승인: ${V_.approved}.` : ''} 항목마다 따로 씁니다 — 국 소개 · 목적 · 비전 · 한 해 말씀 · 올해 목표, 하는 일 · 하는 일 · 배운 것 · 사역 가이드는 국장이, 연간 사역과 팀 명단은 다락방이 채웁니다. 8쪽 이내.</div>
+  ${V_.status === '승인 대기' && isHead ? `<div class="callout mck262" style="margin:0 0 10px;border-left-color:var(--warn);background:var(--warn-bg);font-size:12.5px"><b>${V_.year}판 승인 요청</b> — ${dept}장이 올린 개정판. 바뀐 줄은 '지난 판과 비교', 위 '승인 → 공개' · '반려'</div>` : ''}
+  ${w === 'revise' && canEdit && !M.versions.some(v => v.year === mNext136()) ? `<div class="callout mck262" style="margin:0 0 10px;font-size:12.5px"><b>${mNext136()}판 개정</b> — 위 '${mNext136()}판 초안 만들기'로 올해 판을 복사해 시작, 고치고 "승인 요청"</div>` : ''}
+  ${V_.status === '초안' && canEdit ? `<div class="callout mck262" style="margin:0 0 10px;font-size:12.5px"><b>${V_.year}판 초안</b> — 다 썼으면 위 '승인 요청'으로 부장께. 승인되면 '공개'</div>` : ''}
   ${MGROUPS.map(([g, a, b, n]) => `<div class="grp" style="margin:14px 0 6px">${g}${n ? ` <small class="note" style="font-weight:400">${n}</small>` : ''}</div><div class="${a === 0 ? 'mangrid' : ''}">${MSECS.slice(a, b).filter(([k]) => mShow196(k)).map(([k, t]) => secBox([k, mNum196(k, t)])).join('')}</div>`).join('')}${mOld196(V_)}
   `; }
 function manualNew(dept){ const M = manualOf(dept), base = manualCur(dept), year = yearMode() === 'empty' ? (manualWindow() === 'revise' ? mNext136() : S.year) : manualWindow() === 'revise' ? THIS_YEAR + 1 : THIS_YEAR; /* v136 — 실제 판: 12월이면 다음 판(2027년 12월 → 2028판) */ if (M.versions.some(v => v.year === year)) { V2.mver = year; render(); return; } M.versions.push({year, status:'초안', approved:'', sec:base ? deepCopy(base.sec) : {intro:'', routine:'', know:'', contacts:'', handover:''}}); V2.mver = year; log('국 매뉴얼', '초안 만들기', `${dept} ${year}`); render(); toast(`${dept} ${year}판 초안 — 고치고 승인 요청`); }
@@ -11569,7 +11569,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v261';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v262';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -15539,6 +15539,64 @@ function vSumnb261(){ const all = VISITS.filter(v => v.status !== '삭제' && vS
     h = h.replace('<div class="vflt167">', vSumnb261() + '<div class="vflt167">');
     h = h.replace('<div class="eyebrow">목양 · 심방일지 · 리더 모두가 적습니다</div>', '');
     return h; }; }
+
+/* ==================== v262 (12-08 회장) — 팀장 자동 · 회의록 열기 · ✓ 접기 · (?) 자리 ==================== */
+/* ② 국 매뉴얼 팀과 역할 — 새가족팀 · 한가족팀 맨 앞에 조직 편성의 팀장(공석이면 공석) */
+function tmHead262(dept, t, ms){ try { const r = typeof teamRoleOf110 === 'function' ? teamRoleOf110(dept, t) : null; if (!r) return ms; const n = nameOf(r) || null;
+    if (n && ms.some(m => m.n === n)) return ms; return [{n, role:'팀장'}].concat(ms); } catch (e) { return ms; } }
+/* ③ 운영 '열기' — 그 일을 다룬 회의록을 바로 */
+const OPSKW262 = ['비전', '표어', '사역계획', '연간계획', '예산안', '골격', '준비기간'];
+function opsMin262(t){ const due = String(t.due || '').slice(0, 10); if (!due) return null; const ti = String(t.title).replace(/\s+/g, ''), kw = OPSKW262.filter(k => ti.includes(k)), gap = d => days(d.date) - days(due);
+  const L = opsDocs253().filter(x => x.d && x.d.kind === '회의록').map(x => x.d), txt = d => (d.title + ' ' + JSON.stringify(d.f || {})).replace(/\s+/g, ''), by = (a, b) => Math.abs(gap(a)) - Math.abs(gap(b)) || b.date.localeCompare(a.date);
+  const hit = L.filter(d => kw.length && kw.some(k => txt(d).includes(k)) && gap(d) >= -45 && gap(d) <= 21).sort(by)[0];
+  if (hit) return hit; if (st(t) !== '완료') return null;
+  return L.filter(d => gap(d) >= -10 && gap(d) <= 10).sort(by)[0] || null; }
+function opsMinNew262(id){ const t = TASKS.find(x => String(x.id) === String(id)); minutesForm(null, '수시'); const i = document.getElementById('mn_s'); if (i && t && !i.value) { i.value = String(t.title).replace(/\s*—.*$/, ''); i.dispatchEvent(new Event('input', {bubbles:true})); } }
+{ const _ol262 = opsLink253; opsLink253 = function(t){ const L = _ol262.apply(this, arguments); if (!L) return L;
+    try { if (L[0] === '회의록') { const d = opsMin262(t); if (d) return ['회의록', `openDocRec(${d.id})`]; return st(t) !== '완료' && tier() <= 1 ? ['회의록 쓰기', `opsMinNew262(${JSON.stringify(t.id)})`] : null; }
+      if (L[0] === '교회 제출 장부') return allowed('finance') ? ['교회 제출 장부', "V2.ftab='보고';go('finance')"] : null;
+      if (L[0] === '정기 보고') return null;   // 그 달이 아직 안 끝나 보고서가 없음
+      if (L[0] === '국 기록') return (!!deptOfRole(S.role) || ['회장', '총무'].includes(S.role)) ? ['반기 보고 쓰기', 'halfReport()'] : null;
+    } catch (e) { console.warn('v262 열기', e); }
+    return L; }; }
+{ const _r262 = opsRow251; opsRow251 = function(){ return _r262.apply(this, arguments).replace(/(<a class="go253"[^>]*>회의록 쓰기) 열기 ›/, '$1 ›').replace(/(<a class="go253"[^>]*>반기 보고 쓰기) 열기 ›/, '$1 ›'); }; }
+/* ④ ✓ 단추 — 안내 · 현황 줄 접기(누르면 보임, 화면을 다시 그려도 그대로) */
+const CK262 = new Set();
+function ck262Btn(id, tip){ const on = CK262.has(id); return `<button type="button" class="ck262${on ? ' on' : ''}" data-ck="${id}" aria-pressed="${on}" title="${tip || '안내 보기'}" onclick="ck262('${id}')">✓</button>`; }
+function ck262(id){ const on = !CK262.has(id); if (on) CK262.add(id); else CK262.delete(id); document.documentElement.classList.toggle('ck-' + id, on);
+  document.querySelectorAll(`.ck262[data-ck="${id}"]`).forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
+{ const _h262 = wbHead181; wbHead181 = function(view){ let r = _h262.apply(this, arguments); if (view === '운영' || !r.includes('class="bh181"')) return r;
+    const nb = wbNewBtn181(); if (nb && r.includes(nb)) r = r.replace(nb, '').replace(/(<\/h2>)/, `$1<span class="nb262">${nb}</span><span class="br262"></span>`); else r = r.replace(/(<\/h2>)/, '$1<span class="br262"></span>');
+    r = r.replace('<span class="sp"></span>', ck262Btn('wsum', '지금 준비 중 · 늦은 일 보기') + '<span class="sp"></span>');
+    return r.replace('class="bh181"', 'class="bh181 h262"'); }; }
+{ const st262 = document.createElement('style'); st262.textContent = `
+.ck262{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--muted);font:700 14px/1 inherit;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:none;min-height:0;vertical-align:middle}
+.ck262.on{background:var(--fg);color:var(--paper);border-color:var(--fg)}
+html:not(.ck-wsum) .bsum181{display:none}
+html:not(.ck-man) .mck262{display:none}
+.bh181.h262 > .nb262{display:contents}.bh181.h262 > .br262{display:none}
+@media (max-width:700px){.bh181.h262 > h2{order:1;flex:1 1 0!important;min-width:0!important}.bh181.h262 > .nb262{display:block;order:2;flex:none}.bh181.h262 > .nb262 .btn{margin:0}
+  .bh181.h262 > .br262{display:block;order:3;flex-basis:100%;height:0}.bh181.h262 > .bv181{order:4}.bh181.h262 > .ck262{order:5}.bh181.h262 > .sp{order:6}}
+@media print{.ck262{display:none}html .bsum181,html .mck262{display:block!important}}`; document.head.appendChild(st262); }
+/* ⑤ (?) — 페이지 맨 아래 (?)는 페이지 제목 줄로 · 늦게 그려진 화면은 다시 */
+{ const _s262 = side257; side257 = function(root){ try { (root || document).querySelectorAll('.page > .f228w:not([data-s257]), #page > .f228w:not([data-s257])').forEach(w => {
+      const pg = w.parentElement, hd = pg.querySelector(':scope > .bh181, :scope > .sechead, :scope > h2'); if (!hd || hd.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_PRECEDING) return;
+      const pv = w.previousElementSibling; if (pv && !side257big(pv) && side257ok(pv)) return;   // 바로 앞이 짧은 줄이면 원래대로
+      const q = w.querySelector(':scope > .f228q'); if (!q || !hd.getBoundingClientRect().height) return; const tg = hd.matches('h2') ? hd : hd.querySelector(':scope > h2, :scope > .h') || hd; hd.after(w); w.dataset.s257 = '1'; q._w = w; q.classList.add('sq257'); w.classList.add('s257'); tg.appendChild(q); }); } catch (e) { console.warn('v262 (?)', e); }
+    const res = _s262.apply(this, arguments);
+    try { (root || document).querySelectorAll('.card .f228w:not([data-s257])').forEach(w => {   // 카드 몸 안쪽 깊이 남은 (?) — 그 카드 제목 옆으로
+      const q = w.querySelector(':scope > .f228q'), card = w.closest('.card'), hd = card && card.querySelector(':scope > .sechead, :scope > h2, :scope > h3'); if (!q || !hd || hd.contains(w) || !hd.getBoundingClientRect().height || side257ok(hd) !== 'in') return;
+      const t0 = hd.matches('.sechead') && hd.firstElementChild && hd.firstElementChild.matches('b, h2, h3, h4, strong') ? hd.firstElementChild : null;
+      w.dataset.s257 = '1'; q._w = w; q.classList.add('sq257'); w.classList.add('s257'); if (t0) t0.after(q); else hd.appendChild(q); }); } catch (e) { console.warn('v262 (?) 카드', e); }
+    return res; }; }
+{ let t262 = 0; const again = () => { clearTimeout(t262); t262 = setTimeout(() => side257(document.body), 350); };
+  new MutationObserver(again).observe(document.body, {childList:true, subtree:true}); ['resize', 'orientationchange', 'pageshow', 'scroll'].forEach(ev => window.addEventListener(ev, again, {passive:true})); document.addEventListener('visibilitychange', again); setTimeout(again, 1200); }
+CHANGELOG.unshift(['2026-12-08', '', '화면 더 단순하게 · 회의록 열기', [
+  "작성하기 — '그 밖'을 없앴습니다. 현장 한 장은 사역 문서에 늘 있습니다",
+  "국 매뉴얼 '팀과 역할' — 새가족팀 · 한가족팀 맨 앞에 조직 편성의 팀장이 자동으로 들어갑니다",
+  "운영 탭 '회의록 열기' — 그 일을 다룬 회의록이 바로 열립니다. 아직 없으면 '회의록 쓰기'",
+  "✓ 단추 — 사역의 '지금 준비 중 · 늦은 일' 줄, 국 매뉴얼 안내 · 승인 상자는 ✓를 누르면 보입니다(승인 요청 같은 단추는 그대로 보임). 신규 사역 등록은 폰에서 제목 옆으로",
+  "(?) — 카드 아래 · 페이지 맨 아래에 남던 (?)도 제목 옆으로"]]);
 
 autoBdayNotice();
 render();
