@@ -3988,7 +3988,7 @@ const NOTICE = () => NOTICES[0];
 const SEEN = new Set(); try { JSON.parse(localStorage.getItem('sein_ops_seen') || '[]').forEach(k => SEEN.add(k)); } catch(e) {}
 const seen = k => { SEEN.add(k); try { localStorage.setItem('sein_ops_seen', JSON.stringify([...SEEN])); } catch(e) {} };
 function noticeList(){ modal(`<div class="head"><div><small>공지 · 시트 '공지' 탭</small><h3>지난 공지 ${NOTICES.length}</h3></div><button class="x" onclick="closeModal()">×</button></div>
-  <div class="cont">${NOTICES.map(n => `<div style="display:grid;grid-template-columns:64px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px"><span class="note">${mdS(n.date)}</span><div><span class="pill ${n.kind === '사역' ? 'ok' : n.important ? 'coral' : 'navy'}" style="font-size:10px">${n.important ? '중요' : n.kind}</span> ${esc(n.text)} <span class="note">· ${n.by}</span></div></div>`).join('')}
+  <div class="cont">${NOTICES.map(n => `<div style="display:grid;grid-template-columns:64px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px"><span class="note">${mdS(n.date)}</span><div><span class="pill ${n.kind === '사역' ? 'ok' : n.important ? 'coral' : 'navy'}" style="font-size:10px">${n.important ? '중요' : n.kind}</span> ${say242(n.text)} <span class="note">· ${n.by}</span></div></div>`).join('')}
   ${S.role && S.role !== '마스터' ? `<div style="margin-top:10px"><button class="btn s p" onclick="noticeForm()">+ 공지</button></div>` : ''}</div>`); }
 function noticeForm(){ modal(`<div class="head"><div><small>공지 · ${S.role}</small><h3>공지 쓰기</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><form class="form" id="ncf2"><label>내용 <textarea id="nc_t" rows="3" maxlength="200" placeholder="두 줄 안에"></textarea></label>${tier() <= 1 ? `<label class="opt" style="justify-self:start"><input type="checkbox" id="nc_i"> 중요 — 팝업으로</label>` : ''}<div style="display:flex;gap:8px"><button class="btn p">올리기</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form></div>`, () => {
@@ -4085,7 +4085,7 @@ V.home = () => S.role && S.role !== '마스터' ? (() => {
   return `${homeMast()}<div class="hcal204">${monthCal()}</div>
   <div class="cards c2" style="gap:10px">
     <div class="card"><div class="sechead"><h2 style="font-size:15px">이번 주일 ${md(WORSHIP.date)}</h2><a class="more" href="#week">예배 정보 ↗</a></div><div style="font-size:13px;display:grid;gap:4px">${sermon && sermon.done ? sermon.fields.map((f, n) => `<div><span class="note">${f}</span> ${esc((sermon.vals || [])[n] || '—')}</div>`).join('') : '<div class="note">설교 정보 아직</div>'}${duty && duty.done ? `<div><span class="note">위원</span> ${esc(duty.value)}</div>` : ''}<div><span class="note">준비</span> ${WORSHIP.items.filter(i => i.done).length} / ${WORSHIP.items.length} · 마감 금 18:00</div></div></div>
-    <div class="card"><div class="sechead"><h2 style="font-size:15px">가까운 마감 · 공지</h2></div><div style="font-size:13px;display:grid;gap:4px">${dl.map(x => `<div><b>${md(x.due).slice(0, -4)}</b> ${esc(x.t)} <span class="note">· ${x.who} · ${dday(x.due)}</span></div>`).join('')}${promoted().length && TODAY.getMonth() <= 1 ? `<div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)"><span class="pill coral" style="font-size:10px">진급</span> 고3 새내기 ${promoted().length}명 — 2월까지 함께 챙깁니다 <a class="more" href="#newfam">명단 ↗</a></div>` : ''}${bdayWeek().length ? `<div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)"><span class="pill coral" style="font-size:10px">🎂 이번 주</span> ${bdayWeek().map(x => `${x.n} <span class="note">${+x.md.slice(0, 2)}/${+x.md.slice(3)} · ${cn(x.c)}</span>`).join(' · ')}</div>` : ''}${NOTICES.slice(0, 2).map(n => `<div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)"><span class="pill ${n.kind === '사역' ? 'ok' : n.important ? 'coral' : 'navy'}" style="font-size:10px">${n.important ? '중요' : n.kind}</span> ${esc(n.text)} <span class="note">· ${n.by} ${md(n.date).slice(0, -4)}</span></div>`).join('')}<div style="margin-top:6px;display:flex;gap:8px"><a class="more" href="#" onclick="event.preventDefault();noticeList()">지난 공지 ${NOTICES.length} ↗</a>${S.role && S.role !== '마스터' ? `<a class="more" href="#" onclick="event.preventDefault();noticeForm()">+ 공지</a>` : `<a class="more" href="#" style="opacity:.5" onclick="event.preventDefault();noPerm('회장 · 총무')">+ 공지</a>`}</div></div></div>
+    <div class="card"><div class="sechead"><h2 style="font-size:15px">가까운 마감 · 공지</h2></div><div style="font-size:13px;display:grid;gap:4px">${dl.map(x => `<div><b>${md(x.due).slice(0, -4)}</b> ${esc(x.t)} <span class="note">· ${x.who} · ${dday(x.due)}</span></div>`).join('')}${promoted().length && TODAY.getMonth() <= 1 ? `<div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)"><span class="pill coral" style="font-size:10px">진급</span> 고3 새내기 ${promoted().length}명 — 2월까지 함께 챙깁니다 <a class="more" href="#newfam">명단 ↗</a></div>` : ''}${bdayWeek().length ? `<div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)"><span class="pill coral" style="font-size:10px">🎂 이번 주</span> ${bdayWeek().map(x => `${x.n} <span class="note">${+x.md.slice(0, 2)}/${+x.md.slice(3)} · ${cn(x.c)}</span>`).join(' · ')}</div>` : ''}${NOTICES.slice(0, 2).map(n => `<div class="nt242" style="margin-top:4px;padding-top:6px;border-top:1px solid var(--line)">${n.important ? '<span class="pill coral" style="font-size:10px">중요</span> ' : ''}${say242(n.text)} <span class="note">— ${esc(n.by)}, ${mdS(n.date)}</span></div>`).join('')}<div style="margin-top:6px;display:flex;gap:8px"><a class="more" href="#" onclick="event.preventDefault();noticeList()">지난 공지 ${NOTICES.length} ↗</a>${S.role && S.role !== '마스터' ? `<a class="more" href="#" onclick="event.preventDefault();noticeForm()">+ 공지</a>` : `<a class="more" href="#" style="opacity:.5" onclick="event.preventDefault();noPerm('회장 · 총무')">+ 공지</a>`}</div></div></div>
   </div>
   <div class="cards sec" style="margin-top:10px">${MONTHLY['10월'].length ? statCard('◍', `${Math.round(att)}명`, `청년부 예배 출석 · 10월 평균 (최근 ${MONTHLY['10월'].at(-1)[1]})`) : statCard('◍', '—', '청년부 예배 출석 · 아직 입력 없음')}${statCard('☰', roster ? `${roster}명` : '—', roster ? '재적 (교적부 상태 출석 · 새가족)' : '재적 · 교적부가 아직 비어 있음')}${statCard('⊕', `${NEWFAM.length}명`, `새가족 · 정착 관찰 ${NEWFAM.filter(f => f.stage === '정착 관찰').length} · 교육 ${NEWFAM.filter(f => f.stage === '교육').length}`)}${statCard('▦', `${EVENTS.filter(e => !e.cx125 && days(e.date) >= 0 && days(e.date) <= 60).length}건`, '두 달 안 사역')}</div>
   `; })() : !S.role ? startView() : `
@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v241';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v242';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14843,6 +14843,31 @@ CHANGELOG.unshift(['2026-12-08', SRV241, '예산 확정 절차 — 부장 승인
   '부장님이 승인하면 가예산 — 사역별 예산 · 기획안 · 예산 대비가 이 숫자를 씁니다. 반려하면 사유가 총무 · 회계의 지금 할 것에 갑니다',
   "1월 교회 승인 뒤 부장님이 '교회 승인 체크' — 줄마다 승인액을 적고, 줄었거나 미승인인 줄은 사유를 남깁니다. 이 기록은 예산 탭 · 예산안 PDF에 남아 다음 해 예산에 씁니다",
   '서버 새 판(2026-12-08b)을 올려야 결재를 올릴 수 있습니다(시트 예산등록에 신청액 · 사유 칸)']]);
+
+/* ==================== v242 — 이번 달 한 화면 · 여백 · 공지 말투 (12-08 회장) ==================== */
+{ const st242 = document.createElement('style');
+  st242.textContent = `@media (min-width:701px){.mg204 .mc{min-height:clamp(64px, calc((100vh - 760px) / var(--r242, 5)), 140px)}}
+.hcal204{margin-bottom:16px}.hcal204 + .cards.c2{gap:14px!important}.hcal204 + .cards.c2 + .cards.sec{margin-top:14px!important}
+.nt242{line-height:1.55}`;
+  document.head.appendChild(st242);
+  const rows242 = () => document.querySelectorAll('.mg204').forEach(g => { const r = String(Math.max(4, Math.ceil(g.querySelectorAll(':scope > .mc').length / 7))); if (g.style.getPropertyValue('--r242') !== r) g.style.setProperty('--r242', r); });
+  new MutationObserver(rows242).observe(document.body, {childList:true, subtree:true}); }
+/* 받침에 따라 이/가 · (으)로 — 숫자는 읽는 소리로(0 영 · 1 일 · 3 삼 · 6 육 · 7 칠 · 8 팔) */
+function jong242(t){ t = String(t || '').replace(/[^0-9가-힣]+$/, ''); const c = t.slice(-1); if (!c) return 0; if (/[0-9]/.test(c)) return {0:21, 1:8, 3:16, 6:1, 7:8, 8:8}[c] || 0; const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? k % 28 : 0; }
+const dt242 = x => String(x || '').replace(/ \(([^()]*)\)/g, ' $1');   // '11/7 (토)' → '11/7 토' — 괄호 안 괄호 없이
+const iga242 = t => jong242(t) ? '이' : '가', ro242 = t => { const j = jong242(t); return j && j !== 8 ? '으로' : '로'; };
+/* 다락방이 남긴 사역 공지를 사람이 쓴 말로 — 저장된 글은 그대로, 보일 때만. 모르는 꼴이면 원래 글 그대로 */
+function say242(t){ t = String(t || ''); let m; const B = x => `<b>${esc(x)}</b>`, why = w => w ? ` <span class="note">사유: ${esc(w)}</span>` : '';
+  if ((m = t.match(/^새 사역 등록 — (.+) \(([^()]*\([^()]*\)|[^()]*)\) · 주담당 ([^·]+?)(?: · 할 일 \d+개 배정)?$/))) return `${B(m[1])}(${esc(dt242(m[2]))}) — ${esc(m[3])}${iga242(m[3])} 맡아 준비합니다.`;
+  if ((m = t.match(/^사역 변경 — (.+?): (.+)$/))) { let body = m[2], w = ''; const k = body.indexOf(' — 사유: '); if (k >= 0) { w = body.slice(k + 7); body = body.slice(0, k); }
+    const L = [], d = body.match(/날짜 .+? → (\d+\/\d+ \([^)]*\)(?: ~ \d+\/\d+ \([^)]*\))?)/), p = body.match(/준비 시작 \S+ → (\S+)/), o = body.match(/주담당 \S+ → ([^\s·(]+)/);
+    if (d) L.push(`날짜가 ${esc(d[1])}${ro242(d[1])}`); if (p && p[1] !== '—') L.push(`준비 시작이 ${esc(p[1])}${ro242(p[1])}`); if (o) L.push(`담당이 ${esc(o[1])}${ro242(o[1])}`);
+    return L.length ? `${B(m[1])} ${L.join(', ')} 바뀌었습니다.${why(w)}` : (w ? `${B(m[1])} 내용이 바뀌었습니다.${why(w)}` : esc(t)); }
+  if ((m = t.match(/^일정 변경 — (.+?): .+? → (.+?)(?: \(([^()]*)\))?$/))) return `${B(m[1])} 일정이 ${esc(m[2])}${ro242(m[2])} 옮겨졌습니다.${why(m[3])}`;
+  if ((m = t.match(/^사역 취소 되돌림 — (.+?): (.+)$/))) return `${B(m[1])} 취소를 되돌렸습니다.${why(m[2])}`;
+  if ((m = t.match(/^사역 취소 — (.+?) \((.+?)\): (.+)$/))) return `${B(m[1])}(${esc(dt242(m[2]))})${iga242(m[1].replace(/[^가-힣0-9]+$/, '') || '가')} 취소되었습니다.${why(m[3])}`;
+  return esc(t); }
+CHANGELOG.unshift(['2026-12-08', '', '이번 달 한 화면 · 공지 말투', ['PC 이번 달 달력 칸을 조금 줄여 아래 카드까지 한 화면에 들어오게 했습니다', '달력과 이번 주일 · 가까운 마감 칸 사이에 여백을 두었습니다', '사역 등록 · 변경 공지가 사람이 쓴 말로 보입니다 — 예: "성탄축하잔치(12/20 일) — 문화국장이 맡아 준비합니다."']]);
 
 autoBdayNotice();
 render();
