@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v251';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v252';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -15035,14 +15035,16 @@ function opsBody251(){ const L = opsAll251(), ym = opsYM251(), m = +ym.slice(5),
   let bud = ''; try { bud = bdCard240(fin()); } catch (e) { bud = ''; }
   const up = []; try { for (let k = 0; k < 2 && up.length < 4; k++) { const d = new Date(TODAY.getFullYear(), TODAY.getMonth() + k, 1), its = monthItems(d.getFullYear(), d.getMonth() + 1); Object.keys(its).sort().forEach(iso => { if (iso < TODAYISO) return; its[iso].forEach(x => { if (x.cls !== 'sat' && up.length < 4) up.push([iso, String(x.t || '').replace(/<[^>]*>/g, '')]); }); }); } } catch (e) {}
   const meet = `<div class="card sec ops251m"><div class="sechead"><h2 style="font-size:15px">임원회</h2><span class="pill grey">매주 주일</span></div><p style="margin:0 0 4px">${nm ? `다음 <b>${md(nm)}</b>` : '다음 날짜는 회의록에 적으면 보입니다'}</p><p class="note" id="opsmn251" style="margin:0">매달 첫 임원회는 부장 결재</p><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn s" onclick="boardPack()">임원회 자료 ›</button></div></div>`;
-  const cal = `<div class="card sec ops251k"><div class="sechead"><h2 style="font-size:15px">다가오는 일정</h2></div>${up.length ? `<div class="ops251u">${up.map(([d, t]) => `<div><b>${md(d)}</b> ${esc(t)}</div>`).join('')}</div>` : '<p class="note" style="margin:0">두 달 안에 잡힌 일정이 없습니다</p>'}<div style="margin-top:10px"><a class="btn s ghost" href="#calendar">연간 달력 ›</a></div></div>`;
-  const Y = TODAY.getFullYear(), rh = []; for (let i = 1; i <= 12; i++) { const k = `${Y}-${String(i).padStart(2, '0')}`, T = L.filter(t => String(t.due).startsWith(k)), rep = T.some(t => /보고 —|정리 — 체크/.test(t.title)), names = [...new Set(T.filter(t => !/보고 —|정리 — 체크/.test(t.title)).map(t => t.title.replace(/ — (목양국|선교국|문화국|예배국)$/, '')))];
+  const opsUp252b = L.filter(t => st(t) !== '완료' && String(t.due) >= TODAYISO).sort((a, b) => String(a.due).localeCompare(String(b.due))).slice(0, 5);
+  const cal = `<div class="card sec ops251k"><div class="sechead"><h2 style="font-size:15px">다가오는 운영 일정</h2></div>${opsUp252b.length ? `<div class="ops251u">${opsUp252b.map(t => `<div><b>${md(t.due)}</b> ${esc(t.title)} <small class="mu">· ${esc(t.owner)} · ${opsArea251(t)}</small></div>`).join('')}</div>` : '<p class="note" style="margin:0">앞으로 남은 운영 일이 없습니다</p>'}<div style="margin-top:10px"><a class="btn s ghost" href="#tasks" onclick="event.preventDefault();opsGo251()">할 일에서 ›</a></div></div>`;
+  const cal251 = `${up.length ? `<div class="ops251u">${up.map(([d, t]) => `<div><b>${md(d)}</b> ${esc(t)}</div>`).join('')}</div>` : '<p class="note" style="margin:0">두 달 안에 잡힌 일정이 없습니다</p>'}<div style="margin-top:10px"><a class="btn s ghost" href="#calendar">연간 달력 ›</a></div></div>`;
+  const Y = opsY252(L), rh = []; for (let i = 0; i <= 12; i++) { const k = i ? `${Y}-${String(i).padStart(2, '0')}` : `${Y - 1}-12`, T = L.filter(t => String(t.due).startsWith(k)), rep = T.some(t => /보고 —|정리 — 체크/.test(t.title)), names = [...new Set(T.filter(t => !/보고 —|정리 — 체크/.test(t.title)).map(t => t.title.replace(/ — (목양국|선교국|문화국|예배국)$/, '')))];
     const dn = T.length && T.every(t => st(t) === '완료');
-    rh.push(`<button type="button" class="om${k === ym ? ' on' : ''}${k === TODAYISO.slice(0, 7) ? ' now' : ''}${dn ? ' dn' : ''}" onclick="V2.ops251='${k}';render()"><b>${i}월${dn ? ' ✓' : ''}</b>${rep ? '<small>월 보고 · 마감</small>' : ''}${names.slice(0, 3).map(n => `<span>${esc(n)}</span>`).join('')}${names.length > 3 ? `<span class="mo">외 ${names.length - 3}</span>` : ''}${T.length ? '' : '<span class="mo">—</span>'}</button>`); }
+    rh.push(`<button type="button" class="om${k === ym ? ' on' : ''}${k === TODAYISO.slice(0, 7) ? ' now' : ''}${dn ? ' dn' : ''}" onclick="V2.ops251='${k}';render()"><b>${i ? i + '월' : `${String(Y - 1).slice(2)}년 12월`}${dn ? ' ✓' : ''}</b>${i ? '' : '<small>준비</small>'}${rep ? '<small>월 보고 · 마감</small>' : ''}${names.slice(0, 3).map(n => `<span>${esc(n)}</span>`).join('')}${names.length > 3 ? `<span class="mo">외 ${names.length - 3}</span>` : ''}${T.length ? '' : '<span class="mo">—</span>'}</button>`); }
   return `${sum}${lateH}
     <div class="bsec181"><h3>${thisM ? '이번 달' : m + '월'} 운영 <small>사역이 아닌 고정 업무 · 분야별</small></h3>${cards ? `<div class="bgrid181">${cards}</div>` : `<div class="empty">${m}월에 잡힌 운영 일이 없습니다.</div>`}</div>
     <div class="bsec181"><h3>예산 · 임원회 · 일정 <small>지금 상태 한눈에 — 고치기는 각 화면에서</small></h3><div class="ops251s">${bud}${meet}${cal}</div></div>
-    <div class="bsec181"><h3>1년 운영 리듬 <small>${Y}년 · 해마다 같은 달에 돌아오는 일 · 달을 누르면 그 달 운영</small></h3><div class="ops251r">${rh.join('')}</div></div>`; }
+    <div class="bsec181"><h3>1년 운영 리듬 <small>${Y}년(앞 해 12월 준비부터) · 해마다 같은 달에 돌아오는 일 · 달을 누르면 그 달 운영</small></h3><div class="ops251r">${rh.join('')}</div></div>`; }
 { const _h251 = wbHead181; wbHead181 = function(view){ let r = _h251.apply(this, arguments); if (!OPS251()) return r;
     const n = opsAll251().filter(t => st(t) !== '완료' && String(t.due).slice(0, 7) <= TODAYISO.slice(0, 7)).length, on = view === '운영';
     const btn = `<button role="tab" id="wbops251" class="${on ? 'on' : ''}" onclick="V2.wv181='운영';render()">운영<b>${n}</b></button>`;
@@ -15055,7 +15057,7 @@ function opsBody251(){ const L = opsAll251(), ym = opsYM251(), m = +ym.slice(5),
     return _vs251.apply(this, arguments); }; }
 { const st251 = document.createElement('style'); st251.id = 'v251css'; st251.textContent = `
 .ops251s{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.ops251s > .card{margin:0}
-.ops251u{display:grid;gap:6px;font-size:13.5px}.ops251u b{margin-right:4px}
+.ops251u{display:grid;gap:6px;font-size:13.5px}.ops251u small.mu{color:var(--muted);font-weight:400}.ops251u b{margin-right:4px}
 .ops251r{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .ops251r .om{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--paper);min-height:88px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;min-width:0}
 .ops251r .om b{font-size:14px}.ops251r .om small{color:var(--muted);font-size:11px}.ops251r .om span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ops251r .om .mo{color:var(--muted)}
@@ -15069,6 +15071,28 @@ CHANGELOG.unshift(['2026-12-08', '', "사역 화면 '운영' 탭", [
   "이번 달 운영 일을 분야별 카드로(담당 · 끝낸 수 · 다음 할 일 · 완료), 지난달까지 늦은 운영 일은 맨 위에",
   "예산 · 임원회 · 다가오는 일정은 지금 상태만 보여 줍니다 — 고치기는 지금처럼 재정 · 임원회 자료 · 달력에서",
   "'1년 운영 리듬' — 열두 달에 해마다 돌아오는 일. 달을 누르면 그 달 운영 카드로 바뀝니다"]]);
+
+/* ==================== v252 — 운영 탭 분야 카드 펼치기(모두 보기 · 접기) · 12-08 회장 ==================== */
+function opsY252(L){ const c = {}; L.forEach(t => { const y = +String(t.due).slice(0, 4); if (y) c[y] = (c[y] || 0) + 1; }); const ys = Object.keys(c).sort((a, b) => c[b] - c[a]); return ys.length ? +ys[0] : TODAY.getFullYear(); }
+const opsOpen252 = a => !!(V2.ops252 && V2.ops252[a]);
+function opsTog252(a){ V2.ops252 = V2.ops252 || {}; V2.ops252[a] = !V2.ops252[a]; const y = window.scrollY; render(); window.scrollTo(0, y); }
+opsCard251 = function(a, T){ const dn = T.filter(t => st(t) === '완료'), open = T.filter(t => st(t) !== '완료').sort((x, y) => String(x.due).localeCompare(String(y.due))), nl = open.filter(t => st(t) === '지연').length;
+  const shown = open.length ? open.slice(0, 2) : T.slice(-1), more = T.length > shown.length, op = more && opsOpen252(a);
+  const rows = op ? open.concat(dn) : shown, qa = esc(a).replace(/'/g, "\\'");
+  return `<div class="bc181 ops251c${nl ? ' hot' : ''}${op ? ' op252' : ''}" data-area="${esc(a)}"><div class="h"><div><b>${a}</b><span class="tg w">${T.length}개</span></div><div class="dt"><b>${dn.length}/${T.length}</b> 끝</div><div class="m">${[...new Set(T.map(t => t.owner))].map(esc).join(' · ')}</div></div>
+    <div class="bnext"><small>${op ? `이 달 운영 일 모두 · 남은 ${open.length} · 끝 ${dn.length}` : open.length ? `다음 할 일${open.length > 2 ? ` · 남은 ${open.length}개 중` : ''}` : '이 달 것은 다 끝냈습니다'}</small>${rows.map(opsRow251).join('')}</div>
+    <div class="f">${nl ? `<span class="bad">늦은 일 ${nl}</span>` : ''}${more ? `<button type="button" class="more ops252t" aria-expanded="${op}" onclick="opsTog252('${qa}')">${op ? '접기 ▴' : `모두 보기 ${T.length}개 ▾`}</button>` : `<span>남은 일 ${open.length}</span>`}<a class="more" href="#tasks" onclick="event.preventDefault();opsGo251()">할 일에서 ›</a></div></div>`; };
+{ const st252 = document.createElement('style'); st252.id = 'v252css'; st252.textContent = `
+.ops251r{grid-template-columns:repeat(7,minmax(0,1fr))}@media (max-width:700px){.ops251r{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bh181:has(> .bv181) > h2{min-width:7em;white-space:nowrap} /* v252c 탭 자리 고정 */
+@media (max-width:700px){.bh181:has(> .bv181) > h2{min-width:0;flex-basis:100%}}
+.ops251c .f .ops252t{all:unset;cursor:pointer;color:var(--primary);font-size:12.5px;font-weight:600;padding:4px 2px}
+.ops251c .f .ops252t:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}`; document.head.appendChild(st252); }
+CHANGELOG.unshift(['2026-12-08', '', "운영 카드 펼치기", [
+  "'1년 운영 리듬'이 오늘 해가 아니라 운영하는 해(예: 2027년) 열두 달을 보여 줍니다 — 앞 해 12월 준비 달부터",
+  "사역 화면 [내 사역 | 사역 전체 | 운영] 단추가 누를 때마다 옆으로 움직이지 않게 자리를 고정했습니다",
+  "운영 탭의 '다가오는 일정'은 '다가오는 운영 일정'으로 — 일반 일정은 빼고, 앞으로 마감할 운영 일 5개만",
+  "운영 탭의 분야 카드(계획 · 조직 등)에 일이 많으면 '모두 보기'로 그 달 일을 다 펼쳐 봅니다(끝낸 일도 함께). '접기'로 다시 두 줄로"]]);
 
 autoBdayNotice();
 render();
