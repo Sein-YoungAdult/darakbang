@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v249';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v251';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -15006,6 +15006,69 @@ function ovf249(){ const bx = document.querySelector('#modal .box'); if (!bx) re
 CHANGELOG.unshift(['2026-12-08', '', 'iPhone에서 창 아래 단추', [
   "iPhone Safari에서 창의 확인 · 저장 단추가 화면 아래 막대 뒤로 숨어 끝까지 내려야 보이던 것을 고쳤습니다 — 창 높이를 지금 보이는 화면에 맞춥니다",
   "내용이 짧은 창('처음 오셨나요' 등)은 단추를 아래에 붙이지 않고 내용 바로 아래에 둡니다 — 본문이 단추에 가려 잘리던 것을 고쳤습니다"]]);
+
+/* ==================== v250 — 달력 '연간 ↗'은 아래로 (12-08 회장) ==================== */
+{ const _mc250 = monthCal; monthCal = function(){ let h = _mc250.apply(this, arguments); if (typeof h !== 'string' || !h.includes('href="#calendar">연간 ↗</a>')) return h;
+  h = h.replace('<a class="more" href="#calendar">연간 ↗</a>', '').replace('<span class="note" style="margin-left:auto"></span>', '');
+  return h.replace(/<\/div>\s*$/, '<div class="yr250" style="display:flex;justify-content:flex-end;margin-top:10px"><a class="more" href="#calendar">연간 일정 전체 ↗</a></div></div>'); }; }
+CHANGELOG.unshift(['2026-12-08', '', '달력 머리 정리', ["이번 달 달력 위에는 '+ 일정'만 두고, '연간 일정 전체 ↗'은 달력 아래로 옮겼습니다"]]);
+
+/* ==================== v251 — 사역 화면 '운영' 탭: 연간 운영(사역이 아닌 고정 업무)을 한곳에서 · 12-08 회장 안 A ==================== */
+const OPS251 = () => S.role && S.role !== '마스터' && (isOfficerUp() || isBoss());
+const opsAll251 = () => TASKS.filter(t => t.ev === '연간 운영' && t.type !== '청구');
+const OPSA251 = ['계획', '재정 · 예산', '조직 · 사람', '국 매뉴얼', '월 보고', '그 밖'];
+const opsArea251 = t => /보고 —/.test(t.title) ? '월 보고' : /사역계획|사역 계획|비전|연간 계획|사역보고|반기 보고/.test(t.title) ? '계획' : /정리 — 체크|예산|항목표|회비|장부|결산|교회지원금/.test(t.title) ? '재정 · 예산' : /편성|리더|임원|팀원|비밀번호|다음 해 만들기/.test(t.title) ? '조직 · 사람' : /매뉴얼/.test(t.title) ? '국 매뉴얼' : '그 밖';
+const opsYM251 = () => /^\d{4}-\d\d$/.test(V2.ops251 || '') ? V2.ops251 : TODAYISO.slice(0, 7);
+function opsGo251(){ V2.tscope = '전체'; V2.tperson = null; V2.ttype = null; V2.tgOpen = {'연간 운영': true}; go('tasks'); }
+function opsRow251(t){ return `<div class="bt${st(t) === '지연' ? ' late' : st(t) === '막힘' ? ' blk' : ''}"><span class="dd">${st(t) === '지연' ? '늦음 ' + wbMD181(t.due) : st(t) === '막힘' ? '막힘' : t.due ? wbMD181(t.due) : '—'}</span><span class="t" title="${esc(t.title)}">${esc(t.title)} <small class="mu">· ${esc(t.owner)}</small></span>${st(t) === '완료' ? '<span class="pill ok">끝</span>' : `<button class="btn s" ${taskCan113(t) ? `onclick="doneTask(${t.id})"` : 'disabled'}>완료</button>`}</div>`; }
+function opsCard251(a, T){ const dn = T.filter(t => st(t) === '완료').length, open = T.filter(t => st(t) !== '완료').sort((x, y) => String(x.due).localeCompare(String(y.due))), nl = open.filter(t => st(t) === '지연').length;
+  return `<div class="bc181 ops251c${nl ? ' hot' : ''}"><div class="h"><div><b>${a}</b><span class="tg w">${T.length}개</span></div><div class="dt"><b>${dn}/${T.length}</b> 끝</div><div class="m">${[...new Set(T.map(t => t.owner))].map(esc).join(' · ')}</div></div>
+    <div class="bnext"><small>${open.length ? `다음 할 일${open.length > 2 ? ` · 남은 ${open.length}개 중` : ''}` : '이 달 것은 다 끝냈습니다'}</small>${(open.length ? open.slice(0, 2) : T.slice(-1)).map(opsRow251).join('')}</div>
+    <div class="f">${nl ? `<span class="bad">늦은 일 ${nl}</span>` : ''}<span>남은 일 ${open.length}</span><a class="more" href="#tasks" onclick="event.preventDefault();opsGo251()">할 일에서 ›</a></div></div>`; }
+function opsBody251(){ const L = opsAll251(), ym = opsYM251(), m = +ym.slice(5), thisM = ym === TODAYISO.slice(0, 7);
+  const M = L.filter(t => String(t.due).startsWith(ym)), G = {}; M.forEach(t => (G[opsArea251(t)] = G[opsArea251(t)] || []).push(t));
+  const late = L.filter(t => st(t) === '지연' && String(t.due).slice(0, 7) < TODAYISO.slice(0, 7)).sort((a, b) => String(a.due).localeCompare(String(b.due)));
+  const nm = (() => { try { return nextMeet(); } catch (e) { return null; } })();
+  const sum = `<p class="bsum181">${m}월 운영 일 <b>${M.length}</b> · 끝 <b>${M.filter(t => st(t) === '완료').length}</b>${late.length ? ` · <span class="bad">지난달까지 늦은 일 ${late.length}</span>` : ''}${nm ? ` · 다음 임원회 <b>${md(nm)}</b>` : ''}${thisM ? '' : ` · <a class="more" href="#" onclick="event.preventDefault();V2.ops251=null;render()">이번 달로</a>`}</p>`;
+  const lateH = late.length ? `<div class="bsec181"><h3>늦은 운영 일 ${late.length} <small>지난달까지 끝내지 못한 것</small></h3><div class="bc181 hot ops251l"><div class="bnext">${late.slice(0, 6).map(opsRow251).join('')}${late.length > 6 ? `<div class="bt"><span class="dd"></span><span class="t mu">외 ${late.length - 6}개 — <a class="more" href="#tasks" onclick="event.preventDefault();opsGo251()">할 일에서</a></span><span></span></div>` : ''}</div></div></div>` : '';
+  const cards = OPSA251.filter(a => G[a]).map(a => opsCard251(a, G[a])).join('');
+  let bud = ''; try { bud = bdCard240(fin()); } catch (e) { bud = ''; }
+  const up = []; try { for (let k = 0; k < 2 && up.length < 4; k++) { const d = new Date(TODAY.getFullYear(), TODAY.getMonth() + k, 1), its = monthItems(d.getFullYear(), d.getMonth() + 1); Object.keys(its).sort().forEach(iso => { if (iso < TODAYISO) return; its[iso].forEach(x => { if (x.cls !== 'sat' && up.length < 4) up.push([iso, String(x.t || '').replace(/<[^>]*>/g, '')]); }); }); } } catch (e) {}
+  const meet = `<div class="card sec ops251m"><div class="sechead"><h2 style="font-size:15px">임원회</h2><span class="pill grey">매주 주일</span></div><p style="margin:0 0 4px">${nm ? `다음 <b>${md(nm)}</b>` : '다음 날짜는 회의록에 적으면 보입니다'}</p><p class="note" id="opsmn251" style="margin:0">매달 첫 임원회는 부장 결재</p><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn s" onclick="boardPack()">임원회 자료 ›</button></div></div>`;
+  const cal = `<div class="card sec ops251k"><div class="sechead"><h2 style="font-size:15px">다가오는 일정</h2></div>${up.length ? `<div class="ops251u">${up.map(([d, t]) => `<div><b>${md(d)}</b> ${esc(t)}</div>`).join('')}</div>` : '<p class="note" style="margin:0">두 달 안에 잡힌 일정이 없습니다</p>'}<div style="margin-top:10px"><a class="btn s ghost" href="#calendar">연간 달력 ›</a></div></div>`;
+  const Y = TODAY.getFullYear(), rh = []; for (let i = 1; i <= 12; i++) { const k = `${Y}-${String(i).padStart(2, '0')}`, T = L.filter(t => String(t.due).startsWith(k)), rep = T.some(t => /보고 —|정리 — 체크/.test(t.title)), names = [...new Set(T.filter(t => !/보고 —|정리 — 체크/.test(t.title)).map(t => t.title.replace(/ — (목양국|선교국|문화국|예배국)$/, '')))];
+    const dn = T.length && T.every(t => st(t) === '완료');
+    rh.push(`<button type="button" class="om${k === ym ? ' on' : ''}${k === TODAYISO.slice(0, 7) ? ' now' : ''}${dn ? ' dn' : ''}" onclick="V2.ops251='${k}';render()"><b>${i}월${dn ? ' ✓' : ''}</b>${rep ? '<small>월 보고 · 마감</small>' : ''}${names.slice(0, 3).map(n => `<span>${esc(n)}</span>`).join('')}${names.length > 3 ? `<span class="mo">외 ${names.length - 3}</span>` : ''}${T.length ? '' : '<span class="mo">—</span>'}</button>`); }
+  return `${sum}${lateH}
+    <div class="bsec181"><h3>${thisM ? '이번 달' : m + '월'} 운영 <small>사역이 아닌 고정 업무 · 분야별</small></h3>${cards ? `<div class="bgrid181">${cards}</div>` : `<div class="empty">${m}월에 잡힌 운영 일이 없습니다.</div>`}</div>
+    <div class="bsec181"><h3>예산 · 임원회 · 일정 <small>지금 상태 한눈에 — 고치기는 각 화면에서</small></h3><div class="ops251s">${bud}${meet}${cal}</div></div>
+    <div class="bsec181"><h3>1년 운영 리듬 <small>${Y}년 · 해마다 같은 달에 돌아오는 일 · 달을 누르면 그 달 운영</small></h3><div class="ops251r">${rh.join('')}</div></div>`; }
+{ const _h251 = wbHead181; wbHead181 = function(view){ let r = _h251.apply(this, arguments); if (!OPS251()) return r;
+    const n = opsAll251().filter(t => st(t) !== '완료' && String(t.due).slice(0, 7) <= TODAYISO.slice(0, 7)).length, on = view === '운영';
+    const btn = `<button role="tab" id="wbops251" class="${on ? 'on' : ''}" onclick="V2.wv181='운영';render()">운영<b>${n}</b></button>`;
+    if (r.includes('class="bv181"')) r = r.replace(/(<span class="bv181" role="tablist">[\s\S]*?)(<\/span>)/, (x, a, b) => a + btn + b);
+    else r = r.replace('<span class="sp"></span>', `<span class="bv181" role="tablist"><button role="tab" id="wball181" class="${view === '사역 전체' ? 'on' : ''}" onclick="V2.wv181='사역 전체';render()">사역 전체<b>${wbLive181().length}</b></button>${btn}</span><span class="sp"></span>`);
+    if (on) r = r.replace(/<h2>[^<]*<\/h2>/, '<h2>운영</h2>').replace(/<button[^>]*id="wbmine181"[^>]*class="on"/, m => m.replace('class="on"', 'class=""')).replace(/(<button[^>]*id="wball181"[^>]*class=")on(")/, '$1$2');
+    return r; }; }
+{ const _vs251 = V.schedule; V.schedule = function(){ const cur = STAB[parseRoute().r] || (!S.role ? '연간' : (V2.stab || '이번 주'));
+    if (cur === '사역' && V2.wv181 === '운영') { if (OPS251()) { V2.stab = cur; return `<div class="eyebrow">사역${yearLabel() ? ' · ' + yearLabel() : ''}</div>${wbHead181('운영')}${opsBody251()}`; } V2.wv181 = null; }
+    return _vs251.apply(this, arguments); }; }
+{ const st251 = document.createElement('style'); st251.id = 'v251css'; st251.textContent = `
+.ops251s{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.ops251s > .card{margin:0}
+.ops251u{display:grid;gap:6px;font-size:13.5px}.ops251u b{margin-right:4px}
+.ops251r{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ops251r .om{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--paper);min-height:88px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;min-width:0}
+.ops251r .om b{font-size:14px}.ops251r .om small{color:var(--muted);font-size:11px}.ops251r .om span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ops251r .om .mo{color:var(--muted)}
+.ops251r .om.now{border-color:var(--primary)}.ops251r .om.on{box-shadow:0 0 0 2px var(--primary)}.ops251r .om.dn{background:var(--inset)}
+.ops251r .om:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.ops251c .bt .t small.mu,.ops251l .bt .t small.mu{color:var(--muted);font-weight:400}
+@media (max-width:900px){.ops251s{grid-template-columns:1fr}}
+@media (max-width:700px){.ops251r{grid-template-columns:repeat(3,minmax(0,1fr))}}`; document.head.appendChild(st251); }
+CHANGELOG.unshift(['2026-12-08', '', "사역 화면 '운영' 탭", [
+  "사역 화면에 '운영' 탭이 생겼습니다 — [내 사역 | 사역 전체 | 운영]. 계획 · 재정과 예산 · 조직 · 국 매뉴얼 · 월 보고처럼 사역이 아닌 고정 업무(연간 운영)를 한곳에서 봅니다",
+  "이번 달 운영 일을 분야별 카드로(담당 · 끝낸 수 · 다음 할 일 · 완료), 지난달까지 늦은 운영 일은 맨 위에",
+  "예산 · 임원회 · 다가오는 일정은 지금 상태만 보여 줍니다 — 고치기는 지금처럼 재정 · 임원회 자료 · 달력에서",
+  "'1년 운영 리듬' — 열두 달에 해마다 돌아오는 일. 달을 누르면 그 달 운영 카드로 바뀝니다"]]);
 
 autoBdayNotice();
 render();
