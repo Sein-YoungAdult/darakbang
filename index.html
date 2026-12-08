@@ -11570,7 +11570,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v238';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v239';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14507,16 +14507,17 @@ CHANGELOG.unshift(['2026-12-07', '', '예산 등록 — 총무 · 회계', [
 /* ==================== v228 — 늘 떠 있는 긴 설명 글은 (?)로 접기 (12-07 회장) ==================== */
 const F228_KEEP = 'td,th,label,.empty,.callout,.px,.pxw,button,a,h1,h2,h3,h4,h5,.wqh,.sechead,.pill,.alert-bar,.f228b,.mtyp,#srvst,.toast';
 const F228_MIN = 40;
+const F239_IDS = ['mvn161', 'finpeek156'];   // v239 — id가 있어도 접는 설명
 function fold228ok(n){ if (n.dataset.f228) return false; n.dataset.f228 = '1';
-  if (n.id || n.hidden || n.classList.contains('hlpn221') || n.classList.contains('warn') || n.classList.contains('bad') || n.closest(F228_KEEP)) return false;
+  if ((n.id && !F239_IDS.includes(n.id)) || n.hidden || n.classList.contains('hlpn221') || n.classList.contains('warn') || n.classList.contains('bad') || n.closest(n.tagName === 'SPAN' && n.parentElement.classList.contains('sechead') ? F228_KEEP.replace(',.sechead', '') : F228_KEEP)) return false;
   if (n.querySelector('input,select,textarea,button,.btn')) return false;
   const st = (n.getAttribute('style') || '') + [...n.querySelectorAll('[style]')].map(x => x.getAttribute('style')).join(';'); if (/--bad|--warn|color:\s*#?(b4|c0|d0)/i.test(st)) return false;
   const t = n.textContent.replace(/\s+/g, ' ').trim(); if (t.length < F228_MIN) return false;
   if (/^(없음|아직)|없습니다\s*[—-]/.test(t)) return false;   // 빈 상태
-  if ((t.match(/\d+/g) || []).length >= 3 && t.length < 90) return false;   // 숫자 요약 줄(현황)
+  if ((t.replace(/\d+\s*(월|일|개월|주|년|시|분)/g, '').match(/\d+/g) || []).length >= 3 && t.length < 90) return false;   // 숫자 요약 줄(현황)
   if (/지워 주세요|비밀번호/.test(t)) return false;   // 보안 안내는 늘 보임(개인정보 안내는 v234부터 (?)로)
   return true; }
-function fold228(root){ try { (root || document).querySelectorAll('p.note, div.note, p.hint').forEach(n => { if (!n.isConnected || !fold228ok(n)) return;
+function fold228(root){ try { (root || document).querySelectorAll('p.note, div.note, p.hint, span.note').forEach(n => { if (!n.isConnected || !fold228ok(n)) return;
     const pv = n.previousElementSibling; if (pv && pv.classList.contains('f228w')) { pv.querySelector('.f228b').appendChild(n); return; }   // 이어진 설명은 (?) 하나
     const w = document.createElement('div'); w.className = 'f228w'; w.innerHTML = '<button type="button" class="f228q" aria-expanded="false" aria-label="설명 보기" title="설명 보기">?</button><div class="f228b"></div>';
     n.before(w); w.querySelector('.f228b').appendChild(n); }); } catch (e) { console.error('설명 접기', e); } }
@@ -14678,6 +14679,31 @@ CHANGELOG.unshift(['2026-12-08', SRV238, "사역 '대상' · 전체 청년 색",
   "사역 만들기 · 고치기 창에서 '대상'(전체 청년 · 그 국 · 팀 · 리더만)을 고릅니다",
   "대상이 전체 청년이면 달력에서 전체 청년 색(금빛)으로 보입니다 — 겨울수련회처럼 임원이 주관해도 모두 오는 사역",
   '서버 새 판(2026-12-08a)을 올려야 시트에 저장됩니다. 같은 판에서 개선 요청은 관리자만 받고 답합니다']]);
+
+/* ==================== v239 — 폰 창 단추 줄은 모두 아래 고정 · 긴 설명 (?) 더 접기 (12-08 회장) ==================== */
+const ACT239_X = '.trow,.ibx,table,.tlist,.drow,.tgb,.f228b,.head,.px,.pxw,details:not([open])';
+function act239(){ try { const box = document.querySelector('#modal .box'), cont = box && box.querySelector('.cont'); if (!cont) return;
+    const has = [...cont.querySelectorAll('.act239, .px-bt, .edrow220, .bdact226, .wksave, form > div')].some(x => x.offsetParent && x.querySelector('.btn') && getComputedStyle(x).position === 'sticky');
+    if (has) return;
+    cont.querySelectorAll('form').forEach(f => { const tr = []; for (let x = f.lastElementChild; x; x = x.previousElementSibling) { if (x.matches('button.btn')) tr.unshift(x); else if (!x.offsetParent || x.matches('input[type=hidden]')) continue; else break; }   // form 바로 아래 맨 끝 단추들은 줄로 묶음
+      if (tr.length) { const w = document.createElement('div'); w.className = 'act239w'; w.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center'; tr[0].before(w); tr.forEach(x => w.appendChild(x)); } });
+    const rows = [...cont.querySelectorAll('div, p, footer')].filter(x => x.offsetParent && !x.closest(ACT239_X) && [...x.children].some(c => c.matches('button.btn, a.btn, label.btn')));
+    let el = rows[rows.length - 1]; if (!el) return;
+    for (let n = el; n && n !== cont; n = n.parentElement) { let t = 0;   // 단추 줄 뒤에 입력칸 · 단추 · 긴 글이 있으면 맨 끝 줄이 아님
+      for (let x = n.nextElementSibling; x; x = x.nextElementSibling) { if (!x.offsetParent) continue; if (x.querySelector('input:not([type=hidden]),select,textarea,.btn') || x.matches('input,select,textarea,.btn')) return; t += x.textContent.trim().length; }
+      if (t > 120) return; }
+    for (let p = el.parentElement; p && p !== cont && p.tagName !== 'FORM'; p = el.parentElement) {   // 단추 줄만 싼 겉 상자면 그 상자를 붙임
+      const other = [...p.children].filter(c => c !== el); if (other.some(c => c.querySelector('input,select,textarea,.btn') || c.matches('input,select,textarea,.btn')) || other.reduce((a, c) => a + c.textContent.trim().length, 0) > 80) break; el = p; }
+    el.classList.add('act239'); el.classList.toggle('in239', !(el.parentElement === cont || (el.parentElement.tagName === 'FORM' && el.parentElement.parentElement === cont))); } catch (e) { console.error('단추 아래 고정', e); } }
+{ let raf239 = 0; const m = document.getElementById('modal'); if (m) new MutationObserver(() => { if (raf239) return; raf239 = requestAnimationFrame(() => { raf239 = 0; act239(); }); }).observe(m, {childList:true, subtree:true}); }
+{ const st239 = document.createElement('style'); st239.id = 'v239css'; st239.textContent = `
+@media (max-width:700px){
+  #modal .act239{position:sticky;bottom:0;z-index:6;background:var(--paper);margin:12px -22px -22px;padding:10px 22px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -8px 16px rgba(40,36,32,.06)}
+  #modal .act239.in239{margin:12px 0 0;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+}`; document.head.appendChild(st239); }
+CHANGELOG.unshift(['2026-12-08', '', '폰 창 단추는 모두 아래 · 설명 더 접기', [
+  "폰에서 창의 단추 줄(확인 · 닫기 · 저장 등)이 모든 창에서 창 아래에 붙어 있습니다 — '할 일이 쌓였습니다' · 셀 편성판 · 주간 현황 · 임원회 안건 · 반기 보고 등 끝까지 내려야 했던 창도",
+  "교적부 전체 표(받기 · 올리기 설명) · 특별관리 설명 · 보관함 · 새가족 · 재정 · Q&A 화면의 긴 설명도 (?)로 접었습니다 — 현황 숫자 줄은 그대로 보입니다"]]);
 
 autoBdayNotice();
 render();
