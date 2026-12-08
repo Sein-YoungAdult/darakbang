@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v242';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v244';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -12437,10 +12437,10 @@ function routDel170(i){ const r = ROUTLOG[i]; if (!routCan170(r)) { toast('이 �
 /* ---------- ④ 달력 일정(모임) — 임원 식사 등 */
 let MLID170 = 0; MEET.forEach(x => { if (!x.lid) x.lid = ++MLID170; });
 const meetTop170 = () => TOPR170().includes(S.role);
-const meetCanAdd170 = () => meetTop170() && !S.arch && on170();
+const meetCanAdd170 = () => (meetTop170() || meetTeam244()) && !S.arch && on170();
 const meetCanEdit170 = x => !!x && meetCanAdd170() && (!srvLive() || !!x.no) && (['회장', '총무'].includes(S.role) || (!!x.by && x.by === S.role));
 const meetKey170 = x => x.no ? String(x.no) : 'L' + x.lid;
-function meetAdd170(x, add){ if (!x || !x.d) return; if (x.vis === '임원만' && !meetTop170()) return; const end = x.end && x.end > x.d ? x.end : x.d; let d = x.d, n = 0;
+function meetAdd170(x, add){ if (!x || !x.d) return; if (x.vis === '임원만' && !meetTop170() && !(x.by && x.by === S.role)) return; const end = x.end && x.end > x.d ? x.end : x.d; let d = x.d, n = 0;
   while (d <= end && n < 40) { add(d, (d === x.d ? '' : '↳ ') + x.t + (d === x.d && meetN175(x) ? ' · ' + meetN175(x) : ''), 'meet' + (x.vis === '임원만' ? ' lock170' : ''), 'meet170-' + meetKey170(x)); d = shift(d, 1); n++; } }
 { const _md170 = CODEC['연간일정'].dec; CODEC['연간일정'].dec = R => { _md170(R); const L = R.filter(r => r['종류'] === '모임' && r['상태'] !== '삭제').map(r => { const x = {d:CV.s(r['시작']), t:CV.s(r['이름']), lid:++MLID170}; cvSet(x, 'end', CV.o(r['끝'])); cvSet(x, 'note', CV.o(r['비고'])); cvSet(x, 'by', CV.o(r['담당'])); cvSet(x, 'no', CV.n(r['No'])); if (CV.s(r['분류']) === '임원만') x.vis = '임원만'; { const g = CV.s(r['주관']); if (MTG217.some(m => m[0] === g)) x.dept = g; } return x; }); MEET.splice(0, MEET.length, ...L); }; }
 { const _go170 = go; go = function(h){ const m = /^meet170-(L?\d+)$/.exec(String(h || '')); if (m) { meetOpen170(m[1]); return; } return _go170.apply(this, arguments); }; }
@@ -12448,13 +12448,13 @@ const meetFind170 = k => MEET.find(x => meetKey170(x) === String(k));
 function meetOpen170(k){ const x = meetFind170(k); if (!x) { toast('이 일정을 찾지 못했습니다 — 새로 불러온 뒤 다시'); return; }
   modal(`<div class="head"><div><small>달력 · 일정${x.vis === '임원만' ? ' · 임원 · 목사 · 부장만' : ''}</small><h3>${esc(x.t)}</h3><small>${esc(md(x.d))}${x.end && x.end > x.d ? ' ~ ' + esc(md(x.end)) : ''}${meetN175(x) ? ' · ' + esc(meetN175(x)) : ''}</small></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont">${meetX175(x) ? `<div class="meetx175" id="mt_detail">${esc(meetX175(x)).replace(/\n/g, '<br>')}</div>` : ''}<p class="note" style="margin:0 0 10px">${x.by ? `넣은 자리 ${esc(x.by)}` : '청년부 일정'}</p>${meetCanEdit170(x) ? `<div style="display:flex;gap:8px"><button class="btn" id="mt_edit" onclick="meetForm170('${meetKey170(x)}')">고치기</button><button class="btn ghost" id="mt_del" onclick="meetDel170('${meetKey170(x)}')">지우기</button></div>` : ''}</div>`); }
-function meetForm170(k){ if (!meetCanAdd170()) { toast(on170() ? '임원 · 목사 · 부장이 넣습니다' : '서버 새 판(2026-12-03a)을 올린 뒤에 넣을 수 있습니다'); return; } const x = k ? meetFind170(k) : null; if (k && !meetCanEdit170(x)) { toast('이 일정은 고칠 수 없습니다'); return; } const d0 = x ? x.d : (V2.hm && V2.hm !== TODAYISO.slice(0, 7) ? V2.hm + '-01' : TODAYISO);
+function meetForm170(k){ if (!meetCanAdd170()) { toast(MT244.includes(S.role) && !S.arch && on170() ? '서버 새 판(2026-12-08c)을 올린 뒤에 넣을 수 있습니다' : on170() ? '임원 · 목사 · 부장 · 새가족 · 한가족팀장이 넣습니다' : '서버 새 판(2026-12-03a)을 올린 뒤에 넣을 수 있습니다'); return; } const x = k ? meetFind170(k) : null; if (k && !meetCanEdit170(x)) { toast('이 일정은 고칠 수 없습니다'); return; } const d0 = x ? x.d : (V2.hm && V2.hm !== TODAYISO.slice(0, 7) ? V2.hm + '-01' : TODAYISO);
   modal(`<div class="head"><div><small>달력 · ${x ? '일정 고치기' : '일정 넣기'}</small><h3>${x ? esc(x.t) : '청년부 일정'}</h3><small>예: 임원 식사 · 국 모임 · 리더 기도회 — 사역(준비 · 할 일이 있는 것)은 사역 › 사역 등록으로</small></div><button class="x" onclick="closeModal()">×</button></div>
-  <div class="cont"><form class="form" id="mtf170"><label>이름 <input id="mt_t" maxlength="40" value="${x ? esc(x.t) : ''}" placeholder="예: 임원 식사"></label>
+  <div class="cont"><form class="form" id="mtf170"><label>이름 <input id="mt_t" maxlength="40" value="${x ? esc(x.t) : ''}" placeholder="${meetTeam244() && !meetTop170() ? '예: 새가족 심방 — 김OO' : '예: 임원 식사'}"></label>
     <div class="cards c2" style="gap:10px"><label>날짜 <input id="mt_d" type="date" value="${esc(d0)}"></label><label>끝나는 날 (여러 날이면) <input id="mt_e" type="date" value="${x && x.end ? esc(x.end) : ''}"></label></div>
     <label>시간 · 장소 (선택) <input id="mt_n" maxlength="60" value="${x ? esc(meetN175(x)) : ''}" placeholder="예: 18:30 · 교회 앞 식당"></label>
     <label>세부 내용 (선택) — 달력에서 이 일정을 누르면 보입니다 <textarea id="mt_x" rows="4" maxlength="1000" placeholder="예: 안건 — 겨울수련회 장소 · 회비&#10;준비물 — 지난 회의록">${x ? esc(meetX175(x)) : ''}</textarea></label>
-    ${mtGrpField217(x)}<fieldset class="vsec167" style="margin:0"><legend>누가 보나</legend><label class="opt"><input type="radio" name="mt_v" value="" ${!x || x.vis !== '임원만' ? 'checked' : ''}> <span>리더 모두</span></label><label class="opt"><input type="radio" name="mt_v" value="임원만" ${x && x.vis === '임원만' ? 'checked' : ''}> <span>임원 · 목사 · 부장만</span></label></fieldset>
+    ${mtGrpField217(x || (meetTeam244() && !meetTop170() ? {dept:'목양국'} : null))}<fieldset class="vsec167" style="margin:0"><legend>누가 보나</legend><label class="opt"><input type="radio" name="mt_v" value="" ${!x || x.vis !== '임원만' ? 'checked' : ''}> <span>리더 모두</span></label><label class="opt"><input type="radio" name="mt_v" value="임원만" ${x && x.vis === '임원만' ? 'checked' : ''}> <span>${meetTop170() ? '임원 · 목사 · 부장만' : '임원 · 목사 · 부장 + 나'}</span></label></fieldset>
     <div style="display:flex;gap:8px"><button class="btn p">저장</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form></div>`, () => {
     let busy = false; document.getElementById('mtf170').onsubmit = async e => { e.preventDefault(); if (busy) return; const g = id => String(document.getElementById(id).value || '').trim(), t = g('mt_t').replace(/[<>]/g, ''), d = g('mt_d'), en = g('mt_e'), note = g('mt_n').replace(/[<>]/g, ''), vis = (document.querySelector('input[name="mt_v"]:checked') || {}).value || '';
       if (!t) { toast('이름을 적어 주세요'); return; } if (!/^\d{4}-\d\d-\d\d$/.test(d)) { toast('날짜를 골라 주세요'); return; } if (en && en < d) { toast('끝나는 날이 앞섭니다'); return; }
@@ -14868,6 +14868,12 @@ function say242(t){ t = String(t || ''); let m; const B = x => `<b>${esc(x)}</b>
   if ((m = t.match(/^사역 취소 — (.+?) \((.+?)\): (.+)$/))) return `${B(m[1])}(${esc(dt242(m[2]))})${iga242(m[1].replace(/[^가-힣0-9]+$/, '') || '가')} 취소되었습니다.${why(m[3])}`;
   return esc(t); }
 CHANGELOG.unshift(['2026-12-08', '', '이번 달 한 화면 · 공지 말투', ['PC 이번 달 달력 칸을 조금 줄여 아래 카드까지 한 화면에 들어오게 했습니다', '달력과 이번 주일 · 가까운 마감 칸 사이에 여백을 두었습니다', '사역 등록 · 변경 공지가 사람이 쓴 말로 보입니다 — 예: "성탄축하잔치(12/20 일) — 문화국장이 맡아 준비합니다."']]);
+
+/* ==================== v244 · 서버 2026-12-08c — 새가족 · 한가족팀장도 달력 일정(심방 등) 넣기 (12-08 회장) ==================== */
+const MT244 = ['새가족팀장', '한가족팀장'];
+const SRV244 = '2026-12-08c'; SRV_WANT = SRV244;
+function meetTeam244(){ return MT244.includes(S.role) && (!srvLive() || srvAtLeast(SRV244)); }
+CHANGELOG.unshift(['2026-12-08', '', '팀장도 달력 일정', ['새가족팀장 · 한가족팀장도 이번 달 달력에 심방 같은 일정을 넣습니다 — 주관은 목양국으로 시작 · 자기가 넣은 것만 고치고 지움', "'임원 · 목사 · 부장만'으로 넣은 일정도 넣은 사람에게는 보입니다", '서버 새 판(2026-12-08c)을 올려야 팀장 넣기가 열립니다']]);
 
 autoBdayNotice();
 render();
