@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v253';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v255';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -15040,11 +15040,11 @@ function opsBody251(){ const L = opsAll251(), ym = opsYM251(), m = +ym.slice(5),
   const cal251 = `${up.length ? `<div class="ops251u">${up.map(([d, t]) => `<div><b>${md(d)}</b> ${esc(t)}</div>`).join('')}</div>` : '<p class="note" style="margin:0">두 달 안에 잡힌 일정이 없습니다</p>'}<div style="margin-top:10px"><a class="btn s ghost" href="#calendar">연간 달력 ›</a></div></div>`;
   const Y = opsY252(L), rh = []; for (let i = 0; i <= 12; i++) { const k = i ? `${Y}-${String(i).padStart(2, '0')}` : `${Y - 1}-12`, T = L.filter(t => String(t.due).startsWith(k)), rep = T.some(t => /보고 —|정리 — 체크/.test(t.title)), names = [...new Set(T.filter(t => !/보고 —|정리 — 체크/.test(t.title)).map(t => t.title.replace(/ — (목양국|선교국|문화국|예배국)$/, '')))];
     const dn = T.length && T.every(t => st(t) === '완료');
-    rh.push(`<button type="button" class="om${k === ym ? ' on' : ''}${k === TODAYISO.slice(0, 7) ? ' now' : ''}${dn ? ' dn' : ''}" onclick="V2.ops251='${k}';render()"><b>${i ? i + '월' : `${String(Y - 1).slice(2)}년 12월`}${dn ? ' ✓' : ''}</b>${i ? '' : '<small>준비</small>'}${rep ? '<small>월 보고 · 마감</small>' : ''}${names.slice(0, 3).map(n => `<span>${esc(n)}</span>`).join('')}${names.length > 3 ? `<span class="mo">외 ${names.length - 3}</span>` : ''}${T.length ? '' : '<span class="mo">—</span>'}</button>`); }
+    rh.push(`<button type="button" class="om${k === ym ? ' on' : ''}${k === TODAYISO.slice(0, 7) ? ' now' : ''}${dn ? ' dn' : ''}" onclick="opsPick254('${k}')"><span class="mh254"><b>${i ? i + '월' : `${String(Y - 1).slice(2)}년 12월`}${dn ? ' ✓' : ''}</b>${T.length ? `<em>${T.filter(t => st(t) === '완료').length}/${T.length}</em>` : ''}</span><span class="tg254">${i ? '' : '<small class="prep">준비</small>'}${k === TODAYISO.slice(0, 7) ? '<small class="cur">이번 달</small>' : ''}${rep ? '<small>월 보고 · 마감</small>' : ''}</span>${names.length ? `<span class="ls254">${names.map(n => { const t0 = T.find(t => t.title.replace(/ — (목양국|선교국|문화국|예배국)$/, '') === n), a = t0 ? opsArea251(t0).split(' · ')[0] : ''; return `<span class="li254"><i>${esc(a)}</i>${esc(n)}</span>`; }).join('')}</span>` : ''}${T.length ? '' : '<span class="mo">—</span>'}</button>`); }
   return `${sum}${lateH}
-    <div class="bsec181"><h3>${thisM ? '이번 달' : m + '월'} 운영 <small>사역이 아닌 고정 업무 · 분야별</small></h3>${cards ? `<div class="bgrid181">${cards}</div>` : `<div class="empty">${m}월에 잡힌 운영 일이 없습니다.</div>`}</div>
+    <div class="bsec181"><h3 id="opsm254">${thisM ? '이번 달' : m + '월'} 운영 <small>사역이 아닌 고정 업무 · 분야별</small></h3>${cards ? `<div class="bgrid181">${cards}</div>` : `<div class="empty">${m}월에 잡힌 운영 일이 없습니다.</div>`}</div>
     <div class="bsec181"><h3>예산 · 임원회 · 일정 <small>지금 상태 한눈에 — 고치기는 각 화면에서</small></h3><div class="ops251s">${bud}${meet}${cal}</div></div>
-    <div class="bsec181"><h3>1년 운영 리듬 <small>${Y}년(앞 해 12월 준비부터) · 해마다 같은 달에 돌아오는 일 · 달을 누르면 그 달 운영</small></h3><div class="ops251r">${rh.join('')}</div></div>`; }
+    <div class="bsec181"><h3>1년 운영 리듬 <small>${Y}년(앞 해 12월 준비부터) · 달을 누르면 그 달 운영 카드로</small></h3>${opsTable255(L, Y, ym)}</div>`; }
 { const _h251 = wbHead181; wbHead181 = function(view){ let r = _h251.apply(this, arguments); if (!OPS251()) return r;
     const n = opsAll251().filter(t => st(t) !== '완료' && String(t.due).slice(0, 7) <= TODAYISO.slice(0, 7)).length, on = view === '운영';
     const btn = `<button role="tab" id="wbops251" class="${on ? 'on' : ''}" onclick="V2.wv181='운영';render()">운영<b>${n}</b></button>`;
@@ -15141,6 +15141,64 @@ function opsHub253(){ const fin = allowed('finance'), org = allowed('org'), A = 
 CHANGELOG.unshift(['2026-12-08', '', "운영 자료함", [
   "운영 탭의 할 일 옆에 '○○ 열기 ›' — 월 마감 · 예산 · 교회 제출 장부 · 월 보고 · 국 매뉴얼 · 조직도처럼 그 일을 하는 화면으로 바로 갑니다",
   "분야 카드 아래 '운영 자료함' — 분야마다 쓰는 화면 · 규정 · 최근 문서를 한곳에"]]);
+
+/* ==================== v254 — 1년 운영 리듬: 달 누르면 늘 그 달 카드로 · 글 잘림 없음 (12-08 회장) ==================== */
+function opsPick254(k){ V2.ops251 = k; render(); const h = document.getElementById('opsm254'); if (h) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+{ const st254 = document.createElement('style'); st254.id = 'v254css'; st254.textContent = `
+.ops251r{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
+.ops251r .om{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-areas:"h l" "t l";grid-template-rows:auto 1fr;column-gap:14px;row-gap:4px;align-items:start;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:10px 14px;min-height:0;background:var(--paper)}
+.ops251r .om:last-child{border-bottom:0}.ops251r .om:hover{background:var(--inset,#faf6f0)}
+.ops251r .om.dn{background:var(--paper)}.ops251r .om.dn .mh254 b,.ops251r .om.dn .li254{color:var(--muted)}
+.ops251r .om.now{border-color:var(--line);box-shadow:inset 3px 0 0 var(--primary)}.ops251r .om.on{background:#FFF6EC;box-shadow:inset 3px 0 0 var(--primary)}
+.ops251r .om span{white-space:normal;overflow:visible;text-overflow:clip}
+.ops251r .mh254{grid-area:h;display:flex;align-items:baseline;gap:8px}.ops251r .mh254 em{font-style:normal;font-size:11px;color:var(--muted)}
+.ops251r .tg254{grid-area:t;display:flex;flex-wrap:wrap;gap:4px}.ops251r .tg254:empty{display:none}
+.ops251r .tg254 small{font-size:10.5px;padding:1px 6px;border-radius:999px;background:var(--inset,#f4efe8);color:var(--muted)}
+.ops251r .tg254 small.cur{background:var(--primary);color:#fff}.ops251r .tg254 small.prep{background:#FFF0C2;color:#7a5a00}
+.ops251r .ls254{grid-area:l;display:flex;flex-wrap:wrap;gap:6px}
+.ops251r .li254{display:inline-flex;gap:5px;align-items:baseline;padding:3px 9px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:12.5px;line-height:1.35}
+.ops251r .li254 i{font-style:normal;font-size:10.5px;color:var(--muted)}
+.ops251r .om > .mo{grid-area:l;color:var(--muted)}
+@media (max-width:700px){.ops251r .om{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"h" "t" "l";padding:10px 12px}}
+#opsm254{scroll-margin-top:84px}`; document.head.appendChild(st254); }
+CHANGELOG.unshift(['2026-12-08', '', "1년 운영 리듬 고침", [
+  "1년 운영 리듬에서 달을 누르면 늘 그 달 운영 카드로 올라갑니다",
+  "달 칸 안의 일 이름이 잘리지 않고 다 보이고, 달마다 한 줄 목록으로 바뀌고 일은 분야가 붙은 칩으로 나뉩니다"]]);
+
+/* ==================== v255 — 1년 운영 리듬 = 달 × 분야 표 (12-08 회장 시안 A) ==================== */
+function opsTable255(L, Y, ym){ const cur = TODAYISO.slice(0, 7), nm = t => t.title.replace(/ — (목양국|선교국|문화국|예배국)$/, '');
+  const AR = ['계획', '재정 · 예산', '조직 · 사람', '국 매뉴얼'].concat(L.some(t => opsArea251(t) === '그 밖') ? ['그 밖'] : []);
+  const M = []; for (let i = 0; i <= 12; i++) { const k = i ? `${Y}-${String(i).padStart(2, '0')}` : `${Y - 1}-12`, T = L.filter(t => String(t.due).startsWith(k));
+    M.push({ i, k, lab: i ? i + '월' : `${String(Y - 1).slice(2)}년 12월`, T, dn: T.length > 0 && T.every(t => st(t) === '완료'), rep: T.some(t => opsArea251(t) === '월 보고') }); }
+  const past = M.filter(m => m.k < cur && m.dn && m.k !== ym), open = !!V2.rh255;
+  const cell = (m, a) => { const U = [...new Set(m.T.filter(t => opsArea251(t) === a).map(nm))];
+    return `<td data-l="${a}">${U.map(n => `<span class="li254${m.T.filter(t => nm(t) === n).every(t => st(t) === '완료') ? ' dn' : ''}">${esc(n)}</span>`).join('')}</td>`; };
+  const row = m => `<tr class="om255${m.k === ym ? ' on' : ''}${m.k === cur ? ' now' : ''}${m.dn ? ' dn' : ''}${past.includes(m) ? ' past255' : ''}"${past.includes(m) && !open ? ' hidden' : ''} onclick="opsPick254('${m.k}')" tabindex="0" onkeydown="if(event.key==='Enter')opsPick254('${m.k}')">
+    <td class="m"><b>${m.lab}${m.dn ? ' ✓' : ''}</b>${m.T.length ? `<small>${m.T.filter(t => st(t) === '완료').length}/${m.T.length} 끝</small>` : '<small class="mo">—</small>'}<span class="tg254">${m.i ? '' : '<small class="prep">준비</small>'}${m.k === cur ? '<small class="cur">이번 달</small>' : ''}${m.rep ? '<small>월 보고 · 마감</small>' : ''}</span></td>${AR.map(a => cell(m, a)).join('')}</tr>`;
+  const fold = past.length ? `<tr class="fold255" onclick="V2.rh255=!V2.rh255;render()"><td colspan="${AR.length + 1}">${open ? '▾' : '▸'} 끝난 달 ${past.length}개 (${past[0].lab} ~ ${past[past.length - 1].lab}) — ${open ? '접기' : '눌러서 펼치기'}</td></tr>` : '';
+  return `<div class="ops251r tb255"><table><thead><tr><th class="m">달</th>${AR.map(a => `<th>${a}</th>`).join('')}</tr></thead><tbody>${fold}${M.map(row).join('')}</tbody></table></div>`; }
+{ const st255 = document.createElement('style'); st255.id = 'v255css'; st255.textContent = `
+.ops251r.tb255{display:block;border:1px solid var(--line);border-radius:0;background:var(--paper);overflow:visible}
+.tb255 table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.tb255 th,.tb255 td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+.tb255 th:last-child,.tb255 td:last-child{border-right:0}.tb255 tbody tr:last-child td{border-bottom:0}
+.tb255 thead th{background:var(--inset,#f6f1ea);font-size:12px;color:var(--muted);font-weight:600}
+.tb255 .m{width:112px}.tb255 td.m b{font-size:14px;display:block}.tb255 td.m > small{color:var(--muted);font-size:11px;display:block}
+.tb255 tr.om255{cursor:pointer}.tb255 tr.om255[hidden]{display:none}.tb255 tr.om255:hover td{background:var(--inset,#faf6f0)}
+.tb255 tr.om255:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.tb255 tr.now td{background:#FFF6EC}.tb255 tr.now td.m{box-shadow:inset 3px 0 0 var(--primary)}.tb255 tr.on td.m{box-shadow:inset 3px 0 0 var(--primary)}.tb255 tr.on td{background:#FFF6EC}
+.tb255 tr.dn td.m b{color:var(--muted)}
+.tb255 .li254{display:block;position:relative;border:0;border-radius:0;background:none;font-size:13px;padding:4px 0 4px 12px;line-height:1.4;white-space:normal}.tb255 .li254::before{content:'';position:absolute;left:2px;top:11px;width:4px;height:4px;border-radius:50%;background:var(--muted)}.tb255 .li254 + .li254{border-top:1px solid #EFE8DF}.tb255 .li254.dn{color:var(--muted);text-decoration:line-through}
+.tb255 .tg254{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tb255 .tg254:empty{display:none}
+.tb255 .tg254 small{font-size:10.5px;padding:1px 6px;border-radius:999px;background:var(--inset,#f4efe8);color:var(--muted)}
+.tb255 .tg254 small.cur{background:var(--primary);color:#fff}.tb255 .tg254 small.prep{background:#FFF0C2;color:#7a5a00}
+.tb255 tr.fold255 td{background:var(--inset,#f6f1ea);color:var(--muted);font-size:12.5px;cursor:pointer}
+@media (max-width:700px){.tb255 table,.tb255 tbody,.tb255 tr,.tb255 td{display:block;width:auto}.tb255 tr.om255{display:block}.tb255 tr.om255[hidden]{display:none}.tb255 thead{display:none}.tb255 td{border-right:0}
+ .tb255 td.m{width:auto;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;background:var(--inset,#f6f1ea)}.tb255 td.m > small{display:inline}.tb255 .tg254{margin-top:0}
+ .tb255 td:not(.m)::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);margin-bottom:2px}.tb255 td:not(.m):empty{display:none}}`; document.head.appendChild(st255); }
+CHANGELOG.unshift(['2026-12-08', '', "1년 운영 리듬 = 달 × 분야 표", [
+  "1년 운영 리듬이 표로 바뀌었습니다 — 줄은 달, 칸은 계획 · 재정 · 조직 · 국 매뉴얼. 끝낸 일은 줄을 긋고, 다 끝난 지난 달은 한 줄로 접힙니다",
+  "달 줄을 누르면 위의 그 달 운영 카드로 올라갑니다"]]);
 
 autoBdayNotice();
 render();
