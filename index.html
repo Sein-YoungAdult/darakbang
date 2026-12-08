@@ -219,7 +219,7 @@ pre.preview{white-space:pre-wrap;background:var(--inset);border:1px solid var(--
 .seg input,.opt input{width:auto!important}
 /* 모달 · 토스트 */
 .modal{position:fixed;inset:0;background:rgba(20,30,40,.55);display:grid;place-items:center;padding:16px;z-index:30}
-.modal .box{background:var(--paper);border-radius:14px;width:min(640px,100%);max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.modal .box{background:var(--paper);border-radius:14px;width:min(640px,100%);max-height:90vh;max-height:90dvh;overflow:auto;box-shadow:var(--shadow)}
 .modal .head{padding:18px 22px 12px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
 .modal .head h3{margin:4px 0 2px;font-size:18px}.modal .head small{color:var(--muted)}
 .modal .x{margin-left:auto;border:0;background:var(--inset);border-radius:8px;width:32px;height:32px;flex:none}
@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v248';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v249';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14681,7 +14681,7 @@ CHANGELOG.unshift(['2026-12-08', SRV238, "사역 '대상' · 전체 청년 색",
 /* ==================== v239 — 폰 창 단추 줄은 모두 아래 고정 · 긴 설명 (?) 더 접기 (12-08 회장) ==================== */
 const ACT239_X = '.trow,.ibx,table,.tlist,.drow,.tgb,.f228b,.head,.px,.pxw,details:not([open])';
 function act239(){ try { const box = document.querySelector('#modal .box'), cont = box && box.querySelector('.cont'); if (!cont) return;
-    const has = [...cont.querySelectorAll('.act239, .px-bt, .edrow220, .bdact226, .wksave, form > div')].some(x => x.offsetParent && x.querySelector('.btn') && getComputedStyle(x).position === 'sticky');
+    const has = [...cont.querySelectorAll('.act239, .px-bt, .edrow220, .bdact226, .wksave, form > div')].some(x => x.offsetParent && x.querySelector('.btn') && (getComputedStyle(x).position === 'sticky' || x.matches('form > div:has(> button.btn.p), .edrow220, .bdact226, .px-bt')));
     if (has) return;
     cont.querySelectorAll('form').forEach(f => { const tr = []; for (let x = f.lastElementChild; x; x = x.previousElementSibling) { if (x.matches('button.btn')) tr.unshift(x); else if (!x.offsetParent || x.matches('input[type=hidden]')) continue; else break; }   // form 바로 아래 맨 끝 단추들은 줄로 묶음
       if (tr.length) { const w = document.createElement('div'); w.className = 'act239w'; w.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center'; tr[0].before(w); tr.forEach(x => w.appendChild(x)); } });
@@ -14990,6 +14990,22 @@ function vdMoney248(){ const on = (document.querySelector('input[name="vd_mo"]:c
 { const _in248 = inbox; inbox = function(){ const it = _in248.apply(this, arguments); try { MEET.filter(x => x && x.by === S.role && MT244.includes(S.role) && vdLate248(x) && (x.end || x.d) >= shift(TODAYISO, -60)).forEach(x => { const k = meetKey170(x);
     it.push({id:'vd248' + k, pri:0.8, due:x.end || x.d, tag:['due', '심방'], title:`${x.t} — 다녀오셨나요?`, meta:`${mdS(x.d)} · 마쳤으면 심방일지 · 심방비를 한 번에, 못 했으면 미룸 · 못 함`, act:`<button class="btn s p" onclick="vdForm248('${k}')">마쳤어요</button>`}); }); } catch (e) { console.error('새가족 심방 마침 알림', e); } return it; }; }
 CHANGELOG.unshift(['2026-12-08', '', '새가족 심방 한 흐름', ['목양 › 새가족 \'새가족 심방\' — 일정 → 마침 → 기록 → 심방비가 줄마다 보입니다', "다녀와서 '마쳤어요'를 누르면 한 창에서 심방일지와 심방비를 함께 적습니다 — 심방일지 · 심방비 표 · 회계 청구에는 지금과 똑같이 들어갑니다", "날이 지났는데 안 마친 심방은 '미룸 · 못 함'이 붙고, 넣은 팀장의 '지금 할 것'에 뜹니다", '서버 새 판(2026-12-08d)을 올려야 달력에 마침 표시가 남습니다']]);
+
+/* ==================== v249 — iPhone Safari: 창 높이를 보이는 화면(dvh)에 맞춰 아래 고정 단추가 아래 막대 뒤로 숨지 않게 · 12-08 회장 ==================== */
+{ const st249 = document.createElement('style'); st249.id = 'v249css'; st249.textContent = `
+.modal{height:100vh;height:100dvh;padding-bottom:max(16px, env(safe-area-inset-bottom))}
+@supports (height:1dvh){ .modal .box{max-height:90dvh} }
+@media (max-width:700px){
+  #modal .box:not(.ovf249) form > div:has(> button.btn.p), #modal .box:not(.ovf249) .edrow220, #modal .box:not(.ovf249) form > .bdact226, #modal .box:not(.ovf249) .act239{position:static;margin:12px 0 0;padding:0;border-top:0;box-shadow:none}
+  #modal .box.ovf249 form > div:has(> button.btn.p), #modal .box.ovf249 .edrow220, #modal .box.ovf249 form > .bdact226, #modal .box.ovf249 .act239:not(.in239){padding-bottom:12px}
+}`; document.head.appendChild(st249); }
+function ovf249(){ const bx = document.querySelector('#modal .box'); if (!bx) return; bx.classList.remove('ovf249'); if (bx.scrollHeight > bx.clientHeight + 2) bx.classList.add('ovf249'); }
+{ let raf249 = 0, ro249 = null, seen249 = null; const run = () => { if (raf249) return; raf249 = requestAnimationFrame(() => { raf249 = 0; const bx = document.querySelector('#modal .box'); ovf249();
+      if (bx && bx !== seen249 && window.ResizeObserver) { seen249 = bx; if (ro249) ro249.disconnect(); ro249 = new ResizeObserver(() => { requestAnimationFrame(ovf249); }); const c = bx.querySelector('.cont'); ro249.observe(bx); if (c) ro249.observe(c); } }); };
+  const m = document.getElementById('modal'); if (m) new MutationObserver(run).observe(m, {childList:true, subtree:true}); window.addEventListener('resize', run); }
+CHANGELOG.unshift(['2026-12-08', '', 'iPhone에서 창 아래 단추', [
+  "iPhone Safari에서 창의 확인 · 저장 단추가 화면 아래 막대 뒤로 숨어 끝까지 내려야 보이던 것을 고쳤습니다 — 창 높이를 지금 보이는 화면에 맞춥니다",
+  "내용이 짧은 창('처음 오셨나요' 등)은 단추를 아래에 붙이지 않고 내용 바로 아래에 둡니다 — 본문이 단추에 가려 잘리던 것을 고쳤습니다"]]);
 
 autoBdayNotice();
 render();
