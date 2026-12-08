@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v247';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v248';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14921,6 +14921,75 @@ CHANGELOG.unshift(['2026-12-08', '', '목양에서 심방 일정', ['새가족�
 { const _r247 = render; render = function(){ const r = _r247.apply(this, arguments); document.body.classList.toggle('adm247', S.role === '마스터'); return r; }; }
 CHANGELOG.unshift(['2026-12-08', '', '메뉴 아래 글 정리', [
   "왼쪽 메뉴 맨 아래에는 '비밀번호 바꾸기 · 개선 요청 · 관리자'만 보입니다 — 시트 저장 · 화면 판 · 응답 시간 글은 관리자 화면에서만 보입니다"]]);
+
+/* ==================== v248 · 서버 2026-12-08d — 새가족 심방: 일정 → 마침 → 기록 → 심방비 한 흐름 (12-08 회장) ==================== */
+const SRV248 = '2026-12-08d'; SRV_WANT = SRV248;
+const vdOk248 = () => !srvLive() || srvAtLeast(SRV248);
+{ const _md248 = CODEC['연간일정'].dec; CODEC['연간일정'].dec = R => { _md248(R); MEET.forEach(x => { if (!x.no) return; const r = R.find(y => String(y['No']) === String(x.no)); let o = null; try { const t = r && CV.s(r['마침']); o = t ? JSON.parse(t) : null; } catch (e) { o = null; } if (o && (o.s === '마침' || o.s === '못 함')) x.done = o; else delete x.done; }); }; }
+const vdWho248 = x => { const m = /—\s*(.+)$/.exec(String(x.t || '')); return m ? m[1].split(/\s*[·,]\s*/)[0].trim() : ''; };
+const vdCan248 = x => !!x && !S.arch && (x.by === S.role || ['회장', '총무', '목양국장'].includes(S.role)) && (!srvLive() || !!x.no);
+const vdLate248 = x => !x.done && (x.end || x.d) < TODAYISO;
+const vdSteps248 = x => { const o = x.done, on = !o ? 1 : o.s === '못 함' ? 1 : o.amt > 0 ? 4 : 3; return `<span class="note vd248s" style="font-size:11px;white-space:nowrap">${['일정', '마침', '기록', '심방비'].map((t, k) => `<span style="${k < on ? 'color:var(--ok);font-weight:600' : ''}">${k < on ? '✓ ' : ''}${t}</span>`).join(' → ')}</span>`; };
+const vdList248 = () => { const from = shift(TODAYISO, -60), recent = shift(TODAYISO, -30);
+  return MEET.filter(x => x && x.d && MT244.includes(x.by) && (x.vis !== '임원만' || meetTop170() || x.by === S.role) && (x.end || x.d) >= from && (!x.done || (x.done.d || x.d) >= recent)).sort((a, b) => a.d.localeCompare(b.d)); };
+visitSched246 = function(){ const can = typeof meetTeam244 === 'function' && meetTeam244() && meetCanAdd170(), L = vdList248();
+  const add = can ? `<button class="btn s p" id="vs246add" style="margin-left:auto" onclick="visitAdd246()">+ 심방 일정</button>` : '';
+  const head = `<div class="sechead"><h2 style="font-size:15px">새가족 심방 ${L.filter(x => !x.done).length} <span class="note" style="font-weight:400">— 일정 → 마침 → 기록 → 심방비</span></h2>${add}</div>`;
+  if (!L.length) return can ? `<div class="card sec" id="vs246">${head}<p class="note" style="margin:0">아직 넣은 심방 일정이 없습니다. 넣으면 이번 달 달력과 여기에 함께 보이고, 다녀와서 '마쳤어요'로 심방일지 · 심방비를 한 번에 적습니다.</p></div>` : '';
+  return `<div class="card sec" id="vs246">${head}<div style="display:grid;gap:0">${L.map(x => { const k = meetKey170(x), o = x.done, late = vdLate248(x), me = vdCan248(x), who = vdWho248(x);
+    const sub = o ? (o.s === '못 함' ? `못 함${o.why ? ' — ' + esc(o.why) : ''}` : `마친 날 ${esc(mdS(o.d || x.d))} · 심방일지${o.amt > 0 ? ` · 심방비 ${o.n ? o.n + '명 ' : ''}${won(o.amt)}원` : ' · 돈 안 씀'}`) : late ? '<span style="color:var(--warn)">날이 지났는데 아직 안 마침</span>' : `${esc(x.by)} · ${dday(x.d)}`;
+    const act = o ? (o.s === '마침' ? `<button type="button" class="btn s ghost" onclick="vdSee248('${k}')">기록 보기</button>` : '') : me ? `<button type="button" class="btn s ${late ? 'p' : ''}" id="vd248_${k}" onclick="vdForm248('${k}')">마쳤어요</button>${late ? `<button type="button" class="btn s ghost" onclick="vdSkip248('${k}')">미룸 · 못 함</button>` : ''}` : '';
+    return `<div class="vs246r" data-k="${k}" style="display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid var(--line)${o ? ';opacity:.62' : ''}"><b style="font-size:13px;white-space:nowrap">${esc(mdS(x.d))}${x.end && x.end > x.d ? ' ~ ' + esc(mdS(x.end)) : ''} <small class="note">${DOW[pd(x.d).getDay()]}</small></b><a href="#" style="font-size:13px;color:inherit;text-decoration:none;min-width:0" onclick="event.preventDefault();meetOpen170('${k}')">${who ? `<b>${esc(who)}</b>${esc(x.t.replace(/^.*—\s*[^·,]+/, ''))}` : esc(x.t)}${meetN175(x) ? ` · ${esc(meetN175(x))}` : ''}${x.vis === '임원만' ? ' <span class="pill grey" style="font-size:10px">임원 · 목사 · 부장</span>' : ''}<br><small class="note">${sub}</small></a><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${vdSteps248(x)}${act}</span></div>`; }).join('')}</div></div>`; };
+function vdSee248(k){ const x = meetFind170(k); if (!x) return; V2.vf167 = Object.assign(V2.vf167 || {}, {kind:'', mine:false, q:vdWho248(x)}); go('visit'); }
+async function vdMark248(x, o){ if (srvLive()) { if (!vdOk248()) return false; const j = await api('write', {tab:'연간일정', op:'update', rows:[{No:x.no, 마침:JSON.stringify(o)}]}); if (!j.ok) { toast('마침 표시를 저장하지 못했습니다 — ' + (j.error || '다시 해 주세요')); return false; } await reload170('연간일정'); } else x.done = o; return true; }
+function vdSkip248(k){ const x = meetFind170(k); if (!vdCan248(x)) return;
+  modal(`<div class="head"><div><small>새가족 심방 · 미룸 · 못 함</small><h3>${esc(x.t)}</h3><small>${esc(md(x.d))}</small></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><div style="display:grid;gap:12px"><div><button class="btn" id="vd_mv" onclick="meetForm170('${k}')">날짜 바꾸기 — 다시 잡기</button></div>
+    <form class="form" id="vdsf248"><label>못 함으로 닫기 — 사유 한 줄 <input id="vd_why" maxlength="60" placeholder="예: 연락이 닿지 않음 · 다음 달로 미룸"></label><div><button class="btn ghost" id="vd_no">못 함으로 닫기</button></div></form></div></div>`, () => {
+    document.getElementById('vdsf248').onsubmit = async e => { e.preventDefault(); const why = String(document.getElementById('vd_why').value || '').replace(/[<>]/g, '').trim(); if (!why) { toast('사유를 한 줄 적어 주세요'); return; }
+      if (!(await vdMark248(x, {s:'못 함', d:TODAYISO, why}))) { if (!vdOk248()) toast('서버 새 판(2026-12-08d)을 올린 뒤에 닫을 수 있습니다'); return; } log('새가족', '심방 못 함', `${mdS(x.d)} ${x.t}`); closeModal(); render(); toast('못 함으로 닫았습니다'); }; }); }
+function vdForm248(k){ const x = meetFind170(k); if (!vdCan248(x)) { toast('넣은 사람이 마칩니다'); return; } const money = canNfv(), who = vdWho248(x), me = nameOf(S.name || S.role) || S.name || S.role || '';
+  modal(`<div class="head"><div><small>새가족 심방 · 마치기</small><h3>${esc(who || x.t)} 심방</h3><small>${esc(md(x.d))}${meetN175(x) ? ' · ' + esc(meetN175(x)) : ''} — 달력 일정에서</small></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><form class="form" id="vdf248">${vdOk248() ? '' : '<div class="callout warn" style="margin:0">서버가 옛 판이라 달력의 \'마침\' 표시는 저장되지 않습니다 — 심방일지 · 심방비는 그대로 저장됩니다. 서버 새 판(2026-12-08d)을 올려 주세요.</div>'}
+    <div class="cards c2" style="gap:10px"><label>만난 날 <input id="vd_d" type="date" value="${esc(x.d <= TODAYISO ? x.d : TODAYISO)}"></label><label>어떻게 <select id="vd_t">${VHOW167.map(o => `<option ${o === '만남' ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label></div>
+    <label>대상 ${pick('vd_m', {val:who, src:vPeople167(), free:who ? [who] : [], ph:'이름을 치고 고르세요', label:'대상'})}</label>
+    <label>함께 간 사람 — 나 포함 ${pick('vd_b', {val:me, src:ACCOUNTS(), multi:true, sep:' · ', ph:'이름을 치고 고르기', label:'함께 간 사람'})}</label>
+    <fieldset class="vsec167" style="margin:0"><legend>① 심방일지 — 목양에 남음</legend>
+      <label>나눈 이야기 — 사실만, 두세 줄 <textarea id="vd_s" rows="3" maxlength="300" placeholder="예: 직장 적응 이야기 · 셀 모임 시간이 맞는지 물음. 다음 주 셀 모임 같이 가기로."></textarea></label>
+      <label>다음 연락 (선택) <input id="vd_n" type="date"></label>
+      <div id="vd_sec"><label class="opt"><input type="radio" name="vd_x" value="pub"> <span><b>공개</b> — 리더 모두가 내용까지</span></label><label class="opt"><input type="radio" name="vd_x" value="sec"> <span><b>비밀</b> — 지도목사 · 부장 · 회장 · 목양국장만 심방 비밀번호로</span></label></div></fieldset>
+    ${money ? `<fieldset class="vsec167" style="margin:0"><legend>② 심방비 — 재정에는 "새가족 심방 n명"과 금액만</legend>
+      <div style="display:flex;gap:14px;flex-wrap:wrap"><label class="opt"><input type="radio" name="vd_mo" value="0" checked onchange="vdMoney248()"> 돈 안 씀</label><label class="opt"><input type="radio" name="vd_mo" value="1" onchange="vdMoney248()"> 썼음</label></div>
+      <div id="vd_mbox" hidden style="display:grid;gap:10px"><div class="cards c2" style="gap:10px"><label>금액 (원) <input id="vd_a" type="text" inputmode="numeric" autocomplete="off" data-won oninput="vdMoney248()"></label><label>인원 — 대상 + 함께 간 사람 <input id="vd_p" type="number" min="1" step="1" oninput="vdMoney248()"></label></div>
+        <p class="note" id="vd_calc" style="margin:0"></p><label id="vd_ovl" hidden style="color:var(--warn)">단가를 넘었습니다 — 사유 한 줄 <input id="vd_o" placeholder="예: 목사님 동행 식사"></label>
+        <div class="seg" role="radiogroup" aria-label="결제 수단"><label><input type="radio" name="vd_pay" value="팀장 카드" checked> 새가족팀장 카드</label><label><input type="radio" name="vd_pay" value="개인 카드"> 개인 카드 → 청구</label></div>
+        <label>영수증 사진 <input id="vd_r" type="file" accept="image/*" capture="environment" multiple></label></div></fieldset>` : '<p class="note" style="margin:0">심방비는 새가족팀장 · 목양국장이 새가족 심방비에서 적습니다.</p>'}
+    <div style="display:flex;gap:8px"><button class="btn p" id="vd_ok">마침 저장</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form></div>`, () => {
+    if (money) vdMoney248(); const f = document.getElementById('vdf248'); let busy = false;
+    f.onsubmit = async e => { e.preventDefault(); if (busy) return; const g = k2 => String((document.getElementById(k2) || {}).value || '').trim(), m = pkSplit(g('vd_m'))[0] || '', d = g('vd_d'), sx = (f.querySelector('input[name="vd_x"]:checked') || {}).value, mo = money && (f.querySelector('input[name="vd_mo"]:checked') || {}).value === '1';
+      if (!m) { toast('대상을 골라 주세요'); return; } if (!/^\d{4}-\d\d-\d\d$/.test(d)) { toast('만난 날을 넣어 주세요'); return; } if (!g('vd_s')) { toast('나눈 이야기를 한 줄은 적어 주세요'); return; }
+      if (!sx) { document.getElementById('vd_sec').classList.add('need'); toast('공개 · 비밀 중 하나를 골라 주세요'); return; }
+      const c = mo ? vdMoney248() : null, files = mo ? [...(document.getElementById('vd_r').files || [])] : [];
+      if (mo) { if (!c.amt) { toast('금액을 넣어 주세요'); return; } if (!c.n) { toast('인원을 넣어 주세요'); return; } if (c.over && !g('vd_o')) { toast('단가를 넘었습니다 — 사유를 한 줄 적어 주세요'); return; } if (!files.length) { toast('영수증 사진을 올려 주세요 — 교회지원금은 증빙이 있어야 합니다'); return; } }
+      busy = true; const by = g('vd_b') || me, who2 = vFind167(m), rec = {m, cell:who2 ? who2.c : '', kind:'새가족', type:g('vd_t'), date:d, by, why:'새가족 심방 — 달력 일정', sum:g('vd_s'), follow:'', next:g('vd_n'), status:'진행', secret:sx === 'sec'};
+      try { if (vLive167()) { const j = await api('write', {tab:'심방일지', op:'insert', rows:[visitRow139(rec)]}); if (!j.ok) { toast('심방일지를 저장하지 못했습니다 — ' + (j.error || '다시 해 주세요')); return; } await vReload167(); }
+        else VISITS.push(Object.assign({id:Math.max(0, ...VISITS.map(y => +y.id || 0)) + 1, wby:vMe167(), wat:Date.now()}, rec));
+        log('심방일지', '기록', m + ' · 새가족 심방 마침');
+        const done = {s:'마침', d, amt:mo ? c.amt : 0, n:mo ? c.n : 0};
+        if (mo) { const id = Math.max(0, ...NFVISITS.map(v => v.id)) + 1, tid = Math.max(0, ...TASKS.map(t => t.id)) + 1, pay = (f.querySelector('input[name="vd_pay"]:checked') || {}).value || '팀장 카드', title = `새가족 심방 ${c.n}명`, withs = pkSplit(by);
+          NFVISITS.push({id, date:d, targets:[m], with:withs, youth:'', why:'', people:c.n, amt:c.amt, pay, over:c.over ? g('vd_o') : '', by:myKey() || S.role, claim:tid});
+          TASKS.push({id:tid, title, ev:'새가족 심방', owner:'회계', by:S.role, byKey:myKey() || S.role, due:shift(TODAYISO, 3), status:'예정', type:'청구', amt:c.amt, shop:'(영수증 참조)', approve:'예산 내 — 새가족 심방', account:pay === '팀장 카드' ? '새가족팀장 카드 (이체 없음)' : '개인 카드 → 청구 (환급)', receipt:`사진 ${files.length}장`, cat:['사역비','목양국','심방비'], fund:'', review:'접수', paid:d, paidBy:S.role, people:c.n, nfv:id, over:c.over ? g('vd_o') : ''});
+          done.nfv = id; await new Promise(z => readFiles(files, imgs => { const t = TASKS.find(y => y.id === tid); t.receiptNos = imgs.map(img => addReceipt(d, `청구 ${tid}`, title, c.amt, img, myKey() || S.role)); log('새가족', '심방 기록', `${c.n}명`); z(); })); }
+        const marked = await vdMark248(x, done); closeModal(); render();
+        toast(`마쳤습니다 — 심방일지${mo ? ` · 심방비 ${won(c.amt)}원(회계 확인으로)` : ''}${marked ? '' : ' 저장 · 달력 마침 표시는 서버 새 판 뒤'}`); } finally { busy = false; } }; }); }
+function vdMoney248(){ const on = (document.querySelector('input[name="vd_mo"]:checked') || {}).value === '1', box = document.getElementById('vd_mbox'); if (box) box.hidden = !on;
+  const pEl = document.getElementById('vd_p'), names = pkSplit(String((document.getElementById('vd_b') || {}).value || '')).length; if (pEl && !pEl.dataset.touched && document.activeElement !== pEl) pEl.value = 1 + Math.max(1, names); if (pEl && document.activeElement === pEl) pEl.dataset.touched = 1;
+  const amt = +String((document.getElementById('vd_a') || {}).value || '').replace(/[^\d]/g, '') || 0, n = +(pEl || {}).value || 0, over = amt > 0 && n > 0 && visitOver116(amt, n), el = document.getElementById('vd_calc'), ov = document.getElementById('vd_ovl');
+  if (el) el.textContent = amt && n ? `${n}명 · 1인 ${won(Math.round(amt / n))}원 — ${over ? '단가 넘음' : '단가 안'}` : `단가 1인 ${won(VISIT_CAP.per)}원 · 1회 ${won(VISIT_CAP.once)}원 이내`; if (ov) ov.hidden = !over; return {amt, n, over}; }
+/* 날이 지났는데 안 마친 심방 — 넣은 사람 '지금 할 것' */
+{ const _in248 = inbox; inbox = function(){ const it = _in248.apply(this, arguments); try { MEET.filter(x => x && x.by === S.role && MT244.includes(S.role) && vdLate248(x) && (x.end || x.d) >= shift(TODAYISO, -60)).forEach(x => { const k = meetKey170(x);
+    it.push({id:'vd248' + k, pri:0.8, due:x.end || x.d, tag:['due', '심방'], title:`${x.t} — 다녀오셨나요?`, meta:`${mdS(x.d)} · 마쳤으면 심방일지 · 심방비를 한 번에, 못 했으면 미룸 · 못 함`, act:`<button class="btn s p" onclick="vdForm248('${k}')">마쳤어요</button>`}); }); } catch (e) { console.error('새가족 심방 마침 알림', e); } return it; }; }
+CHANGELOG.unshift(['2026-12-08', '', '새가족 심방 한 흐름', ['목양 › 새가족 \'새가족 심방\' — 일정 → 마침 → 기록 → 심방비가 줄마다 보입니다', "다녀와서 '마쳤어요'를 누르면 한 창에서 심방일지와 심방비를 함께 적습니다 — 심방일지 · 심방비 표 · 회계 청구에는 지금과 똑같이 들어갑니다", "날이 지났는데 안 마친 심방은 '미룸 · 못 함'이 붙고, 넣은 팀장의 '지금 할 것'에 뜹니다", '서버 새 판(2026-12-08d)을 올려야 달력에 마침 표시가 남습니다']]);
 
 autoBdayNotice();
 render();
