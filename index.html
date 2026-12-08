@@ -4683,7 +4683,7 @@ function quickActions(){
     셀리더: [['주간 입력', 'weekEntry(myCell())'], ['셀보고서', 'cellReport(myCell())'], ['우리 셀', "go('cell')"], ['응답할 것', "go('ask')"]],
     팀장: k === '찬양팀장' ? [['콘티 입력', "editWorship('conti')"], ['예배 정보 전체', "V2.stab='이번 주';go('schedule')"]] : k === '방송팀장' ? [['PPT · 자막 입력', "editWorship('ppt')"], ['예배 정보 전체', "V2.stab='이번 주';go('schedule')"]] : k === '한가족팀장' ? [['돌봄 대상', "(document.getElementById('carecard') ? document.getElementById('carecard').scrollIntoView({behavior:'smooth',block:'start'}) : go(homeDoor()))"], ['심방일지', "go('visit')"], ['새가족', "go('newfam')"], ['응답할 것', "go('ask')"]] : [['새가족 파송 입력', "editWorship('send')"], ['새가족 명부', "go('newfam')"], ['예배 정보 전체', "V2.stab='이번 주';go('schedule')"]],
   };
-  const nAp = tier() === 0 ? apprMine().filter(a => a.status === '대기').length : 0;
+  const nAp = tier() === 0 && !boss245() ? apprMine().filter(a => a.status === '대기').length : 0;
   const q = (ck27On() && gWhoDef() !== '전체' ? [['내 한 해', "S.calv='p';V2.gwho=null;V2.gsel=null;save();go('calendar')"]] : []).concat(nAp ? [[`승인 대기 ${nAp}`, "(document.getElementById('apprcard') ? document.getElementById('apprcard').scrollIntoView({behavior:'smooth',block:'start'}) : go(homeDoor()))"]] : []).concat(Q[S.role] || []).concat(tier() >= 1 ? [['말씀드리기', 'noteForm()']] : []); if (!q.length) return '';
   return `<div class="quick"><span class="note">자주 쓰는 것</span>${q.map(([l, oc]) => `<button class="btn s" onclick="${oc.replace(/"/g, '&quot;')}">${l}</button>`).join('')}</div>`;
 }
@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v244';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v245';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14874,6 +14874,37 @@ const MT244 = ['새가족팀장', '한가족팀장'];
 const SRV244 = '2026-12-08c'; SRV_WANT = SRV244;
 function meetTeam244(){ return MT244.includes(S.role) && (!srvLive() || srvAtLeast(SRV244)); }
 CHANGELOG.unshift(['2026-12-08', '', '팀장도 달력 일정', ['새가족팀장 · 한가족팀장도 이번 달 달력에 심방 같은 일정을 넣습니다 — 주관은 목양국으로 시작 · 자기가 넣은 것만 고치고 지움', "'임원 · 목사 · 부장만'으로 넣은 일정도 넣은 사람에게는 보입니다", '서버 새 판(2026-12-08c)을 올려야 팀장 넣기가 열립니다']]);
+
+/* ==================== v245 시안 — 지도목사 · 부장 첫 화면: 남의 지연 · 막힘은 오른쪽 사역 카드 안 · 결재 · 확인은 한 묶음 (회장 12-08) ==================== */
+function boss245(){ return ['지도목사', '부장'].includes(S.role) && !S.arch; }
+function lateByEv245(){ const G = new Map(); TASKS.filter(t => !isMine(t) && ['지연', '막힘'].includes(st(t))).forEach(t => { const k = t.ev || '사역 밖'; if (!G.has(k)) G.set(k, []); G.get(k).push(t); });
+  return [...G.entries()].map(([ev, L]) => { L.sort((a, b) => (st(a) === '막힘' ? 0 : 1) - (st(b) === '막힘' ? 0 : 1) || a.due.localeCompare(b.due)); return {ev, L, e:EVENTS.find(x => x.name === ev), nb:L.filter(t => st(t) === '막힘').length}; })
+    .sort((a, b) => (b.nb ? 1 : 0) - (a.nb ? 1 : 0) || a.L[0].due.localeCompare(b.L[0].due)); }
+/* 결재 · 확인 — 한 문서는 한 줄 */
+function okAll245(){ const out = okWaits().map(x => { const m = /^docRun\(\{d:DOCREC\.find\(x=>x\.id===(\d+)\)/.exec(String(x.run || '')), d = m && DOCREC.find(z => z.id === +m[1]); return {t:x.t, kind:d ? (d.kind === '국기록' ? '국 기록' : d.kind === '회고' ? '회고 보고서' : d.kind) : /^심방일지/.test(x.t) ? '심방일지' : /예산/.test(x.t) ? '예산' : '보고', d, run:x.run, btn:'열기 · 결재', ok:true}; });
+  apprMine().filter(a => a.status === '대기').forEach(a => { const hit = a.type === '기획안' && out.find(o => o.d && o.d.kind === '기획안' && a.name.includes(o.d.title));
+    if (hit) { hit.ap = a; return; }
+    out.push({t:a.name, kind:a.type === '회고' ? '회고 보고서' : a.type, run:`openSummary(${a.id})`, btn:a.type === '문서 수정' ? '보기 · 승인' : a.type === '기획안' ? '요약' : '내용 보기', ap:a, why:a.type === '문서 수정' ? `${a.owner} · ${a.date}${a.why ? ' · ' + a.why : ''}` : `${a.owner} · ${a.date} · 확인은 통화 · 카톡으로`}); });
+  return out; }
+const okRow245 = x => `<div class="ibx ok245" style="border:0;padding:8px 0;border-top:1px solid var(--line);border-radius:0"><span class="pill ${x.ok ? 'warn' : 'grey'}">${x.ok ? '결재' : '확인'}</span><div class="body"><b>${esc(x.ok ? x.t.replace(/^[^—]+—\s*/, '') : x.t)}</b><small>${esc(x.kind)}${x.ap && x.ok ? ` · ${esc(x.ap.owner)} · 임원회 승인 대기` : x.why ? ' · ' + esc(x.why) : ''}</small></div><div class="act">${x.ap && x.ok ? `<button class="btn s ghost" onclick="openSummary(${x.ap.id})">요약</button>` : ''}<button class="btn s${x.ok ? ' p' : ''}" onclick="closeModal();${String(x.run).replace(/"/g, '&quot;')}">${x.btn}</button></div></div>`;
+function okList245(){ const L = okAll245(); modal(`<div class="head"><div><small>${S.role}</small><h3>결재 · 확인 ${L.length}</h3><small>결재 = 열어서 오른쪽 위 '결재' · 확인 = 통화 · 카톡으로 확인하면 총무가 기록합니다. 결재가 없어도 일은 넘어갑니다.</small></div><button class="x" onclick="closeModal()">×</button></div><div class="cont">${L.length ? L.map(okRow245).join('') : '<p class="note">결재 · 확인할 것이 없습니다.</p>'}${(() => { const D = apprMine().filter(a => a.status !== '대기'); return D.length ? `<details style="margin-top:12px"><summary class="note" style="cursor:pointer">끝난 것 ${D.length}</summary>${D.map(a => `<div class="ibx" style="border:0;padding:8px 0;border-top:1px solid var(--line);border-radius:0"><span class="pill ok">${a.status}</span><div class="body"><b>${esc(a.name)}</b><small>${a.type === '회고' ? '회고 보고서' : esc(a.type)} · ${esc(a.owner)} · ${esc(a.date)}</small></div></div>`).join('')}</details>` : ''; })()}</div>`); }
+{ const _ib245 = inbox; inbox = function(){ let it = _ib245.apply(this, arguments); if (!boss245()) return it;
+  it = it.filter(x => !/^(o\d|og|a\d)/.test(String(x.id)) && x.id !== 'ok');
+  const L = okAll245(); if (L.length) { const c = {}; L.forEach(x => c[x.kind] = (c[x.kind] || 0) + 1); const nOk = L.filter(x => x.ok).length;
+    it.push({id:'ok245', pri:0.7, due:TODAYISO, tag:['due', nOk ? '결재' : '확인'], title:`결재 · 확인 ${L.length}`, meta:Object.entries(c).map(([k, n]) => `${k} ${n}`).join(' · '), act:`<button class="btn s p" onclick="okList245()">보기</button>`}); }
+  return it.sort((a, b) => a.pri - b.pri || (a.due || '').localeCompare(b.due || '')); }; }
+/* 오른쪽 '확인 · 승인' 카드는 지금 할 것의 '결재 · 확인' 한 줄로 합침 — 끝난 것은 창 아래 */
+{ const _al245 = approvalsList; approvalsList = function(){ return boss245() ? '' : _al245.apply(this, arguments); }; }
+/* 오른쪽 사역 카드 안에 누가 무엇 */
+{ const _ae245 = attnEvents; attnEvents = function(){ if (!boss245()) return _ae245.apply(this, arguments);
+  const G = lateByEv245();
+  return `<div><div class="sechead"><h2 style="font-size:15px">막힘 · 지연 있는 사역 ${G.length}</h2><a class="more" href="#events">사역 전체 ${EVENTS.length} ↗</a></div>${G.length ? `<div class="stack" style="gap:8px">${G.map(g => g.e ? evMini(g.e).replace(/<\/div><\/div>$/, `</div><div class="lt245">${g.L.map(t => `<div><span class="pill bad">${st(t)}</span> <b>${esc(t.owner)}</b> ${esc(t.title)} <small class="note">${st(t) === '막힘' ? esc(t.block || '') : md(t.due) + ' ' + dday(t.due)}</small></div>`).join('')}</div></div>`) : `<div class="card" style="padding:12px 14px"><b>${esc(g.ev)}</b><div class="lt245">${g.L.map(t => `<div><span class="pill bad">${st(t)}</span> <b>${esc(t.owner)}</b> ${esc(t.title)}</div>`).join('')}</div></div>`).join('')}</div>` : '<div class="empty">막히거나 늦은 사역이 없습니다.</div>'}</div>`; }; }
+CHANGELOG.unshift(['2026-12-08', '', '목사 · 부장 첫 화면 정리', [
+  "지도목사 · 부장 '지금 할 것'에는 두 분이 직접 하실 일만 — 임원들의 지연 · 막힘은 오른쪽 '막힘 · 지연 있는 사역' 카드 안에 누가 무엇이 늦었는지 줄로",
+  "결재할 문서와 확인(승인 대기)을 '결재 · 확인' 한 줄로 — 누르면 한 창에 모두, 같은 기획안은 한 번만('임원회 승인 대기' 꼬리표 · 요약). 오른쪽 '확인 · 승인' 카드와 '승인 대기' 칩은 뺐습니다"]]);
+{ const st245 = document.createElement('style'); st245.textContent = `
+.lt245{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);display:grid;gap:4px;font-size:12.5px}.lt245 .pill{font-size:10px;padding:1px 6px}
+.ok245 .act{display:flex;gap:6px}`; document.head.appendChild(st245); }
 
 autoBdayNotice();
 render();
