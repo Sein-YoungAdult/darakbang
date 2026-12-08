@@ -5887,7 +5887,7 @@ V.newfam = () => {
       <td data-l="셀">${f.cell === '—' ? f.cell : cnS(f.cell)}</td><td data-l="담당">${f.care === '미지정' ? '<span class="pill bad">미지정</span>' : f.care}</td><td data-l="등록 · 방문"><small>${nfDates119(f, i, can)}</small></td>
       <td data-l="상태">${lost ? `<span class="pill bad">${Math.floor(-days(f.last) / 7)}주 연락 없음</span>` : w >= 12 ? '<span class="pill navy">판정 (출석 60%)</span>' : '<span class="pill ok">정상</span>'}</td>
       ${can ? `<td class="full"><span style="display:flex;gap:6px;flex-wrap:wrap">${f.stage === '교육' && f.edu.filter(Boolean).length === 4 ? (boss ? `<button class="btn s p" onclick="sendForm(${i})">파송</button>` : '<span class="pill navy">교육 수료 — 파송은 목양국장</span>') : f.stage === '교육' ? `<button class="btn s" onclick="NEWFAM[${i}].edu[NEWFAM[${i}].edu.indexOf(0)]=1;NEWFAM[${i}].last=TODAYISO;log('새가족','교육 +1',NEWFAM[${i}].n);render()">교육 +1</button>` : f.stage === '등록' ? `<button class="btn s" onclick="NEWFAM[${i}].stage='교육';NEWFAM[${i}].edu=[0,0,0,0];log('새가족','교육 시작',NEWFAM[${i}].n);render()">교육 시작</button>` : f.stage === '방문' ? `<button class="btn s p" onclick="NEWFAM[${i}].stage='등록';NEWFAM[${i}].reg=TODAYISO;log('새가족','등록',NEWFAM[${i}].n);render()">등록</button>` : ''}${f.stage !== '정착 관찰' ? `<button class="btn s ghost" onclick="newfamForm(${i})">수정</button>` : ''}</span></td>` : ''}</tr>`; }).join('')}</tbody></table></div>
-  ${nfvCard()}
+  ${visitSched246()}${nfvCard()}
   <div class="card sec"><div class="sechead"><h2 style="font-size:15px">고3 진급 새내기 ${P.length}</h2><span class="note">1월 1일부터 상태는 '출석' · 2월 말까지 새가족팀과 셀리더가 함께 돌봄 · 사역국 참여는 진급일 + ${CARE_RULE.serveMonths}개월부터</span>${gate(boss, `<button class="btn s" style="margin-left:auto" onclick="memberPaste('진급')">+ 진급자 붙여넣기</button>`, '목양국장')}</div>
     ${P.length ? `<div class="tblwrap"><table class="tbl mtbl"><thead><tr><th>이름</th><th>셀</th><th>진급일</th><th>사역 가능</th><th>8주 출석</th><th>기도제목</th></tr></thead><tbody>${P.map(({c, m}) => `<tr><td class="full"><b>${m.n}</b> <span class="pill coral" style="font-size:10px">진급</span></td><td data-l="셀">${cnS(c)}</td><td data-l="진급일">${m.reg ? mdS(m.reg) : '—'}</td><td data-l="사역 가능">${canServe(m) ? '<span class="pill ok" style="font-size:10px">가능</span>' : `${mdS(serveFrom(m))}부터`}</td><td data-l="출석">${pctOf(m)}%</td><td data-l="기도제목">${esc(m.pray || '—')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty" style="padding:12px">아직 없습니다 — 12월에 중고등부 명단을 받아 붙여넣습니다.</div>'}
     </div>
@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v245';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v246';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14905,6 +14905,16 @@ CHANGELOG.unshift(['2026-12-08', '', '목사 · 부장 첫 화면 정리', [
 { const st245 = document.createElement('style'); st245.textContent = `
 .lt245{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);display:grid;gap:4px;font-size:12.5px}.lt245 .pill{font-size:10px;padding:1px 6px}
 .ok245 .act{display:flex;gap:6px}`; document.head.appendChild(st245); }
+
+/* ==================== v246 — 목양 › 새가족에 심방 일정(팀장이 달력에 넣은 것) (12-08 회장) ==================== */
+function visitSched246(){ const from = shift(TODAYISO, -14), can = typeof meetTeam244 === 'function' && meetTeam244() && meetCanAdd170();
+  const L = MEET.filter(x => x && x.d && MT244.includes(x.by) && (x.end || x.d) >= from && (x.vis !== '임원만' || meetTop170() || x.by === S.role)).sort((a, b) => a.d.localeCompare(b.d));
+  const add = can ? `<button class="btn s p" id="vs246add" style="margin-left:auto" onclick="visitAdd246()">+ 심방 일정</button>` : '';
+  if (!L.length) return can ? `<div class="card sec" id="vs246"><div class="sechead"><h2 style="font-size:15px">심방 일정</h2>${add}</div><p class="note" style="margin:0">아직 넣은 심방 일정이 없습니다. 넣으면 이번 달 달력과 여기에 함께 보입니다.</p></div>` : '';
+  return `<div class="card sec" id="vs246"><div class="sechead"><h2 style="font-size:15px">심방 일정 ${L.filter(x => (x.end || x.d) >= TODAYISO).length}</h2>${add}</div><div style="display:grid;gap:2px">${L.map(x => { const past = (x.end || x.d) < TODAYISO;
+    return `<a href="#" class="vs246r" style="display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:baseline;padding:7px 4px;border-top:1px solid var(--line);color:inherit;text-decoration:none${past ? ';opacity:.55' : ''}" onclick="event.preventDefault();meetOpen170('${meetKey170(x)}')"><b style="font-size:13px;white-space:nowrap">${esc(mdS(x.d))}${x.end && x.end > x.d ? ' ~ ' + esc(mdS(x.end)) : ''} <small class="note">${DOW[pd(x.d).getDay()]}</small></b><span style="font-size:13px">${esc(x.t)}${meetN175(x) ? ` <span class="note">· ${esc(meetN175(x))}</span>` : ''}${x.vis === '임원만' ? ' <span class="pill grey" style="font-size:10px">임원 · 목사 · 부장</span>' : ''}</span><small class="note" style="white-space:nowrap">${esc(x.by)}${past ? ' · 지남' : ' · ' + dday(x.d)}</small></a>`; }).join('')}</div></div>`; }
+function visitAdd246(){ meetForm170(); const t = document.getElementById('mt_t'); if (t && !t.value) { t.value = '새가족 심방 — '; t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+CHANGELOG.unshift(['2026-12-08', '', '목양에서 심방 일정', ['새가족팀장 · 한가족팀장이 달력에 넣은 심방 일정이 목양 › 새가족 화면 \'심방 일정\'(심방비 위)에도 보입니다 — 누르면 그 일정 창', '두 팀장은 거기서 \'+ 심방 일정\'으로 바로 넣을 수 있습니다']]);
 
 autoBdayNotice();
 render();
