@@ -4535,7 +4535,7 @@ function minutesEvForm(d, typ){ const L = mnEvList(), e = d ? EVENTS.find(x => x
 /* 번개 · 사역 준비 회의록 PDF — 정기 임원회(minutesPDF)와 같은 틀, 칸만 다름 */
 function minutesPDF2(d){ const f = d.f, mt = mtOf(d), M = MTYPES[mt], dec = f.decisions || [], talks = f.talks || [], lock = docLockAt(d), done = docDone(d), toTask = dec.filter(r => r[1] && r[1] !== '임원회').length, inc = f.inc || {}; let n = 0;
   docPDF(d, {px:{kind:`${M.name} 회의록`, title:d.title, pill:done ? ['확정', 'grey'] : lock ? [`${mdS(lock)}까지 고칠 수 있음`, 'warn'] : ['결재 전 — 고칠 수 있음', 'grey'], meta:[`기록 ${d.by} · ${md(d.date)}`], path:d.pdf,
-    keys:[['언제 · 어디서', `${md(d.date)}${f.time ? ' ' + esc(f.time) : ''}`, esc(f.place || '')], ['모인 사람', pxNames168(f.attend || '—'), f.absent ? '불참 ' + esc(f.absent) : ''], ['결정', dec.length ? `${dec.length}건` : '없음', [toTask ? `할 일로 ${toTask}건` : '', talks.length ? `나눈 이야기 ${talks.length}건` : ''].filter(Boolean).join(' · ')], mt === '사역' ? ['다음 모임', f.next && /^\d{4}-\d\d-\d\d$/.test(f.next) ? md(f.next) : '—', esc(d.ev || '')] : ['이어지는 곳', '다음 정기 임원회', '안건에 번개 보고']],
+    keys:[['언제 · 어디서', `${md(d.date)}${f.time ? ' ' + esc(f.time) : ''}`, esc(f.place || '')], ['모인 사람', pxNames168(f.attend || '—'), f.absent ? '불참 ' + esc(f.absent) + rd256(d) : ''], ['결정', dec.length ? `${dec.length}건` : '없음', [toTask ? `할 일로 ${toTask}건` : '', talks.length ? `나눈 이야기 ${talks.length}건` : ''].filter(Boolean).join(' · ')], mt === '사역' ? ['다음 모임', f.next && /^\d{4}-\d\d-\d\d$/.test(f.next) ? md(f.next) : '—', esc(d.ev || '')] : ['이어지는 곳', '다음 정기 임원회', '안건에 번개 보고']],
     body:`${mt === '번개' ? pxH(++n, '왜 모였나') + `<p style="margin:2px 0 8px">${esc(f.subject || '')}</p>` : pxH(++n, '진행 점검', inc.check === false ? '' : '자동 — 회의 날 다락방 숫자', 1) + (inc.check === false ? '<p class="pe">자동 점검 넣지 않음 — 구두로</p>' : pxT([['영역', '84px'], '내용'], pxKVm168(f.check).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${pxBr168(v)}</td></tr>`)))}
     ${pxH(++n, '정한 것', '무엇을 · 누가 · 언제까지')}${dec.length ? pxT([['#', '28px'], '결정', ['담당', '92px'], ['기한', '84px', 1]], dec.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td><b>${esc(dwLbl218(r[1]))}</b></td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td></tr>`)) : '<p class="pe">결정 없음</p>'}
     ${talks.length ? pxH(++n, '나눈 이야기', '결정이 아닌 것 — 비전 · 아이디어 · 고민') + pxT(null, talks.map(([k, v]) => `<tr><td style="width:84px"><span class="tg">${esc(k)}</span></td><td>${esc(v)}</td></tr>`), 'top') : ''}
@@ -4573,7 +4573,7 @@ function minutesPDF(id){ const d = typeof id === 'object' ? id : DOCREC.find(x =
   const prev = DOCREC.filter(x => x.kind === '회의록' && mtOf(x) === '정기' && x.date < d.date).sort((a, b) => b.date.localeCompare(a.date))[0], pd = prev ? (prev.f.decisions || []) : [];
   mnSnap(d); const now = r => { if (f.prevChk && r[0] in f.prevChk) return mnFmt(f.prevChk[r[0]]); const t = TASKS.find(t => t.ev === `${prev.title} 결정` && t.title === r[0]); if (!t) return '<span class="pe" title="이 결정에 이어진 할 일이 없습니다">—</span>'; const z = st(t); return z === '완료' ? '<span class="ck">✓ 마침</span>' : z === '지연' || z === '막힘' ? `<span class="no">${z}</span>` : z; };
   docPDF(d, {px:{kind:'임원회 회의록', title:d.title, pill:done ? ['확정', 'grey'] : lock ? [`${mdS(lock)}까지 고칠 수 있음`, 'warn'] : ['결재 전 — 고칠 수 있음', 'grey'], meta:[`기록 ${d.by} · ${md(d.date)}`], path:d.pdf,
-    keys:[['언제 · 어디서', `${md(d.date)} ${esc(f.time || '20:00')}`, esc(f.place)], ['참석', pxNames168(f.attend), f.absent ? '불참 ' + esc(f.absent) : ''], ['결정', dec.length ? `${dec.length}건` : '없음', [toTask ? `할 일로 ${toTask}건` : '', talks.length ? `나눈 이야기 ${talks.length}건` : ''].filter(Boolean).join(' · ')], ['다음 회의', f.next ? (/^\d{4}-\d\d-\d\d$/.test(f.next) ? md(f.next) : esc(f.next)) : '—', '']],
+    keys:[['언제 · 어디서', `${md(d.date)} ${esc(f.time || '20:00')}`, esc(f.place)], ['참석', pxNames168(f.attend), f.absent ? '불참 ' + esc(f.absent) + rd256(d) : ''], ['결정', dec.length ? `${dec.length}건` : '없음', [toTask ? `할 일로 ${toTask}건` : '', talks.length ? `나눈 이야기 ${talks.length}건` : ''].filter(Boolean).join(' · ')], ['다음 회의', f.next ? (/^\d{4}-\d\d-\d\d$/.test(f.next) ? md(f.next) : esc(f.next)) : '—', '']],
     body:`${pxH(++n, '보고', inc.report === false ? '' : '자동 — 회의 날 다락방 숫자', 1)}${inc.report === false ? '<p class="pe">자동 보고 넣지 않음 — 구두 보고</p>' : pxT([['영역', '84px'], '내용'], pxKVm168(String(f.report || '') + (f.rnote ? '\n덧붙임: ' + f.rnote : '')).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${pxBr168(v)}</td></tr>`))}
     ${pd.length ? pxH(++n, '지난 결정 확인', `자동 — ${esc(prev.title)}의 결정과 할 일`, 1) + pxT([`${esc(prev.title)}에서 결정한 것`, ['담당', '92px'], ['기한', '84px', 1], [f.prevChk ? '회의 때' : '지금', '96px']], pd.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1] || '—'}</td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td><td>${now(r)}</td></tr>`)) : ''}
     ${inc.agenda === false || !ag.length ? '' : pxH(++n, '안건') + pxT(null, ag.map(([k, v], i) => `<tr><td style="width:${ag.some(x => x[0]) ? 84 : 28}px">${ag.some(x => x[0]) ? (k ? `<span class="tg">${esc(k)}</span>` : '') : i + 1}</td><td>${esc(v)}</td></tr>`), 'top')}
@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v255';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v256';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14213,7 +14213,7 @@ minutesQuick = (d, typ) => minutesSusi210(d, typ); minutesEvForm = (d, typ) => m
 minutesPDF2 = function(d){ const f = d.f || {}, dec = f.decisions || [], talks = f.talks || [], lock = docLockAt(d), done = docDone(d), toTask = dec.filter(r => r[1] && r[1] !== '임원회').length, inc = f.inc || {}; let n = 0;
   const evs = [...new Set(dec.map(r => mnRowEv210(d, r)).filter(Boolean))], hasChk = f.check !== undefined && String(f.check).trim() !== '';
   docPDF(d, {px:{kind:'수시 회의록', title:d.title, pill:done ? ['확정', 'grey'] : lock ? [`${mdS(lock)}까지 고칠 수 있음`, 'warn'] : ['고칠 수 있음', 'grey'], meta:[`기록 ${d.by} · ${md(d.date)}`], path:d.pdf,
-    keys:[['언제 · 어디서', `${md(d.date)}${f.time ? ' ' + esc(f.time) : ''}`, esc(f.place || '')], ['모인 사람', pxNames168(f.attend || '—'), f.absent ? '불참 ' + esc(f.absent) : ''], ['결정', dec.length ? `${dec.length}건` : '없음', [toTask ? `할 일로 ${toTask}건` : '', talks.length ? `나눈 이야기 ${talks.length}건` : ''].filter(Boolean).join(' · ')], ['관련 사역', d.ev ? esc(d.ev) : '—', evs.filter(v => v !== d.ev).length ? '결정 → ' + evs.filter(v => v !== d.ev).map(esc).join(' · ') : f.next && /^\d{4}-\d\d-\d\d$/.test(f.next) ? '다음 모임 ' + md(f.next) : '']],
+    keys:[['언제 · 어디서', `${md(d.date)}${f.time ? ' ' + esc(f.time) : ''}`, esc(f.place || '')], ['모인 사람', pxNames168(f.attend || '—'), f.absent ? '불참 ' + esc(f.absent) + rd256(d) : ''], ['결정', dec.length ? `${dec.length}건` : '없음', [toTask ? `할 일로 ${toTask}건` : '', talks.length ? `나눈 이야기 ${talks.length}건` : ''].filter(Boolean).join(' · ')], ['관련 사역', d.ev ? esc(d.ev) : '—', evs.filter(v => v !== d.ev).length ? '결정 → ' + evs.filter(v => v !== d.ev).map(esc).join(' · ') : f.next && /^\d{4}-\d\d-\d\d$/.test(f.next) ? '다음 모임 ' + md(f.next) : '']],
     body:`${f.subject ? pxH(++n, '왜 모였나') + `<p style="margin:2px 0 8px">${esc(f.subject)}</p>` : ''}${hasChk ? pxH(++n, '진행 점검', inc.check === false ? '' : '자동 — 회의 날 다락방 숫자', 1) + (inc.check === false ? '<p class="pe">자동 점검 넣지 않음 — 구두로</p>' : pxT([['영역', '84px'], '내용'], pxKVm168(f.check).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${pxBr168(v)}</td></tr>`))) : ''}
     ${pxH(++n, '정한 것', '무엇을 · 누가 · 언제까지 · 어느 사역')}${dec.length ? pxT([['#', '28px'], '결정', ['사역', '104px'], ['담당', '88px'], ['기한', '76px', 1]], dec.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td>${mnRowEv210(d, r) ? esc(mnRowEv210(d, r)) : '<span class="mu">사역 밖</span>'}</td><td><b>${esc(dwLbl218(r[1]))}</b></td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td></tr>`)) : '<p class="pe">결정 없음</p>'}
     ${talks.length ? pxH(++n, '나눈 이야기', '결정이 아닌 것 — 비전 · 아이디어 · 고민') + pxT(null, talks.map(([k, v]) => `<tr><td style="width:84px"><span class="tg">${esc(k)}</span></td><td>${esc(v)}</td></tr>`), 'top') : ''}
@@ -14297,7 +14297,7 @@ CHANGELOG.unshift(['2026-12-07', '', '회의록 제목 고치기', [
 /* ==================== v215 — 불참 이름 고르기 · 담당 '임원회' 뺌 · 12-07 회장 ==================== */
 function absRow215(v){ const s0 = String(v || ''), i = s0.indexOf(' — '), names = i >= 0 ? s0.slice(0, i) : s0, why = i >= 0 ? s0.slice(i + 3) : '';
   return `<div class="mnwho abs215"><label>불참 ${pick('mn_x215', {multi:1, val:names, sep:' · ', free:MNFREE, ph:'이름을 치고 고르세요', label:'불참'})}</label>
-    <div class="mnwhoh" style="align-items:center"><input id="mn_xr215" value="${esc(why)}" placeholder="사유 (선택) — 사람마다 다르면 '표나래 출장, 홍길동 시험'" style="flex:1;min-width:200px;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--inset)"><button type="button" class="btn s ghost" onclick="absFill215()">참석 안 한 임원 넣기</button></div>
+    <div class="mnwhoh" style="align-items:center"><input id="mn_xr215" value="${esc(why)}" placeholder="사유 (선택) — 사람마다 다르면 '표나래 출장, 홍길동 시험'" style="flex:1;min-width:200px;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--inset)"></div>
     <input type="hidden" id="mn_x" value="${esc(s0)}" data-o="${esc(s0)}"></div>`; }
 function absFill215(){ const a = document.getElementById('mn_a'), x = document.getElementById('mn_x215'), w = x && x.closest('.pk'); if (!w) return; const inn = pkSplit(a ? a.value : ''), vals = pkVals(w);
   const add = mnOffNames().filter(n => !inn.includes(n) && !vals.includes(n)); if (!add.length) { toast('참석 칸에 없는 임원이 없습니다'); return; } pkSet(w, vals.concat(add)); }
@@ -15044,7 +15044,7 @@ function opsBody251(){ const L = opsAll251(), ym = opsYM251(), m = +ym.slice(5),
   return `${sum}${lateH}
     <div class="bsec181"><h3 id="opsm254">${thisM ? '이번 달' : m + '월'} 운영 <small>사역이 아닌 고정 업무 · 분야별</small></h3>${cards ? `<div class="bgrid181">${cards}</div>` : `<div class="empty">${m}월에 잡힌 운영 일이 없습니다.</div>`}</div>
     <div class="bsec181"><h3>예산 · 임원회 · 일정 <small>지금 상태 한눈에 — 고치기는 각 화면에서</small></h3><div class="ops251s">${bud}${meet}${cal}</div></div>
-    <div class="bsec181"><h3>1년 운영 리듬 <small>${Y}년(앞 해 12월 준비부터) · 달을 누르면 그 달 운영 카드로</small></h3>${opsTable255(L, Y, ym)}</div>`; }
+    <div class="bsec181"><h3>1년 운영 리듬 <small>${Y}년(앞 해 12월 준비부터) · 달을 누르면 위 운영 카드가 그 달로</small></h3>${opsTable255(L, Y, ym)}</div>`; }
 { const _h251 = wbHead181; wbHead181 = function(view){ let r = _h251.apply(this, arguments); if (!OPS251()) return r;
     const n = opsAll251().filter(t => st(t) !== '완료' && String(t.due).slice(0, 7) <= TODAYISO.slice(0, 7)).length, on = view === '운영';
     const btn = `<button role="tab" id="wbops251" class="${on ? 'on' : ''}" onclick="V2.wv181='운영';render()">운영<b>${n}</b></button>`;
@@ -15173,7 +15173,7 @@ function opsTable255(L, Y, ym){ const cur = TODAYISO.slice(0, 7), nm = t => t.ti
   const past = M.filter(m => m.k < cur && m.dn && m.k !== ym), open = !!V2.rh255;
   const cell = (m, a) => { const U = [...new Set(m.T.filter(t => opsArea251(t) === a).map(nm))];
     return `<td data-l="${a}">${U.map(n => `<span class="li254${m.T.filter(t => nm(t) === n).every(t => st(t) === '완료') ? ' dn' : ''}">${esc(n)}</span>`).join('')}</td>`; };
-  const row = m => `<tr class="om255${m.k === ym ? ' on' : ''}${m.k === cur ? ' now' : ''}${m.dn ? ' dn' : ''}${past.includes(m) ? ' past255' : ''}"${past.includes(m) && !open ? ' hidden' : ''} onclick="opsPick254('${m.k}')" tabindex="0" onkeydown="if(event.key==='Enter')opsPick254('${m.k}')">
+  const row = m => `<tr class="om255${m.i % 2 ? ' odd255' : ''}${m.k === ym ? ' on' : ''}${m.k === cur ? ' now' : ''}${m.dn ? ' dn' : ''}${past.includes(m) ? ' past255' : ''}"${past.includes(m) && !open ? ' hidden' : ''} onclick="opsPick254('${m.k}')" tabindex="0" onkeydown="if(event.key==='Enter')opsPick254('${m.k}')">
     <td class="m"><b>${m.lab}${m.dn ? ' ✓' : ''}</b>${m.T.length ? `<small>${m.T.filter(t => st(t) === '완료').length}/${m.T.length} 끝</small>` : '<small class="mo">—</small>'}<span class="tg254">${m.i ? '' : '<small class="prep">준비</small>'}${m.k === cur ? '<small class="cur">이번 달</small>' : ''}${m.rep ? '<small>월 보고 · 마감</small>' : ''}</span></td>${AR.map(a => cell(m, a)).join('')}</tr>`;
   const fold = past.length ? `<tr class="fold255" onclick="V2.rh255=!V2.rh255;render()"><td colspan="${AR.length + 1}">${open ? '▾' : '▸'} 끝난 달 ${past.length}개 (${past[0].lab} ~ ${past[past.length - 1].lab}) — ${open ? '접기' : '눌러서 펼치기'}</td></tr>` : '';
   return `<div class="ops251r tb255"><table><thead><tr><th class="m">달</th>${AR.map(a => `<th>${a}</th>`).join('')}</tr></thead><tbody>${fold}${M.map(row).join('')}</tbody></table></div>`; }
@@ -15199,6 +15199,95 @@ function opsTable255(L, Y, ym){ const cur = TODAYISO.slice(0, 7), nm = t => t.ti
 CHANGELOG.unshift(['2026-12-08', '', "1년 운영 리듬 = 달 × 분야 표", [
   "1년 운영 리듬이 표로 바뀌었습니다 — 줄은 달, 칸은 계획 · 재정 · 조직 · 국 매뉴얼. 끝낸 일은 줄을 긋고, 다 끝난 지난 달은 한 줄로 접힙니다",
   "달 줄을 누르면 위의 그 달 운영 카드로 올라갑니다"]]);
+
+/* ==================== v256 — 회의 불참자 챙기기: 읽기 할 일 · 읽음 k/n · 전달할 사람(선택) (12-08 회장 안 B) ==================== */
+let CUR256 = null, REL256 = null;
+opsPick254 = function(k){ const row = [...document.querySelectorAll('.tb255 tr.om255')].find(r => (r.getAttribute('onclick') || '').includes(`'${k}'`)), y0 = row ? row.getBoundingClientRect().top : null;
+  V2.ops251 = k; render(); if (y0 === null) return; const r2 = [...document.querySelectorAll('.tb255 tr.om255')].find(r => (r.getAttribute('onclick') || '').includes(`'${k}'`)); if (r2) window.scrollBy(0, r2.getBoundingClientRect().top - y0); };   /* 12-08 회장: 누른 줄이 제자리에 — 위 카드만 그 달로 바뀜 */
+const role256 = n => { const u = MNFREE.map(r => USERS.find(x => x.role === r && (x.name === n || x.real === n))).find(Boolean); return u ? u.role : ''; };
+const cn256 = n => { const u = USERS.find(x => x.name === n || x.real === n); return u ? (u.real || u.name) : n; };   /* 예시 판은 이름을 바꿔 보여 줌(real) — 같은 사람인지는 이걸로 */
+const rdT256 = t => `회의록 읽기 — ${t}`, rlT256 = (n, t) => `${n}에게 회의 내용 전달 — ${t}`;
+const rdTasks256 = d => d ? TASKS.filter(t => t.by === '불참 확인' && t.title === rdT256(d.title)) : [];
+const rlTasks256 = d => d ? TASKS.filter(t => t.by === '불참 전달' && String(t.title).endsWith(' — ' + d.title)) : [];
+function rd256(d){ const T = rdTasks256(d); return T.length ? ` · 읽음 ${T.filter(t => st(t) === '완료').length}/${T.length}` : ''; }
+{ const _mf256 = minutesForm; minutesForm = function(d){ CUR256 = d || null; return _mf256.apply(this, arguments); };
+  const _ms256 = minutesSusi210; minutesSusi210 = function(d){ CUR256 = d || null; return _ms256.apply(this, arguments); }; }
+function relRows256(){ const box = document.getElementById('rel256'), x = document.getElementById('mn_x215'); if (!box || !x) return; const w = x.closest('.pk'), names = pkVals(w), body = box.querySelector('.rows');
+  const keep = {}; body.querySelectorAll('select').forEach(sl => { keep[sl.dataset.n] = sl.value; });
+  const init = box._init || {}, offs = mnOffNames();
+  box.hidden = !names.length;
+  body.innerHTML = names.map(n => { const r = role256(n), v = n in keep ? keep[n] : (init[cn256(n)] || ''), opts = offs.filter(o => cn256(o) !== cn256(n));
+    return `<div class="r256"><b>${esc(n)}</b><span class="sel">전달할 사람 <select data-n="${esc(n)}"><option value="">— 없음</option>${opts.map(o => `<option${v && cn256(o) === cn256(v) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></span><small class="${r ? '' : 'warn'}">${r ? '' : '명단에 없는 이름 — 읽기 할 일은 못 보냄'}</small></div>`; }).join(''); }
+{ const _ab256 = absRow215; absRow215 = function(v){ const h = _ab256.apply(this, arguments), d = CUR256, init = {};
+    rlTasks256(d).forEach(t => { const m = String(t.title).match(/^(.+?)에게 회의 내용 전달 — /), u = t.doer || (USERS.find(x => x.role === t.owner) || {}).name; if (m && u) init[cn256(m[1])] = u; });
+    const on = !d || !String(v || '').trim() || rdTasks256(d).length > 0;
+    setTimeout(() => { const box = document.getElementById('rel256'); if (!box) return; box._init = init; relRows256(); const w = document.querySelector('.abs215'); if (w && !w._mo256) { w._mo256 = new MutationObserver(() => relRows256()); w._mo256.observe(w, { childList: true, subtree: true }); } }, 0);
+    const op = Object.keys(init).length > 0;
+    return h + `<div class="rel256" id="rel256" hidden><div class="ln"><label class="ck"><input type="checkbox" id="rel256on"${on ? ' checked' : ''}> 불참자에게 '회의록 읽기' 할 일 보내기</label><button type="button" class="more rlt256" aria-expanded="${op}" onclick="const b=this.closest('.rel256');b.classList.toggle('op');this.setAttribute('aria-expanded',b.classList.contains('op'))">전달할 사람 정하기</button></div><div class="rows"></div></div>`.replace('class="rel256"', `class="rel256${op ? ' op' : ''}"`); }; }
+document.addEventListener('submit', e => { const f = e.target; if (!f || f.id !== 'mnf') { REL256 = null; return; } const x = document.getElementById('mn_x215'), box = document.getElementById('rel256');
+  if (!x || !box) { REL256 = null; return; } const rel = {}; box.querySelectorAll('select').forEach(sl => { if (sl.value) rel[sl.dataset.n] = sl.value; });
+  REL256 = { on: !!(document.getElementById('rel256on') || {}).checked, names: pkVals(x.closest('.pk')), rel, d: CUR256, oldTitle: CUR256 ? CUR256.title : null }; }, true);
+function relSync256(rec, R){ const date = rec.date, want = [], ev = `${rec.title} 결정`;
+  if (R.on) R.names.forEach(n => { const r = role256(n); if (r) want.push({ title: rdT256(rec.title), owner: r, by: '불참 확인', n }); });
+  Object.entries(R.rel).forEach(([n, who]) => { if (!R.names.map(cn256).includes(cn256(n))) return; const r = role256(who); if (r) want.push({ title: rlT256(n, rec.title), owner: r, by: '불참 전달', n, doer: who }); });
+  const titles = new Set([rec.title, R.oldTitle].filter(Boolean)), mine = TASKS.filter(t => (t.by === '불참 확인' || t.by === '불참 전달') && [...titles].some(tt => String(t.title).endsWith(' — ' + tt)));
+  mine.forEach(t => { if (R.oldTitle && R.oldTitle !== rec.title) t.title = String(t.title).replace(new RegExp(' — ' + R.oldTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), ' — ' + rec.title); });
+  let add = 0; want.forEach(w => { const t = mine.find(t => t.by === w.by && t.title === w.title && t.owner === w.owner); if (!t) { TASKS.push(Object.assign({ id: mnNewId(), title: w.title, ev, owner: w.owner, by: w.by, due: shift(date, 3), status: '예정', fresh: TODAYISO }, w.doer ? { doer: w.doer } : {})); add++; } });
+  const gone = mine.filter(t => st(t) !== '완료' && !want.some(w => w.by === t.by && w.title === t.title && w.owner === t.owner)); gone.forEach(t => { const i = TASKS.indexOf(t); if (i >= 0) TASKS.splice(i, 1); });
+  return add; }
+{ const _lg256 = log; log = function(screen, item){ const r = _lg256.apply(this, arguments);
+    if (REL256 && screen === '임원회' && /^회의록 (저장|수정)$/.test(item)) { const R = REL256; REL256 = null; const rec = R.d || [...DOCREC].reverse().find(x => x.kind === '회의록'); if (rec) try { const n = relSync256(rec, R); if (n) setTimeout(() => toast(`불참자 챙기기 — 할 일 ${n}줄을 보냈습니다`), 1600); } catch (e) { console.warn('v256', e); } }
+    return r; }; }
+{ const st256 = document.createElement('style'); st256.id = 'v256css'; st256.textContent = `
+.rel256{margin:4px 0 2px;font-size:13px}.rel256 .ln{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.rel256 label.ck{display:flex!important;flex-direction:row!important;gap:6px;align-items:center;margin:0;font-weight:400;color:var(--muted)}.rel256 label.ck input{width:auto;margin:0}
+.rel256 .rlt256{all:unset;cursor:pointer;color:var(--primary);font-size:12.5px;text-decoration:underline;text-underline-offset:2px}.rel256 .rlt256::after{content:' ▸'}.rel256.op .rlt256::after{content:' ▾'}
+.rel256 .rows{display:none;margin-top:4px}.rel256.op .rows{display:block}
+.rel256 label.ck small{color:var(--muted)}.rel256 .r256{display:grid;grid-template-columns:80px auto 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.rel256 .r256 .sel{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rel256 select{width:auto!important;min-width:120px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.rel256 small.warn{color:var(--bad,#B42318)}
+@media (max-width:700px){.rel256 .r256{grid-template-columns:1fr}}
+.tb255 tr.om255.odd255 td{background:#FCFAF7}.tb255 tr.om255.odd255.now td,.tb255 tr.om255.odd255.on td{background:#FFF6EC}
+.mnwhoh > .f228w{display:contents}.mnwhoh > .f228w > .f228b{order:9;flex:1 0 100%}.mnwhoh > .f228w:not(.on) > .f228b{display:none}   /* 12-08 회장: (?)는 '리더 모두 넣기' 옆에 — 아래로 길어지지 않게 */`; document.head.appendChild(st256); }
+CHANGELOG.unshift(['2026-12-08', '', "회의 불참자 챙기기", [
+  "회의록 불참 칸 아래 '불참자 챙기기' — 저장하면 불참자에게 '회의록 읽기' 할 일이 가고, 다 읽으면 회의록에 '읽음 k/n'이 보입니다",
+  "직접 설명이 필요한 불참자는 '전달할 사람'을 고르면 그 사람에게 'OO에게 회의 내용 전달' 할 일이 생깁니다"]]);
+
+/* ==================== v256b — (?)를 앞 줄 끝으로 (12-08 회장 '라인을 추가하지 않도록') ==================== */
+const SIDE257_ROW = 'flex,inline-flex';
+function side257ok(pv){ if (!pv || !pv.isConnected || pv.classList.contains('f228w')) return null;
+  const cs = getComputedStyle(pv), r = pv.getBoundingClientRect(); if (cs.display === 'none' || r.height === 0) return null;
+  if (pv.matches('input,select,textarea,table,.tblwrap,ul,ol,img,canvas,svg,.f228b')) return null;
+  if (pv.matches('button,a,.btn')) return r.height <= 56 ? 'after' : null;   // 단추 안으로는 넣지 않고 바로 옆에
+  if (pv.matches('.tabs,.subtabs,.quick,.mtyp,.act239') && r.height <= 240 && /flex|grid/.test(cs.display)) return 'in';     // 탭 · 단추 줄(폰에서 두 줄로 접혀도 끝에)
+  if (pv.matches('h1,h2,h3,h4,h5,.sechead,.h') && r.height <= 90) return 'in';     // 제목 줄
+  if (SIDE257_ROW.split(',').includes(cs.display) && r.height <= 56 && !pv.querySelector('input,select,textarea,table')) return 'in';   // 한 줄짜리 가로 줄
+  if (/^(inline|inline-block)$/.test(cs.display) && pv.matches('b,strong,label,span,small,button,a') && r.height <= 40) return 'after';  // 굵은 이름표 · 단추 옆
+  if (cs.display === 'block' && r.height <= 30 && pv.textContent.trim() && ![...pv.children].some(c => !/^inline/.test(getComputedStyle(c).display))) return 'in';   // 짧은 글 한 줄
+  return null; }
+const side257big = pv => pv && pv.getBoundingClientRect().height > 56;
+function side257(root){ try { (root || document).querySelectorAll('.f228w').forEach(w => { if (w.dataset.s257) return; const q = w.querySelector(':scope > .f228q'); if (!q) return;
+    if (getComputedStyle(w).display === 'contents' || w.classList.contains('priv122')) { w.dataset.s257 = 'x'; return; }
+    let pv = w.previousElementSibling; while (pv && pv.matches('style,script,template,input[type=hidden]')) pv = pv.previousElementSibling;
+    let how = side257ok(pv);
+    if (!how && w.parentElement) { const hd = w.parentElement.querySelector(':scope > .sechead, :scope > h2, :scope > h3, :scope > .h'); if (hd && hd !== pv && side257ok(hd) === 'in') { pv = hd; how = 'in'; } }   // 카드 아래 (?)는 그 카드 제목 줄 끝으로
+    if (!how) { const box = w.closest('#modal .box'), h3 = box && box.querySelector(':scope > .head h3');   // 창 맨 위 · 큰 덩어리 뒤 (?)는 창 제목 옆으로(제목에 하나만)
+      if (h3 && !h3.querySelector('.sq257') && h3.getBoundingClientRect().height && (!pv || side257big(pv))) { pv = h3; how = 'in'; const nx = h3.closest('.head') && h3.closest('.head').nextElementSibling; if (nx) { const tg = nx.matches('form') && nx.firstElementChild && nx.firstElementChild.matches('.cont') ? nx.firstElementChild : nx; tg.prepend(w); } } }   // 펼친 설명은 창 맨 위에
+    if (!how) return;   // 아직 안 보이면 다음에 다시
+    w.dataset.s257 = '1'; q._w = w; q.classList.add('sq257'); w.classList.add('s257');
+    if (how === 'after') pv.after(q); else pv.appendChild(q); }); } catch (e) { console.warn('v256b (?) 옆으로', e); } }
+window.addEventListener('click', e => { const q = e.target.closest && e.target.closest('.f228q.sq257'); if (!q || !q._w) return; e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
+  const w = q._w, on = !w.classList.contains('on'); w.classList.toggle('on', on); q.classList.toggle('on', on); q.setAttribute('aria-expanded', String(on)); q.title = on ? '설명 접기' : '설명 보기'; }, true);
+{ let raf257 = 0; const mo257 = new MutationObserver(() => { if (raf257) return; raf257 = requestAnimationFrame(() => requestAnimationFrame(() => { raf257 = 0; side257(document.body); })); }); mo257.observe(document.body, {childList:true, subtree:true}); }
+{ const st257 = document.createElement('style'); st257.id = 'v256bcss'; st257.textContent = `
+.f228w.s257{margin:0;display:block}.f228w.s257:not(.on){height:0;overflow:hidden}.f228w.s257.on{margin:4px 0 8px}
+.f228q.sq257{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:8px;align-self:center}
+.mtyp:has(> .sq257){grid-template-columns:1fr 1fr auto!important;align-items:center}.mtyp > .sq257{margin-left:0}
+.f228q.sq257.on{background:var(--fg);color:var(--paper);border-color:var(--fg)}
+.tabs > .f228q.sq257,.subtabs > .f228q.sq257,.quick > .f228q.sq257{margin-left:auto;padding:0;min-width:0;box-shadow:none}
+@media print{.f228q.sq257{display:none}.f228w.s257:not(.on){height:auto}}`; document.head.appendChild(st257); }
+CHANGELOG.unshift(['2026-12-08', '', '(?)는 옆으로', [
+  "설명 (?)가 혼자 한 줄을 차지하던 곳(탭 줄 아래 · 제목 아래 · '정한 것' 같은 이름표 아래)은 이제 그 줄 끝에 붙습니다 — 누르면 설명이 그 줄 바로 아래에 펼쳐집니다"]]);
 
 autoBdayNotice();
 render();
