@@ -11568,7 +11568,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v252';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v253';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -15093,6 +15093,54 @@ CHANGELOG.unshift(['2026-12-08', '', "운영 카드 펼치기", [
   "사역 화면 [내 사역 | 사역 전체 | 운영] 단추가 누를 때마다 옆으로 움직이지 않게 자리를 고정했습니다",
   "운영 탭의 '다가오는 일정'은 '다가오는 운영 일정'으로 — 일반 일정은 빼고, 앞으로 마감할 운영 일 5개만",
   "운영 탭의 분야 카드(계획 · 조직 등)에 일이 많으면 '모두 보기'로 그 달 일을 다 펼쳐 봅니다(끝낸 일도 함께). '접기'로 다시 두 줄로"]]);
+
+/* ==================== v253 — 운영 탭: 할 일 옆 '열기 ›' · 운영 자료함 (12-08 회장) ==================== */
+const opsDept253 = t => (String(t.title).match(/ — (목양국|선교국|문화국|예배국)$/) || [])[1] || '';
+const opsDocs253 = () => { try { return docItems(); } catch (e) { return []; } };
+const opsDocKey253 = k => opsDocs253().some(x => x.key === k);
+const opsBox253 = k => `V2.dview='문서함';V2.dk='${k}';V2.dq2='';go('docs')`;
+/* 할 일 → [이름, 여는 코드] (못 열면 null) */
+function opsLink253(t){ const ti = String(t.title), m = +(ti.match(/^(\d+)월 /) || [])[1] || 0, fin = allowed('finance'), org = allowed('org');
+  if (/정리 — 체크/.test(ti)) return fin ? ['월 마감', "V2.ftab='보고';go('finance')"] : null;
+  if (/교회 제출 장부/.test(ti)) return ['교회 제출 장부', opsBox253('재정 보고')];
+  if (/연간 결산/.test(ti)) return opsDocKey253('yr') ? ['연간 결산', "docOpen('yr')"] : fin ? ['재정 보고', "V2.ftab='보고';go('finance')"] : null;
+  if (/예산안|항목표|회비 예산|교회지원금/.test(ti)) return fin ? [BDWHO226.includes(S.role) && !/교회지원금 목록/.test(ti) ? '예산 등록' : '예산', BDWHO226.includes(S.role) && !/교회지원금 목록/.test(ti) ? 'budgetDraft()' : "V2.ftab='한눈에';go('finance')"] : null;
+  if (/회비 5만/.test(ti)) return fin ? ['장부', "V2.ftab='장부';go('finance')"] : null;
+  if (/^\d+월 (재정|사역|목양) 보고 —/.test(ti)) { const k = { 재정:'mf', 사역:'mm', 목양:'ms' }[ti.match(/월 (재정|사역|목양) 보고/)[1]] + m; return opsDocKey253(k) ? ['보고서', `docOpen('${k}')`] : ['정기 보고', opsBox253('정기 보고')]; }
+  if (/반기 보고|사역보고/.test(ti)) return opsDocKey253('hf') ? ['반기 보고', "docOpen('hf')"] : ['국 기록', opsBox253('국 기록')];
+  if (/국 매뉴얼/.test(ti)) return org ? ['국 매뉴얼', `V2.otab='국 매뉴얼';V2.mdept='${opsDept253(t) || ''}';go('org')`] : null;
+  if (/사역팀원/.test(ti)) return org ? ['국 · 팀', "V2.otab='국 · 팀';go('org')"] : null;
+  if (/셀 편성|리더 확정|임원 확정|후보 정리/.test(ti)) return org ? ['조직도', "V2.otab='조직도 · 셀 편성';go('org')"] : null;
+  if (/사역 ?계획|비전|연간 계획/.test(ti)) return ['회의록', opsBox253('회의록')];
+  return null; }   // 조직 편성 입력 · 다음 해 만들기 · 비밀번호 = 관리자 화면 → 링크 없음
+{ const _r253 = opsRow251; opsRow251 = function(t){ const h = _r253.apply(this, arguments), L = opsLink253(t); if (!L) return h;
+    return h.replace(/(<span class="t"[^>]*>[\s\S]*?)(<\/span>)(?=<span class="pill|<button)/, (x, a, b) => `${a}<a class="go253" href="#" onclick="event.preventDefault();event.stopPropagation();${L[1].replace(/"/g, '&quot;')}">${L[0]} 열기 ›</a>${b}`); }; }
+/* 운영 자료함 — 분야별 바로 가기 · 규정 · 최근 문서 */
+function opsHub253(){ const fin = allowed('finance'), org = allowed('org'), A = (n, js) => [n, js], D = no => { const d = DATA.docs.find(x => x.no === no); return d && canSee(d) ? [d.name.replace(/\s*·\s*초안$|\(안\)/g, '').trim(), `openDoc(${no})`, 1] : null; };
+  const all = opsDocs253(), rec = f => all.filter(f).slice(0, 3);
+  const H = [
+    ['계획', [A('연간 달력', "go('calendar')"), A('회의록', opsBox253('회의록')), A('국 기록', opsBox253('국 기록')), D(2)], rec(x => x.kind === '국 기록' || x.hf || (x.kind === '회의록' && /정기|임원회/.test(x.title + JSON.stringify(x.d && x.d.f && x.d.f.type || ''))))],
+    ['재정 · 예산', [fin && A('재정 한눈에 · 예산', "V2.ftab='한눈에';go('finance')"), fin && BDWHO226.includes(S.role) && A('예산 등록', 'budgetDraft()'), fin && A('장부', "V2.ftab='장부';go('finance')"), fin && A('월 마감 · 보고', "V2.ftab='보고';go('finance')"), D(3)], rec(x => x.kind === '예산안' || x.kind === '재정 보고' || x.mf || x.yr)],
+    ['조직 · 사람', [org && A('조직도 · 셀 편성', "V2.otab='조직도 · 셀 편성';go('org')"), org && A('국 · 팀', "V2.otab='국 · 팀';go('org')"), allowed('cell') && A('교적부 · 셀', "go('cell')"), D(1)], rec(x => x.kind === '회의록' && /리더|조직|편성|셀|후보|임원 (확정|선출)/.test(x.title))],
+    ['국 매뉴얼', [org && A('국 매뉴얼', "V2.otab='국 매뉴얼';go('org')"), D(13), D(22)], []],
+    ['월 보고', [A('정기 보고 (문서함)', opsBox253('정기 보고')), A('교회 제출 장부', opsBox253('재정 보고')), A('임원회 자료', 'boardPack()')], rec(x => x.mf || x.mm || x.ms)]];
+  const it = ([n, js, rule]) => `<a class="it253${rule ? ' rule' : ''}" href="#" onclick="event.preventDefault();${String(js).replace(/"/g, '&quot;')}">${esc(n)}</a>`;
+  const col = ([a, L, R]) => { L = L.filter(Boolean); return `<div class="col253"><h4>${a}</h4><small>바로 가기 · 규정</small>${L.map(it).join('')}${R.length ? `<small>최근 문서</small>${R.map(x => `<a class="it253 doc" href="#" onclick="event.preventDefault();docOpen('${x.key}')"><span>${esc(x.title)}</span><i>${md(x.date).replace(/ \(.\)$/, '')}</i></a>`).join('')}` : ''}</div>`; };
+  return `<div class="bsec181" id="hub253"><h3>운영 자료함 <small>분야마다 쓰는 화면 · 규정 · 최근 문서</small></h3><div class="hub253">${H.map(col).join('')}</div></div>`; }
+{ const _b253 = opsBody251; opsBody251 = function(){ const h = _b253.apply(this, arguments), k = '<div class="bsec181"><h3>예산 · 임원회 · 일정';
+    return h.includes(k) ? h.replace(k, opsHub253() + k) : h + opsHub253(); }; }
+{ const st253 = document.createElement('style'); st253.id = 'v253css'; st253.textContent = `
+.ops251c .bt .t .go253,.ops251l .bt .t .go253{font-size:11.5px;color:var(--primary);margin-left:6px;text-decoration:underline;white-space:nowrap;font-weight:500}
+.hub253{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.col253{border:1px solid var(--line);background:var(--paper,#fff);padding:10px 12px 8px;display:flex;flex-direction:column;min-width:0}
+.col253 h4{margin:0 0 4px;font-size:14px}.col253 > small{font-size:11px;color:var(--muted);margin:8px 0 2px}
+.col253 .it253{display:flex;gap:6px;align-items:baseline;font-size:13px;padding:5px 0;border-top:1px dotted var(--line);color:var(--primary);text-decoration:underline;text-underline-offset:2px}
+.col253 .it253.rule{color:var(--fg)}.col253 .it253.doc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.col253 .it253 i{font-style:normal;color:var(--muted);font-size:11.5px;margin-left:auto;white-space:nowrap;text-decoration:none}
+@media (max-width:1100px){.hub253{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.hub253{grid-template-columns:1fr}.ops251c .bt .t .go253{display:inline-block;margin-left:0}}`; document.head.appendChild(st253); }
+CHANGELOG.unshift(['2026-12-08', '', "운영 자료함", [
+  "운영 탭의 할 일 옆에 '○○ 열기 ›' — 월 마감 · 예산 · 교회 제출 장부 · 월 보고 · 국 매뉴얼 · 조직도처럼 그 일을 하는 화면으로 바로 갑니다",
+  "분야 카드 아래 '운영 자료함' — 분야마다 쓰는 화면 · 규정 · 최근 문서를 한곳에"]]);
 
 autoBdayNotice();
 render();
