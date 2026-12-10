@@ -11569,7 +11569,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v263';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v265';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14611,7 +14611,7 @@ document.addEventListener('submit', e => { const f = e.target; if (!f || f.id !=
     try { if (!EVENTS.some(e => e.name === ev)) {   // 이 회의록에서만 생긴 묶음 — 지금 정한 것에 없는 줄은 손대지 않은 것만 지움
         const ok = new Set(); (decs || []).forEach(([w, who]) => { if (!w || !who || who === '임원회') return; (who198(who).length > 1 ? who198(who) : [who]).forEach(k => ok.add(w + '|' + k)); });
         const rm = TASKS.filter(t => t.ev === ev && t.by === by && !t.type && t.ckr === undefined && !ok.has(t.title + '|' + okey231(t)) && docDelFresh(t));
-        rm.forEach(t => { const k = TASKS.indexOf(t); if (k >= 0) TASKS.splice(k, 1); }); if (rm.length) log('할 일', '회의록에서 빠진 결정 지움', rm.map(t => t.title).join(' · ')); } } catch (x) { console.error('회의록 결정 정리', x); }
+        tkDel265(rm); if (rm.length) log('할 일', '회의록에서 빠진 결정 지움', rm.map(t => t.title).join(' · ')); } } catch (x) { console.error('회의록 결정 정리', x); }
     return n; }; }
 /* v235 — '지금 할 것'의 할 일 줄을 누르면 할 일 화면의 그 줄로(완료 단추는 그대로) · 12-07 회장 */
 function ibGo235(id){ const mb = /^mb/.test(id), tid = +String(id).replace(/^\D+/, ''), t = TASKS.find(x => x.id === tid); if (!t) return;
@@ -15234,7 +15234,7 @@ function relSync256(rec, R){ const date = rec.date, want = [], ev = `${rec.title
   const titles = new Set([rec.title, R.oldTitle].filter(Boolean)), mine = TASKS.filter(t => (t.by === '불참 확인' || t.by === '불참 전달') && [...titles].some(tt => String(t.title).endsWith(' — ' + tt)));
   mine.forEach(t => { if (R.oldTitle && R.oldTitle !== rec.title) t.title = String(t.title).replace(new RegExp(' — ' + R.oldTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), ' — ' + rec.title); });
   let add = 0; want.forEach(w => { const t = mine.find(t => t.by === w.by && t.title === w.title && t.owner === w.owner); if (!t) { TASKS.push(Object.assign({ id: mnNewId(), title: w.title, ev, owner: w.owner, by: w.by, due: shift(date, 3), status: '예정', fresh: TODAYISO }, w.doer ? { doer: w.doer } : {})); add++; } });
-  const gone = mine.filter(t => st(t) !== '완료' && !want.some(w => w.by === t.by && w.title === t.title && w.owner === t.owner)); gone.forEach(t => { const i = TASKS.indexOf(t); if (i >= 0) TASKS.splice(i, 1); });
+  const gone = mine.filter(t => st(t) !== '완료' && !want.some(w => w.by === t.by && w.title === t.title && w.owner === t.owner)); tkDel265(gone);
   return add; }
 { const _lg256 = log; log = function(screen, item){ const r = _lg256.apply(this, arguments);
     if (REL256 && screen === '임원회' && /^회의록 (저장|수정)$/.test(item)) { const R = REL256; REL256 = null; const rec = R.d || [...DOCREC].reverse().find(x => x.kind === '회의록'); if (rec) try { const n = relSync256(rec, R); if (n) setTimeout(() => toast(`불참자 챙기기 — 할 일 ${n}줄을 보냈습니다`), 1600); } catch (e) { console.warn('v256', e); } }
@@ -15610,6 +15610,36 @@ CHANGELOG.unshift(['2026-12-09', '', '셀리더도 맡은 임원 — 자리를 �
   "총무 · 목양국장 · 예배국장처럼 셀리더도 맡았으면 지금 자리에서 바로 우리 셀 출석 적기 · 셀 보고서 · 목양일지 · 셀 기도제목을 씁니다",
   "목양 › 우리 셀을 열면 내 셀 목양 노트가 먼저 보입니다(목양국장 · 회장은 다른 셀도 그대로 봄)",
   "지금 할 것 · 할 일에 내 셀 알림과 셀리더 할 일도 함께 — '셀리더 자리로 바꾸기' 단추는 없어졌습니다"]]);
+
+/* v265 회의록 할 일 지우기를 서버에도 · 이미 생긴 중복 정리 ================================================ (2026-12-10 회장) */
+function tkDel265(L){ L = (L || []).filter(t => t && t.type !== '청구' && t.ckr === undefined); if (!L.length) return 0;
+  L.forEach(t => { const k = TASKS.indexOf(t); if (k >= 0) TASKS.splice(k, 1); });
+  if (srvLive() && OFFICERS.includes(S.role) && !S.arch && !(typeof va201On === 'function' && va201On())) {   /* 서버: 임원 · 목사 · 부장만 회의록 줄을 지움 — 저장 안 된 새 줄은 '못 찾음'이라 그냥 넘어감 */
+    api('write', {tab:'할일', op:'delete', rows:L.map(t => ({No:t.id}))}).then(j => { if (j && !j.ok && !/찾지 못/.test(j.error || '')) console.warn('할 일 지우기 — 서버', j.error); }).catch(e => console.warn('할 일 지우기 — 서버', e)); }
+  return L.length; }
+const MBY265 = ['수시 회의', '번개 회의', '준비 회의', '임원회'];
+const mTask265 = t => MBY265.includes(t.by) && t.type !== '청구' && t.ckr === undefined && (t.step === undefined || t.step === null || String(t.step) === '');
+const sim265 = (a, b) => { a = String(a || '').replace(/\s/g, ''); b = String(b || '').replace(/\s/g, ''); if (!a || !b) return false; if (a.includes(b) || b.includes(a)) return true;
+  let p = 0; while (p < a.length && p < b.length && a[p] === b[p]) p++; return p >= 4 && p >= Math.min(a.length, b.length) / 2; };
+const rk265 = t => t.status === '완료' ? 3 : t.status === '막힘' || t.block ? 2 : t.status === '진행' ? 1 : 0;
+function mv265(from, to){ if (to.status === '완료') return; if (rk265(from) > rk265(to) && from.status !== '완료') to.status = from.status; ['doer', 'member', 'block', 'why'].forEach(c => { if (from[c] && !to[c]) to[c] = from[c]; }); }
+function mnDup265(){ const V = new Set(), EVS = new Set(), nz = x => safeTxt(String(x || '')), K = (ev, w) => nz(ev) + '\u0001' + nz(w);   /* 서버에서 받은 글은 꺾쇠 등이 바뀌어 있음 — 같은 꼴로 견줌 */
+  DOCREC.filter(d => d && d.kind === '회의록').forEach(d => ((d.f || {}).decisions || []).forEach(r => { if (!r || !r[0]) return;
+    [mnTEv210(d, r), `${d.title} 결정`].forEach(ev => { EVS.add(nz(ev)); if (r[1] && r[1] !== '임원회') V.add(K(ev, r[0])); }); }));
+  const M = TASKS.filter(t => mTask265(t) && EVS.has(nz(t.ev))), rm = new Set(), ok = t => V.has(K(t.ev, t.title)), same = (a, b) => a.by === b.by && nz(a.ev) === nz(b.ev) && okey231(a) === okey231(b);
+  /* ① 똑같은 줄이 여럿 */
+  const G = {}; M.forEach(t => { const g = [t.by, nz(t.ev), nz(t.title), okey231(t)].join('\u0001'); (G[g] = G[g] || []).push(t); });
+  Object.values(G).forEach(L => { if (L.length < 2) return; L.sort((a, b) => rk265(b) - rk265(a) || a.id - b.id); L.slice(1).forEach(t => { if (t.status === '완료') return; mv265(t, L[0]); rm.add(t); }); });
+  /* ② 글을 고쳐 옛 글로 남은 줄 */
+  M.filter(t => !rm.has(t) && !ok(t) && t.status !== '완료').forEach(t => { const k = M.find(x => x !== t && !rm.has(x) && ok(x) && same(x, t) && sim265(nz(x.title), nz(t.title))); if (k) { mv265(t, k); rm.add(t); } });
+  /* ③ 사역 밖 결정 묶음에서 회의록에 없는 · 손대지 않은 줄 */
+  M.filter(t => !rm.has(t) && !ok(t) && / 결정$/.test(t.ev) && docDelFresh(t)).forEach(t => rm.add(t));
+  if (!rm.size) return 0; const L = [...rm]; log('할 일', '회의록 중복 할 일 정리', L.map(t => t.title).join(' · ')); return tkDel265(L); }
+{ const _sl265 = srvLoad; srvLoad = async function(o){ const ok = await _sl265.apply(this, arguments);
+    try { if (ok && OFFICERS.includes(S.role) && !S.arch && !(typeof va201On === 'function' && va201On()) && mnDup265()) { srvKick111(); render(); } } catch (x) { console.error('회의록 중복 할 일 정리', x); } return ok; }; }
+CHANGELOG.unshift(['2026-12-10', '', '회의록 정한 것을 고쳐 두 번 생긴 할 일 정리', [
+  '회의록에서 정한 것 글을 고쳤을 때 옛 글로 남아 있던 할 일이 다시 불러오면 되살아나던 것을 고쳤습니다 — 이제 시트에서도 지워집니다',
+  '이미 두 줄이 된 할 일은 임원이 들어올 때 한 번 정리합니다 — 새 글 줄 하나만 남고, 옛 줄의 진행 · 실무자 · 막힘은 남는 줄로 옮깁니다(끝낸 줄은 그대로)']]);
 
 autoBdayNotice();
 render();
