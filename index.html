@@ -2959,7 +2959,7 @@ const SHOW_NEXT_FROM = 10;   // 이 달부터 다음 해 1 · 2월 열과 '다�
 const showNext = () => TODAY.getMonth() + 1 >= SHOW_NEXT_FROM;
 const yearOf = iso => +String(iso).slice(0, 4);
 const yearLabel = () => S.arch ? `불러온 해 · ${archName(S.arch)}` : S.year === THIS_YEAR ? '예시' : `${S.year}`;
-const myCell = () => S.role === '셀리더' ? (CELLS[S.cell] ? S.cell : '은혜셀') : null;
+const myCell = () => S.role === '셀리더' ? (CELLS[S.cell] ? S.cell : '은혜셀') : (typeof xCell263 === 'function' ? xCell263() : null);   /* v263 — 겸임 임원은 더해진 셀 */
 const myKey = () => !S.role ? null : tier() === 1 ? S.role : S.role === '셀리더' ? myCell() + ' 셀리더' : S.role === '팀장' ? (TEAMS.includes(S.team) ? S.team : '새가족팀장') : null;
 const leaderName = l => l.key === myKey() ? (S.name || l.name) : l.name;
 /* 셀 표기 — 화면에는 셀리더 이름이 먼저("민서윤 셀"), 셀 이름(자리)은 작게. 시트 열쇠는 셀 이름 그대로 (차기 회장 11-05) */
@@ -3512,7 +3512,7 @@ const ckAfter = e => { if (e && e.ck27) return TASKS.filter(t => t.ev === e.name
       TASKS.push({id:nid++, title:p.title, ev:e.name, owner:p.who, by:'체크리스트', due:p.due, status:p.due < T0 ? '완료' : '예정', step:p.step, desc:p.desc, ck:p.cat}); }); });
   TASKS.filter(t => t.step === undefined && EVENTS.some(e => e.name === t.ev && e.gen)).forEach(t => t.step = 2); })();
 const st = t => t.status === '완료' || t.status === '막힘' ? t.status : days(t.due) < 0 ? '지연' : t.status;
-const isMine = t => (t.owner === S.role && (!t.cell || t.cell === myCell()) && (!t.team || S.role !== '팀장' || t.team === myKey())) || (!!t.doer && S.role === '팀장' && t.doer === myKey());   // v88 — 국장이 맡긴 줄(괄호 담당)은 그 팀장의 것이기도 함   // 팀이 적힌 할 일은 그 팀장에게만
+const isMine = t => (S.role !== '셀리더' && t.owner === '셀리더' && !!myCell() && (!t.cell || t.cell === myCell())) || (t.owner === S.role && (!t.cell || t.cell === myCell()) && (!t.team || S.role !== '팀장' || t.team === myKey())) || (!!t.doer && S.role === '팀장' && t.doer === myKey());   // v88 — 국장이 맡긴 줄(괄호 담당)은 그 팀장의 것이기도 함   // 팀이 적힌 할 일은 그 팀장에게만
 const pillCls = s => ({'지연':'bad','막힘':'bad','진행':'navy','예정':'grey','완료':'ok'}[s] || 'grey');
 
 let SURVEYS = [
@@ -3904,9 +3904,9 @@ function inbox98(){
   if (S.role === '회장') EX.approvals.filter(a => a.type === '문서 수정' && a.status === '대기' && a.owner !== '회장').forEach(a => it.push({id:'dq' + a.id, pri:1, due:TODAYISO, tag:['ask','승인'], title:a.name, meta:`${a.owner} · ${a.date} · ${a.why || ''}`, act:`<button class="btn s p" onclick="openSummary(${a.id})">보기 · 승인</button>`}));
   DOCREC.filter(d => docOpenFor(d)).forEach(d => it.push({id:'du' + d.id, pri:0.9, due:TODAYISO, tag:['due','수정'], title:`${d.title} — 수정 승인됨`, meta:`${d.unlock.ok} 승인 · 한 번 고치면 이전 판과 이력이 남습니다`, act:`<button class="btn s p" onclick="docEditNow(${d.id})">고치기</button>`}));
   EX.approvals.filter(a => a.type === '문서 수정' && a.status === '반려' && a.owner === S.role).forEach(a => it.push({id:'dn' + a.id, pri:2, due:TODAYISO, tag:['ask','반려'], title:`${a.name} — 반려`, meta:`${a.date}${a.no ? ' · ' + a.no : ''}`, act:`<button class="btn s" onclick="dismiss('dn${a.id}','확인했습니다')">확인</button>`}));
-  if (S.role === '셀리더') cellAlerts(myCell()).forEach(a => it.push(a));
+  if (myCell()) cellAlerts(myCell()).forEach(a => it.push(a));   /* v263 — 겸임 임원도 내 셀 */
   mem205().filter(t => days(t.due) <= 14).forEach(t => it.push({id:'mb' + t.id, pri:3.1, due:t.due, tag:['', '맡겨진 일'], title:t.title, meta:`${esc(t.ev || '')} · ${md(t.due)}까지 · 실무자로 맡겨짐 — 완료 체크는 담당 ${esc(own133(t))}`}));   /* v205 — 실무자에게도 */
-  if (S.role === '셀리더') TASKS.filter(t => t.doer === '셀리더' && st(t) !== '완료' && days(t.due) <= 7 && days(t.due) >= -7).forEach(t => it.push({id:'cl' + t.id, pri:3.2, due:t.due, tag:['cell','안내'], title:t.title, meta:`${t.ev} · ${md(t.due)}까지 · 목양국장이 셀리더들과 함께 하고 확인합니다${t.desc ? ' — ' + esc(t.desc) : ''}`, act:`<button class="btn s ghost" onclick="dismiss('cl${t.id}','확인했습니다')">확인</button>`}));   // v88 — 목양국장 (셀리더) 줄: 셀리더 화면에는 안내만
+  if (myCell()) TASKS.filter(t => t.doer === '셀리더' && st(t) !== '완료' && days(t.due) <= 7 && days(t.due) >= -7).forEach(t => it.push({id:'cl' + t.id, pri:3.2, due:t.due, tag:['cell','안내'], title:t.title, meta:`${t.ev} · ${md(t.due)}까지 · 목양국장이 셀리더들과 함께 하고 확인합니다${t.desc ? ' — ' + esc(t.desc) : ''}`, act:`<button class="btn s ghost" onclick="dismiss('cl${t.id}','확인했습니다')">확인</button>`}));   // v88 — 목양국장 (셀리더) 줄: 셀리더 화면에는 안내만
   it.forEach(x => { if (ackable(x)) x.act = (x.act || '') + ` <button class="btn s ghost" onclick="dismiss('${S.role}|${String(x.id).replace(/'/g, '')}','목록에서 내렸습니다')" title="내 목록에서만 내립니다">확인</button>`; });
   return it.filter(x => !DISMISS.has(x.id) && !DISMISS.has(S.role + '|' + String(x.id).replace(/'/g, '')) && !(YSTORE.mode === 'empty' && (x.tag || []).includes('예배') && x.due > shift(TODAYISO, 7))).sort((a, b) => a.pri - b.pri || (a.due || '').localeCompare(b.due || ''));
 }
@@ -5571,7 +5571,7 @@ V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 
   const mine = SURVEYS.filter(needsMe), open = SURVEYS.filter(sv => !sv.closed && visible(sv) && !needsMe(sv)), nclosed = SURVEYS.filter(sv => sv.closed && visible(sv)).length;
   const dept = deptOfRole(S.role), k = myKey(), top = ['회장','총무'].includes(S.role), G = {}, GN = [['내 자리', '내 직책에서 넣는 것'], ['회의', '회의 전 자료 · 회의 뒤 기록'], ['사역 문서', '기획안 → 현장 한 장 → 회고'], ['정기 보고', '매달 · 반기 · 연말'], ['묻기 · 부탁', tier() === 2 ? '요청 · 질문 · 말씀드리기' : '조사 · 요청 · 질문']];   // v110 — 다섯 묶음 · v133 — 셀리더 · 팀장은 조사 만들기 없음(v131)
   const LATER174 = [], add = (ok, g, label, sub, oc) => { if (!ok) return; const h = `<div class="wbtn" title="${sub}" onclick="${oc}"><b>+ ${label}</b><small>${sub}</small></div>`; (G[g] = G[g] || []).push(h); };   // v174 · v262 — '그 밖' 없앰(회장 12-08: 현장 한 장은 사역 문서에)
-  add(S.role === '셀리더', 0, '주간 입력', '우리 셀 출석 · 경건 · 기도제목', 'weekEntry(myCell())');
+  add(!!myCell(), 0, '주간 입력', '우리 셀 출석 · 경건 · 기도제목', 'weekEntry(myCell())');
   add(S.role === '회계', 0, '지출 입력', '장부에 한 줄 · 영수증', 'expenseEntry()');
   add(S.role === '회계', 0, '수입 입력', '회비 · 헌금 · 지원금', 'incomeEntry()');
   add(S.role === '예배국장', 0, '예배 정보 입력', '이번 주 설교 · 콘티 · 위원', "V2.stab='이번 주';go('schedule')");
@@ -5713,8 +5713,8 @@ function cellAlerts(cell){
   return out.filter(x => !DISMISS.has(x.id));
 }
 V.cell = () => {
-  const cells = Object.keys(CELLS), cur = myCell() || (cells.includes(V2.cellv) ? V2.cellv : cells[0]);
-  if (!canCell() && isOfficerUp()) V2.cellv = '전체 표';
+  const cells = Object.keys(CELLS), cur = (S.role === '셀리더' ? myCell() : null) || (cells.includes(V2.cellv) ? V2.cellv : (myCell() || cells[0]));
+  if (!canCell() && isOfficerUp() && !myCell()) V2.cellv = '전체 표';
   if ((isOfficerUp() && V2.cellv === '전체 표') || (S.role === '목양국장' && V2.cellv === '보관함') || (S.role === '셀리더' && V2.cellv === '우리 셀 표')) return `<div class="eyebrow">${canCell() ? '우리 셀 · ' : ''}교적부</div><div class="sechead"><h1 class="display sm" style="margin:0">${V2.cellv}<em>${V2.cellv === '보관함' ? '목양국장만' : S.role === '셀리더' ? '우리 셀원 정보' : '임원 열람'}</em></h1><span class="tabs mtabs" style="margin-left:auto">${[...(canCell() ? (myCell() ? [myCell()] : cells) : []), S.role === '셀리더' ? '우리 셀 표' : '전체 표', ...(S.role === '목양국장' ? ['보관함'] : [])].map(c => `<button class="${c === V2.cellv ? 'on' : ''}" onclick="V2.cellv='${c}';render()">${['전체 표','보관함'].includes(c) ? c + (c === '보관함' && archiveCandidates().length ? ' !' : '') : cn(c)}</button>`).join('')}</span></div><div class="sec">${V2.cellv === '보관함' ? archiveView() : memberTable(S.role === '셀리더' ? myCell() : null)}</div>`;
   const ms = CELLS[cur], n = rollN122(ms), entered = WEEKS.length > WBASE() && ms.some(m => m.att.length === WEEKS.length), L = entered ? WEEKS.length - 1 : Math.min(WBASE() - 1, WEEKS.length - 1), wk = WEEKS[L] || '—';
   const avg = f => (ms.reduce((s, m) => s + (m[f] || 0), 0) / n).toFixed(1);
@@ -6785,7 +6785,7 @@ function docItems98(){
   const it = DOCREC.map(d => ({key:'d' + d.id, kind:d.kind === '현장' ? '현장 한 장' : d.kind === '국기록' ? '국 기록' : d.kind === '회고' ? '회고 보고서' : d.kind, title:d.title, date:d.date, by:d.by, d, st:docStatus(d), text:JSON.stringify(d.f || {})}));
   if (canIlji()) WEEKS.forEach((w, i) => it.push({key:'w' + i, kind:'예배일지', title:'청년1부 예배일지', date:wkISO(w), by:'자동', wi:i, st:['grey','자동']}));
   if (finFull156()) [...new Set([...LEDGER.map(r => r.paid || r.date), ...INCOME.map(r => r.date)].filter(x => x.startsWith(String(YNOW())) && x <= TODAYISO).map(x => +x.slice(5, 7)))].forEach(m => { const end = isoOf(new Date(YNOW(), m, 0)); it.push({key:'f' + m, kind:'재정 보고', title:`${MONTHS[m - 1]} 교회 제출 장부`, date:end > TODAYISO ? TODAYISO : end, by:'회계', m, st:CLOSED.has(m) ? ['ok','마감'] : ['grey','자동']}); });
-  if (canCell() && WEEKS.length) (S.role === '셀리더' ? [myCell()] : Object.keys(CELLS)).forEach(c => it.push({key:'c' + c, kind:'셀보고서', title:`${cn(c)} 셀보고서`, date:wkISO(WEEKS[WEEKS.length - 1]), by:cellLeader(c) || c, cell:c, st:['grey','자동']}));
+  if ((canCell() || myCell()) && WEEKS.length) (S.role === '셀리더' || !canCell() ? [myCell()] : Object.keys(CELLS)).forEach(c => it.push({key:'c' + c, kind:'셀보고서', title:`${cn(c)} 셀보고서`, date:wkISO(WEEKS[WEEKS.length - 1]), by:cellLeader(c) || c, cell:c, st:['grey','자동']}));
   { const B = BUDGETDRAFT[S.year]; if (B && B.status === '확정' && finFull156()) it.push({key:'b' + S.year, kind:'예산안', title:`${S.year}년 예산안`, date:B.at || TODAYISO, by:B.by || '회계', st:['ok','확정']}); }   // v85
   SURVEYS.filter(sv => sv.closed && visible(sv)).forEach(sv => it.push({key:'s' + sv.id, kind:'조사', title:sv.title, date:sv.deadline, by:sv.by || '', sv, st:['grey','마감']}));   // 마감된 조사 결과
   VISITS.filter(v => canVisit() || !v.secret).forEach(v => it.push({key:'v' + v.id, kind:'심방일지', title:`${v.m} · ${v.type}`, date:v.date, by:v.by, v}));   // 누구를 · 언제 · 누가까지만. 내용은 검색에도 안 걸림
@@ -8254,7 +8254,7 @@ document.addEventListener('keydown', e => { if ((e.key !== 'Enter' && e.key !== 
 
 /* ---------- 한 사람 보기 ---------- */
 const PCAUD = ['지도목사', '부장', '회장', '목양국장'];
-const pcCan = c => PCAUD.includes(S.role) || (S.role === '셀리더' && !!c && c === myCell());
+const pcCan = c => PCAUD.includes(S.role) || (!!c && c === myCell());
 const pcLink = (c, n, stop) => pcCan(c) ? `<a class="pclink" data-c="${esc(c)}" data-n="${esc(n)}" onclick="${stop ? 'event.stopPropagation();' : ''}personCard(this.dataset.c,this.dataset.n)">${esc(n)}</a>` : esc(n);
 function personCard(c, n){ c = c || ''; const L = c ? CELLS[c] || [] : POOL, m = L.find(x => x.n === n); if (!m) return toast('교적부에서 찾지 못했습니다'); if (!pcCan(c)) return noPerm('지도목사 · 부장 · 회장 · 목양국장 · 셀리더(자기 셀)');
   V2.dkRe = () => personCard(c, n);
@@ -9434,7 +9434,7 @@ SNOUP.push('결재');
 
 /* ---------- ⑥ 보고서에 손으로 적는 한 줄 — 월 사역 보고(mm) · 반기 보고(hf)는 회장, 월 목양 보고(ms)는 목양국장, 안건지(ag)는 회장 · 총무 ---------- */
 const NTCOLS114 = ['열쇠', '글', '고친 사람', '고친 날'];
-const ntCan114 = k => /^sn:m[ms]:/.test(k) ? snCan143(k) : /^hn:/.test(k) ? hnCan142(k) : /^(mm|hf):/.test(k) ? S.role === '회장' : /^ms:/.test(k) ? S.role === '목양국장' : /^ag:/.test(k) ? ['회장', '총무'].includes(S.role) : /^c[tp]:/.test(k) ? S.role === '셀리더' && String(k).split(':')[1] === myCell() : false;   // v137 — 셀 한 줄 · 셀 기도제목은 그 셀 셀리더
+const ntCan114 = k => /^sn:m[ms]:/.test(k) ? snCan143(k) : /^hn:/.test(k) ? hnCan142(k) : /^(mm|hf):/.test(k) ? S.role === '회장' : /^ms:/.test(k) ? S.role === '목양국장' : /^ag:/.test(k) ? ['회장', '총무'].includes(S.role) : /^c[tp]:/.test(k) ? !!myCell() && String(k).split(':')[1] === myCell() : false;   // v137 — 셀 한 줄 · 셀 기도제목은 그 셀 셀리더
 function ntRows114(){ const M = new Map(keep114('보고한줄', NTCOLS114).map(r => [String(r[0]), r]));
   Object.entries(REPNOTE).forEach(([k, v]) => { if (on114() && !ntCan114(k)) return; const b = M.get(k); if (!b && !v) return; M.set(k, [k, v || '', b ? b[2] : '', b ? b[3] : '']); });
   return [...M.values()]; }
@@ -11189,7 +11189,7 @@ const svNF156 = ['방문', '등록', '교육'];                        // 아직
 
 /* --- 내가 대신 넣을 수 있는 사람(서버 svProxyOk와 같은 규칙) --- */
 function svScope156(sv){ if (!sv || sv.closed || sv.kind === '신청' || S.arch || !S.role || !svProxyOn156()) return [];
-  if (sv.audience === '전체 청년') { const T = tgt(sv); return S.role === '셀리더' ? T.filter(x => x.group === myCell()) : myKey() === '새가족팀장' ? T.filter(x => x.group === '새가족') : S.role === '목양국장' ? T : []; }
+  if (sv.audience === '전체 청년') { const T = tgt(sv); return S.role === '셀리더' ? T.filter(x => x.group === myCell()) : myKey() === '새가족팀장' ? T.filter(x => x.group === '새가족') : S.role === '목양국장' ? T : myCell() ? T.filter(x => x.group === myCell()) : []; }
   if (sv.audience === '우리 셀') return S.role === '셀리더' && sv.cell === myCell() && sv.by === myKey() ? tgt(sv) : [];
   return []; }
 const svMineGrp156 = () => S.role === '셀리더' ? [myCell()] : myKey() === '새가족팀장' ? ['새가족'] : S.role === '목양국장' ? ['셀 없음'] : [];   // 내가 먼저 챙길 묶음(목양국장: 셀 없는 사람)
@@ -11569,7 +11569,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v262';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v263';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13447,8 +13447,8 @@ const MJ189 = [
   {id:2, y:2026, cell:'은혜셀', d:'2026-10-18', wx:'맑음', came:['김도윤', '이서아', '최유나', '정하린', '윤소율', '임채원'], talk:'하린이가 처음으로 기도제목을 나눴다. 다들 박수.\n다음 달 셀모임은 야외로 하자는 얘기가 나옴.', who:['정하린'], whoT:'처음으로 기도제목을 나눔 — 많이 편해진 것 같다.', next:'야외 셀모임 장소 알아보기', done:true, cpray:'', mine:'', share:'나 · 목양국장'},
   {id:3, y:2026, cell:'은혜셀', d:'2026-10-25', wx:'따뜻함', came:['김도윤', '이서아', '최유나', '정하린', '윤소율', '임채원'], talk:"'쉼'을 주제로 나눴는데 하린이가 자기 얘기를 길게 했다.\n소율이는 임용 시험이 4주 남았다.", who:['윤소율', '박지호'], whoT:'소율 — 시험 끝날 때까지 매주 안부. 지호 — 3주째 못 봄.', next:'지호한테 먼저 밥 먹자고 하기', done:false, cpray:'시험 기간인 셀원들이 지치지 않도록', mine:'조급해하지 않기', share:'나 · 목양국장'}];
 const mjOn189 = () => !srvLive() || srvAtLeast(SRV189);
-const mjSee189 = x => !!x && x.st !== '삭제' && (S.role === '셀리더' ? x.cell === myCell() : S.role === '목양국장' ? x.share !== '나만' : false);
-const mjCan189 = c => mjOn189() && !S.arch && S.role === '셀리더' && myCell() === c;
+const mjSee189 = x => !!x && x.st !== '삭제' && ((!!myCell() && x.cell === myCell()) || (S.role === '목양국장' && x.share !== '나만'));
+const mjCan189 = c => mjOn189() && !S.arch && !!c && myCell() === c;
 const mjOf189 = c => MJ189.filter(x => +x.y === +S.year && x.cell === c && mjSee189(x)).sort((a, b) => String(b.d).localeCompare(String(a.d)) || (+b.id || 0) - (+a.id || 0));
 const mjSun189 = () => shift(TODAYISO, -TODAY.getDay());
 const mjWk189 = iso => { const d = +iso.slice(8, 10); return `${+iso.slice(5, 7)}월 ${['첫째', '둘째', '셋째', '넷째', '다섯째'][Math.min(4, Math.floor((d - 1) / 7))]} 주`; };
@@ -13522,14 +13522,14 @@ CODEC.목양일지 = {key:['No'], skip:['적은 사람', '적은 때'], dec:R =>
 `; document.head.appendChild(st); }
 
 /* 셀을 보는 화면 — 교적부 표(우리 셀 표 · 전체 표 · 보관함)는 옛 화면 그대로, 그 밖은 목양 노트 */
-{ const _vc189 = V.cell; V.cell = function(){ const tbl = !canCell() || (isOfficerUp() && V2.cellv === '전체 표') || (S.role === '목양국장' && V2.cellv === '보관함') || (S.role === '셀리더' && V2.cellv === '우리 셀 표');
+{ const _vc189 = V.cell; V.cell = function(){ const tbl = (!canCell() && !(myCell() && V2.cellv !== '전체 표')) || (isOfficerUp() && V2.cellv === '전체 표') || (S.role === '목양국장' && V2.cellv === '보관함') || (S.role === '셀리더' && V2.cellv === '우리 셀 표');
     if (tbl) return _vc189.apply(this, arguments); try { return nbView189(); } catch (e) { console.error('목양 노트', e); return _vc189.apply(this, arguments); } }; }
 function nbView189(){
-  const cells = Object.keys(CELLS), cur = myCell() || (cells.includes(V2.cellv) ? V2.cellv : cells[0]), ms = CELLS[cur] || [], n = rollN122(ms);
+  const cells = canCell() ? Object.keys(CELLS) : [myCell()].filter(Boolean), cur = (S.role === '셀리더' ? myCell() : null) || (cells.includes(V2.cellv) ? V2.cellv : (myCell() || cells[0])), ms = CELLS[cur] || [], n = rollN122(ms);   /* v263 — 겸임 임원: 처음은 내 셀 · 다른 셀은 볼 수 있는 자리만 */
   const entered = WEEKS.length > WBASE() && ms.some(m => m.att.length === WEEKS.length), L = entered ? WEEKS.length - 1 : Math.min(WBASE() - 1, WEEKS.length - 1), wk = WEEKS[L] || '—';
   const TB = ['이번 주', '셀 식구', '목양일지', '기도 노트', ...(allowed('visit') ? ['심방'] : [])], t = TB.includes(V2.nbt189) ? V2.nbt189 : '이번 주';
   const head = '', st194 = entered ? `${wk} 주일 입력됨${WEEKS.length === WBASE() ? ` · ${NEXTW()}은 주일 13시부터` : ''}` : !WEEKS.length ? `주간 입력은 ${NEXTW()} 주일부터` : `지난 주일 ${wk} 기준${WEEKS.length > WBASE() ? ` · ${NEXTW()} 미입력` : ''}`;
-  const bar = `<div class="nbbar189">${myCell() ? `<h1 class="nbcell194">${esc(cn(cur))} <small>${esc(cur)}</small></h1>` : `<span class="tabs nbchipsnb261">${[...cells, ...(isOfficerUp() ? ['전체 표'] : [])].map(c => `<button class="${c === cur ? 'on' : ''}" onclick="V2.cellv='${c}';render()">${c === '전체 표' ? c : cn(c)}</button>`).join('')}</span>${nbSelnb261(cells, cur)}`}<span class="sp"></span>${S.role === '셀리더' ? `<button class="btn s" id="owntbl" onclick="V2.cellv='우리 셀 표';render()">우리 셀 표 (교적부)</button>` : ''}</div>`;
+  const bar = `<div class="nbbar189">${S.role === '셀리더' ? `<h1 class="nbcell194">${esc(cn(cur))} <small>${esc(cur)}</small></h1>` : `<span class="tabs nbchipsnb261">${[...cells, ...(isOfficerUp() ? ['전체 표'] : [])].map(c => `<button class="${c === cur ? 'on' : ''}" onclick="V2.cellv='${c}';render()">${c === '전체 표' ? c : cn(c)}</button>`).join('')}</span>${nbSelnb261(cells, cur)}`}<span class="sp"></span>${S.role === '셀리더' ? `<button class="btn s" id="owntbl" onclick="V2.cellv='우리 셀 표';render()">우리 셀 표 (교적부)</button>` : ''}</div>`;
   const P = t === '심방' ? nbVisitnb261(cur) : t === '셀 식구' ? nbPeople189(cur) : t === '목양일지' ? nbJournal189(cur) : t === '기도 노트' ? nbPray189(cur) : nbWeek189(cur, {ms, n, entered, L, wk, st:st194});
   const tabs = `<div class="nbtabs189" role="tablist" aria-label="노트 책갈피">${TB.map((x, i) => `<button role="tab" class="t${i}" aria-selected="${x === t}" onclick="V2.nbt189='${x}';render()">${x}</button>`).join('')}</div>`;
   nbFitLater194();
@@ -13554,7 +13554,7 @@ function nbMem189(cur, m, i){ const open = V2.mopen === cur + i, pct = pctOf(m),
   return `<div class="mc189 ${a3 ? 'warn' : ''} ${open ? 'open' : ''}" data-i="${i}" onclick="V2.mopen=${open ? 'null' : `'${cur + i}'`};render()"><div class="t"><b class="hw189">${esc(m.n)}</b><span class="pill ${cls}" style="font-size:10.5px">${lab}</span>${m.star && canStar() ? '<span class="pill navy" style="font-size:10.5px" title="리더 후보 — 1층만 봄">★ 후보</span>' : ''}<span class="dots" aria-label="최근 8주 출석">${m.att.slice(-8).map(v => `<i class="${v === 1 ? '' : v === 0 ? 'x' : 'n'}"></i>`).join('')}</span></div>
     <div class="p hw189">${pr ? `"${esc(pr)}"` : '<span class="note">기도제목 아직</span>'}</div>${bd ? `<div class="bd">${bd}</div>` : ''}<div class="s">말씀 ${m.word} · 큐티 ${m.qt} · 전도 ${m.ev} · ${pct}%</div>
     ${open ? `<div class="mdet" onclick="event.stopPropagation()">${nbPl194(m)}${jn.length ? `<div class="note joined">함께한 사역 ${jn.length} — ${jn.slice(0, 3).map(x => `${esc(x.w)} ${mdS(x.d)}`).join(' · ')}${jn.length > 3 ? ' …' : ''}</div>` : ''}<div class="lkr194"><button class="lk194 p" data-n="${esc(m.n)}" onclick="event.stopPropagation();V2.nbt189='셀 식구';V2.nbp189=this.dataset.n;render()">이 사람 쪽 펼치기 ›</button><button class="lk194" data-c="${esc(cur)}" data-n="${esc(m.n)}" onclick="event.stopPropagation();personCard(this.dataset.c,this.dataset.n)">한 사람 보기</button></div></div>` : ''}</div>`; }
-function nbJNote189(cur){ if (!mjOn189()) return `<p class="note" style="margin:0">목양일지는 서버 새 판(${SRV189})을 올린 뒤부터 씁니다.</p>`; if (!['셀리더', '목양국장'].includes(S.role)) return '<p class="note" style="margin:0">목양일지는 그 셀의 셀리더와 목양국장(리더가 함께 보기로 한 쪽)만 봅니다.</p>'; return ''; }
+function nbJNote189(cur){ if (!mjOn189()) return `<p class="note" style="margin:0">목양일지는 서버 새 판(${SRV189})을 올린 뒤부터 씁니다.</p>`; if (!['셀리더', '목양국장'].includes(S.role) && myCell() !== cur) return '<p class="note" style="margin:0">목양일지는 그 셀의 셀리더와 목양국장(리더가 함께 보기로 한 쪽)만 봅니다.</p>'; return ''; }
 function nbJLast189(cur){ const J = mjOf189(cur), x = J[0], can = mjCan189(cur), nt = nbJNote189(cur);
   return `<div class="nbj189" id="nbj189"><div class="h"><h2 class="nbh2189" style="font-size:19px">목양일지</h2><span class="note">${nt ? '' : J.length ? `${J.length}쪽 · 마지막 ${mdS(x.d)}` : '아직 없음'}</span><span style="flex:1"></span>${J.length ? `<button class="btn s ghost" onclick="V2.nbt189='목양일지';V2.nbj189=null;render()">모두 보기</button>` : ''}${can ? `<button class="btn s p" id="mjnew189" onclick="mjForm189('${cur}')">오늘 일지 쓰기</button>` : ''}</div>
     ${nt || (x ? `<p class="hw189">${mdS(x.d)} · ${esc(String(x.talk || x.next || x.cpray || '').split('\n').slice(0, 2).join('\n'))}</p>` : `<p class="note" style="margin:0">${can ? '셀모임이 끝나면 한 쪽 남겨 보세요 — 나눈 이야기 · 마음에 남은 사람 · 다음 주에 챙길 것.' : '아직 쓴 일지가 없습니다.'}</p>`)}</div>`; }
@@ -13586,7 +13586,7 @@ function mjView189(cur, x){ const can = mjCan189(cur), ms = CELLS[cur] || [];
     ${(x.who || []).length || x.whoT ? `<div><div class="k">마음에 남은 사람 ${(x.who || []).map(n => esc(n)).join(' · ')}</div>${x.whoT ? `<p class="hw189">${esc(x.whoT)}</p>` : ''}</div>` : ''}
     ${x.next ? `<div><div class="k">다음 주에 챙길 것 ${x.done ? '<span class="pill ok" style="font-size:10.5px">챙김</span>' : ''}</div><p class="hw189">${esc(x.next)}</p></div>` : ''}
     ${x.cpray ? `<div><div class="k">셀 기도제목</div><p class="hw189">${esc(x.cpray)}</p></div>` : ''}
-    ${x.mine && S.role === '셀리더' ? `<div><div class="k">리더의 한 줄 기도 <span class="note">(나만)</span></div><p class="hw189">${esc(x.mine)}</p></div>` : ''}
+    ${x.mine && myCell() === cur ? `<div><div class="k">리더의 한 줄 기도 <span class="note">(나만)</span></div><p class="hw189">${esc(x.mine)}</p></div>` : ''}
     ${can ? `<div style="display:flex;gap:8px;margin-top:auto"><button class="btn s" onclick="mjForm189('${cur}','${x.id}')">고치기</button><button class="btn s ghost" id="mjdel189" onclick="mjDel189('${x.id}',this)">지우기</button></div>` : ''}</div>`; }
 
 /* 기도 노트 — 셀 기도제목(일지) · 셀원 기도제목(최근) */
@@ -13631,7 +13631,7 @@ async function mjDel189(id, btn){ const x = MJ189.find(z => String(z.id) === Str
 function mjDone189(id){ const x = MJ189.find(z => String(z.id) === String(id)); if (!x || !mjCan189(x.cell)) return; x.done = true; log('우리 셀', '목양일지 챙김', `${cn(x.cell)} · ${mdS(x.d)}`); render(); toast('챙겼습니다'); }
 /* 잊지 말 것 — 가장 최근 일지의 '다음 주에 챙길 것'(3주 안) */
 { const _ca189 = cellAlerts; cellAlerts = function(cell){ const out = _ca189.apply(this, arguments);
-    try { const x = mjOf189(cell)[0]; if (x && x.next && !x.done && days(x.d) >= -21 && S.role === '셀리더' && myCell() === cell) out.unshift({id:'mj' + x.id, pri:0.9, due:TODAYISO, tag:['cell', '메모'], title:x.next, meta:`${mdS(x.d)} 목양일지에서`, act:mjCan189(cell) ? `<button class="btn s" onclick="mjDone189('${x.id}')">챙겼어요</button>` : ''}); } catch (e) { console.error('v189 잊지 말 것', e); }
+    try { const x = mjOf189(cell)[0]; if (x && x.next && !x.done && days(x.d) >= -21 && myCell() === cell) out.unshift({id:'mj' + x.id, pri:0.9, due:TODAYISO, tag:['cell', '메모'], title:x.next, meta:`${mdS(x.d)} 목양일지에서`, act:mjCan189(cell) ? `<button class="btn s" onclick="mjDone189('${x.id}')">챙겼어요</button>` : ''}); } catch (e) { console.error('v189 잊지 말 것', e); }
     return out; }; }
 
 CHANGELOG.unshift(['2026-12-05', '', '목양 노트 — 셀을 보는 화면이 노트 한 권으로 · 목양일지', [
@@ -15597,6 +15597,19 @@ CHANGELOG.unshift(['2026-12-08', '', '화면 더 단순하게 · 회의록 열�
   "운영 탭 '회의록 열기' — 그 일을 다룬 회의록이 바로 열립니다. 아직 없으면 '회의록 쓰기'",
   "✓ 단추 — 사역의 '지금 준비 중 · 늦은 일' 줄, 국 매뉴얼 안내 · 승인 상자는 ✓를 누르면 보입니다(승인 요청 같은 단추는 그대로 보임). 신규 사역 등록은 폰에서 제목 옆으로",
   "(?) — 카드 아래 · 페이지 맨 아래에 남던 (?)도 제목 옆으로"]]);
+
+/* v263 겸임 권한 합치기 ================================================ (2026-12-09 회장) 셀리더도 맡은 임원은 지금 자리에서 내 셀을 셀리더처럼 */
+var SRV263 = '2026-12-09a'; SRV_WANT = SRV263;
+function xCell263(){ if (!S.role || S.role === '셀리더' || S.role === '마스터' || S.arch) return null; let c = null;
+  if (typeof SRV !== 'undefined' && SRV.on) { if (!srvAtLeast(SRV263) || !SRV.user) return null; c = String(SRV.user.xc || '') || null; }
+  else { const u = USERS.find(x => x.name === S.name && x.role === '셀리더' && x.cell); c = u ? u.cell : null; }
+  return c && CELLS[c] ? c : null; }
+/* 셀리더 자리로 바꾸기는 이제 필요 없음(그 셀 권한이 이미 더해짐) — 다른 겸직 자리 바꾸기는 그대로 */
+{ const _s263 = seats197; seats197 = function(){ const L = _s263(); return xCell263() ? L.filter(x => x.role !== '셀리더') : L; }; }
+CHANGELOG.unshift(['2026-12-09', '', '셀리더도 맡은 임원 — 자리를 바꾸지 않고 내 셀까지', [
+  "총무 · 목양국장 · 예배국장처럼 셀리더도 맡았으면 지금 자리에서 바로 우리 셀 출석 적기 · 셀 보고서 · 목양일지 · 셀 기도제목을 씁니다",
+  "목양 › 우리 셀을 열면 내 셀 목양 노트가 먼저 보입니다(목양국장 · 회장은 다른 셀도 그대로 봄)",
+  "지금 할 것 · 할 일에 내 셀 알림과 셀리더 할 일도 함께 — '셀리더 자리로 바꾸기' 단추는 없어졌습니다"]]);
 
 autoBdayNotice();
 render();
