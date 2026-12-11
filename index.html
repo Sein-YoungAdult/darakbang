@@ -11569,7 +11569,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v265';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v266';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -12282,12 +12282,12 @@ function visitForm167(id, pre){ if (!vNew167()) return visitForm(id); if (S.arch
     const f = document.getElementById('vff167'); let busy = false; f.onsubmit = async e => { e.preventDefault(); if (busy) return; const g = k => String(document.getElementById(k).value || '').trim(), x = (f.querySelector('input[name="vf_x"]:checked') || {}).value, m = pkSplit(g('vf_m'))[0] || '';
       if (!m) { toast('대상을 골라 주세요'); return; } if (!g('vf_s')) { toast('요약을 한 줄은 적어 주세요'); return; } if (!/^\d{4}-\d\d-\d\d$/.test(g('vf_d'))) { toast('일자를 넣어 주세요'); return; }
       if (!x) { document.getElementById('vf_sec').classList.add('need'); toast('공개 · 비밀 중 하나를 골라 주세요'); return; }
-      const end = document.getElementById('vf_c').checked, who = vFind167(m), rec = {m, cell:who ? who.c : (v && v.m === m ? v.cell : base.m === m ? base.cell || '' : ''), kind:g('vf_k'), type:g('vf_t'), date:g('vf_d'), by:g('vf_b'), why:g('vf_w'), sum:g('vf_s'), follow:g('vf_f'), next:end ? '' : g('vf_n'), status:end ? '종결' : '진행', secret:x === 'sec'};
-      busy = true; try { if (vLive167()) { const row = visitRow139(Object.assign({}, v || {}, rec)); if (v) row.No = v.id; const j = await api('write', {tab:'심방일지', op:v ? 'update' : 'insert', rows:[row]}); if (!j.ok) { toast('저장하지 못했습니다 — ' + (j.error || '다시 해 주세요')); return; } await vReload167(); }
+      const end = document.getElementById('vf_c').checked, who = vFind167(m), rec = {m, cell:(who && who.c) || (v && v.m === m ? v.cell || '' : base.cell || ''), kind:g('vf_k'), type:g('vf_t'), date:g('vf_d'), by:g('vf_b'), why:g('vf_w'), sum:g('vf_s'), follow:g('vf_f'), next:end ? '' : g('vf_n'), status:end ? '종결' : '진행', secret:x === 'sec'};
+      busy = true; try { if (vLive167()) { if (!vSave266(v, rec)) return; }
         else if (v) Object.assign(v, rec); else VISITS.push(Object.assign({id:Math.max(0, ...VISITS.map(y => +y.id || 0)) + 1, wby:vMe167(), wat:Date.now()}, rec)); } finally { busy = false; }
-      log('심방일지', v ? '고치기' : '기록', m); closeModal(); render(); toast(rec.secret ? '비밀 기록으로 저장했습니다 — 네 자리만 봅니다' : '저장했습니다 — 리더 모두가 봅니다'); }; }); }
+      log('심방일지', v ? '고치기' : '기록', m); closeModal(); render(); toast(vLive167() ? '저장하는 중 — 화면에는 먼저 넣었습니다' : rec.secret ? '비밀 기록으로 저장했습니다 — 네 자리만 봅니다' : '저장했습니다 — 리더 모두가 봅니다'); }; }); }
 async function visitDel167(id){ const v = VISITS.find(x => +x.id === +id); if (!v || !vCanEdit167(v)) return;
-  if (vLive167()) { const j = await api('write', {tab:'심방일지', op:'delete', rows:[{No:v.id}]}); if (!j.ok) { toast('지우지 못했습니다 — ' + (j.error || '다시 해 주세요')); return; } await vReload167(); }
+  if (vLive167()) { vDel266(v); log('심방일지', '지우기', v.m); closeModal(); render(); toast('지우는 중 — 화면에서는 먼저 뺐습니다'); return; }
   const i = VISITS.indexOf(v); if (i >= 0) VISITS.splice(i, 1); log('심방일지', '지우기', v.m); closeModal(); render(); toast('지웠습니다'); }
 
 /* 종류 관리 — 회장 · 목양국장 */
@@ -13561,7 +13561,7 @@ function nbJLast189(cur){ const J = mjOf189(cur), x = J[0], can = mjCan189(cur),
 
 /* 셀 식구 — 한 사람 쪽 */
 function nbPeople189(cur){ const ms = CELLS[cur] || [], nm = ms.some(m => m.n === V2.nbp189) ? V2.nbp189 : (ms[0] || {}).n, i = ms.findIndex(m => m.n === nm), m = ms[i];
-  const left = `<h2 class="nbh2189">셀 식구 ${ms.length}</h2><div class="nblist189">${ms.map(x => { const p = (prayOf(x.n).slice(-1)[0] || {}).text || x.pray || ''; return `<button class="${x.n === nm ? 'on' : ''}" data-n="${esc(x.n)}" onclick="V2.nbp189=this.dataset.n;render()"><b class="hw189" style="font-size:19px">${esc(x.n)}</b><span class="note hw189" style="font-size:15px">${esc(p)}</span></button>`; }).join('')}</div>`;
+  const left = `<h2 class="nbh2189">셀 식구 ${ms.length}</h2>${S.role === '셀리더' ? `<button type="button" class="nbl266" id="nbtbl266" onclick="V2.cellv='우리 셀 표';render()">우리 셀 표 (교적부) ›</button>` : ''}<div class="nblist189">${ms.map(x => { const p = (prayOf(x.n).slice(-1)[0] || {}).text || x.pray || ''; return `<button class="${x.n === nm ? 'on' : ''}" data-n="${esc(x.n)}" onclick="V2.nbp189=this.dataset.n;render()"><b class="hw189" style="font-size:19px">${esc(x.n)}</b><span class="note hw189" style="font-size:15px">${esc(p)}</span></button>`; }).join('')}</div>`;
   return [nbPage189('l', left, true), nbPage189('r', m ? nbPerson189(cur, m, i) : '<p class="note">셀원이 없습니다.</p>')]; }
 function nbPerson189(cur, m, i){ const pct = pctOf(m), [lab, cls] = care(m, pct), W = WEEKS.slice(-8), A = m.att.slice(-8), jn = joinedOf(m.n), M = MJ189.filter(x => +x.y === +S.year && x.cell === cur && mjSee189(x) && (x.who || []).includes(m.n)).sort((a, b) => String(b.d).localeCompare(String(a.d)));
   return `<div class="pp189" id="pp189"><div class="top"><div class="nbname189 hw189" aria-hidden="true">${esc(nbGiven189(m.n))}</div><div style="display:flex;flex-direction:column;gap:5px;min-width:0"><h3 class="hw189">${esc(m.n)}</h3>
@@ -15513,8 +15513,8 @@ function nbGonb261(t, p){ V2.nbpgnb261 = Object.assign({}, V2.nbpgnb261, {[t]:p}
 /* 목양국장은 셀을 다 보므로 '셀리더 자리로'를 안 띄움(셀리더 자리에서 목양국장으로 돌아가는 단추는 그대로) */
 { const _snb261 = seats197; seats197 = function(){ return _snb261().filter(x => !(S.role === '목양국장' && x.role === '셀리더')); }; }
 /* 노트 안 심방 다이어리 — 우리 셀 식구만, 보이는 범위는 심방일지와 같음 */
-function nbVisitnb261(cur){ const ms = CELLS[cur] || [], names = new Set(ms.map(m => m.n)), can = !S.arch && allowed('visit'), V = VISITS.filter(v => v.status !== '삭제' && vSee167(v) && (v.cell === cur || names.has(v.m))).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (+b.id || 0) - (+a.id || 0));
-  const ent = v => `<div class="e"><span class="d hw189">${mdS(v.date)} · ${esc(v.type || v.kind || '심방')}${v.by ? ' · ' + esc(v.by) : ''}</span><b class="hw189">${esc(v.m)}${v.secret ? ' <span class="pill warn" style="font-size:10.5px;font-family:inherit">비밀</span>' : ''}${v.status === '종결' ? ' <span class="pill grey" style="font-size:10.5px;font-family:inherit">종결</span>' : ''}</b>${vBody167(v) ? `<p class="hw189">${esc(v.sum || '')}${v.follow ? `\n→ ${esc(v.follow)}` : ''}</p>` : '<p class="note" style="font-size:13px">비밀 기록 — 심방 비밀번호로 엽니다</p>'}${v.next && v.status !== '종결' ? `<span class="pill ${days(v.next) <= 0 ? 'bad' : 'ok'} nx">다음 연락 ${mdS(v.next)}</span>` : ''}</div>`;
+function nbVisitnb261(cur){ const ms = CELLS[cur] || [], names = new Set(ms.map(m => m.n)), can = !S.arch && allowed('visit'), V = VISITS.filter(v => v.status !== '삭제' && vSee167(v) && (v.cell === cur || names.has(v.m) || (cur === myCell() && vIsMine167(v) && (S.role === '셀리더' || !v.cell || !CELLS[v.cell])))).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (+b.id || 0) - (+a.id || 0));
+  const ent = v => `<div class="e${vCanEdit167(v) ? ' ed266' : ''}" ${vCanEdit167(v) ? `role="button" tabindex="0" data-v="${+v.id}" onclick="visitForm167(+this.dataset.v)"` : ''}><span class="d hw189">${mdS(v.date)} · ${esc(v.type || v.kind || '심방')}${v.by ? ' · ' + esc(v.by) : ''}</span><b class="hw189">${esc(v.m)}${v.secret ? ' <span class="pill warn" style="font-size:10.5px;font-family:inherit">비밀</span>' : ''}${v.status === '종결' ? ' <span class="pill grey" style="font-size:10.5px;font-family:inherit">종결</span>' : ''}</b>${vBody167(v) ? `<p class="hw189">${esc(v.sum || '')}${v.follow ? `\n→ ${esc(v.follow)}` : ''}</p>` : '<p class="note" style="font-size:13px">비밀 기록 — 심방 비밀번호로 엽니다</p>'}${v.next && v.status !== '종결' ? `<span class="pill ${days(v.next) <= 0 ? 'bad' : 'ok'} nx">다음 연락 ${mdS(v.next)}</span>` : ''}</div>`;
   const left = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 class="nbh2189">심방 다이어리</h2><span class="note">${V.length}쪽</span><span style="flex:1"></span>${can ? `<button class="btn s p" id="nbvnewnb261" data-c="${esc(cur)}" onclick="visitForm167(null,{cell:this.dataset.c})">+ 심방 한 쪽</button>` : ''}</div>
     <div class="nbvnb261">${V.length ? V.slice(0, 12).map(ent).join('') : `<p class="note" style="margin:0">아직 적은 심방이 없어요 — 만나거나 연락한 뒤 한 쪽 남겨 보세요. 쓴 것은 심방일지에 함께 모입니다.</p>`}</div>`;
   const last = new Map(); V.forEach(v => { if (!last.has(v.m)) last.set(v.m, v); });
@@ -15640,6 +15640,47 @@ function mnDup265(){ const V = new Set(), EVS = new Set(), nz = x => safeTxt(Str
 CHANGELOG.unshift(['2026-12-10', '', '회의록 정한 것을 고쳐 두 번 생긴 할 일 정리', [
   '회의록에서 정한 것 글을 고쳤을 때 옛 글로 남아 있던 할 일이 다시 불러오면 되살아나던 것을 고쳤습니다 — 이제 시트에서도 지워집니다',
   '이미 두 줄이 된 할 일은 임원이 들어올 때 한 번 정리합니다 — 새 글 줄 하나만 남고, 옛 줄의 진행 · 실무자 · 막힘은 남는 줄로 옮깁니다(끝낸 줄은 그대로)']]);
+
+/* v266 폰 셀리더 목양 = 노트만 ======================================= (2026-12-10 회장) 위 막대 · 탭 · 셀 이름 줄 숨김, 아래 메뉴 막대는 그대로 */
+{ const st = document.createElement('style'); st.id = 'nb266css'; st.textContent = `
+.nbl266{display:none}
+#fback266{display:none}
+.nbvnb261 .e.ed266{cursor:pointer;border-radius:6px}.nbvnb261 .e.ed266:hover{background:rgba(217,105,31,.06)}.nbvnb261 .e.ed266::after{content:'눌러서 고치기 ›';align-self:flex-end;font-size:11.5px;color:#9A4A16;font-family:'Noto Sans KR',sans-serif}
+@media (max-width:900px){
+  body:not(.loginpg) .topbar{display:none!important}
+  .page{padding-top:max(14px,calc(env(safe-area-inset-top,0px) + 10px))!important}
+  .subtabs{top:env(safe-area-inset-top,0px)!important}
+  .srvst.ok{display:none!important}
+  body.detail .page{padding-top:max(62px,calc(env(safe-area-inset-top,0px) + 58px))!important}
+  #fback266:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;z-index:15;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 10px);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--fg);font:inherit;font-size:20px;box-shadow:0 2px 8px rgba(60,40,20,.15);cursor:pointer}
+  body.menu-open #fback266{display:none!important}
+}
+@media (max-width:700px){
+  body.nbonly266 .subtabs,body.nbonly266 #exnote,body.nbonly266 .nbbar189{display:none!important}
+  .nbw189>.nbbook189{width:100%;box-sizing:border-box;align-self:stretch}
+  body.nbonly266 .nbl266{display:inline-flex;align-items:center;align-self:flex-start;min-height:36px;padding:4px 12px;margin:0 0 8px;border:1.5px solid #E0CFB6;border-radius:999px;background:#fff;color:#7A3E12;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
+}`; document.head.appendChild(st); }
+{ const _r266 = render; render = function(){ const r = _r266.apply(this, arguments); try { document.body.classList.toggle('nbonly266', S.role === '셀리더' && !!document.getElementById('nb189'));
+    let fb = document.getElementById('fback266'); if (!fb) { fb = document.createElement('button'); fb.id = 'fback266'; fb.type = 'button'; fb.setAttribute('aria-label', '뒤로'); fb.textContent = '←'; fb.onclick = () => goBack(); document.body.appendChild(fb); }
+    fb.hidden = !document.body.classList.contains('detail'); } catch (e) {} return r; }; }
+/* 폰 노트 — 목록(셀 식구 · 목양일지)을 누르면 펼친 쪽으로 */
+document.addEventListener('click', e => { try { if (!matchMedia('(max-width:700px)').matches) return; const b = e.target.closest && e.target.closest('#nb189 .nbpg189.l .nblist189 button'); if (!b) return; const t = V2.nbt189 || '이번 주'; setTimeout(() => nbGonb261(t, 2), 0); } catch (x) {} }, true);
+/* 심방 저장 · 지우기 — 화면 먼저, 서버는 뒤에서(실패하면 되돌림) */
+function vSync266(){ vReload167().then(() => { if (!document.querySelector('#modal .modal')) render(); }).catch(() => {}); }
+function vSave266(v, rec){ const old = v ? Object.assign({}, v) : null, row = visitRow139(Object.assign({}, v || {}, rec)); if (v) row.No = v.id;
+  let nv = null; if (v) Object.assign(v, rec); else { nv = Object.assign({id:-Date.now(), wby:vMe167(), wat:Date.now()}, rec); VISITS.push(nv); }
+  api('write', {tab:'심방일지', op:v ? 'update' : 'insert', rows:[row]}).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || '다시 해 주세요');
+      if (nv) { const k = +String(((j.keys || [])[0]) || '').split('\u0001')[0]; if (k) nv.id = k; } toast(rec.secret ? '저장했습니다 — 비밀 기록은 네 자리만 봅니다' : '저장했습니다'); vSync266(); })
+    .catch(err => { if (v) Object.assign(v, old); else { const i = VISITS.indexOf(nv); if (i >= 0) VISITS.splice(i, 1); } toast('저장하지 못했습니다 — ' + (err.message || '다시 해 주세요')); if (!document.querySelector('#modal .modal')) render(); });
+  return true; }
+function vDel266(v){ const i = VISITS.indexOf(v); if (i >= 0) VISITS.splice(i, 1);
+  api('write', {tab:'심방일지', op:'delete', rows:[{No:v.id}]}).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || '다시 해 주세요'); toast('지웠습니다'); vSync266(); })
+    .catch(err => { VISITS.push(v); toast('지우지 못했습니다 — ' + (err.message || '다시 해 주세요')); if (!document.querySelector('#modal .modal')) render(); }); }
+CHANGELOG.unshift(['2026-12-10', '', '폰 — 위 막대 없이 · 셀리더 목양은 노트만', [
+  "폰에서는 위 막대(≡ · 화면 이름 · 저장 시간)가 없어졌습니다 — 메뉴는 아래 막대의 '메뉴', 저장 중일 때만 오른쪽 위에 작게 보이고, 안쪽 화면은 왼쪽 위 ←로 돌아갑니다",
+  "노트의 셀 식구 · 목양일지를 누르면 펼친 쪽으로 넘어가고, 심방 기록을 누르면 고치거나 지울 수 있습니다 · 심방 저장 · 지우기가 빨라졌습니다",
+  "폰에서 목양 › 우리 셀을 열면 위 막대 · 탭 없이 목양 노트가 바로 보입니다(아래 메뉴 막대는 그대로)",
+  "우리 셀 표(교적부)는 노트의 '셀 식구' 쪽에서, 심방일지는 '심방' 쪽 아래에서 엽니다"]]);
 
 autoBdayNotice();
 render();
