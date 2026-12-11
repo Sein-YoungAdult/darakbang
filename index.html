@@ -5769,7 +5769,7 @@ function addPray(i){ const box = document.getElementById('w' + i + 'pl'); box.in
 function stepN(id, d, max){ const h = document.getElementById(id), v = Math.max(0, Math.min(max, Math.round(+h.value || 0) + d)); h.value = v; const b = document.getElementById(id + 'v'); if (b) b.textContent = v; }
 function weekBlocked(){ if (!(YSTORE.mode === 'empty' && TODAYISO < WSTART())) return false; const msg = `${S.year}년 주간 입력은 ${mdS(WSTART())} 주일부터`, n = document.getElementById('wkblock'); if (n) { n.hidden = false; n.innerHTML = `<b>${msg}</b> — 지금은 저장되지 않습니다. 연습은 위쪽 '예시'에서 해 보세요.`; n.scrollIntoView({block:'nearest'}); } toast(msg); return true; }
 function wkAll(k){ const L = [...document.querySelectorAll('#modal .wkc input[type=checkbox]')].filter(x => new RegExp('^w\\d+' + k + '$').test(x.id)); if (!L.length) return; const on = !L.every(x => x.checked); L.forEach(x => { x.checked = on; const lb = x.closest('.tog'); if (lb) lb.classList.toggle('on', on); x.dispatchEvent(new Event('input', {bubbles:true})); }); }
-function saveWeek(cell){ if (weekBlocked()) return; { const wn = document.getElementById('wk_note'), wp = document.getElementById('wk_pray'); if (wn || wp) { const t = wn ? wn.value.trim() : '', p = wp ? wp.value.trim() : ''; if (t || p) CELLNOTE[S.year + ':' + cell] = {t, p, w:NEXTW()}; else delete CELLNOTE[S.year + ':' + cell]; REPNOTE[`ct:${cell}:${NEXTWISO()}`] = t; REPNOTE[`cp:${cell}:${NEXTWISO()}`] = p; } }   // v137 — 주마다 시트에(보고한줄 ct · cp)
+function saveWeek(cell){ if (weekBlocked()) return; { const wn = document.getElementById('wk_note'), wp = document.getElementById('wk_pray'); if (wn || wp) { const t = wn ? wn.value.trim() : '', p = wp ? wp.value.trim() : ''; if (t || p) CELLNOTE[S.year + ':' + cell] = {t, p, w:NEXTW()}; else delete CELLNOTE[S.year + ':' + cell]; REPNOTE[`ct:${cell}:${NEXTWISO()}`] = t; REPNOTE[`cp:${cell}:${NEXTWISO()}`] = p; try { MJ189.filter(x => +x.y === +S.year && x.cell === cell && x.d === NEXTWISO() && (x.cpray || '') !== p).forEach(x => { x.cpray = p; }); if (!p) cp267Fix(cell); } catch (z) {} } }   // v137 — 주마다 시트에(보고한줄 ct · cp)
   const ms = CELLS[cell];
   if (WEEKS.length === WBASE()) WEEKS.push(NEXTW());
   let np = 0;
@@ -11569,7 +11569,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v266';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v267';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13590,8 +13590,8 @@ function mjView189(cur, x){ const can = mjCan189(cur), ms = CELLS[cur] || [];
     ${can ? `<div style="display:flex;gap:8px;margin-top:auto"><button class="btn s" onclick="mjForm189('${cur}','${x.id}')">고치기</button><button class="btn s ghost" id="mjdel189" onclick="mjDel189('${x.id}',this)">지우기</button></div>` : ''}</div>`; }
 
 /* 기도 노트 — 셀 기도제목(일지) · 셀원 기도제목(최근) */
-function nbPray189(cur){ const ms = CELLS[cur] || [], J = mjOf189(cur).filter(x => x.cpray), cn0 = CELLNOTE[S.year + ':' + cur];
-  const left = `<h2 class="nbh2189">셀 기도제목</h2>${J.length ? `<div style="display:flex;flex-direction:column;gap:8px;border-left:2px solid #E0CFB6;padding-left:12px">${J.map(x => `<div><span class="note" style="font-size:12px">${mdS(x.d)}</span><div class="hw189" style="font-size:18.5px;line-height:1.35">${esc(x.cpray)}</div></div>`).join('')}</div>` : cn0 && cn0.p ? `<div class="hw189" style="font-size:18.5px">${esc(cn0.p)} <span class="note">(${esc(cn0.w || '')})</span></div>` : '<p class="note" style="margin:0">아직 적은 셀 기도제목이 없습니다 — 출석 적기나 목양일지에서 적습니다.</p>'}`;
+function nbPray189(cur){ const ms = CELLS[cur] || [], J = cp267List(cur), can = mjCan189(cur);
+  const left = `<h2 class="nbh2189">셀 기도제목</h2>${J.length ? `<div id="cp267" style="display:flex;flex-direction:column;gap:8px;border-left:2px solid #E0CFB6;padding-left:12px">${J.map(x => `<div class="cp267" data-d="${esc(x.d)}"><span style="display:flex;align-items:center;gap:8px"><span class="note" style="font-size:12px">${mdS(x.d)}</span>${can ? `<button type="button" class="btn s ghost cpdel267" style="min-height:30px;padding:2px 10px;font-size:12px;margin-left:auto" data-d="${esc(x.d)}" onclick="if(this.dataset.sure){cp267Del('${esc(cur)}',this.dataset.d)}else{this.dataset.sure=1;this.textContent='한 번 더 누르면 지움'}">지우기</button>` : ''}</span><div class="hw189" style="font-size:18.5px;line-height:1.35">${esc(x.p)}</div></div>`).join('')}</div>` : '<p class="note" style="margin:0">아직 적은 셀 기도제목이 없습니다 — 출석 적기나 목양일지에서 적습니다.</p>'}`;
   const right = `<h2 class="nbh2189">셀원 기도제목</h2><div style="display:flex;flex-direction:column;gap:10px">${ms.map(m => { const P = prayOf(m.n).slice(-2).reverse(), p0 = P.length ? P : m.pray ? [{d:'', text:m.pray}] : [];
       return `<div><b class="hw189" style="font-size:19px">${esc(m.n)}</b>${p0.length ? p0.map(p => `<div class="hw189" style="font-size:17px;line-height:1.35">${p.d ? `<span class="note" style="font-family:inherit;font-size:11.5px">${mdS(p.d)}</span> ` : ''}${esc(p.text)}</div>`).join('') : '<div class="note">아직 없음</div>'}</div>`; }).join('')}</div>`;
   return [nbPage189('l', left, true), nbPage189('r', right)]; }
@@ -13619,7 +13619,7 @@ function mjForm189(cur, id){ if (!mjCan189(cur)) { toast(!mjOn189() ? `목양일
       const rec = {talk:g('mj_t'), whoT:g('mj_wt'), next:g('mj_x'), cpray:g('mj_p'), mine:g('mj_m'), wx:pr('wx'), share:pr('sh') || MJSH189[0], who:[...f.querySelectorAll('#mj_w [aria-pressed="true"]')].map(b => b.dataset.n)};
       if (!rec.talk && !rec.next && !rec.cpray && !rec.mine && !rec.whoT) { toast('한 줄이라도 적어 주세요'); return; }
       const o = x || {id:0, y:S.year, cell:cur, came, done:false}; if (x && x.next !== rec.next) o.done = false; Object.assign(o, rec, {d}); if (!x) { o.id = Math.max(0, ...MJ189.map(z => +z.id || 0)) + 1; MJ189.push(o); }
-      const t1 = mjFirst189(rec.talk); if (t1 || rec.cpray) { if (t1) REPNOTE[`ct:${cur}:${d}`] = t1; if (rec.cpray) REPNOTE[`cp:${cur}:${d}`] = rec.cpray; try { cn137Load(); } catch (z) {} }
+      const t1 = mjFirst189(rec.talk); if (t1 || rec.cpray || (x && x.cpray) || REPNOTE[`cp:${cur}:${d}`]) { if (t1) REPNOTE[`ct:${cur}:${d}`] = t1; REPNOTE[`cp:${cur}:${d}`] = rec.cpray || ''; cp267Fix(cur); }   /* v267 — 지운 셀 기도제목도 */
       log('우리 셀', x ? '목양일지 고침' : '목양일지 씀', `${cn(cur)} · ${mdS(d)}`); V2.nbj189 = String(o.id); closeModal(); render(); toast(x ? '고쳤습니다' : '일지를 덮었습니다 — 한 쪽 남았어요'); }; }); }
 function mjPick189(b, one){ if (one) b.parentNode.querySelectorAll('.pk').forEach(z => { if (z !== b) z.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); }
 async function mjDel189(id, btn){ const x = MJ189.find(z => String(z.id) === String(id)); if (!x || !mjCan189(x.cell)) return;
@@ -15681,6 +15681,17 @@ CHANGELOG.unshift(['2026-12-10', '', '폰 — 위 막대 없이 · 셀리더 목
   "노트의 셀 식구 · 목양일지를 누르면 펼친 쪽으로 넘어가고, 심방 기록을 누르면 고치거나 지울 수 있습니다 · 심방 저장 · 지우기가 빨라졌습니다",
   "폰에서 목양 › 우리 셀을 열면 위 막대 · 탭 없이 목양 노트가 바로 보입니다(아래 메뉴 막대는 그대로)",
   "우리 셀 표(교적부)는 노트의 '셀 식구' 쪽에서, 심방일지는 '심방' 쪽 아래에서 엽니다"]]);
+
+/* v267 셀 기도제목 지우기 ================================================ (2026-12-11 회장) 목양일지 · 보고한줄 두 곳을 같이 */
+function cp267List(cell){ const by = new Map(); try { Object.keys(REPNOTE).forEach(k => { const m = /^cp:(.+):(\d{4}-\d\d-\d\d)$/.exec(k); if (m && m[1] === cell && REPNOTE[k]) by.set(m[2], REPNOTE[k]); }); } catch (e) {}
+  mjOf189(cell).forEach(x => { if (!x.d) return; if (x.cpray) by.set(x.d, x.cpray); else if (`cp:${cell}:${x.d}` in REPNOTE && !REPNOTE[`cp:${cell}:${x.d}`]) by.delete(x.d); });
+  return [...by.entries()].map(([d, p]) => ({d, p})).sort((a, b) => String(b.d).localeCompare(String(a.d))); }
+function cp267Fix(cell){ try { delete CELLNOTE[S.year + ':' + cell]; cn137Load(); } catch (e) {} }
+function cp267Del(cell, d){ if (!mjCan189(cell)) return; MJ189.filter(x => +x.y === +S.year && x.cell === cell && x.d === d).forEach(x => { x.cpray = ''; }); REPNOTE[`cp:${cell}:${d}`] = '';
+  cp267Fix(cell); log('우리 셀', '셀 기도제목 지움', `${cn(cell)} · ${mdS(d)}`); try { srvKick111(); } catch (e) {} render(); toast('셀 기도제목을 지웠습니다'); }
+CHANGELOG.unshift(['2026-12-11', '', '셀 기도제목 — 지우기', [
+  "목양 노트 '기도 노트'의 셀 기도제목 옆 '지우기'로 지웁니다(두 번 누름)",
+  "목양일지나 출석 적기에서 셀 기도제목을 비우고 저장해도 이제 다시 나타나지 않습니다"]]);
 
 autoBdayNotice();
 render();
