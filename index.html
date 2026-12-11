@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- © 2026 황서림. All rights reserved. 세인교회 제1청년부를 위해 만든 다락방입니다. 저작권자의 서면 허락 없이 이 코드와 화면의 전부 또는 일부를 복제 · 수정 · 배포 · 사용할 수 없습니다. --><html lang="ko"><head><meta charset="utf-8"><meta name="copyright" content="© 2026 황서림. All rights reserved."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta property="og:type" content="website"><meta property="og:site_name" content="세인 1청년부 다락방"><meta property="og:title" content="세인 1청년부 다락방"><meta property="og:description" content="임리더가 함께 쓰는 청년부 운영 사이트 — 내 자리로 로그인해서 들어오세요"><meta property="og:url" content="https://sein-youngadult.github.io/darakbang/"><meta property="og:image" content="https://sein-youngadult.github.io/darakbang/og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600"><meta property="og:image:alt" content="세인 1청년부 다락방 로고"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com ; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'"><style id="srvpre">.app,.tabbar{visibility:hidden}</style><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}</style>
+<!DOCTYPE html><!-- © 2026 황서림. All rights reserved. 세인교회 제1청년부를 위해 만든 다락방입니다. 저작권자의 서면 허락 없이 이 코드와 화면의 전부 또는 일부를 복제 · 수정 · 배포 · 사용할 수 없습니다. --><html lang="ko"><head><meta charset="utf-8"><meta name="copyright" content="© 2026 황서림. All rights reserved."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta property="og:type" content="website"><meta property="og:site_name" content="세인 1청년부 다락방"><meta property="og:title" content="세인 1청년부 다락방"><meta property="og:description" content="임리더가 함께 쓰는 청년부 운영 사이트 — 내 자리로 로그인해서 들어오세요"><meta property="og:url" content="https://sein-youngadult.github.io/darakbang/"><meta property="og:image" content="https://sein-youngadult.github.io/darakbang/og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600"><meta property="og:image:alt" content="세인 1청년부 다락방 로고"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="다락방"><meta name="application-name" content="다락방"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#F5F4F2"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com ; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; manifest-src 'self'"><style id="srvpre">.app,.tabbar{visibility:hidden}</style><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}</style>
 <title>세인 1청년부 다락방</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="fonts/pretendard/pretendardvariable-dynamic-subset.css">
@@ -2878,8 +2878,8 @@ function alerts(){ if (!S.role || S.role === '마스터') return []; const A = [
   const evScope = e => all || (dept && e.dept === dept) || e.owner === S.role;
   const push = (lvl, key, title, n, go, meta) => { if (n > 0) A.push({lvl, key, title, n, go, meta}); };
   const late = TASKS.filter(t => st(t) === '지연' && inScope(t)), blocked = TASKS.filter(t => st(t) === '막힘' && inScope(t));
-  push('red', 'late', '지연된 할 일', late.length, "V2.tscope='" + (all ? '전체' : '내 것') + "';go('tasks')", late.slice(0, 3).map(t => `${t.title} (${t.owner})`).join(' · '));
-  push('red', 'blocked', '막힌 할 일', blocked.length, "V2.tscope='" + (all ? '전체' : '내 것') + "';go('tasks')", blocked.slice(0, 3).map(t => `${t.title} (${t.owner})`).join(' · '));
+  push('red', 'late', '지연된 할 일', late.length, "V2.tscope='" + (all ? '전체' : '내 것') + "';go('tasks')", late.slice(0, 3).map(t => `${t.title} (${t.owner})`).concat(late.length > 3 ? [`외 ${late.length - 3}개`] : []));
+  push('red', 'blocked', '막힌 할 일', blocked.length, "V2.tscope='" + (all ? '전체' : '내 것') + "';go('tasks')", blocked.slice(0, 3).map(t => `${t.title} (${t.owner})`).concat(blocked.length > 3 ? [`외 ${blocked.length - 3}개`] : []));
   if (all || S.role === '회계') { const miss = LEDGER.filter(r => r.fund === '교회지원금' && !r.receipt); push('red', 'receipt', '교회 지원금 지출인데 영수증 없음', miss.length, "V2.ftab='영수증';go('finance')", miss.map(r => r.what).join(' · '));
     const lp = payWaiting().filter(t => days(t.payDue) < 0); push('red', 'pay', '청구 이체 기한(확정 후 3일) 지남', lp.length, "V2.tscope='전체';go('tasks')", lp.map(t => `${t.byKey || t.by} ${won(t.amt)}원`).join(' · '));
     const b20 = Object.keys(ITEMBUDGET).filter(k => { const b = budgetInfo(k); return b.cur && b.spent >= b.cur * 1.2; }); push('red', 'over20', '예산을 20% 넘긴 사역 — 임원회 승인', b20.length, "V2.ftab='항목별';go('finance')", b20.join(' · '));
@@ -2898,7 +2898,7 @@ function alerts(){ if (!S.role || S.role === '마스터') return []; const A = [
 /* 신호등 아이콘 — 세 등 중 켜진 것만 색, 나머지는 선 색. 사이트 변수 색(--bad · --warn · --ok) 그대로 */
 const lampSVG = (r, y, g, size) => `<svg class="lampsvg" width="${size || 22}" height="${(size || 22) * 2}" viewBox="0 0 22 44" aria-hidden="true"><rect x="2" y="1" width="18" height="42" rx="6" fill="var(--fg)" opacity=".82"/><circle cx="11" cy="9.5" r="5" fill="${r ? 'var(--bad)' : 'var(--line)'}"${r ? ' stroke="#fff" stroke-opacity=".6" stroke-width="1"' : ''}/><circle cx="11" cy="22" r="5" fill="${y ? 'var(--warn)' : 'var(--line)'}"${y ? ' stroke="#fff" stroke-opacity=".6" stroke-width="1"' : ''}/><circle cx="11" cy="34.5" r="5" fill="${g ? 'var(--ok)' : 'var(--line)'}"${g ? ' stroke="#fff" stroke-opacity=".6" stroke-width="1"' : ''}/></svg>`;
 function alertBar(){ const A = alerts(); if (!S.role || S.role === '마스터') return ''; const r = A.filter(a => a.lvl === 'red'), y = A.filter(a => a.lvl === 'yel'), lvl = r.length ? 'red' : y.length ? 'yel' : 'ok';
-  return `<div class="alert-bar ${lvl}" onclick="alertList()" role="button" title="경고등 — 누르면 목록">${lampSVG(r.length > 0, y.length > 0, lvl === 'ok', 18)}<b>${lvl === 'ok' ? '이상 없음' : lvl === 'red' ? `빨강 ${r.length}` + (y.length ? ` · 노랑 ${y.length}` : '') : `노랑 ${y.length}`}</b><span class="note">${lvl === 'ok' ? (isCareLead() ? '돌봄 연락 · 내 할 일 모두 정상' : myKey() === '새가족팀장' ? '새가족 연락 · 내 할 일 모두 정상' : '지연 · 막힘 · 영수증 · 미등록 사역 · 심방 · 결석 모두 정상') : A.slice(0, 3).map(a => `${a.title} ${a.n}`).join(' · ') + (A.length > 3 ? ` 외 ${A.length - 3}개` : '')}</span><span class="note" style="margin-left:auto;white-space:nowrap">${isBoss() || tier() === 0 ? '전체' : deptOfRole(S.role) ? deptOfRole(S.role) + ' + 내 것' : (myCell() ? '우리 셀 + 내 것' : '내 것')} ›</span></div>`; }
+  return `<div class="alert-bar ${lvl}" onclick="alertList()" role="button" title="경고등 — 누르면 목록">${lampSVG(r.length > 0, y.length > 0, lvl === 'ok', 18)}<b>${lvl === 'ok' ? '이상 없음' : alHead279(A)}</b><span class="note">${lvl === 'ok' ? (isCareLead() ? '돌봄 연락 · 내 할 일 모두 정상' : myKey() === '새가족팀장' ? '새가족 연락 · 내 할 일 모두 정상' : '지연 · 막힘 · 영수증 · 미등록 사역 · 심방 · 결석 모두 정상') : A.slice(0, 3).map(a => `${a.title} ${a.n}`).join(' · ') + (A.length > 3 ? ` 외 ${A.length - 3}개` : '')}</span><span class="note" style="margin-left:auto;white-space:nowrap">${isBoss() || tier() === 0 ? '전체' : deptOfRole(S.role) ? deptOfRole(S.role) + ' + 내 것' : (myCell() ? '우리 셀 + 내 것' : '내 것')} ›</span></div>`; }
 function alertList(){ const A = alerts(), row = a => `<div class="trow" style="grid-template-columns:18px minmax(0,1fr) auto;align-items:center">${lampSVG(a.lvl === 'red', a.lvl === 'yel', false, 10)}<div><b>${a.title} <span class="pill ${a.lvl === 'red' ? 'bad' : 'warn'}">${a.n}</span></b>${a.meta ? `<br><small class="note">${esc(a.meta)}</small>` : ''}</div><button class="btn s" onclick="closeModal();${a.go}">보기</button></div>`;
   modal(`<div class="head"><div style="display:flex;gap:10px;align-items:center">${lampSVG(A.some(a => a.lvl === 'red'), A.some(a => a.lvl === 'yel'), !A.length, 20)}<div><small>경고등 · ${isBoss() || tier() === 0 ? '청년부 전체' : S.role}</small><h3>${A.length ? `살펴볼 것 ${A.length}` : '이상 없음'}</h3><small>빨강은 오늘 손대야 할 것, 노랑은 이번 주 안에. 정상인 항목은 보이지 않습니다. 기준(몇 개부터 · 며칠부터)은 관리자 › 설정.</small></div></div><button class="x" onclick="closeModal()">×</button></div><div class="cont"><div class="tlist">${A.filter(a => a.lvl === 'red').map(row).join('')}${A.filter(a => a.lvl === 'yel').map(row).join('')}</div>${A.length ? '' : '<div class="empty">지금은 켜진 등이 없습니다.</div>'}</div>`); }
 const myOverload = () => { const mine = TASKS.filter(t => isMine(t) && st(t) !== '완료'); return {late:mine.filter(t => st(t) === '지연').length, week:mine.filter(t => st(t) !== '지연' && days(t.due) >= 0 && days(t.due) <= 7).length}; };
@@ -5389,10 +5389,10 @@ function taskRow(t){
   const tm = tmOn149(t);
   return `<div class="trow tm149r ${t.ckr !== undefined ? 'ck ' : ''}${s === '완료' ? 'done' : s === '지연' ? 'late' : s === '막힘' ? 'blocked' : ''}" data-tid="${t.id}">
     ${claim ? `<span class="chk" style="border-style:dashed;opacity:.5" title="청구는 검토 창에서 확정"></span>` : `<button class="chk ${s === '완료' ? 'on' : ''}" ${can ? `onclick="doneTask(${t.id})"` : 'disabled'} aria-label="${isSkip111(t) ? '안 함 — 누르면 되돌림' : '완료'}">${s === '완료' ? (isSkip111(t) ? '–' : '✓') : ''}</button>`}
-    <div class="tb149" style="min-width:0;${openable ? 'cursor:pointer' : ''}" ${openable ? `onclick="openClaim(${t.id})"` : ''}><b>${t.step !== undefined && !claim ? `<span class="pill s${t.step}" style="font-size:var(--fs10,10px);margin-right:4px">${STEPS[t.step]}</span>` : ''}${t.type ? `[${t.type}] ` : ''}${esc(t.title)}${claim && t.review ? ` <span class="pill ${REV[t.review]}" style="font-size:var(--fs105,10.5px)">${t.review}</span>` : ''}${(t.desc || t.ckr !== undefined) && !tm ? ` <button class="info" onclick="event.stopPropagation();const d=this.closest('.trow').querySelector('.desc');d.hidden=!d.hidden" aria-label="설명">ⓘ</button>` : ''}</b>${t.desc || t.ckr !== undefined ? `<div class="desc note" hidden>${esc(t.desc || '')}${t.ckr !== undefined ? ckLine(t) : ''}</div>` : ''}<small>${t.ev} · <b style="display:inline;font-weight:600;color:var(--fg)">${t.owner}</b>${t.doer ? ` (${esc(t.doer)})` : ''}${t.member ? ` › ${esc(t.member)}` : ''}${t.chg ? ' <span class="pill warn" style="font-size:9.5px">바꾼 담당</span>' : ''}${t.ckr !== undefined ? ` · <span class="kd">${esc(t.ck)}</span>` : t.by && t.by !== t.owner ? ' ← ' + t.by : ''}${t.proxy ? ` · <span class="pxm" style="color:${t.proxy.ack ? 'var(--ok)' : 'var(--warn)'}">${t.proxy.by} ${t.proxy.how === '함' ? '대신 함' : '대신 체크'}${t.proxy.ack ? ' · 확인됨' : ' · 확인 기다림'}</span>` : ''}${claim && openable ? ' · ' + won(t.amt) + '원' : ''}${s === '막힘' && t.block ? ' · ' + esc(t.block) : ''}${isSkip111(t) ? ` · <span class="skw111">안 함 — ${esc(t.skip || '사유 없음')}</span>` : ''}${gTag196(t)}${gTeam198(t)}${formFor(t) && s !== '완료' ? ` · <a class="more" style="margin:0;padding:0 4px;min-height:0" onclick="event.stopPropagation();openForm('${formFor(t)}','${esc(t.ev)}')">${FORMS[formFor(t)]} 쓰기 ↗</a>` : ''}</small></div>
+    <div class="tb149" style="min-width:0;${openable ? 'cursor:pointer' : ''}" ${openable ? `onclick="openClaim(${t.id})"` : ''}><b>${t.step !== undefined && !claim ? `<span class="pill s${t.step}" style="font-size:var(--fs10,10px);margin-right:4px">${STEPS[t.step]}</span>` : ''}${t.type ? `[${t.type}] ` : ''}${esc(t.title)}${claim && t.review ? ` <span class="pill ${REV[t.review]}" style="font-size:var(--fs105,10.5px)">${t.review}</span>` : ''}${(t.desc || t.ckr !== undefined) && !tm ? ` <button class="info" onclick="event.stopPropagation();const d=this.closest('.trow').querySelector('.desc');d.hidden=!d.hidden" aria-label="설명">ⓘ</button>` : ''}</b>${t.desc || t.ckr !== undefined ? `<div class="desc note" hidden>${esc(t.desc || '')}${t.ckr !== undefined ? ckLine(t) : ''}</div>` : ''}<small>${t.ev} · <b style="display:inline;font-weight:600;color:var(--fg)">${t.owner}</b>${t.doer ? ` (${esc(t.doer)})` : ''}${t.member ? ` › ${esc(t.member)}` : ''}${t.chg ? ' <span class="pill warn" style="font-size:9.5px">바꾼 담당</span>' : ''}${t.ckr !== undefined ? ` · <span class="kd">${esc(t.ck)}</span>` : t.by && t.by !== t.owner ? ' ← ' + t.by : ''}${t.proxy ? ` · <span class="pxm" style="color:${t.proxy.ack ? 'var(--ok)' : 'var(--warn)'}">${t.proxy.by} ${t.proxy.how === '함' ? '대신 함' : '대신 체크'}${t.proxy.ack ? ' · 확인됨' : ' · 확인 기다림'}</span>` : ''}${claim && openable ? ' · ' + won(t.amt) + '원' : ''}${s === '막힘' && t.block ? `<span class="bk279"> · ${esc(t.block)}</span>` : ''}${isSkip111(t) ? ` · <span class="skw111">안 함 — ${esc(t.skip || '사유 없음')}</span>` : ''}${gTag196(t)}${gTeam198(t)}${formFor(t) && s !== '완료' ? ` · <a class="more" style="margin:0;padding:0 4px;min-height:0" onclick="event.stopPropagation();openForm('${formFor(t)}','${esc(t.ev)}')">${FORMS[formFor(t)]} 쓰기 ↗</a>` : ''}</small></div>
     ${tier() === 1 && t.owner === S.role && !claim && s !== '완료' && t.member ? `<button type="button" class="btn s tdoer" onclick="event.stopPropagation();taskDoer(${t.id})" title="실무자 바꾸기 — 팀원 · 셀리더 · 청년">${memberLine(t)}</button>` : t.member ? `<small class="note tdoer">${memberLine(t)}</small>` : ''}
     <span class="due ${s === '지연' ? 'bad' : ''}${t.dfix ? ' dfx159' : ''}"${t.dfix ? ` title="마감을 바꾼 줄 — 원래 ${md(t.dfix.from)}${t.dfix.why ? ' · ' + esc(t.dfix.why) : ''}"` : ''}>${md(t.due)}<br><small>${s === '완료' ? (isSkip111(t) ? '안 함' : doneLate113(t)) : dday(t.due)}</small></span>
-    ${s === '막힘' && can && !claim ? `<button type="button" class="pill bad pb149" onclick="event.stopPropagation();blockTask(${t.id})" title="막힘 — 누르면 풀거나 이유를 고침">막힘</button>` : `<span class="pill ${isSkip111(t) ? 'skip111' : pillCls(s)}">${isSkip111(t) ? '안 함' : s}</span>`}
+    ${s === '막힘' && can && !claim ? `<button type="button" class="pill bad pb149" onclick="event.stopPropagation();blockTask(${t.id})" title="막힘 — 누르면 풀거나 이유를 고침">막힘${t.block && t.block !== '이유 미기재' ? `<span class="pbw279"> · ${esc(t.block)}</span>` : ''}</button>` : `<span class="pill ${isSkip111(t) ? 'skip111' : pillCls(s)}">${isSkip111(t) ? '안 함' : s}</span>`}
     ${claim && openable && s !== '완료' ? `<button class="btn s ghost" onclick="openClaim(${t.id})">${S.role === '회계' ? '검토' : '보기'}</button>` : reqDelCan(t) && V2.tscope === '내가 요청' ? `<button class="btn s ghost" style="color:var(--bad)" onclick="event.stopPropagation();reqDel(${t.id})">지우기</button>` : tm ? tmBtn149(t) : '<span></span>'}</div>`;
 }
 /* 할 일 — 처음은 누구나 '내 것'. 위는 시간(지연 · 막힘 / 이번 주), '그다음'은 사역별 묶음(접힘). 담당 고르기는 '전체'에서만, 종류 칩은 회계에게만 (11-15 결정) */
@@ -11587,7 +11587,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v277';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v289';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -16108,12 +16108,12 @@ function wk2272(){ const L = EVENTS.filter(e => !e.cx125 && days(e.end || e.date
 function home272(panels, left){
   const ph = isPh272(), P = pan272((isCareLead() && !/id="carecard"/.test(panels + (left || '')) ? careCard() : '') + panels, left), Q = qa272(), q3 = Q.slice(0, 3), more = Q.slice(3);
   const pick = (MAIN272[S.role] || []).map(k => P.find(x => x.k === k)).filter(Boolean).slice(0, 2); P.forEach(x => { if (pick.length < 2 && !pick.includes(x)) pick.push(x); });
-  const rest = P.filter(x => !pick.includes(x)), all = inbox(), rows = all.filter(x => !x.g).concat(all.filter(x => x.g)).slice(0, V2.inboxAll ? 999 : ph ? 3 : 6);   // 예전 '더 보기'(V2.inboxAll)를 켠 채면 다 보임
+  const rest = P.filter(x => !pick.includes(x)), all = inbox(), rows = all.filter(x => !x.g).concat(all.filter(x => x.g)).slice(0, V2.inboxAll ? 999 : ph ? 2 : 6);   // 예전 '더 보기'(V2.inboxAll)를 켠 채면 다 보임
   const qs = `<div class="qts272" id="qts272">${q3.map(qbtn272()).join('')}${!ph && more.length ? `<button type="button" class="qt272 qm272" onclick="sheet272('qa')" aria-label="바로가기 더 ${more.length}개"><span>더 ${more.length}</span></button>` : ''}</div>`;
   const now = `<section class="card now272" id="now272"><div class="nh272"><h2>지금 할 것 <b>${all.length}</b></h2><button type="button" class="more272" onclick="sheet272('now')">${ph ? '전체' : '할 일 전체'} ›</button></div>
     <div class="inbox">${ibOnePri174(rows.map(ibRow272).join('')) || '<div class="empty sheep">지금 할 것이 없습니다. 좋은 하루 보내세요.</div>'}</div></section>`;
   const head = `<div class="eyebrow">${ROUTES[homeDoor()]} · ${md(TODAYISO)}</div>${hd271(ph ? '' : qs)}`;
-  if (ph) return `${head}<div class="hm272 ph" id="hm272">${qs}${now}${pick.length ? `<div class="sms272" id="sms272">${pick.map(tile272).join('')}</div>` : ''}${rest.length || more.length ? `<div class="mo272" id="mo272"><span class="note">그 밖</span>${rest.map(chip272).join('')}${more.length ? `<button type="button" class="chip272" onclick="sheet272('qa')">바로가기 더 <b>${more.length}</b></button>` : ''}</div>` : ''}</div>`;
+  if (ph) return `${head}<div class="hm272 ph" id="hm272">${rest.length || more.length ? qs.replace(/<\/div>$/, mrBtn279(rest) + '</div>') : qs}${now}${pick.length ? `<div class="sms272" id="sms272">${pick.map(tile272).join('')}</div>` : ''}</div>`;
   const full = x => `<div class="pfx272" data-k="${x.k}">${FULL272[x.k] ? FULL272[x.k]() : x.html}</div>`, c2 = pick.slice(0, 1), c3 = pick.slice(1);
   rest.forEach((x, i) => (i % 2 ? c3 : c2).push(x));
   return `${head}<div class="hm272 pc" id="hm272"><div class="hc272">${now}</div><div class="hc272">${c2.map(full).join('')}</div><div class="hc272">${c3.map(full).join('')}${P.some(x => x.k === 'cal') ? '' : wk2272()}</div></div>`;
@@ -16124,6 +16124,7 @@ function sheet272(k){ V2.sh272 = k; draw272(true); }
 function draw272(open){ const k = V2.sh272; if (!k) return; let t = '', body = '';
   if (k === 'now') { t = '지금 할 것'; const a = V2.inboxAll; V2.inboxAll = true; body = `<div class="shtool272"><button class="btn s" onclick="todaySummary()">오늘 요약 복사</button><a class="more" href="#tasks" onclick="closeModal()">할 일 화면 ›</a></div>${inboxHTML()}${nextByEvent()}`; V2.inboxAll = a; }
   else if (k === 'qa') { t = '바로가기'; body = `<div class="qall272">${qa272().map(qbtn272('closeModal();')).join('')}</div>`; }
+  else if (k === 'more279') { t = '더 보기'; body = mrBody279(); }
   else { const x = pan272Now().find(p => p.k === k); if (!x) { closeModal(); return; } t = x.t; body = FULL272[k] ? FULL272[k]() : x.html; }
   const html = `<div class="sh272" data-k="${k}"><div class="head"><div><h3>${esc(t)}</h3></div><button class="x" onclick="closeModal()" aria-label="닫기">×</button></div><div class="cont">${body}</div></div>`;
   const cur = document.querySelector('#modal .sh272');
@@ -16972,6 +16973,741 @@ CHANGELOG.unshift(['2026-12-11', '', '새 디자인 4단계 ⑥ — 교적부', 
   "교적부를 새로 정리했습니다 — 밑줄 탭(셀별 명단 · 아직 셀 없음 · 특별관리) · 이름 찾기 · 분류 칩",
   "폰은 셀마다 접는 목록(펴면 다섯 명 + 더 보기), PC는 왼쪽 셀 목록과 오른쪽 표(최근 8주 출석 칸 · 마지막 출석 · 메모)",
   "연락처는 '보기'를 눌러야 보입니다(PC) — 폰은 줄을 누르면 사람 카드"]]);
+
+/* v278 홈 화면 앱 — 주소 막대 없이 연 앱(standalone)은 새로고침 단추가 없어서, 오래 숨겨 둔 뒤 다시 열면 조용히 새로 불러옴 ============ */
+const PWA278 = (() => { try { return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; } })();
+const PWAGAP278 = 3 * 3600e3;   // 세 시간
+if (PWA278) document.documentElement.classList.add('pwa278');
+function pwaBusy278(){   // 지금 새로 불러오면 잃을 것이 있는지 — 저장 안 된 것 · 쓰던 칸 · 열린 창 · 아래 시트 · 사진 자르기
+  try {
+    if (typeof SRV === 'object' && SRV && (SRV.busy || SRV.loading || SRV.dirty || (SRV.ready && srvPending()))) return true;
+    if (document.querySelector('#modal .modal, #cropov, .sh272') || modalDirty()) return true;
+    if (typeof V2 === 'object' && V2 && V2.sh272) return true;
+    const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
+  } catch (e) { return true; }
+  return false; }
+{ let hid278 = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { hid278 = Date.now(); return; }
+    const gap = hid278 ? Date.now() - hid278 : 0; hid278 = 0;
+    if (PWA278 && gap >= PWAGAP278 && !pwaBusy278()) location.reload(); }); }
+CHANGELOG.unshift(['2026-12-11', '', '홈 화면 앱', [
+  "폰 홈 화면에 추가하면 주소 막대 없이 앱처럼 열립니다 — 이름 '다락방' · 아이콘 · 위 상태 막대 색",
+  "홈 화면 앱을 오래 열어 두었다가 다시 열면, 쓰던 것이 없을 때 새 판으로 다시 불러옵니다"]]);
+
+/* v279 회장 iPhone 지적 (12-11) — 경고등 알약 · 살펴볼 것 창 · 폰 할 일 줄 · 지금 할 것 두 줄 · 전체 시트 가로선 ============================ */
+function alHead279(A){ const f = A[0]; return f ? `${f.title} ${f.n}` : '이상 없음'; }
+hdPill271 = function(){ const A = alerts(), lvl = A.some(a => a.lvl === 'red') ? 'red' : A.length ? 'yel' : 'ok';
+  return `<button type="button" class="alert-bar hdp271 ${lvl}" onclick="alertList()" title="살펴볼 것 — 누르면 목록"><i aria-hidden="true"></i><b>${esc(alHead279(A))}</b>${A.length > 1 ? `<span>외 ${A.length - 1}</span>` : ''}</button>`; };
+alertList = function(){ const A = alerts(), red = A.filter(a => a.lvl === 'red'), yel = A.filter(a => a.lvl === 'yel');
+  const lines = a => Array.isArray(a.meta) ? a.meta : a.meta ? [a.meta] : [];
+  const row = a => `<div class="al279 ${a.lvl}"><div class="alh279"><i aria-hidden="true"></i><b>${a.title}</b><span class="pill ${a.lvl === 'red' ? 'bad' : 'warn'}">${a.n}</span><button type="button" class="btn s" onclick="closeModal();${a.go}">보기</button></div>${lines(a).length ? `<ul class="all279">${lines(a).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`;
+  modal(`<div class="head"><div style="display:flex;gap:10px;align-items:center">${lampSVG(red.length > 0, yel.length > 0, !A.length, 20)}<div><small>경고등 · ${isBoss() || tier() === 0 ? '청년부 전체' : S.role}</small><h3 class="alt279">${A.length ? `살펴볼 것 ${A.length}` : '이상 없음'}<button type="button" class="alq279" id="alq279b" aria-expanded="false" aria-controls="alq279" aria-label="설명 보기" title="설명 보기" onclick="alHelp279(this)">?</button></h3></div></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><div class="alhn279" id="alq279" hidden><p class="note" data-f228="1">빨간 점은 오늘 손대야 할 것, 노란 점은 이번 주 안에. 정상인 항목은 보이지 않습니다.</p><p class="note" data-f228="1">기준(몇 개부터 · 며칠부터)은 관리자 › 설정.</p></div>
+  <div class="alls279">${red.map(row).join('')}${yel.map(row).join('')}</div>${A.length ? '' : '<div class="empty">지금은 켜진 등이 없습니다.</div>'}</div>`); };
+/* 폰 내 화면 '더 보기' — 요약 칸에 못 든 것(그 밖) + 나머지 바로가기를 한 시트에 */
+const n279 = x => { const m = SUM272[x.k] ? /<b>([\d,.%]+)/.exec(SUM272[x.k]()) : null; return m ? m[1] : ''; };
+function mrBtn279(rest){ const ap = rest.find(x => x.k === 'appr'), n = ap ? +n279(ap) || 0 : 0;
+  return `<button type="button" class="qt272 qm279" onclick="sheet272('more279')" aria-label="더 보기${n ? ` — 확인 · 승인 ${n}` : ''}"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></i><span>더 보기</span>${n ? `<b class="qn279">${n}</b>` : ''}</button>`; }
+function mrBody279(){ const ph = isPh272(), P = pan272Now(), pick = (MAIN272[S.role] || []).map(k => P.find(x => x.k === k)).filter(Boolean).slice(0, 2); P.forEach(x => { if (pick.length < 2 && !pick.includes(x)) pick.push(x); });
+  const rest = P.filter(x => !pick.includes(x)), more = qa272().slice(3);
+  const row = x => { const n = n279(x); return `<button type="button" class="mr279" onclick="${attr272('closeModal();' + tap272(x.k))}"><span>${esc(x.t)}</span>${n !== '' ? `<em class="${n === '0' ? 'z' : ''}">${n}</em>` : ''}<i aria-hidden="true">›</i></button>`; };
+  return `${rest.length ? `<h4 class="mrh279">그 밖에 볼 것</h4><div class="mrl279">${rest.map(row).join('')}</div>` : ''}${more.length ? `<h4 class="mrh279">바로가기</h4><div class="qall272">${more.map(qbtn272('closeModal();')).join('')}</div>` : ''}`; }
+function alHelp279(b){ const n = document.getElementById('alq279'); if (!n) return; n.hidden = !n.hidden; b.setAttribute('aria-expanded', String(!n.hidden)); b.classList.toggle('on', !n.hidden); b.title = n.hidden ? '설명 보기' : '설명 접기'; }
+{ const st = document.createElement('style'); st.id = 'nd279css'; st.textContent = `
+/* 살펴볼 것 창 */
+.alt279{display:flex;align-items:center;gap:8px}
+.alq279{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--paper,#fff);color:var(--muted);font:700 13px/1 inherit;padding:0;cursor:pointer;min-height:0}
+.alq279.on{background:var(--fg);color:var(--paper,#fff);border-color:var(--fg)}
+.alhn279{background:#F7F5F2;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.alhn279 p{margin:0;font-size:13px;line-height:1.55}
+.alhn279 p + p{margin-top:4px}
+.alls279{display:flex;flex-direction:column}
+.al279{padding:12px 2px}
+.al279 + .al279{border-top:1px solid #EEE9E3}
+.alh279{display:flex;align-items:center;gap:8px}
+.alh279 i{width:8px;height:8px;border-radius:50%;flex:none;background:#E0A800}
+.al279.red .alh279 i{background:var(--danger,#D64545)}
+.alh279 b{font-size:15px;font-weight:700;min-width:0}
+.alh279 .btn{margin-left:auto;flex:none}
+.all279{margin:6px 0 0;padding:0 0 0 16px;list-style:none;display:flex;flex-direction:column;gap:3px}
+.all279 li{font-size:13.5px;line-height:1.45;color:var(--t2,#5C544C);position:relative}
+.all279 li::before{content:'';position:absolute;left:-10px;top:.62em;width:4px;height:4px;border-radius:50%;background:#C9C1B8}
+/* 폰 내 화면 '더 보기' 칸 · 시트 */
+.hm272.ph .qts272:has(.qm279){grid-template-columns:repeat(3,minmax(0,1fr)) 58px}
+.hm272.ph .qt272.qm279{position:relative;padding:6px 2px}
+.hm272.ph .qt272.qm279 i{background:var(--tonal,#F1EEEA);color:var(--t2,#5C544C)}
+.qn279{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:var(--danger,#D64545);color:#fff;font-size:11px;font-weight:700;line-height:18px;padding:0 5px;box-sizing:border-box}
+.mrh279{margin:4px 2px 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.mrh279 ~ .mrh279{margin-top:18px}
+.mrl279{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 14px}
+.mr279{display:flex;align-items:center;gap:10px;min-height:54px;border:0;background:none;font:inherit;font-size:16px;font-weight:600;color:var(--fg);text-align:left;cursor:pointer;padding:0}
+.mr279 + .mr279{border-top:1px solid #EEE9E3}
+.mr279 span{flex:1;min-width:0}
+.mr279 em{font-style:normal;background:var(--priweak,#FFF0E5);color:var(--pri-text,#B4501A);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
+.mr279 em.z{background:var(--tonal,#F1EEEA);color:var(--muted)}
+.mr279 i{font-style:normal;color:var(--muted);font-size:18px}
+@media (max-width:900px) and (max-height:720px){
+  /* 키 작은 폰 화면(iPhone Safari — 위아래 막대) — 그림 머리를 낮춰 한 화면에 */
+  .hm272.ph{gap:8px!important}
+  #page .hd271{min-height:0!important;padding:14px 18px 14px!important;gap:6px!important;margin-bottom:8px!important}
+  #page h1.hdh271{font-size:20px!important;line-height:1.28}
+  #page .hdimg271{width:236px!important;right:-58px!important;bottom:-10px!important}
+  .hm272.ph .qt272{height:60px!important}
+}
+/* 시작 화면 — 누런 빛이 번지며 창 안으로 들어가던 끝 장면 없앰(회장 12-11) · 전구가 하나씩 켜진 뒤 그대로 사라짐 */
+#intro .light{display:none!important}
+#intro.s3 .stage{animation:none!important;transform:none!important;opacity:1!important;transition:none!important}
+/* 지금 할 것 전체 시트 — 줄마다 연한 가로선 */
+.sh272 .inbox > .ibx{padding-top:12px!important;padding-bottom:12px!important}
+.sh272 .inbox > .ibx + .ibx{border-top:1px solid #EEE9E3!important}
+.pbw279{display:none}
+.bk279{white-space:nowrap}
+@media (max-width:900px){
+  /* 폰 할 일 한 줄: 동그라미 | 이름 · 사역(줄 폭 다) | ⋯ — 아래 줄에 남은 날 · '막힘 · 이유' 알약 */
+  #page .tlist > .trow.tm149r{grid-template-columns:28px auto minmax(0,1fr) 30px!important;row-gap:7px!important}
+  #page .tlist > .trow.tm149r > .chk{grid-column:1!important;grid-row:1 / span 2!important;align-self:center!important}
+  #page .tlist > .trow.tm149r > .tb149{grid-column:2 / 4!important;grid-row:1!important}
+  #page .tlist > .trow.tm149r > .due{grid-column:2!important;grid-row:2!important;justify-self:start!important;text-align:left!important}
+  #page .tlist > .trow.tm149r > .pb149{grid-column:3!important;grid-row:2!important;justify-self:start!important;align-self:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px!important;font-weight:700;line-height:1.3;padding:3px 9px!important;border-radius:8px!important}
+  #page .tlist > .trow.tm149r > .tdoer{grid-column:2 / 4!important;grid-row:3!important;justify-self:start}
+  #page .tlist > .trow.tm149r > :last-child:not(.pill):not(.due){grid-column:4!important;grid-row:1 / span 2!important;align-self:center!important}
+  #page .tlist > .trow.tm149r .pbw279{display:inline;font-weight:600}
+  #page .tlist > .trow.tm149r:has(.pbw279) .bk279{display:none}
+}
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-11', '', '내 화면 · 할 일 다듬기', [
+  "내 화면 머리 알약은 '막힌 할 일 2'처럼 무엇이 몇 개인지만 보입니다",
+  "살펴볼 것 창의 설명은 제목 옆 (?)를 누르면 보이고, 할 일 이름은 줄마다 나옵니다",
+  "폰 할 일은 남은 날 · 막힘 알약을 아래 줄로 내려 글이 넓게 보입니다(막힘 이유도 알약 안에)",
+  "폰 내 화면의 지금 할 것은 두 줄만, 전체 목록에는 줄마다 가는 선을 넣었습니다",
+  "폰 내 화면 아래 '그 밖' 줄은 바로가기 끝 '더 보기' 칸으로 합쳤습니다",
+  "시작 화면은 전구가 하나씩 켜진 뒤 그대로 사라집니다(누런 빛이 번지던 끝 장면 없앰)"]]);
+
+/* ==================== v280 — 새 디자인: 이번 달 달력 (12-11 회장 '옛 촌스러움이 남아 있음') ==================== */
+const DOT280 = {dw:'#9682C4', dc:'#7FA878', dm:'#7FA3CC', dk:'#D08FA3', do:'#B49A72', dy:'#D9B441', dx:'#A3A7AE'};
+const DN280 = {dw:'예배', dc:'목양', dm:'선교', dk:'문화', do:'임원', dy:'전체 청년'};
+const dk280 = c => (String(c || '').match(/\bd[wcmkoyx]\b/) || [])[0] || '';
+const kind280 = c => /\bprep\b/.test(c) ? '준비 시작' : /\bdue\b/.test(c) ? '마감' : /\bchurch\b/.test(c) ? '교회 일정' : /\bmeet\b/.test(c) ? '임원회 · 모임' : /\bbday\b/.test(c) ? '생일' : /\b(sat|sun)\b/.test(c) ? '주일 · 셀리더모임' : '사역';
+const col280 = c => /\bchurch\b/.test(c) ? '#A3A7AE' : /\bbday\b/.test(c) ? '#E9A9BC' : /\b(sat|sun)\b/.test(c) ? '#CFC8C0' : DOT280[dk280(c)] || '#A3A7AE';
+function lgw280(){ V2.lgw280 = !V2.lgw280; document.querySelectorAll('.cal280 .lgw280').forEach(w => w.classList.toggle('on', !!V2.lgw280)); document.querySelectorAll('.cal280 .q280').forEach(q => q.setAttribute('aria-expanded', String(!!V2.lgw280))); }
+{ const _mc280 = monthCal; monthCal = function(){ let h = _mc280.apply(this, arguments); if (typeof h !== 'string' || !h.includes('mg204')) return h; const open = !!V2.lgw280;
+  h = h.replace('<div class="card">', '<div class="card cal280">')
+    .replace(/<h2 style="font-size:16px;margin:0 4px">(\d+)년 (\d+)월<\/h2>/, (m, y, mo) => `<h2 class="mt280" aria-label="${y}년 ${mo}월">${mo}월<small aria-hidden="true">${y}</small></h2>`);
+  const what = `<span class="lgk206">모양</span><span class="w280"><i class="s280 ev"></i>사역 날 · 모임</span><span class="w280"><i class="s280 prep"></i>준비 시작</span><span class="w280"><i class="s280 due"></i>마감</span><span class="w280"><i class="s280 ch"></i>교회 일정</span><span class="w280"><i class="s280 bd">🎂</i>생일</span><span class="w280 n280">색은 맡은 국 · 칩을 누르면 그 국만</span>`;
+  h = h.replace('<div class="mlegend lg206" aria-label="달력 색과 모양">', '<div class="mlegend lg206 lg280" aria-label="달력 색 — 누가">')
+    .replace(/<\/div><div class="mlegend lg206b">[\s\S]*?<\/div>/, `</div><div class="mlegend lg206b lgw280${open ? ' on' : ''}">${what}</div>`)
+    .replace('<div class="yr250" style="display:flex;justify-content:flex-end;margin-top:10px">', `<div class="yr250 yr280" style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><button type="button" class="q280" aria-expanded="${open}" onclick="lgw280()"><i aria-hidden="true">?</i>모양 뜻</button>`);
+  return h; }; }
+/* 폰 그 날 칸 — 'n월 n일 요일' + 줄마다 국 색 띠 · 이름 · 무엇 · 누구 */
+{ const _md280 = mdayHtml204; mdayHtml204 = function(iso){ if (!/^\d{4}-\d\d-\d\d$/.test(String(iso || ''))) return _md280.apply(this, arguments);
+  const [y, m] = iso.split('-').map(Number), d = pd(iso), it = monthItems(y, m)[iso] || [];
+  const row = x => { const k = dk280(x.cls), nm = x.s206 || String(x.t || '').replace(/^↳\s*/, ''), meta = kind280(x.cls) + (DN280[k] ? ' · ' + DN280[k] : '');
+    const inner = `<i style="background:${col280(x.cls)}"></i><span class="t">${esc(nm)}</span><span class="k">${esc(meta)}</span>`;
+    return x.go ? `<button type="button" class="dpr280" onclick="go('${x.go}')">${inner}</button>` : `<div class="dpr280">${inner}</div>`; };
+  return `<div class="ml dp280"><div class="dph280"><b>${m}월 ${d.getDate()}일</b><span>${DOW[d.getDay()]}요일</span>${meetCanAdd170() ? `<button type="button" class="btn s" id="mdadd204" onclick="meetForm204('${iso}')">+ 이 날 일정</button>` : ''}</div>${it.length ? it.map(row).join('') : '<div class="dpe280">적힌 일정 없음</div>'}</div>`; }; }
+/* 폰 칸 점 — 여러 날 막대(span237)가 자리 잡은 뒤 만듦(막대로 그린 것은 점에서 뺌) */
+function dots280(g){ if (!g || !g.closest || !g.closest('.cal280')) return;
+  g.querySelectorAll(':scope > .mc[data-d]').forEach(c => { const old = c.querySelector(':scope > .dts280'); if (old) old.remove();
+    const L = [...c.querySelectorAll(':scope > .mi')].filter(x => !/\b(sat|sun|hid237)\b/.test(x.className)); if (!L.length) return;
+    const el = document.createElement('span'); el.className = 'dts280'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = L.slice(0, 3).map(x => /\bbday\b/.test(x.className) ? '<i class="bd280">🎂</i>' : `<i class="${/\bprep\b/.test(x.className) ? 'o280' : /\bdue\b/.test(x.className) ? 'u280' : 'f280'}" style="--c:${col280(x.className)}"></i>`).join('') + (L.length > 3 ? '<i class="pl280">+</i>' : '');
+    c.appendChild(el); }); }
+{ const _sp280 = span237; span237 = function(g){ const r = _sp280.apply(this, arguments); try { dots280(g); } catch (e) { console.error('달력 점', e); } return r; }; }
+{ const st = document.createElement('style'); st.id = 'nd280css'; st.textContent = `
+/* 머리 */
+.cal280 > .sechead{align-items:center}
+.cal280 h2.mt280{font-size:21px!important;font-weight:800!important;letter-spacing:-.4px;margin:0 4px!important;display:flex;align-items:baseline;gap:6px;line-height:1.2}
+.cal280 h2.mt280 small{font-size:13px;font-weight:600;color:#9A8F86;letter-spacing:0}
+/* 격자 — 상자 대신 가는 선 */
+.cal280 .mg204{gap:0!important;margin-top:8px}
+.cal280 .mg204 .mh{font-size:12px!important;color:#A39A91!important;font-weight:600;padding:0 0 8px!important;text-align:center}
+.cal280 .mg204 .mh:first-child{color:#D0645A!important}
+.cal280 .mg204 .mc{border:0!important;border-top:1px solid #F0ECE7!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important}
+.cal280 .mg204 .mc.pad{border-top-color:transparent!important}
+.cal280 .mg204 .mc > b{display:flex!important;align-items:center;justify-content:center;border-radius:50%;font-weight:600;color:#2B2621;flex:none}
+.cal280 .mg204 .mc.sun > b{color:#D0645A}
+.cal280 .mg204 .mc.today > b{background:#FF8B3D!important;color:#fff!important}
+.cal280 .mg204 .mi{border-radius:5px;font-weight:600}
+.cal280 .mg204 .mi.prep{border:0!important;background:none!important;font-weight:500;padding-left:1px}
+.cal280 .mg204 .mi.prep::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;border:1.5px solid currentColor;margin-right:4px;vertical-align:1px;opacity:.8}
+.cal280 .mg204 .mi.church{font-weight:500}
+.cal280 .mg204 .mi.sat{color:#B5ADA5!important;font-weight:500}
+.cal280 .mg204 .bar237{border-radius:5px;font-weight:600}
+.cal280 .mg204 .bar237.cont237{border-top-left-radius:0;border-bottom-left-radius:0}.cal280 .mg204 .bar237.more237{border-top-right-radius:0;border-bottom-right-radius:0}
+.cal280 .dts280{display:none}
+/* 범례 — 누가 칩 한 줄 + (?) */
+.cal280 .mlegend.lg280{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.cal280 .lgk206{font-size:12px;color:#9A8F86;margin-right:2px;flex:none}
+.cal280 button.mi.lg206{display:inline-flex!important;align-items:center;gap:6px;height:30px;padding:0 12px!important;border:1px solid #ECE7E1!important;border-radius:999px!important;background:#fff!important;color:#4A433D!important;font-size:12.5px!important;font-weight:600!important;box-shadow:none!important;outline:0!important;flex:none;opacity:1}
+.cal280 button.mi.lg206::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c,#A3A7AE)}
+${Object.entries({dw:'#9682C4', dc:'#7FA878', dm:'#7FA3CC', dk:'#D08FA3', do:'#B49A72', dy:'#D9B441'}).map(([k, c]) => `.cal280 button.mi.lg206.${k}{--c:${c}}`).join('')}
+.cal280 button.mi.lg206.on{background:#2B2621!important;border-color:#2B2621!important;color:#fff!important}
+.cal280 button.mi.lg206.off{opacity:.5}
+.cal280 .lgall206{font-size:12.5px;color:#B4501A;font-weight:600;flex:none}
+.cal280 .q280{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#8A8178;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:4px 0;min-height:32px}
+.cal280 .q280 i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid #DDD6CE;font-style:normal;font-size:11px;font-weight:700}
+.cal280 .q280[aria-expanded="true"]{color:#4A433D}.cal280 .q280[aria-expanded="true"] i{background:#4A433D;border-color:#4A433D;color:#fff}
+.cal280 .mlegend.lgw280{display:none;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#F7F5F2;font-size:12px;color:#6B625A}
+.cal280 .mlegend.lgw280.on{display:flex}
+.cal280 .w280{display:inline-flex;align-items:center;gap:6px}
+.cal280 .w280.n280{color:#9A8F86;flex-basis:100%}
+.cal280 .s280{display:inline-block;flex:none;font-style:normal}
+.cal280 .s280.ev{width:18px;height:10px;border-radius:3px;background:#DADCE0}
+.cal280 .s280.prep{width:7px;height:7px;border-radius:50%;border:1.5px solid #8A8178}
+.cal280 .s280.due{width:3px;height:12px;border-radius:2px;background:#8A8178}
+.cal280 .s280.ch{width:18px;height:3px;border-radius:2px;background:#A3A7AE}
+.cal280 .s280.bd{font-size:11px}
+.cal280 .yr250{margin-top:12px!important}
+/* PC(561 이상) — 날짜는 왼쪽 위 작은 동그라미, 칸 사이 세로선 */
+@media (min-width:561px){
+  .cal280 .mg204 .mc{padding:6px 6px 8px!important;border-left:1px solid #F0ECE7!important}
+  .cal280 .mg204 .mh + .mh, .cal280 .mg204 .mh{border:0!important}
+  .cal280 .mg204 .mc:nth-child(7n+8), .cal280 .mg204 .mc.pad, .cal280 .mg204 .mc.pad + .mc:not(.pad){border-left-color:transparent!important}
+  .cal280 .mg204 .mc > b{width:26px;height:26px;font-size:13px!important;margin:0 0 4px}
+  .cal280 .mg204 .mi{font-size:11.5px;line-height:20px;min-height:20px;padding:0 7px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal280 .mg204 .mi.prep,.cal280 .mg204 .mi.church,.cal280 .mg204 .mi.sat{padding-left:2px}
+  .cal280 .mg204 .mi.due{padding-left:7px}
+  .cal280 .mg204.add204 .mc:not(.pad):hover{background:#FBF9F7!important}
+  .cal280 .s280.ev{background:#E6E2DD}
+}
+/* PC 낮은 화면(높이 820 이하) — 칸이 커지지 않게 조금 촘촘히 */
+@media (min-width:561px) and (max-height:820px){
+  .cal280 .mg204 .mc{padding:4px 5px 5px!important}
+  .cal280 .mg204 .mc > b{width:22px;height:22px;font-size:12.5px!important;margin:0 0 2px}
+  .cal280 .mg204 .mi{line-height:17px;min-height:17px;font-size:11px}
+}
+/* 폰 — 칸 안 글 대신 색 점, 그 날 칸은 아래 */
+@media (max-width:560px){
+  .cal280 .mg204 .mc{min-height:50px!important;padding:5px 0 6px!important;gap:0!important}
+  .cal280 .mg204 .mc > b{width:30px;height:30px;font-size:14px!important;margin:0 auto 3px!important;line-height:1}
+  .cal280 .mg204 .mc.sel{background:none!important}
+  .cal280 .mg204 .mc.sel:not(.today) > b{background:#2B2621;color:#fff!important}
+  .cal280 .mg204 .mc > .mi, .cal280 .mg204 .mmore204{display:none!important}
+  .cal280 .mg204 .sp237{margin-bottom:2px}
+  .cal280 .dts280{display:flex;justify-content:center;align-items:center;gap:3px;height:7px;margin-top:2px}
+  .cal280 .dts280 i{display:block;flex:none;font-style:normal}
+  .cal280 .dts280 .f280{width:6px;height:6px;border-radius:50%;background:var(--c)}
+  .cal280 .dts280 .o280{width:6px;height:6px;border-radius:50%;border:1.5px solid var(--c);box-sizing:border-box}
+  .cal280 .dts280 .u280{width:8px;height:3px;border-radius:2px;background:var(--c)}
+  .cal280 .dts280 .bd280{font-size:7px;line-height:7px}
+  .cal280 .dts280 .pl280{font-size:9px;line-height:7px;color:#A39A91;font-weight:700}
+  .cal280 .mday204{margin-top:14px!important;background:#F7F5F2!important;border:0!important;border-radius:14px!important;padding:12px 14px 6px!important}
+  .cal280 .mday204 .ml.dp280{display:block!important;border:0!important;padding:0!important;margin:0!important}
+  .cal280 .dph280{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}
+  .cal280 .dph280 b{font-size:16px;font-weight:800;letter-spacing:-.2px}
+  .cal280 .dph280 > span{font-size:13px;color:#9A8F86}
+  .cal280 .dph280 #mdadd204{margin-left:auto}
+  .cal280 .dpr280{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;border-top:1px solid #ECE7E1;background:none;font:inherit;text-align:left;color:#2B2621;cursor:pointer}
+  .cal280 .dph280 + .dpr280{border-top:0}
+  .cal280 div.dpr280{cursor:default}
+  .cal280 .dpr280 > i{width:4px;height:22px;border-radius:2px;flex:none}
+  .cal280 .dpr280 .t{flex:1;min-width:0;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal280 .dpr280 .k{flex:none;font-size:12px;color:#9A8F86}
+  .cal280 .dpe280{font-size:13px;color:#9A8F86;padding:6px 0 8px}
+  .cal280 .mlegend.lg280{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-right:-4px;padding-right:18px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .cal280 .mlegend.lg280::-webkit-scrollbar{display:none}
+  .cal280 .s280.ev{width:7px;height:7px;border-radius:50%;background:#A3A7AE}
+  .cal280 .s280.due{width:9px;height:3px}
+  .cal280 .s280.ch{width:7px;height:7px;border-radius:50%}
+  /* 이번 달 아래 숫자 카드 2×2 */
+  .hcal204 ~ .cards.sec{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .hcal204 ~ .cards.sec > .card.stat{margin:0!important;padding:14px!important;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+  .hcal204 ~ .cards.sec > .card.stat .ic{width:30px!important;height:30px!important;font-size:15px!important;border-radius:10px!important;flex:none}
+  .hcal204 ~ .cards.sec > .card.stat b{font-size:20px!important}
+  .hcal204 ~ .cards.sec > .card.stat small{font-size:12px!important;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-11', '', '이번 달 달력 새 모양', [
+  "달력 머리는 큰 '10월'과 작은 해로 바꿨습니다",
+  "폰은 날짜 아래 색 점으로 보이고(칠한 점 사역 · 빈 동그라미 준비 시작 · 짧은 줄 마감), 날짜를 누르면 아래에 그 날 일정이 줄로 나옵니다",
+  "오늘은 주황 동그라미, 고른 날은 검은 동그라미로 보입니다",
+  "PC는 칸 상자 대신 가는 선이고, 준비 시작은 점선 상자 대신 '○ 이름'으로 보입니다",
+  "아래 범례는 '누가' 한 줄로 줄이고, 모양 뜻은 (?)를 누르면 보입니다",
+  "폰 이번 달 아래 숫자 카드는 두 칸씩 나란히 놓았습니다"]]);
+
+/* ==================== v281 — 새 디자인: 화면 머리 설명 한 줄 · 폰 카드 안 표 줄 · 새가족 (12-11 밤 남은 화면 ①) ==================== */
+const nfSt281 = () => STAGES.includes(V2.nfst281) ? V2.nfst281 : '';
+function nfStage281(st){ V2.nfst281 = V2.nfst281 === st ? '' : st; render(); }
+{ const _vn281 = V.newfam; V.newfam = function(){ const h = _vn281.apply(this, arguments); if (typeof h !== 'string' || !h.includes('<table class="tbl mtbl">')) return h;
+  try { const T = document.createElement('template'); T.innerHTML = h; const R = T.content, f0 = nfSt281();
+    /* 단계 띠 */
+    const box = [...R.children].filter(x => x.matches('.cards.sec')).find(x => /repeat\(5/.test(x.getAttribute('style') || ''));
+    if (box) { const strip = document.createElement('div'); strip.className = 'stg281'; strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', '단계로 거르기');
+      strip.innerHTML = STAGES.map((st, k) => { const n = NEWFAM.filter(f => f.stage === st).length; return `<button type="button" class="${f0 === st ? 'on' : ''}${n ? '' : ' z'}" aria-pressed="${f0 === st}" data-st="${st}" onclick="nfStage281('${st}')"><b>${n}</b><span>${st}</span></button>${k < STAGES.length - 1 ? '<i aria-hidden="true">›</i>' : ''}`; }).join('');
+      box.replaceWith(strip);
+      if (f0) { const nt = document.createElement('div'); nt.className = 'stn281'; nt.innerHTML = `<span>'${esc(f0)}' 단계만 보는 중</span><button type="button" onclick="nfStage281('${f0}')">모두 보기</button>`; strip.after(nt); } }
+    /* 사람 줄 — 표 줄(NEWFAM 순서)에서 단추 · 날짜를 그대로 옮김 */
+    const tw = R.querySelector('.tblwrap'), rows = tw ? [...tw.querySelectorAll('tbody > tr')] : [];
+    if (tw && rows.length === NEWFAM.length) { tw.classList.add('nft281');
+      const list = document.createElement('div'); list.className = 'nfl281';
+      list.innerHTML = rows.map((tr, i) => { const f = NEWFAM[i], tds = [...tr.children], td = l => tds.find(x => x.dataset.l === l), first = tds[0], act = tds.length > 1 && !tds[tds.length - 1].dataset.l ? tds[tds.length - 1] : null;
+        const off = f0 && f.stage !== f0; tr.dataset.st = f.stage; if (off) tr.classList.add('off281');
+        const pill = first.querySelector('.pill'), sm = first.querySelector('small'), stt = td('상태'), stHtml = stt && !/^\s*정상\s*$/.test(stt.textContent) ? stt.innerHTML : '';
+        const flat = x => x ? x.innerHTML.replace(/<br\s*\/?>/g, ' · ').replace(/<small class="note" style="display:block">/g, '<small class="note"> · ').trim() : '—';
+        const pg = td('진행'), pgOn = pg && !/^\s*—\s*$/.test(pg.textContent);
+        return `<div class="nfr281${off ? ' off281' : ''}" data-st="${esc(f.stage)}"><div class="a"><span class="av277">${esc(f.n.slice(1) || f.n)}</span><div class="nm"><div><b>${esc(f.n)}</b>${pill ? pill.outerHTML : ''}</div>${sm ? `<small>${sm.innerHTML}</small>` : ''}</div>${stHtml ? `<span class="st">${stHtml}</span>` : ''}</div>
+          <div class="g"><span><em>구분</em>${flat(td('구분 · 인도자') || td('구분'))}</span><span><em>셀</em>${td('셀') ? td('셀').innerHTML : '—'}</span><span><em>담당</em>${td('담당') ? td('담당').innerHTML : '—'}</span></div>
+          ${pgOn ? `<div class="p"><em>진행</em>${pg.innerHTML}</div>` : ''}<div class="d">${flat(td('등록 · 방문'))}</div>${act && act.textContent.trim() ? `<div class="x">${act.innerHTML}</div>` : ''}</div>`; }).join('');
+      tw.after(list); }
+    const D = document.createElement('div'); D.appendChild(R.cloneNode(true)); return D.innerHTML;
+  } catch (x) { console.error('새가족 새 모양', x); return h; } }; }
+{ const st = document.createElement('style'); st.id = 'nd281css'; st.textContent = `
+/* 화면 머리 — 제목 뒤 설명은 작은 회색 한 줄 */
+h1.display em{display:block;font-size:14px!important;font-weight:500!important;color:#8A8178!important;letter-spacing:0!important;line-height:1.5;margin-top:4px;font-style:normal}
+/* 새가족 단계 띠 */
+.stg281{display:flex;align-items:stretch;gap:0;margin:4px 0 14px;background:#fff;border-radius:16px;padding:6px;box-shadow:0 1px 2px rgba(60,40,20,.04)}
+.stg281 > button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;border-radius:12px;padding:8px 2px;font:inherit;color:#2B2621;cursor:pointer}
+.stg281 > button b{font-size:22px;font-weight:800;line-height:1.1}
+.stg281 > button span{font-size:12px;color:#8A8178;white-space:nowrap}
+.stg281 > button.z b{color:#C9C2BA}
+.stg281 > button.on{background:#2B2621;color:#fff}.stg281 > button.on span{color:#E7E1DA}.stg281 > button.on.z b{color:#fff}
+.stg281 > i{flex:none;align-self:center;color:#CFC8C0;font-style:normal;font-size:14px;width:10px;text-align:center}
+.stn281{display:flex;align-items:center;gap:10px;margin:-6px 2px 12px;font-size:12.5px;color:#8A8178}.stn281 button{border:0;background:none;padding:0;font:inherit;color:#B4501A;font-weight:600;cursor:pointer}
+tr.off281{display:none}
+.nfl281{display:none}
+@media (max-width:900px){
+  .tblwrap.nft281{display:none!important}
+  .nfl281{display:block;background:#fff;border-radius:18px;padding:2px 16px;margin-top:4px}
+  .nfr281{padding:14px 0;border-top:1px solid #EEE9E3}
+  .nfr281:first-child{border-top:0}
+  .nfr281.off281{display:none}
+  .nfr281 .a{display:flex;align-items:center;gap:10px}
+  .nfr281 .nm{flex:1;min-width:0}
+  .nfr281 .nm > div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .nfr281 .nm b{font-size:15.5px;font-weight:700}
+  .nfr281 .nm .pill{font-size:11px!important}
+  .nfr281 .nm small{display:block;font-size:12px;color:#8A8178;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nfr281 .st{flex:none}.nfr281 .st .pill{font-size:11px!important}
+  .nfr281 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0 44px}
+  .nfr281 em{display:block;font-style:normal;font-size:11px;color:#A39A91;margin-bottom:1px}
+  .nfr281 .g > span{font-size:13px;min-width:0;overflow-wrap:anywhere}
+  .nfr281 .g small.note{font-size:12px}
+  .nfr281 .p{margin:10px 0 0 44px;font-size:13px}.nfr281 .p .bar{width:150px!important}
+  .nfr281 .d{margin:8px 0 0 44px;font-size:12px;color:#8A8178}.nfr281 .d .btn{margin-top:4px}
+  .nfr281 .x{margin:10px 0 0 44px}.nfr281 .x > span{justify-content:flex-start}
+}
+/* 폰 — 카드 안 표 줄은 가는 가로선으로(흰 카드 안 흰 상자 겹침 없앰) */
+@media (max-width:560px){
+  .card .tblwrap{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;margin-left:0!important;margin-right:0!important}
+  .card .mtbl{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+  .card .mtbl tr{border:0!important;border-top:1px solid #EEE9E3!important;border-radius:0!important;margin:0!important;padding:12px 2px!important;background:none!important;box-shadow:none!important;gap:6px 12px!important}
+  .card .mtbl tbody > tr:first-child{border-top:0!important}
+  .mtbl tr{border-color:#EEE9E3!important;border-radius:14px!important;padding:12px 14px!important;gap:6px 12px!important}
+  .mtbl td{font-size:13.5px!important}
+  .mtbl td[data-l]::before{font-size:11px!important;color:#A39A91!important;margin-bottom:1px}
+  .stg281{padding:4px}.stg281 > button{padding:8px 0}.stg281 > button b{font-size:19px}.stg281 > button span{font-size:11px}.stg281 > i{width:8px;font-size:12px}
+}
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-11', '', '새가족 · 화면 머리 새 모양', [
+  "화면 제목 뒤 설명은 제목 아래 작은 회색 한 줄로 보입니다",
+  "새가족 단계 숫자는 이어진 단계 띠로 바꿨고, 단계를 누르면 그 단계 사람만 보입니다",
+  "폰 새가족은 사람마다 한 줄 — 이름 · 단계 · 구분 · 셀 · 담당 · 진행 · 단추가 한눈에 들어옵니다",
+  "폰에서 카드 안 표는 줄마다 상자 대신 가는 선으로 나눕니다"]]);
+
+/* ==================== v282 — 새 디자인: 심방일지 (12-11 밤 남은 화면 ②) ==================== */
+function vbd282(el){ V2.vbd282 = el.open ? 1 : 0; }
+{ const _vs282 = vSumnb261; vSumnb261 = function(){ const h = _vs282.apply(this, arguments); if (typeof h !== 'string' || !h.includes('<div class="vbarsnb261">')) return h;
+  const open = V2.vbd282 === undefined ? innerWidth > 900 : !!V2.vbd282;
+  return h.replace('<span>진행 중 / 종결 (사람)</span>', '<span>진행 / 종결</span>').replace(/<span>이번 달 \((\d+)월\)<\/span>/, '<span>이번 달 ($1월)</span>').replace('<div class="vbarsnb261">', `<details class="vbd282"${open ? ' open' : ''} ontoggle="vbd282(this)"><summary>셀별 · 종류별 기록</summary><div class="vbarsnb261">`) + '</details>'; }; }
+{ const _vv282 = V.visit; V.visit = function(){ const h = _vv282.apply(this, arguments); if (typeof h !== 'string' || !h.includes('id="vtbl167"')) return h;
+  try { const T = document.createElement('template'); T.innerHTML = h; const tb = T.content.querySelector('#vtbl167'), tw = tb && tb.closest('.tblwrap'); if (!tw) return h;
+    tw.classList.add('vtw282'); const list = document.createElement('div'); list.className = 'vl282';
+    list.innerHTML = [...tb.querySelectorAll('tbody > tr')].map(tr => { const id = tr.dataset.id, v = VISITS.find(x => String(x.id) === String(id)), tds = [...tr.children], td = l => tds.find(x => x.dataset.l === l), first = tds[0], act = tds[tds.length - 1];
+      if (!v) return ''; const when = td('언제 · 종류'), body = td('계기 · 요약'), fol = td('후속'), nx = td('다음 연락'), pills = [...first.querySelectorAll('.pill')].map(x => x.outerHTML).join('');
+      const meta = [mdS(v.date), esc(v.kind || '그 밖') + (v.type ? ' · ' + esc(v.type) : ''), v.by ? esc(v.by) : ''].filter(Boolean).join(' · ');
+      const lock = body && /비밀 기록/.test(body.textContent) && !v.sum, why = body ? body.querySelector('small.note') : null, sum = body ? body.innerHTML.replace(/^\s*<small class="note">[\s\S]*?<\/small>\s*<br>/, '') : '';
+      const folT = fol ? fol.textContent.trim() : '', nxH = nx ? nx.innerHTML.trim() : '';
+      return `<div class="vr282" data-id="${esc(id)}"><div class="a"><span class="av277">${esc(String(v.m).slice(1) || v.m)}</span><div class="nm"><div><b>${esc(v.m)}</b>${v.cell ? `<small>${esc(cn(v.cell))}</small>` : ''}${pills}</div><small class="mt">${meta}</small></div></div>
+        <div class="s">${why && !lock ? `<em>${why.innerHTML}</em>` : ''}${lock ? `<span class="lk">${body.innerHTML}</span>` : sum}</div>${folT || nxH ? `<div class="f">${folT ? `<span><em>후속</em> ${esc(folT)}</span>` : ''}${nxH ? `<span><em>다음 연락</em> ${nxH}</span>` : ''}</div>` : ''}${act && act.textContent.trim() ? `<div class="x">${act.innerHTML}</div>` : ''}</div>`; }).join('');
+    tw.after(list); const D = document.createElement('div'); D.appendChild(T.content.cloneNode(true)); return D.innerHTML;
+  } catch (x) { console.error('심방일지 새 모양', x); return h; } }; }
+{ const st = document.createElement('style'); st.id = 'nd282css'; st.textContent = `
+/* 숫자 네 칸 → 흰 띠 하나 */
+.vsumnb261{display:flex!important;gap:0!important;background:#fff;border-radius:16px;padding:6px;margin:6px 0 10px!important;box-shadow:0 1px 2px rgba(60,40,20,.04)}
+.vsumnb261 .k{flex:1;min-width:0;border:0!important;background:none!important;border-radius:12px!important;padding:8px 4px!important;align-items:center;text-align:center!important;box-shadow:none!important}
+.vsumnb261 .k + .k{border-left:1px solid #F0ECE7!important;border-radius:0!important}
+.vsumnb261 button.k:hover{background:#FBF9F7!important}
+.vsumnb261 .k b{font-size:22px!important;font-weight:800}
+.vsumnb261 .k span{font-size:11.5px!important;color:#8A8178!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vsumnb261 .k.warn b{color:#C2410C!important}
+/* 셀별 · 종류별 접는 칸 */
+details.vbd282{background:#fff;border-radius:16px;margin:0 0 12px;padding:0 16px}
+details.vbd282 > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:46px;font-size:13.5px;font-weight:700;color:#4A433D}
+details.vbd282 > summary::-webkit-details-marker{display:none}
+details.vbd282 > summary::after{content:'›';font-size:18px;color:#A39A91;transform:rotate(90deg);transition:transform .15s}
+details.vbd282:not([open]) > summary::after{transform:none}
+details.vbd282 .vbarsnb261{border:0!important;background:none!important;padding:0 0 14px!important;margin:0!important}
+.vbarsnb261 h3{font-size:12px!important;color:#8A8178!important;font-weight:600}
+.vbarsnb261 .r i{height:6px!important;border-radius:3px!important;background:#E8925A!important}.vbarsnb261 .r i.z{background:#EEE9E3!important}
+/* 거르기 줄 — 같은 칩 모양 */
+.vflt167{gap:6px!important;margin:0 0 12px!important}
+.vflt167 .tabs{display:inline-flex;gap:4px;background:#EEEBE7;border-radius:999px;padding:3px}
+.vflt167 .tabs button{border:0;background:none;border-radius:999px;height:30px;padding:0 12px;font:inherit;font-size:12.5px;font-weight:600;color:#6B625A;cursor:pointer}
+.vflt167 .tabs button.on{background:#fff;color:#2B2621;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.vflt167 .tabs button small{color:#A39A91;font-weight:600}
+.vflt167 label.opt{display:inline-flex!important;align-items:center;gap:6px;height:36px;min-height:0!important;padding:0 12px!important;border:1px solid #ECE7E1!important;border-radius:999px!important;background:#fff!important;font-size:12.5px!important;font-weight:600;color:#4A433D;cursor:pointer;width:auto!important}
+.vflt167 label.opt input{width:14px;height:14px;margin:0;accent-color:#2B2621}
+.vflt167 label.opt:has(input:checked){background:#2B2621!important;border-color:#2B2621!important;color:#fff}
+.vflt167 label.opt .pill{font-size:11px!important}
+.vflt167 input[type=search]{height:36px;min-height:0!important;border-radius:999px!important;border:1px solid #ECE7E1!important;background:#fff!important;padding:0 14px!important;font-size:13px}
+/* 폰 기록 줄 */
+.vl282{display:none}
+@media (max-width:900px){
+  .tblwrap.vtw282{display:none!important}
+  .vl282{display:block;background:#fff;border-radius:18px;padding:2px 16px}
+  .vr282{padding:14px 0;border-top:1px solid #EEE9E3}.vr282:first-child{border-top:0}
+  .vr282 .a{display:flex;align-items:center;gap:10px}
+  .vr282 .nm{flex:1;min-width:0}
+  .vr282 .nm > div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .vr282 .nm b{font-size:15.5px;font-weight:700}
+  .vr282 .nm > div > small{font-size:12px;color:#8A8178}
+  .vr282 .nm .pill{font-size:11px!important}
+  .vr282 .mt{display:block;font-size:12px;color:#8A8178;margin-top:1px}
+  .vr282 .s{margin:10px 0 0 44px;font-size:14px;line-height:1.55;color:#2B2621}
+  .vr282 .s em{display:block;font-style:normal;font-size:12px;color:#A39A91;margin-bottom:2px}
+  .vr282 .s .lk{font-size:13px;color:#8A8178}
+  .vr282 .f{margin:8px 0 0 44px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
+  .vr282 .f em{font-style:normal;font-size:12px;color:#A39A91;margin-right:2px}
+  .vr282 .f .pill{font-size:11px!important}
+  .vr282 .x{margin:10px 0 0 44px}
+  .vr282 .x > span, .nfr281 .x > span{display:flex!important;justify-content:flex-start!important;gap:6px!important;flex-wrap:wrap}
+  .vr282 .x .btn, .nfr281 .x .btn{flex:none!important;width:auto!important;margin:0!important}
+  .vflt167 input[type=search]{flex:1 1 100%;max-width:none!important}
+}
+@media (max-width:560px){
+  .vsumnb261 .k b{font-size:19px!important}.vsumnb261 .k span{font-size:10.5px!important}
+}
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-11', '', '심방일지 새 모양', [
+  "심방일지 위 숫자 네 칸을 흰 띠 하나로 모았습니다(누르면 전처럼 거르기)",
+  "셀별 · 종류별 기록 막대는 접는 칸 안으로 — 폰은 접고 시작합니다",
+  "거르기 단추는 같은 칩 모양으로, 폰은 이름 찾기 칸이 한 줄 넓게",
+  "폰 기록 목록은 기록마다 한 줄 — 이름 · 날짜 · 종류 · 담당 / 계기 · 요약 / 후속 · 다음 연락 / 고치기 · 이어 적기"]]);
+
+/* ==================== v283 — 새 디자인: 문서함 · 폰 문서 보기(작은 A4 + 요약 + 단추) (12-11 밤 남은 화면 ③ · 회장 안) ==================== */
+function dvPv283(){ const b = document.querySelector('#modal .box'); if (!b) return; const on = b.classList.toggle('dvo283'); const t = document.getElementById('dvt283'); if (t) { t.setAttribute('aria-expanded', String(on)); t.firstChild.textContent = on ? '미리보기 접기 ' : '미리보기 펼치기 '; } }
+function dvLay283(){ try { if (!isPhone220()) return; const box = document.querySelector('#modal .box'), bt = box && box.querySelector('.px-bt'), pxw = box && box.querySelector('.pxw'), px = pxw && pxw.querySelector('.px');
+    if (!box || !bt || !px || box.querySelector('.dv283')) return;
+    { const sel = [...box.querySelectorAll('select')].find(x => !pxw.contains(x) && (x.compareDocumentPosition(pxw) & Node.DOCUMENT_POSITION_FOLLOWING)); if (sel) return; }   /* v289 — 고르는 칸이 있는 내보내기 창은 미리보기 그대로 */
+    const W = px.classList.contains('land') ? 1123 : 794, H = px.classList.contains('land') ? 794 : 1123, TW = 118, k = TW / W;
+    const host = document.createElement('div'); host.className = 'a4h283'; host.style.width = TW + 'px'; host.style.height = Math.round(H * k) + 'px';
+    const sh = host.attachShadow({mode:'open'}), css = [...document.querySelectorAll('style')].filter(x => /\.px\b|\.px-|\.pt\b/.test(x.textContent)).map(x => x.outerHTML).join('');
+    sh.innerHTML = css + `<style>:host{display:block;overflow:hidden;contain:strict}.w283{width:${W}px;height:${H}px;overflow:hidden;transform:scale(${k});transform-origin:0 0;background:#fff;pointer-events:none}.w283 .px{width:${W}px!important;max-width:none!important;min-height:${H}px;margin:0!important;box-shadow:none!important;border:0!important;zoom:1!important}.w283 .noprint{display:none!important}</style><div class="w283"><div class="pxw"></div></div>`;
+    const c = px.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); sh.querySelector('.pxw').appendChild(c);
+    const nb = px.querySelector('.px-no b'), no = nb ? [0, nb.textContent.trim()] : null, rows = [...px.querySelectorAll('.px-info th')].map(L => { const V = L.nextElementSibling; return V && V.tagName === 'TD' ? [L.textContent.replace(/\s+/g, ' ').trim(), V.textContent.replace(/\s+/g, ' ').trim()] : null; }).filter(x => x && x[1]).slice(0, 6);
+    const blk = document.createElement('div'); blk.className = 'dv283';
+    blk.innerHTML = `<button type="button" class="th283" onclick="dvPv283()" aria-label="미리보기 펼치기"></button><div class="sm283">${no ? `<div class="no">문서번호 ${esc(no[1])}</div>` : ''}${rows.length ? `<dl>${rows.map(([a, v]) => `<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '<p class="note" style="margin:0">아래 단추로 PDF로 저장하거나 고칠 수 있습니다.</p>'}</div>`;
+    blk.querySelector('.th283').appendChild(host);
+    const tg = document.createElement('button'); tg.type = 'button'; tg.id = 'dvt283'; tg.className = 'dvt283'; tg.setAttribute('aria-expanded', 'false'); tg.setAttribute('onclick', 'dvPv283()'); tg.innerHTML = '미리보기 펼치기 <i aria-hidden="true">›</i>';
+    pxw.before(blk); blk.after(tg); box.classList.add('dvc283'); } catch (e) { console.error('폰 문서 보기', e); } }
+{ let raf283 = 0; const mo283 = new MutationObserver(() => { if (raf283) return; raf283 = requestAnimationFrame(() => { raf283 = 0; dvLay283(); }); });
+  const go283 = () => { const m = document.getElementById('modal'); if (m) mo283.observe(m, {childList:true, subtree:true}); else setTimeout(go283, 300); }; go283(); }
+/* 문서함 목록 — 확인 기다리는 것은 있을 때만 맨 위로 */
+{ const _db283 = docBox; docBox = function(){ let h = _db283.apply(this, arguments); if (typeof h !== 'string') return h;
+  const i = h.indexOf('<div class="cards sec" style="gap:10px"><div class="card"><div class="sechead" style="margin-bottom:6px"><h2 style="font-size:15px">확인 기다리는 것</h2>'); if (i < 0) return h;
+  const w = h.slice(i), rest = h.slice(0, i); if (/<p class="note" style="margin:0">없음<\/p>/.test(w)) return rest;
+  const at = rest.indexOf('<div class="dfil sec">'); return at < 0 ? h : rest.slice(0, at) + w.trim().replace('<div class="cards sec" style="gap:10px">', '<div class="cards sec dw283" style="gap:10px">') + rest.slice(at); }; }
+{ const st = document.createElement('style'); st.id = 'nd283css'; st.textContent = `
+.dw283{margin:4px 0 12px!important}.dw283 .card{border-color:#F6D9C3!important;background:#FFF8F2!important}
+/* 폰 문서 보기 */
+.dv283{display:flex;gap:16px;align-items:flex-start;padding:4px 0 10px}
+.th283{flex:none;border:0;padding:0;background:none;cursor:pointer;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 18px rgba(60,40,20,.12);outline-offset:3px}
+.a4h283{border-radius:3px;background:#fff}
+.sm283{flex:1;min-width:0;font-size:13px}
+.sm283 .no{font-size:12px;color:#8A8178;margin-bottom:8px}
+.sm283 dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 10px}
+.sm283 dt{font-size:12px;color:#A39A91;white-space:nowrap}
+.sm283 dd{margin:0;color:#2B2621;line-height:1.45;overflow-wrap:anywhere}
+.dvt283{display:flex;align-items:center;gap:6px;width:100%;justify-content:center;min-height:40px;border:0;border-top:1px solid #EEE9E3;background:none;font:inherit;font-size:13px;font-weight:600;color:#8A8178;cursor:pointer;margin:2px 0 6px}
+.dvt283 i{font-style:normal;display:inline-block;transform:rotate(90deg);transition:transform .15s}
+.dvo283 .dvt283 i{transform:rotate(-90deg)}
+#modal .box.dvc283:not(.dvo283) .pxw{display:none!important}
+#modal .box.dvc283 .hlpn221{display:none}
+@media print{#modal .box.dvc283 .pxw{display:block!important}.dv283,.dvt283{display:none!important}}
+/* 문서함 목록 — 폰 */
+@media (max-width:1100px){
+  .dbox .dkinds.folds{display:flex!important;gap:6px!important;padding-top:0!important;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+  .dbox .dkinds.folds::-webkit-scrollbar{display:none}
+  .dbox .dkinds .fold{flex:none!important;width:auto!important;min-height:0!important;height:34px;display:inline-flex!important;align-items:center;gap:6px!important;padding:0 14px!important;border-radius:999px!important;background:#fff!important;border:1px solid #ECE7E1!important;transform:none!important;box-shadow:none!important}
+  .dbox .dkinds .fold::before,.dbox .dkinds .fold::after{display:none!important}
+  .dbox .dkinds .fold span{font-size:13px;font-weight:600}
+  .dbox .dkinds .fold i{font-style:normal;font-size:12px;color:#A39A91;font-weight:600;background:none!important;padding:0!important;min-width:0!important}
+  .dbox .dkinds .fold small{display:none!important}
+  .dbox .dkinds .fold.on{background:#2B2621!important;border-color:#2B2621!important;color:#fff!important}.dbox .dkinds .fold.on i{color:#D9D2CA}
+  .dfil{gap:6px!important}
+  .dfil #dq2{order:-1;flex:1 1 100%;height:40px;border-radius:999px!important;background:#fff!important;border:1px solid #ECE7E1!important;padding:0 16px!important;font-size:14px;text-align:left;box-shadow:none!important}
+  .dfil .dsel149{font-size:0;color:#8A8178;display:inline-flex;align-items:center;gap:0}
+  .drow.on{background:none!important}
+  .dfil .dsel149 select{height:32px;min-height:0;border-radius:999px;font-size:12.5px;padding:0 8px}
+  .dfil > .btn.s{height:32px;min-height:0;font-size:12px;padding:0 10px;margin-left:auto!important}
+  .dfil #drng149{flex-basis:100%;order:5;font-size:11.5px}
+  .dlist{background:#fff;border-radius:16px;overflow:hidden;border:0!important}
+  .drow{padding:12px 14px!important;border-left:0!important;border-bottom:1px solid #F0ECE7!important;gap:4px!important}
+  .drow > b{font-size:14.5px;font-weight:700;line-height:1.4}
+  .drow > b .pill{background:none!important;border:0!important;padding:0 4px 0 0!important;font-size:11.5px!important;font-weight:700;box-shadow:none!important}
+  .drow > small{font-size:12px;color:#8A8178}
+  .dgh{background:#F7F5F2!important;border-bottom:0!important;padding:8px 14px!important;font-size:12px}
+}
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-11', '', '문서함 · 폰 문서 보기 새 모양', [
+  "폰에서 문서를 열면 작은 A4 첫 쪽 그림과 요약(문서번호 · 언제 · 참석 · 결정 …)이 먼저 보이고, 아래 단추로 고치기 · PDF 저장 · 사진 저장을 합니다",
+  "폰 미리보기는 '미리보기 펼치기'를 눌러야 보입니다(접혀 있음). 저장되는 PDF · 사진은 전과 같습니다",
+  "문서함 '확인 기다리는 것'은 있을 때만 맨 위에 보입니다",
+  "폰 문서함은 폴더를 칩 한 줄로, 찾기 칸을 한 줄 넓게, 문서 줄은 제목을 크게 바꿨습니다"]]);
+
+/* ==================== v284 — 새 디자인: 조직 · 내 역할 (12-11 밤 남은 화면 ④) ==================== */
+function rTog284(h){ const c = h.closest('.card.role'); if (!c || c.classList.contains('me')) return; const on = c.classList.toggle('op284'); h.setAttribute('aria-expanded', String(on)); const k = c.dataset.r; V2.rop284 = V2.rop284 || {}; if (on) V2.rop284[k] = 1; else delete V2.rop284[k]; }
+{ const _vo284 = V.org; V.org = function(){ let h = _vo284.apply(this, arguments); if (typeof h !== 'string') return h; const O = V2.rop284 || {};
+  h = h.replace(/<div class="card role ([^"]*)" tabindex="0" data-r="([^"]*)"><h3>/g, (m, cls, r) => { const me = /\bme\b/.test(cls), op = !me && O[r]; return `<div class="card role ${cls}${op ? ' op284' : ''}" tabindex="0" data-r="${r}"><h3 class="rh284"${me ? '' : ` role="button" tabindex="0" aria-expanded="${!!op}" onclick="rTog284(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();rTog284(this)}"`}>`; });
+  h = h.replace('<div class="cards"><div class="card"><div class="svtop">', '<div class="cards cl284"><div class="card"><div class="svtop">');
+  return h; }; }
+{ const st = document.createElement('style'); st.id = 'nd284css'; st.textContent = `
+/* 내 역할 — 다른 직책은 접힘 */
+.card.role:not(.me) h3.rh284{cursor:pointer;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.card.role:not(.me) h3.rh284::after{content:'›';margin-left:auto;font-size:18px;color:#A39A91;font-weight:400;transform:rotate(90deg);transition:transform .15s}
+.card.role:not(.me):not(.op284) h3.rh284::after{transform:none}
+.card.role:not(.me):not(.op284) > :not(h3):not(.one){display:none!important}
+.card.role:not(.me):not(.op284) > .one{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:0}
+.card.role:not(.me):not(.op284){padding-top:14px!important;padding-bottom:14px!important}
+.card.role.me{border:1.5px solid #F3C9A8!important}
+@media (max-width:560px){
+  /* 셀 편성표 — 흰 칸 하나 · 셀마다 가는 선 */
+  .cards.cl284{display:block!important;background:#fff;border-radius:18px;padding:2px 16px}
+  #page .cards.cl284 > .card{border:0!important;border-top:1px solid #EEE9E3!important;border-radius:0!important;box-shadow:none!important;background:none!important;padding:12px 0!important;margin:0!important}
+  #page .cards.cl284 > .card:first-child{border-top:0!important}
+  .cards.cl284 .svtop b{font-size:15px}
+  .cards.cl284 p{font-size:13px!important}
+  /* 카드 밖 표 — 흰 칸 하나 · 줄마다 가는 선 */
+  .tblwrap > .mtbl:not(.card .mtbl){background:#fff!important;border:0!important;border-radius:18px!important;padding:0 16px!important}
+  #page .tblwrap > .mtbl:not(.card .mtbl) tbody > tr{border:0!important;border-top:1px solid #EEE9E3!important;border-radius:0!important;margin:0!important;padding:12px 0!important;background:none!important;box-shadow:none!important}
+  #page .tblwrap > .mtbl:not(.card .mtbl) tbody > tr:first-child{border-top:0!important}
+}
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-11', '', '조직 · 내 역할 새 모양', [
+  "내 역할은 내 자리 카드만 펼쳐 두고, 다른 직책은 이름과 한 줄 설명으로 접었습니다(이름을 누르면 펼침)",
+  "폰 셀 편성표는 셀마다 큰 카드 대신 한 칸 안에 줄로 보입니다",
+  "폰에서 톡방처럼 카드 밖에 놓인 표도 한 칸 안에 가는 선으로 나눈 줄로 보입니다"]]);
+
+/* ==================== v285 — 새 디자인: 셀리더 '우리 셀 표' (12-11 밤 남은 화면 ⑤) ==================== */
+const ctBd285 = m => m.bday ? m.bday.slice(5).replace('-', '/') : '';
+const ctSv285 = m => canServe(m) ? '<span class="rt277 ok">가능</span>' : `<span class="rt277 warn">${mdS(serveFrom(m))}부터</span>`;
+const ctPr285 = m => { const p = prayOf(m.n).slice(-1)[0]; return p && p.text ? {d:p.d, t:p.text} : m.pray ? {d:'', t:m.pray} : null; };
+function ctMem285(x){ const {c, m, lab} = x, last = rLast277(m), bd = ctBd285(m);
+  const meta = [last ? `마지막 출석 ${mdS(last)}` : '출석 기록 없음', m.status && m.status !== '출석' ? m.status : '', rGb277(m), bd ? `생일 ${bd}` : '', canServe(m) ? '' : `${mdS(serveFrom(m))}부터 사역`].filter(Boolean).join(' · ');
+  return `<div class="rm277" data-c="${esc(c)}" data-n="${esc(m.n)}" role="button" tabindex="0" onclick="personCard(this.dataset.c,this.dataset.n)" onkeydown="if(event.key==='Enter'){personCard(this.dataset.c,this.dataset.n)}"><span class="av277">${esc(m.n.slice(1) || m.n)}</span><span class="b"><b>${esc(m.n)}${m.newc ? '<em>새가족</em>' : ''}</b><small>${esc(meta)}</small></span>${rTag277(lab)}</div>`; }
+function ctTr285(x){ const {c, m, lab} = x, last = rLast277(m), L = rWk277(CELLS[c] || []), late = last && days(last) <= -21, pr = ctPr285(m);
+  const sq = Array.from({length:8}, (_, k) => { const v = (m.att || [])[L - 7 + k]; return `<i class="${v === 1 ? 'on' : v === 0 ? 'off' : 'na'}"></i>`; }).join('');
+  return `<tr class="rr277" data-c="${esc(c)}" data-n="${esc(m.n)}" onclick="personCard(this.dataset.c,this.dataset.n)"><td><span class="nm277"><span class="av277">${esc(m.n.slice(1) || m.n)}</span><b>${esc(m.n)}</b>${m.newc ? '<em>새가족</em>' : ''}</span></td><td>${rTag277(lab)}</td><td><span class="sq277" title="최근 8주 · ${pctOf(m)}%">${sq}</span></td>
+    <td class="${late ? 'late' : 'mu'}">${last ? mdS(last) : '—'}</td><td class="mu">${ctBd285(m) || '—'}</td><td>${ctSv285(m)}</td><td class="mu memo" title="${attr272(pr ? pr.t : '')}">${pr ? `${pr.d ? `<span class="d285">${mdS(pr.d)}</span> ` : ''}${esc(pr.t)}` : '—'}</td><td>${m.phone ? `<button class="pv277" data-p="${attr272(m.phone)}" onclick="event.stopPropagation();rRv277(this)">보기</button>` : '<span class="mu">—</span>'}</td></tr>`; }
+function cellTbl285(){ const c = myCell(); if (!c || !CELLS[c]) return null;
+  const R0 = rRows277(), all = R0.all.filter(x => x.c === c), rows = R0.rows.filter(x => x.c === c), I = rCell277(c), ORD = ['핵심', '안정', '관심', '돌봄 필요'];
+  const labs = ORD.filter(l => all.some(x => x.lab === l)).concat([...new Set(all.map(x => x.lab))].filter(l => !ORD.includes(l)));
+  const stats = [...new Set(all.map(x => x.m.status))], stN = st => all.filter(x => x.m.status === st).length;
+  const chip = (on, t, n, oc) => `<button type="button" class="fchip ch277 ${on ? 'on' : ''}" aria-pressed="${on}" onclick="${oc}">${esc(t)}${n === undefined ? '' : ` <small>${n}</small>`}</button>`;
+  const tools = `<div class="rtl277" id="mtools"><label class="rq277"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="mq" class="mq" placeholder="이름 · 비고 찾기" value="${esc(R0.q)}" oninput="V2.mq=this.value;clearTimeout(window._mq);window._mq=setTimeout(()=>{render();const k=document.getElementById('mq');if(k){k.focus();k.setSelectionRange(k.value.length,k.value.length)}},250)"></label>
+    <div class="frow rcs277" id="mcf" role="group" aria-label="분류로 거르기">${chip(R0.cf === '전체', '전체', all.length, "V2.mcf='전체';render()")}${labs.map(l => chip(R0.cf === l, l, all.filter(y => y.lab === l).length, `V2.mcf='${l}';render()`)).join('')}</div>
+    ${stats.length > 1 || R0.sf !== '전체' ? `<div class="frow rcs277" id="msf" role="group" aria-label="상태로 거르기"><span class="flab">상태</span>${chip(R0.sf === '전체', '전체', undefined, "V2.msf='전체';render()")}${STATUSES.filter(x => stN(x) || R0.sf === x).map(x => chip(R0.sf === x, x, stN(x), `V2.msf='${x}';render()`)).join('')}</div>` : ''}
+    <div class="rnt277"><span>우리 셀원만 보여요 · 줄을 누르면 그 사람 카드(기도제목 · 연락 기록)</span>${R0.anyF ? `<button type="button" class="mclr" id="mfclear" onclick="V2.msf='전체';V2.mcf='전체';V2.mq='';render()">× 거르기 풀기</button>` : ''}<button type="button" class="lk277" id="mstat" onclick="memberStats()">참여 · 경건 통계 ›</button></div></div>`;
+  const none = '<p class="note" style="margin:14px 16px">찾은 사람이 없습니다.</p>';
+  const phone = `<div class="rph277"><div class="rsh277"><b>셀원 <em>${R0.anyF ? `${rows.length} / ${all.length}` : all.length}</em></b></div><div class="rcard277 ctl285">${rows.map(ctMem285).join('') || none}</div></div>`;
+  const pc = `<div class="rpc277"><div class="rr277w"><div class="tblwrap"><table class="rt277t ctt285"><thead><tr><th>이름</th><th>분류</th><th>최근 8주 출석</th><th>마지막 출석</th><th>생일</th><th>사역 가능</th><th>마지막 기도제목</th><th>연락처</th></tr></thead><tbody>${rows.map(ctTr285).join('') || `<tr><td colspan="8" class="mu" style="padding:18px 10px">찾은 사람이 없습니다.</td></tr>`}</tbody></table></div>
+    <div class="rlg277"><span><i class="on"></i>출석</span><span><i class="off"></i>안 옴</span><span><i class="na"></i>기록 없음</span><span>줄을 누르면 그 사람 카드</span></div></div></div>`;
+  return `<div id="ros277" class="ct285"><div class="rh277"><button type="button" class="lk277 bk285" id="ctback285" onclick="V2.cellv=null;render()">‹ 셀 노트</button></div><div class="rh277 tt285"><h2>우리 셀 표</h2><small>${esc(cn(c))} · ${I.n}명 · ${esc(I.att)}${I.bad ? ` · 돌봄 필요 ${I.bad}` : ''}</small></div><div class="rbd277">${tools}${phone}${pc}</div></div>`; }
+{ const _vc285 = V.cell; V.cell = function(){ if (S.role === '셀리더' && V2.cellv === '우리 셀 표') { try { const h = cellTbl285(); if (h) return h; } catch (e) { console.error('우리 셀 표 v285', e); } } return _vc285.apply(this, arguments); }; }
+{ const st = document.createElement('style'); st.id = 'nd285css'; st.textContent = `
+#ros277.ct285 .bk285{font-size:13.5px;padding:0;color:#6B6560}
+#ros277.ct285 .tt285{align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:-6px}
+#ros277.ct285 .tt285 small{font-size:13px;color:#6B6560;font-weight:500}
+#ros277.ct285 .ctl285 .rm277{padding-left:16px}
+#ros277.ct285 .rsh277{margin-top:0}
+#ros277.ct285 .ctt285 td.memo{max-width:280px}
+#ros277.ct285 .ctt285 .d285{color:#8F8984;font-size:12px;margin-right:2px}
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-11', '', '우리 셀 표 새 모양', [
+  "셀리더의 '우리 셀 표'가 교적부와 같은 모양이 되었습니다 — 폰은 사람마다 한 줄(누르면 그 사람 카드), PC는 최근 8주 출석 칸과 마지막 기도제목까지 한 표로",
+  "위 '‹ 셀 노트'로 노트로 돌아갑니다"]]);
+
+/* ==================== v286 — 새 디자인: 가끔 여는 화면 (12-11 밤 남은 화면 ⑥) ==================== */
+function sgo286(i){ const e = document.getElementById('sg286-' + i); if (e) e.scrollIntoView({behavior:'smooth', block:'start'}); }
+/* 화면 모양 이름표는 #page에 붙임(감싸는 div를 두면 페이지 (?)가 제목 옆으로 못 감 — 12-12 새벽 고침) */
+const PG286 = new Set(), PGALL286 = ['yr286', 'kit286', 'qa286', 'edu286', 'sr286'];
+{ const _r286 = render; render = function(){ PG286.clear(); const r = _r286.apply(this, arguments); try { const pg = document.getElementById('page'); if (pg) { PGALL286.forEach(c => pg.classList.toggle(c, PG286.has(c))); } } catch (e) {} return r; }; }
+{ const W = (k, cls, post) => { const _v = V[k]; if (!_v) return; V[k] = function(){ let h = _v.apply(this, arguments); if (typeof h !== 'string') return h; try { if (post) h = post(h); } catch (e) { console.error('v286 ' + k, e); } PG286.add(cls); return h; }; };
+  W('yearly', 'yr286', h => h.split(`<td data-l="${THIS_YEAR}"`).join(`<td class="ycur286" data-l="${THIS_YEAR}"`));
+  W('kit', 'kit286');
+  W('qna', 'qa286');
+  W('edu', 'edu286');
+  W('search', 'sr286', h => { const T = document.createElement('template'); T.innerHTML = h; const cs = [...T.content.querySelectorAll('.cards > .card')];
+    if (cs.length > 1) { const ch = cs.map((c, i) => { c.id = 'sg286-' + i; const b = c.querySelector('.sechead b'), n = c.querySelector('.sechead .pill'); return `<button type="button" class="sc286" onclick="sgo286(${i})">${esc(b ? b.textContent : '')} <small>${esc(n ? n.textContent : '')}</small></button>`; }).join('');
+      const nav = document.createElement('div'); nav.className = 'scs286'; nav.innerHTML = ch; const cards = T.content.querySelector('.cards'); cards.parentNode.insertBefore(nav, cards); }
+    const D = document.createElement('div'); D.appendChild(T.content.cloneNode(true)); return D.innerHTML; });
+}
+{ const st = document.createElement('style'); st.id = 'nd286css'; st.textContent = `
+/* 연간 요약 */
+.yr286 .ycur286{font-weight:700}
+@media (max-width:560px){
+  .yr286 .ysec .mtbl tr{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:12px 2px!important}
+  .yr286 .ysec .mtbl tr:has(> td:nth-child(4)){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .yr286 .ysec .mtbl td.full{grid-column:1 / -1;font-size:14px!important;font-weight:600;color:#221E1B}
+  .yr286 .ysec .mtbl td[data-l]{text-align:left!important;font-size:15px!important;color:#3A332D}
+  .yr286 .ysec .mtbl td.ycur286{color:#221E1B}
+  .yr286 .ysec .mtbl td.ycur286::before{color:#B4501A!important;font-weight:700}
+  .yr286 .ysec .mtbl tr:first-child{border-top:0!important}
+}
+/* 자료집 › 공지 템플릿 */
+.kit286 .tpllist{background:#fff;border-radius:16px;padding:6px;gap:2px}
+.kit286 .tpllist button{border:0!important;background:none!important;border-radius:10px!important;padding:10px 12px;font-size:14px;color:#3A332D!important;min-height:0}
+.kit286 .tpllist button:hover{background:#FAF9F7!important}
+.kit286 .tpllist button.on{background:#FFF0E5!important;color:#B4501A!important;font-weight:700}
+.kit286 .tpl .two{background:#fff;border-radius:16px;padding:16px;gap:16px}
+.kit286 pre.preview{background:#F7F5F2;border:0;border-radius:14px;padding:16px;font-size:13.5px}
+@media (max-width:700px){
+  .kit286 .tpl{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+  .kit286 .tpllist{display:flex;flex-wrap:wrap;gap:6px;background:none;padding:0}
+  .kit286 .tpllist button{background:#fff!important;border:1px solid #DDD9D4!important;border-radius:999px!important;padding:0 12px;height:36px;font-size:13px;font-weight:600;white-space:nowrap}
+  .kit286 .tpllist button.on{background:#2B2621!important;border-color:#2B2621!important;color:#fff!important}
+  .kit286 .tpl .two{grid-template-columns:minmax(0,1fr)!important}
+}
+/* 리더 Q&A */
+.qa286 details{padding:12px 0!important;border-top:1px solid #EEE9E3!important}
+.qa286 .card > details:first-child{border-top:0!important;padding-top:4px!important}
+.qa286 details > summary{list-style:none;display:flex;flex-direction:column;gap:3px;padding-right:26px;position:relative;font-size:14.5px!important;line-height:1.45;color:#221E1B}
+.qa286 details > summary::-webkit-details-marker{display:none}
+.qa286 details > summary::after{content:'›';position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:20px;color:#A39A91;font-weight:400;transition:transform .15s}
+.qa286 details[open] > summary::after{transform:translateY(-50%) rotate(90deg)}
+.qa286 details > summary .pill{background:none!important;border:0!important;padding:0!important;margin:0!important;color:#8F8984!important;font-size:12px!important;font-weight:600;align-self:flex-start}
+.qa286 details > div{background:#F7F5F2;border-radius:12px;padding:12px 14px;margin:10px 0 2px!important;font-size:13.5px!important}
+/* 교육 이력 */
+@media (max-width:700px){
+  .edu286 .tblwrap table th:first-child,.edu286 .tblwrap table td:first-child{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 #EEE9E3}
+}
+/* 찾기 */
+.sr286 #sq{width:100%;min-width:0!important;height:48px;border-radius:14px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238F8984' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E") no-repeat 14px 50% / 18px!important;border:1px solid #DDD9D4!important;box-shadow:none!important;padding:0 14px 0 42px!important;text-align:left;font-weight:500;color:#221E1B;transform:none!important}
+.sr286 #sq:focus{border-color:#B4501A!important;outline:0}
+@media (min-width:901px){.sr286 #sq{max-width:640px}}
+.sr286 .scs286{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}
+.sr286 .scs286::-webkit-scrollbar{display:none}
+.sr286 .sc286{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px solid #DDD9D4;background:#fff;font-size:13px;font-weight:600;color:#3A332D;cursor:pointer;min-height:0;box-shadow:none;white-space:nowrap}
+.sr286 .sc286 small{color:#8F8984;font-size:12px;margin-left:2px}
+.sr286 .cards > .card{scroll-margin-top:16px}
+.sr286 .srow{border:0!important;border-top:1px solid #EEE9E3!important;border-radius:0!important;padding:10px 2px!important}
+.sr286 .srow:first-child{border-top:0!important}
+.sr286 .srow:hover{background:#FAF9F7!important}
+.sr286 .srow b{font-size:14px}
+@media (max-width:900px){
+  body.detail .page a.note.back{display:none}
+  .sr286 .cards > .card{scroll-margin-top:64px}
+}
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-11', '', '가끔 여는 화면 새 모양', [
+  "연간 요약은 폰에서 해마다 값이 한 줄에 나란히 보이고 올해 값이 진합니다",
+  "자료집의 공지 템플릿은 폰에서 칩으로 고르고, 칸과 미리보기가 위아래로 놓입니다",
+  "리더 Q&A 자주 묻는 것은 줄마다 가는 선, 오른쪽 ›로 펼칩니다",
+  "찾기 결과 위에 묶음 칩이 생겨 누르면 그 묶음으로 갑니다"]]);
+
+/* ==================== v287 — 새 디자인: 창 · 관리자 · 자료집 나머지 (12-11 밤 남은 화면 ⑦) ==================== */
+{ const _va287 = V.admin; V.admin = function(){ let h = _va287.apply(this, arguments); if (typeof h !== 'string') return h;
+  h = h.replace('<div class="tblwrap"><table class="tbl mtbl"><thead><tr><th>이름</th><th>직책</th><th>자리</th><th>상태</th><th></th></tr>', '<div class="tblwrap"><table class="tbl mtbl adu287"><thead><tr><th>이름</th><th>직책</th><th>자리</th><th>상태</th><th></th></tr>');
+  return h.split(' <small class="note">null</small>').join('').split('<b>?</b>').join('<b>—</b>'); }; }
+{ const st = document.createElement('style'); st.id = 'nd287css'; st.textContent = `
+/* 창 — 폰은 아래 시트 */
+@keyframes up287{from{transform:translateY(48px);opacity:.5}to{transform:none;opacity:1}}
+@media (max-width:700px){
+  #modal .modal{place-items:end stretch!important;padding:max(20px,env(safe-area-inset-top,0px)) 0 0!important}
+  #modal .modal > .box{width:100%!important;max-width:none!important;border-radius:22px 22px 0 0!important;max-height:92vh;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -8px 30px rgba(34,30,27,.16)!important;border:0!important;animation:up287 .2s ease-out}
+  #modal .modal > .box > .head{border-radius:22px 22px 0 0!important;padding-top:24px!important}
+  #modal .modal > .box > .head::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#D9D3CC}
+}
+@media (prefers-reduced-motion:reduce){#modal .modal > .box{animation:none!important}}
+@media print{#modal .modal > .box{animation:none!important}#modal .modal > .box > .head::before{display:none}}
+/* 관리자 › 사용자 — 폰 한 줄 */
+@media (max-width:560px){
+  table.adu287 tbody tr{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto!important;align-items:center;gap:2px 8px!important;padding:12px 2px!important}
+  table.adu287 tbody td{padding:0!important}
+  table.adu287 tbody td[data-l]::before{content:none!important;display:none!important}
+  table.adu287 tbody td:nth-child(1){grid-column:1 / 3;grid-row:1;font-size:15px!important}
+  table.adu287 tbody td:nth-child(2){grid-column:1;grid-row:2;color:#6B6560;font-size:13px!important;white-space:nowrap}
+  table.adu287 tbody td:nth-child(3){grid-column:2;grid-row:2;color:#8F8984;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.adu287 tbody td:nth-child(3)::before{content:'· '!important;display:inline!important;font-size:inherit!important;color:inherit!important}
+  table.adu287 tbody td:nth-child(4){grid-column:3;grid-row:1 / 3;text-align:right}
+  table.adu287 tbody td:nth-child(4) small{display:block;font-size:11px}
+  table.adu287 tbody td:nth-child(5){grid-column:4;grid-row:1 / 3}
+  /* 작업 기록 */
+  .lrow{grid-template-columns:44px minmax(0,1fr) auto!important;gap:2px 8px!important;padding:8px 0;border-top:1px solid #EEE9E3}
+  .lrow:first-child{border-top:0}
+  .lrow > span:nth-child(4){grid-column:2 / -1;color:#3A332D;font-size:13px}
+}
+/* 자료집 › 누구에게 */
+.ctable{background:#fff;border-radius:16px;padding:2px 16px;gap:0!important}
+.ctable .crow{border:0!important;border-top:1px solid #EEE9E3!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:12px 2px!important}
+.ctable .crow:first-child{border-top:0!important}
+.ctable .crow[role=button]:hover{background:#FAF9F7!important}
+#page #kq{min-width:0!important;width:min(320px,100%);height:40px;border-radius:12px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238F8984' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E") no-repeat 12px 50% / 17px!important;border:1px solid #DDD9D4!important;box-shadow:none!important;padding:0 12px 0 38px!important;text-align:left;font-weight:500;transform:none!important}
+@media (max-width:700px){ #page #kq{width:100%;margin-left:0!important;order:-1;height:44px} }
+/* 자료집 › 장소 — 폰 한 줄 */
+@media (max-width:700px){
+  #plcards{display:block!important;background:#fff;border-radius:18px;padding:2px 16px}
+  #page #plcards > .pcard{border:0!important;border-top:1px solid #EEE9E3!important;border-radius:0!important;box-shadow:none!important;background:none!important;padding:12px 2px!important;margin:0!important;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center}
+  #page #plcards > .pcard:first-child{border-top:0!important}
+  #plcards .pcard > .svtop{grid-column:1 / -1;display:flex;gap:6px;margin:0}
+  #plcards .pcard > h3{grid-column:1;margin:2px 0 0!important;font-size:15px}
+  #plcards .pcard > span.k,#plcards .pcard > p,#plcards .pcard > small.nmk{display:none!important}
+  #plcards .pcard > span.k:first-of-type + p{display:block!important;grid-column:1;margin:0!important;font-size:13px;color:#6B6560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #plcards .pcard > p.note:first-of-type{display:block!important;grid-column:1;margin:0!important;font-size:12.5px}
+  #plcards .pcard::after{content:'›';grid-column:2;grid-row:2 / 4;font-size:20px;color:#A39A91}
+}
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-11', '', '창 · 관리자 · 자료집 새 모양', [
+  "폰에서 창이 가운데 떠 있지 않고 아래에서 올라오는 시트로 열립니다(PC는 그대로 가운데)",
+  "관리자의 사용자 목록 · 작업 기록이 폰에서 한 줄씩 보입니다",
+  "자료집 '누구에게'는 분류마다 한 칸에 줄로, '장소'는 폰에서 장소마다 한 줄(누르면 자세히)로 보입니다"]]);
+
+/* ==================== v288 — 새 디자인: 재정 나머지 탭(장부 · 월별 · 영수증) (12-12 새벽 남은 화면 ⑧) ==================== */
+{ const _vf288 = V.finance; V.finance = function(){ let h = _vf288.apply(this, arguments); if (typeof h !== 'string') return h;
+  h = h.replace('<table class="tbl mtbl"><thead><tr><th style="white-space:nowrap">번호</th><th>실지출일</th>', '<table class="tbl mtbl lg288"><thead><tr><th style="white-space:nowrap">번호</th><th>실지출일</th>');
+  h = h.replace('<table class="tbl mtbl"><thead><tr><th>월</th><th>예산</th><th>실지출</th>', '<table class="tbl mtbl mo288"><thead><tr><th>월</th><th>예산</th><th>실지출</th>');
+  if ((V2.ftab || '한눈에') === '영수증') h = h.replace('<div class="cards"><div class="card stat">', '<div class="cards st288"><div class="card stat">'); return h; }; }
+{ const st = document.createElement('style'); st.id = 'nd288css'; st.textContent = `
+#page #lq{min-width:0!important;width:min(260px,100%);height:40px;border-radius:12px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238F8984' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E") no-repeat 12px 50% / 17px!important;border:1px solid #DDD9D4!important;box-shadow:none!important;padding:0 12px 0 38px!important;text-align:left;font-weight:500;transform:none!important}
+@media (max-width:560px){
+  #page #lq{width:100%;height:44px}
+  /* 장부 — 한 건 한 덩어리 */
+  table.lg288 tbody tr{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto!important;align-items:center;gap:4px 8px!important;padding:12px 2px!important}
+  table.lg288 tbody td{padding:0!important}
+  table.lg288 tbody td:nth-child(1){display:none!important}
+  table.lg288 tbody td[data-l]::before{content:none!important;display:none!important}
+  table.lg288 tbody td:nth-child(3){grid-column:1 / 4;grid-row:1;font-size:14.5px!important;line-height:1.35}
+  table.lg288 tbody td:nth-child(3) br + small{font-size:12px}
+  table.lg288 tbody td:nth-child(6){grid-column:4;grid-row:1;font-size:15.5px!important;font-weight:700;color:#221E1B;align-self:start}
+  table.lg288 tbody td:nth-child(2){grid-column:1;grid-row:2;font-size:12.5px!important;color:#6B6560}
+  table.lg288 tbody td:nth-child(5){grid-column:2;grid-row:2}
+  table.lg288 tbody td:nth-child(8){grid-column:3 / 5;grid-row:2;justify-self:start}
+  table.lg288 tbody td:nth-child(4){grid-column:1 / 5;grid-row:3;font-size:12.5px!important;color:#3A332D}
+  table.lg288 tbody td:nth-child(4) br{display:none}
+  table.lg288 tbody td:nth-child(4) .lgc190{margin-left:6px;vertical-align:1px}
+  table.lg288 tbody td:nth-child(7){grid-column:1 / 5;grid-row:4;font-size:12px!important;color:#6B6560}
+  table.lg288 tbody td:nth-child(9){grid-column:1 / 5;grid-row:5;font-size:11.5px!important}
+  table.lg288 tbody td:nth-child(7) small,table.lg288 tbody td:nth-child(9) small{font-size:inherit}
+  table.lg288 tbody td .pill{font-size:11px!important}
+  /* 월별 */
+  table.mo288 tbody tr{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px 8px!important;padding:12px 2px!important}
+  table.mo288 tbody td.full{grid-column:1 / -1;font-size:15px!important}
+  table.mo288 tbody td{font-size:13.5px!important}
+  table.mo288 tbody td:nth-child(n+6){font-size:12px!important;color:#6B6560}
+  table.mo288 tbody td:nth-child(n+6)::before{font-size:10.5px!important}
+  /* 영수증 숫자 칸 2 × 2 */
+  .cards.st288{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .cards.st288 > .card.stat{padding:14px!important;flex-direction:column;align-items:flex-start!important;gap:8px}
+  .cards.st288 > .card.stat b{font-size:22px!important}
+  .cards.st288 > .card.stat small{font-size:12px!important;line-height:1.4}
+}
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-12', '', '폰 내보내기 창 미리보기', ["폰에서 '뽑을 범위'를 고르는 체크리스트 같은 내보내기 창은 미리보기를 접지 않고 그대로 보여 줍니다(문서함 문서는 요약 + 작은 쪽 그림 그대로)"]]);
+CHANGELOG.unshift(['2026-12-12', '', '재정 장부 · 월별 · 영수증 새 모양', [
+  "폰 장부는 한 건이 한 덩어리로 보입니다 — 내용과 금액이 한 줄, 날짜 · 재원 · 영수증이 다음 줄",
+  "폰 월별은 달마다 예산 · 실지출 · 차이 · 집행률이 한 줄로 보입니다",
+  "폰 영수증 숫자 칸은 두 개씩 나란히 놓입니다"]]);
 
 autoBdayNotice();
 render();
