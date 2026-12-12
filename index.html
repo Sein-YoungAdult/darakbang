@@ -11587,7 +11587,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v289';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v290';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -13014,7 +13014,7 @@ function wbBody181(){ const L = wbMine181(); if (!L.length) return `<div class="
   const lateE = L.filter(e => wbMyT181(e).some(wbLate181)), lateN = L.reduce((s, e) => s + wbMyT181(e).filter(wbLate181).length, 0), off = wbOff181();
   const li = e => `<a class="l" href="#ev-${e.id}"><span><b>${esc(e.name)}</b> <small>${e.owner === S.role ? '주담당' : '주담당 ' + esc(e.owner)}</small></span><small class="x">준비 시작 ${md(wbPrep181(e))}</small><small class="x">사역 ${md(e.date)}</small><small class="r">내 몫 ${wbMyT181(e).length}개</small></a>`;
   return `<p class="bsum181">지금 준비 중 <b>${now.length}</b> · 4주 안에 준비 시작 <b>${soon.length}</b>${lateN ? ` · <span class="bad">늦은 일 ${lateN} — ${lateE.map(e => esc(e.name)).join(' · ')}</span>` : ''}</p>
-    ${wbTimeline181(L) ? `<div class="bsec181"><h3>준비 흐름 <small>사역마다 준비 시작 → 그날 · 지난 2주 ~ 앞으로 12주</small></h3>${wbTimeline181(L)}</div>` : ''}
+    ${wbTimeline181(L) ? `<div class="bsec181"><h3>준비 흐름 <small>${tlCap290()}</small></h3>${wbTimeline181(L)}</div>` : ''}
     <div class="bsec181"><h3>지금 준비 중 ${now.length} <small>가까운 날 순 · 늦은 일이 있는 사역은 빨간 줄</small></h3>${now.length ? `<div class="bgrid181">${now.map(wbCard181).join('')}</div>` : '<div class="empty">지금 준비 중인 사역이 없습니다.</div>'}</div>
     ${soon.length ? `<div class="bsec181"><h3>곧 준비 시작 <small>준비 시작일이 오면 위로 올라옵니다</small></h3><div class="blist181">${soon.map(li).join('')}</div></div>` : ''}
     ${after.length ? `<div class="bsec181"><button class="bfold181" id="wbafter181" onclick="V2.wbAfter181=!V2.wbAfter181;render()">${V2.wbAfter181 ? '▾' : '▸'} 그 뒤에 준비할 사역 ${after.length}</button>${V2.wbAfter181 ? `<div class="blist181">${after.map(li).join('')}</div>` : ''}</div>` : ''}
@@ -13189,7 +13189,7 @@ function wbBody185(){ const L = wbMine181(); if (!L.length) return `<div class="
   const H = (t, n, note) => `<div class="grp gh185"><span class="gt185">${t}</span>${n === null ? '' : ` <span class="pill grey">${n}</span>`}${note ? ` <span class="note gn185">${note}</span>` : ''}</div>`;
   const F = (id, k, t, n, note) => `<button type="button" class="grp gh185 fold185" id="${id}" aria-expanded="${!!V2[k]}" onclick="V2['${k}']=!V2['${k}'];render()"><span class="gt185"><span class="ar">${V2[k] ? '▾' : '▸'}</span>${t}</span> <span class="pill grey">${n}</span>${note ? ` <span class="note gn185">${note}</span>` : ''}</button>`;
   return `<p class="bsum181">지금 준비 중 <b>${now.length}</b> · 4주 안에 준비 시작 <b>${soon.length}</b>${lateN ? ` · <span class="bad">늦은 일 ${lateN} — ${lateE.map(e => esc(e.name)).join(' · ')}</span>` : ''}</p>
-    ${tl ? `<div class="bsec181">${H('준비 흐름', null, '사역마다 준비 시작 → 그날 · 지난 2주 ~ 앞으로 12주')}${tl}</div>` : ''}
+    ${tl ? `<div class="bsec181">${H('준비 흐름', null, tlCap290())}${tl}</div>` : ''}
     <div class="bsec181">${H('지금 준비 중', now.length, '가까운 날 순 · 늦은 일이 있는 사역은 빨간 줄')}${now.length ? `<div class="bgrid181">${now.map(e => wbCard185(e)).join('')}${wbScene212()}</div>` : `<div class="empty">지금 준비 중인 사역이 없습니다.</div><div class="bgrid181">${wbScene212()}</div>`}</div>
     ${soon.length ? `<div class="bsec181">${H('곧 준비 시작', soon.length, '4주 안 · 누르면 펼침 · 준비 시작일이 오면 위로 올라옵니다')}<div class="lst185">${soon.map(wbRow185).join('')}</div></div>` : ''}
     ${after.length ? `<div class="bsec181">${F('wbafter181', 'wbAfter181', '그 뒤에 준비할 사역', after.length, '누르면 펼침')}${V2.wbAfter181 ? `<div class="lst185">${after.map(wbRow185).join('')}</div>` : ''}</div>` : ''}
@@ -17708,6 +17708,124 @@ CHANGELOG.unshift(['2026-12-12', '', '재정 장부 · 월별 · 영수증 새 �
   "폰 장부는 한 건이 한 덩어리로 보입니다 — 내용과 금액이 한 줄, 날짜 · 재원 · 영수증이 다음 줄",
   "폰 월별은 달마다 예산 · 실지출 · 차이 · 집행률이 한 줄로 보입니다",
   "폰 영수증 숫자 칸은 두 개씩 나란히 놓입니다"]]);
+
+/* ==================== v290 — 폰 로그인 가운데 · 밀림 되돌리기 / 관리자 노란 설명 → (?) (12-12 회장) ==================== */
+function lgFix290(){ try { if (!document.body.classList.contains('loginpg')) return; const a = document.activeElement; if (a && a.matches && a.matches('input:not([type=checkbox]),select,textarea')) return;
+  if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) window.scrollTo(0, 0);
+  ['.app', 'main', '#page', '.lgx', '.lgcard', '.login'].forEach(q => { const e = document.querySelector(q); if (e && e.scrollTop) e.scrollTop = 0; }); } catch (e) {} }
+document.addEventListener('focusout', () => setTimeout(lgFix290, 150));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(lgFix290, 80));
+window.addEventListener('pageshow', () => setTimeout(lgFix290, 0));
+window.addEventListener('orientationchange', () => setTimeout(lgFix290, 300));
+{ const _r290 = render; render = function(){ const r = _r290.apply(this, arguments); setTimeout(lgFix290, 0); return r; }; }
+
+const q290 = (html, lbl) => `<div class="f228w q290"><button type="button" class="f228q" aria-expanded="false" aria-label="${lbl || '설명 보기'}" title="설명 보기">?</button><div class="f228b"><div class="qb290">${html}</div></div></div>`;
+fbCard219 = function(){ if (S.role !== '마스터') return ''; const R = FB188.rows, n = R ? R.filter(r => r['상태'] === '받음').length : 0;
+  if (R === null && fbSrv188()) setTimeout(() => fbLoad188(true).then(() => { const c = document.getElementById('fbc219'); if (c) c.outerHTML = fbCard219(); fbLink188(); }).catch(() => {}), 0);
+  const st = R === null ? '<span class="note">불러오는 중…</span>' : FB188.err ? `<span class="note">${esc(FB188.err === 'old' ? '서버를 새 판으로 올리면 열립니다' : FB188.err)}</span>` : `<span class="pill ${n ? 'warn' : 'grey'}">받음 ${n}</span><span class="note">모두 ${R.length}</span>`;
+  return `<div class="card adr290" id="fbc219"><b class="adt290">개선 요청</b>${st}${q290("리더들이 다락방 옆 메뉴 맨 아래 '개선 요청'으로 보낸 것입니다. 열어서 받고 답합니다.")}<button type="button" class="btn s${n ? ' p' : ''} adb290" onclick="fbOpen188('받은 요청')">열기</button></div>`; };
+dropCard124 = function(){ if (!DROP124.length) return '';
+  return `<div class="card adr290" id="drop124"><b class="adt290">파기할 줄 <span class="pill warn">${DROP124.length}</span></b>${q290('잘못 넣어 취소했거나 본인 요청으로 지운 사람입니다. 원본 시트(공용 계정)에서 이 번호의 줄을 지워 주세요: 목양 마스터의 교적부 · 주간 · 기도제목 · 돌봄 · 상태변경, 심방일지 파일, 백업(목양 규정 9장 ⑥ · 10장 ⑥).')}<div class="names adn290">${DROP124.map(x => `<span class="pill grey">${esc(x.id)} · ${x.kind}${x.at ? ' · ' + mdS(x.at) : ''}</span>`).join('')}</div></div>`; };
+function etcRow290(){ const L = etcKinds().filter(x => x[1] >= 3); if (!L.length) return '';
+  return `<div class="card adr290" id="etc290"><b class="adt290">항목 후보 <span class="pill warn">${L.length}</span></b><span class="adm290">${L.map(([k, n]) => `${esc(k)} ${n}건`).join(' · ')}</span>${q290("같은 '기타'로 올해 3건 이상 적힌 종류입니다. 1월 연간 개정 때 소항목으로 올릴지 임원회에서 정합니다.")}<a class="more adb290" href="#admin" onclick="event.preventDefault();V2.atab='설정 · 연도';go('admin')">설정 ↗</a></div>`; }
+{ const _va290 = V.admin; V.admin = function(){ let h = _va290.apply(this, arguments); if (typeof h !== 'string') return h;
+  try { const ea = etcAlert(); if (ea && h.includes(ea)) h = h.replace(ea, etcRow290());
+    if (!h.includes('class="callout')) return h;
+    const t = document.createElement('template'); t.innerHTML = h; const R = t.content;
+    const h2 = R.querySelector('.sechead > h2'); let qb = null;
+    R.querySelectorAll('.callout').forEach(c => {
+      if (c.id === 'admro') { const bt = c.querySelector('button'), y = c.querySelector('b'); c.className = 'card adr290'; c.removeAttribute('style'); bt.classList.add('adb290');
+        c.innerHTML = `<b class="adt290">예시는 보기만</b>${q290(`사용자와 조직은 한 벌뿐이라 <b>${y ? y.textContent : '올해'}</b>에서 바꿉니다.`)}${bt.outerHTML}`; return; }
+      if (!c.querySelector('button,a,input,select,textarea')) {   // 설명만 → 탭 제목 옆 (?)
+        if (!h2) return; if (!qb) { h2.insertAdjacentHTML('afterend', q290('', '이 탭 설명 보기')); qb = h2.nextElementSibling.querySelector('.qb290'); }
+        qb.insertAdjacentHTML('beforeend', `<p>${c.innerHTML}</p>`); c.remove(); return; }
+      c.classList.remove('callout'); c.classList.add('card', 'adr290');   // 단추 있는 상자 → 흰 카드 한 줄
+      c.style.removeProperty('background'); c.style.removeProperty('border-left-color'); });
+    return t.innerHTML; } catch (e) { console.error('v290 관리자 (?)', e); return h; } }; }
+{ const st = document.createElement('style'); st.id = 'nd290css'; st.textContent = `
+/* 폰 로그인 — 보이는 높이 안에서 가운데 */
+@media (max-width:900px){
+  body.loginpg .app{min-height:0!important}
+  body.loginpg main,body.loginpg .page{justify-content:center!important;padding-bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 14px))!important}
+}
+/* 관리자 — 노란 설명 상자 대신 흰 카드 한 줄 + (?) */
+#page .card.adr290{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:12px 16px;margin:0 0 12px}
+#page .adr290 .adt290{font-size:15px;font-weight:700}
+#page .adr290 .adt290 > .pill{margin-left:6px;vertical-align:1px}
+#page .adr290 .adm290{font-size:13px;color:var(--fg)}
+#page .adr290 .adb290{margin-left:auto}
+#page .adr290 > .names.adn290{order:10;flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0}
+.adr290 > .f228w.q290,.sechead > .f228w.q290{display:contents}
+.adr290 > .f228w.q290 > .f228b,.sechead > .f228w.q290 > .f228b{order:9;flex:1 0 100%;max-height:none;opacity:1;overflow:visible}
+.adr290 > .f228w.q290:not(.on) > .f228b,.sechead > .f228w.q290:not(.on) > .f228b{display:none}
+.f228w.q290 > .f228q{align-self:center}
+.qb290{font-size:13px;line-height:1.6;color:var(--muted);background:#F7F5F2;border-radius:12px;padding:10px 12px}
+.sechead .qb290{background:var(--paper)}
+.qb290 p{margin:0}.qb290 p + p{margin-top:8px}.qb290 b{color:var(--fg)}
+@media print{.adr290 > .f228w.q290 > .f228b,.sechead > .f228w.q290 > .f228b{display:block!important}}`; document.head.appendChild(st); }
+/* v290 ③ 메뉴에 다 있는 묶음(사역 · 할 일 / 우리 셀 · 교적부 · 새가족 · 심방일지 / 문서함 · Q&A · 자료집 · 교육 이력)은 위 탭 줄 없음.
+   교육 이력은 메뉴(사람)로. 연간 ↔ 연간 요약 · 지도목사 자리 탭은 메뉴에 없는 화면이라 그대로 */
+const SUBOFF290 = ['work', 'care', 'library'];
+{ const _st290 = subTabs; subTabs = function(r){ try { if (SUBOFF290.includes(groupOf(r))) return ''; } catch (e) {} return _st290.apply(this, arguments); }; }
+{ const g = NAV.find(x => x[0] === '사람'); if (g && !g[1].some(x => x[0] === 'edu')) g[1].push(['edu', '◈', '교육 이력']); }
+NAVICO.edu = "<path d='M3.5 9 12 5l8.5 4-8.5 4z'/><path d='M7 10.8v4.4c1.4 1.4 3.1 2 5 2s3.6-.6 5-2v-4.4'/><path d='M20.5 9v5'/>";
+/* v290 ④ 지금 보는 화면을 메뉴(아래 막대)에서 다시 누르면 — 주소가 같아 아무 일도 없던 것 → 메뉴 닫고 그 화면 처음으로 */
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.sb a[href^="#"], .tabbar a[href^="#"]'); if (!a) return; const h = a.getAttribute('href');
+  if (!h || h.length < 2 || h !== location.hash) return; e.preventDefault(); try { closeMenu(); } catch (x) {} render(); window.scrollTo(0, 0); }, true);
+/* v290 ⑤ 폰 입력 칸 — iPhone 날짜 · 시간 칸이 제 폭보다 넓어져 오른쪽이 잘리던 것 */
+{ const st = document.createElement('style'); st.id = 'nd290in'; st.textContent = `
+input[type=date],input[type=time],input[type=month],input[type=week],input[type=datetime-local]{min-width:0;max-width:100%;box-sizing:border-box}
+@media (max-width:900px){
+  .form input[type=date],.form input[type=time],.form input[type=month],.form input[type=week],.form input[type=datetime-local],#modal input[type=date],#modal input[type=time],#modal input[type=month],#modal input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:42px;text-align:left}
+  .form label > input[type=date],.form label > input[type=time],.form label > input[type=month],.form label > input[type=datetime-local],#modal label > input[type=date],#modal label > input[type=time],#modal label > input[type=month]{display:block;width:100%}
+  input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+  .form input,.form select,.form textarea,#modal input:not([type=checkbox]):not([type=radio]),#modal select,#modal textarea{max-width:100%;min-width:0;box-sizing:border-box}
+  #modal .box.b259 .sc259.g259{grid-template-columns:minmax(0,1fr)}   /* 창 안 한 줄 칸이 폭을 넘지 않게(긴 칸 하나가 창 전체를 넓히던 것) */
+  #modal .form label,#modal .form .row > *,#modal .form .cards > *,#modal .form .two > *{min-width:0}
+  #modal .form label{grid-template-columns:minmax(0,1fr)}
+  #modal .pk{min-width:0;max-width:100%;box-sizing:border-box}
+  #modal .form .cards > label > select.yr,#modal .form .cards > label > input.yr{margin-left:0;width:100%}
+}`; document.head.appendChild(st); }
+/* v290 ⑥ 준비 흐름 — 처음엔 두 달(지난 2주 ~ 앞으로 8주)에 날이 든 사역만(늦은 일 있는 것은 늘), '펼치기'로 12주 전부. 오늘 선은 이어진 실선 */
+const tlCap290 = () => `사역마다 준비 시작 → 그날 · 지난 2주 ~ 앞으로 ${V2.tl290 ? 12 : 8}주`;
+wbTimeline181 = function(L){ const all = !!V2.tl290, a = shift(TODAYISO, -14), z = shift(TODAYISO, (all ? 12 : 8) * 7), z12 = shift(TODAYISO, 84), span = days(z) - days(a), x = iso => Math.max(0, Math.min(100, 100 * (days(iso) - days(a)) / span)), tx = x(TODAYISO);
+  const ticks = []; for (let d = shift(a, 1); d <= z; d = shift(d, 1)) if (d.slice(8, 10) === '01') ticks.push(d);
+  const R0 = L.filter(e => wbPrep181(e) <= z12), R = all ? R0 : R0.filter(e => e.date <= z || wbMyT181(e).some(wbLate181)), more = R0.length - R.length;
+  const rows = R.map(e => { const p = wbPrep181(e), fut = p > TODAYISO, T = wbMyT181(e), nl = T.filter(wbLate181).length, me = e.owner === S.role, l = x(p), r = x(e.date), dn = T.filter(t => st(t) === '완료').length;
+    return `<a class="r" href="#ev-${e.id}"><span class="n" title="${esc(e.name)}">${esc(e.name)}<i>${me ? '주담당' : '함께'}</i></span><span class="sc"><span class="tdl" style="left:${tx}%"></span><span class="bar${me ? ' me' : ''}${fut ? ' fut' : ''}" style="left:${l}%;width:${Math.max(0.8, r - l)}%">${!fut && T.length ? `<span class="dn" style="width:${Math.round(100 * dn / T.length)}%"></span>` : ''}</span>${r < 100 ? `<span class="dd" style="left:${r}%"></span>` : ''}${nl ? `<span class="late" style="left:calc(${Math.min(r, 90)}% + 8px)">늦은 일 ${nl}</span>` : ''}</span><span class="d"><b>${wbMD181(e.date)}</b> <small>${dday(e.date)}</small></span></a>`; });
+  if (!rows.length && !more) return '';
+  const tg = more || all ? `<button type="button" class="tlx290" onclick="V2.tl290=${all ? 'false' : 'true'};render()">${all ? '두 달만 보기 ▴' : `펼치기 · ${more}개 더 (12주) ▾`}</button>` : '';
+  return `<div class="btl181 tl290${all ? ' all' : ''}"><div class="ax"><span></span><span class="sc">${ticks.map(d => `<span class="mt" style="left:${x(d)}%">${+d.slice(5, 7)}월</span>`).join('')}<span class="today" style="left:${tx}%"><small>오늘 ${wbMD181(TODAYISO)}</small></span></span><span></span></div>${rows.join('') || '<div class="note" style="padding:8px 0">두 달 안에 날이 든 사역은 없습니다</div>'}${tg}
+    <div class="lg"><span><i class="me"></i>내가 주담당 — 준비 기간</span><span><i></i>함께 하는 사역</span><span><i class="fu"></i>아직 준비 전</span><span><i class="dm"></i>사역 날</span><span>진한 부분 = 내 몫 끝낸 만큼</span>${L.length > R0.length ? `<span>· 12주 뒤 ${L.length - R0.length}개는 아래 목록에</span>` : ''}</div></div>`; };
+{ const st = document.createElement('style'); st.id = 'nd290tl'; st.textContent = `
+.btl181 .r .sc{height:auto;align-self:stretch;min-height:30px}
+.btl181 .r .tdl{border-left:0!important;width:2px;margin-left:-1px;background:var(--pri,#FF8B3D);opacity:.85;top:-1px!important;bottom:-1px!important;z-index:2}
+.btl181 .today{border-left:0!important;width:2px;margin-left:-1px;background:var(--pri,#FF8B3D);z-index:2}
+.btl181 .r .dd{z-index:3}
+.tlx290{display:block;width:100%;margin:8px 0 2px;padding:9px 12px;border:1px dashed var(--line-2,#E3D9CE);border-radius:12px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--t2,#5A4E42);cursor:pointer}
+.tlx290:hover{background:var(--inset,#FAF6F0)}`; document.head.appendChild(st); }
+/* v290 ⑦ 할 일 ⋯ 맨 위에 '그 일 하러 가기' — 할 일 이름에 든 기능(기획안 · 현장 한 장 · 회고 · 회의록 · 쓴 돈 청구 · 한 줄 기록 · 공지)과 사역 보드 */
+function claimGo290(ev){ openRequest(ev ? {ev} : {}); setTimeout(() => { const r = document.querySelector('#rf input[name=rk][value="청구"]'); if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', {bubbles:true})); } }, 60); }
+function taskGo290(t){ if (!t || t.type === '청구' || S.arch) return []; const s = String(t.title || ''), e = t.ev ? EVENTS.find(x => x.name === t.ev) : null, n = JSON.stringify(t.ev || ''), L = [];
+  if (t.ev && /기획안/.test(s)) L.push(['기획안 열기', `openForm('F01',${n})`]);
+  if (t.ev && /현장 한 장/.test(s)) L.push(['현장 한 장 열기', `openForm('F03',${n})`]);
+  if (t.ev && /회고/.test(s)) L.push(['회고 보고서 열기', `openForm('F06',${n})`]);
+  if (/회의록/.test(s)) L.push(['회의록 쓰기', 'minutesForm()']);
+  if (/한 줄 기록|다음엔/.test(s) && e && noteCan(e)) L.push(['한 줄 기록 — 알아 둘 것 적기', `noteEdit('${e.id}')`]);
+  if (/청구/.test(s)) L.push(['쓴 돈 청구하기', `claimGo290(${n})`]);
+  if (/공지/.test(s)) L.push(['공지 쓰기', 'noticeForm()']);
+  if (e) L.push(['사역 보드로 가기', `go('ev-${e.id}')`]);
+  return L.slice(0, 4); }
+{ const _ti290 = tmItems149; tmItems149 = function(t){ const L = _ti290.apply(this, arguments); try { taskGo290(t).reverse().forEach(([l], i, A) => L.unshift(['go' + (A.length - 1 - i), '→ ' + l])); } catch (e) {} return L; }; }
+{ const _td290 = tmDo149; tmDo149 = function(id, k){ if (/^go\d$/.test(k)) { const t = TASKS.find(x => String(x.id) === String(id)), g = taskGo290(t)[+k.slice(2)]; pmClose149(); if (g) { try { (new Function(g[1]))(); } catch (e) { console.error('할 일 바로 가기', e); } } return; } return _td290.apply(this, arguments); }; }
+CHANGELOG.unshift(['2026-12-12', '', '폰 로그인 가운데 · 관리자 설명 (?)', [
+  "폰 로그인 화면이 위로 붙어 멈추던 것을 고쳤습니다 — 카드가 화면 가운데에 놓이고, 자판을 닫으면 밀린 화면이 제자리로 돌아옵니다",
+  "관리자 화면의 노란 설명 상자를 모두 (?)로 접었습니다 — 설명만 있던 것은 탭 제목 옆 (?), 개선 요청 · 항목 후보 · 파기할 줄 같은 칸은 흰 카드 한 줄로",
+  "메뉴에 다 있는 화면(사역 · 할 일, 우리 셀 · 교적부 · 새가족 · 심방일지, 문서함 · 리더 Q&A · 자료집 · 교육 이력)은 위에 묶음 탭 줄이 없어졌습니다. 교육 이력은 메뉴 '사람'에 있습니다",
+  "지금 보는 화면을 메뉴에서 다시 누르면 메뉴가 닫히고 그 화면 처음으로 돌아갑니다",
+  "폰에서 날짜 · 시간 칸이 오른쪽으로 잘리던 것을 고쳤습니다 — 창 안 칸이 창 폭을 넘지 않게 맞췄습니다",
+  "할 일 줄 끝 ⋯ 맨 위에 '→ 그 일 하러 가기'가 생겼습니다 — 예: '한 줄 기록 · 쓴 돈 청구'는 알아 둘 것 적기 · 쓴 돈 청구하기 · 사역 보드로 가기",
+  "사역 › 준비 흐름은 처음에 두 달(지난 2주 ~ 앞으로 8주)에 날이 든 사역만 보이고, '펼치기'를 누르면 12주 전부가 보입니다. 오늘을 나타내는 선은 이어진 진한 선으로"]]);
 
 autoBdayNotice();
 render();
