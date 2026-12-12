@@ -11587,7 +11587,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v290';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v291';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -17826,6 +17826,24 @@ CHANGELOG.unshift(['2026-12-12', '', '폰 로그인 가운데 · 관리자 설�
   "폰에서 날짜 · 시간 칸이 오른쪽으로 잘리던 것을 고쳤습니다 — 창 안 칸이 창 폭을 넘지 않게 맞췄습니다",
   "할 일 줄 끝 ⋯ 맨 위에 '→ 그 일 하러 가기'가 생겼습니다 — 예: '한 줄 기록 · 쓴 돈 청구'는 알아 둘 것 적기 · 쓴 돈 청구하기 · 사역 보드로 가기",
   "사역 › 준비 흐름은 처음에 두 달(지난 2주 ~ 앞으로 8주)에 날이 든 사역만 보이고, '펼치기'를 누르면 12주 전부가 보입니다. 오늘을 나타내는 선은 이어진 진한 선으로"]]);
+
+/* ==================== v291 — 시트에서 연 창을 닫으면 그 시트로 돌아옴 (12-12 회장) ==================== */
+var STK291 = [];          // 돌아갈 시트 [{k, h}] — 맨 뒤가 바로 앞 시트
+var CL291 = null;         // 방금 닫은 시트 — 같은 틱 안에 새 창이 열리면 그 시트에서 연 것
+var RE291 = false;        // 되돌아가며 다시 여는 중(쌓지 않음)
+function shKey291(){ const e = document.querySelector('#modal .sh272[data-k]'); return e ? e.dataset.k : null; }
+function shOpen291(k){ if (/^ask-/.test(k)) { if (typeof ask275sh === 'function') ask275sh(k.slice(4)); return; } if (/^wk-/.test(k)) { if (typeof wk276sh === 'function') wk276sh(k.slice(3)); return; } sheet272(k); }
+function back291(){ if (!STK291.length || document.querySelector('#modal .box')) return; const top = STK291[STK291.length - 1];
+  if (top.h !== location.hash) { STK291 = []; return; }
+  STK291.pop(); RE291 = true; try { shOpen291(top.k); } catch (e) { console.error('시트 되돌리기', e); } finally { RE291 = false; } }
+{ const _m291 = modal; modal = function(html){ try { if (!RE291) { const cur = shKey291(), from = cur || (CL291 && CL291.h === location.hash ? CL291.k : null), nk = (/class="sh272[^"]*" data-k="([^"]+)"/.exec(String(html)) || [])[1];
+      if (from && from !== nk) { const t = STK291[STK291.length - 1]; if (!t || t.k !== from || t.h !== location.hash) STK291.push({ k: from, h: location.hash }); if (STK291.length > 4) STK291.shift(); } }
+    CL291 = null; } catch (e) { console.error('시트 쌓기', e); } return _m291.apply(this, arguments); }; }
+{ const _c291 = closeModal; closeModal = function(){ let k = null; try { k = shKey291(); } catch (e) {} const r = _c291.apply(this, arguments);
+    try { CL291 = k ? { k, h: location.hash } : null; if (k) queueMicrotask(() => { CL291 = null; }); if (STK291.length && !RE291) setTimeout(back291, 0); } catch (e) {} return r; }; }
+{ const _ma291 = modalAway; modalAway = function(){ try { if (!modalDirty()) STK291 = []; } catch (e) {} return _ma291.apply(this, arguments); }; }   // 바깥 · Esc = 한 번에 다 닫기
+CHANGELOG.unshift(['2026-12-12', '', '시트에서 연 창 닫으면 시트로', [
+  "더 보기 · 지금 할 것 · 바로가기 같은 아래 시트에서 연 창을 × 로 닫으면 시트까지 다 닫히지 않고 그 시트로 돌아갑니다 — 한 번에 다 닫으려면 바깥 어두운 곳을 누르면 됩니다"]]);
 
 autoBdayNotice();
 render();
