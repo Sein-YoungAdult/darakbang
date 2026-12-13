@@ -4572,6 +4572,7 @@ function minutesForm(d, mt0){ if (docGate(d)) return; if (mt0 === '번개' || mt
     ${autoBlk('mn_r', '1. 보고 — 목양 · 재정 · 사역 (다락방 집계 · 매달 첫 임원회)', `<textarea id="mn_r" rows="3">${esc(auto.report)}</textarea>`, (auto.inc || {}).report)}${noteHtml168('mn_rn168', d && d.f ? d.f.rnote : '', '예: 새가족이 없는 것은 방학이라 — 1월 신입 맞이 때 다시 봄')}${hlBlk257(d)}${autoBlk('mn_g', hlNo257(d, 2) + '. 안건 — ' + (hlHas257(d) ? '' : '막힘 · ') + '승인 대기 · 결정할 것 · 개정 제안 (추가 가능)', `<textarea id="mn_g" rows="3">${esc(Array.isArray(auto.agenda) ? auto.agenda.join('\n') : auto.agenda)}</textarea>`, (auto.inc || {}).agenda)}
     <div><b style="font-size:13px">${hlNo257(d, 3)}. 결정 사항</b> <span class="note">내용 · 담당 · 기한 — 담당이 있으면 할 일로</span><div id="mn_dec" style="display:grid;gap:6px;margin-top:6px">${(auto.decisions || [['', '', '']]).map(decRow).join('')}</div><button type="button" class="btn s" style="margin-top:6px" onclick="document.getElementById('mn_dec').insertAdjacentHTML('beforeend', ${JSON.stringify(decRow(['', '', ''])).replace(/"/g, '&quot;')})">＋ 결정 한 줄</button></div>
     <div><b style="font-size:13px">나눈 이야기</b> <span class="note">결정이 아닌 것 — 비전 · 아이디어 · 고민. 담당 · 기한 없이 한 줄씩</span><div id="mn_talk" style="display:grid;gap:6px;margin-top:6px">${(auto.talks || []).map(talkRow).join('')}</div><button type="button" class="btn s" style="margin-top:6px" onclick="document.getElementById('mn_talk').insertAdjacentHTML('beforeend', talkRow())">＋ 이야기 한 줄</button></div>
+    ${docRow('메모 <span class="note">회의 중 쭉 이어 적고, 끝날 때 위 결정 사항을 채워 마무리</span>', 'mn_m', auto.memo, MN_PH230, 'area')}
     <label>${hlNo257(d, 4)}. 다음 임원회 <input id="mn_n" type="date" value="${/^\d{4}-\d\d-\d\d$/.test(auto.next || '') ? auto.next : ''}"></label>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn p">${d ? '수정 저장' : '저장 → 결정 · 할 일 · PDF'}</button>${d ? `<button type="button" class="btn" onclick="minutesPDF(${d.id})">PDF 미리보기</button>${docDelBtn(d)}` : ''}<span class="note">저장 위치 1_운영/회의록 · 1쪽 원칙</span></div></form></div>`, () => {
     document.getElementById('mnf').onsubmit = e => { e.preventDefault(); const g = id => document.getElementById(id).value; if (!d && g('mn_d')) { date = g('mn_d'); title = `${mt211(date)} 임원회`; }
@@ -4579,7 +4580,7 @@ function minutesForm(d, mt0){ if (docGate(d)) return; if (mt0 === '번개' || mt
       const decisions = [...document.querySelectorAll('#mn_dec .drow')].map(r => [r.querySelector('.dc').value.trim(), r.querySelector('.dw').value === '담당' ? '' : r.querySelector('.dw').value, r.querySelector('.dd').value]).filter(r => r[0]);
       if (d) { const nt = String((document.getElementById('mn_title') || {}).value || '').trim(); if (nt && nt !== d.title) title = mnRetitle214(d, nt); }   /* v214 — 제목 고치기 */
       const rec = d || {id:DOCSEQ++, kind:'회의록', title, date, by:S.role, pdf:`1_운영/회의록/${date.replace(/-/g, '')}_회의록_${title.replace(/\s/g, '').replace(/\//g, '-')}.pdf`};
-      rec.f = {time:g('mn_t') || '15:10', place:g('mn_p'), attend:g('mn_a'), absent:g('mn_x').trim(), report:g('mn_r'), rnote:String((document.getElementById('mn_rn168') || {}).value || '').trim(), agenda:g('mn_g'), decisions, talks:[...document.querySelectorAll('#mn_talk .trow')].map(r => [r.querySelector('.tk').value, r.querySelector('.tt').value.trim(), r.dataset.s || '']).filter(r => r[1]), next:g('mn_n'), inc:{report:autoOn('mn_r'), agenda:autoOn('mn_g')}};
+      rec.f = {time:g('mn_t') || '15:10', place:g('mn_p'), attend:g('mn_a'), absent:g('mn_x').trim(), report:g('mn_r'), rnote:String((document.getElementById('mn_rn168') || {}).value || '').trim(), agenda:g('mn_g'), decisions, talks:[...document.querySelectorAll('#mn_talk .trow')].map(r => [r.querySelector('.tk').value, r.querySelector('.tt').value.trim(), r.dataset.s || '']).filter(r => r[1]), memo:String((document.getElementById('mn_m') || {}).value || '').trim(), next:g('mn_n'), inc:{report:autoOn('mn_r'), agenda:autoOn('mn_g')}};   /* v294 메모 */
       if (!d) { DOCREC.push(rec); mnSnap(rec); decisions.forEach(([w, who, due]) => { EX.decisions.unshift({date:mdS(date), what:w}); if (who && who !== '임원회') TASKS.push({id:Math.max(0, ...TASKS.map(t => t.id)) + 1, title:w, ev:`${title} 결정`, owner:who, by:'임원회', due:due || shift(date, 7), status:'예정', fresh:TODAYISO}); }); } else mnSync177(decisions, `${title} 결정`, '임원회', date, 7, true);
       if (d) docEdited(d); log('임원회', d ? '회의록 수정' : '회의록 저장', `${title} · 결정 ${decisions.length}`); closeModal(); render(); toast(d ? '수정했습니다' + mnAddTxt177() : `저장 — 결정 ${decisions.length}건이 최근 결정 · 할 일에 들어갔습니다. 문서함에서 다시 엽니다`); if (!d) minutesPDF(rec.id); };
   });
@@ -4595,7 +4596,8 @@ function minutesPDF(id){ const d = typeof id === 'object' ? id : DOCREC.find(x =
     ${pd.length ? pxH(++n, '지난 결정 확인', `자동 — ${esc(prev.title)}의 결정과 할 일`, 1) + pxT([`${esc(prev.title)}에서 결정한 것`, ['담당', '92px'], ['기한', '84px', 1], [f.prevChk ? '회의 때' : '지금', '96px']], pd.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1] || '—'}</td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td><td>${now(r)}</td></tr>`)) : ''}
     ${inc.agenda === false || !ag.length ? '' : pxH(++n, '안건') + pxT(null, ag.map(([k, v], i) => `<tr><td style="width:${ag.some(x => x[0]) ? 84 : 28}px">${ag.some(x => x[0]) ? (k ? `<span class="tg">${esc(k)}</span>` : '') : i + 1}</td><td>${esc(v)}</td></tr>`), 'top')}
     ${pxH(++n, '결정', '무엇을 · 누가 · 언제까지')}${dec.length ? pxT([['#', '28px'], '결정', ['담당', '92px'], ['기한', '84px', 1]], dec.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}</td><td><b>${esc(dwLbl218(r[1]))}</b></td><td class="n">${r[2] ? mdS(r[2]) : '—'}</td></tr>`)) : '<p class="pe">결정 없음</p>'}
-    ${talks.length ? pxH(++n, '나눈 이야기', '결정이 아닌 것 — 비전 · 아이디어 · 고민') + pxT(null, talks.map(([k, v]) => `<tr><td style="width:84px"><span class="tg">${esc(k)}</span></td><td>${esc(v)}</td></tr>`), 'top') : ''}`,
+    ${talks.length ? pxH(++n, '나눈 이야기', '결정이 아닌 것 — 비전 · 아이디어 · 고민') + pxT(null, talks.map(([k, v]) => `<tr><td style="width:84px"><span class="tg">${esc(k)}</span></td><td>${esc(v)}</td></tr>`), 'top') : ''}
+    ${f.memo ? pxH(++n, '메모') + memo213(f.memo) : ''}`,
     sign:[['기록', d.by, md(d.date)], ['고칠 수 있는 날', done ? '잠김' : lock ? mdS(lock) + '까지' : '—', done ? '고치려면 수정 요청' : ''], ['수정', `${(d.edits || []).length}회`, ''], ['결정 → 할 일', `${toTask}건`, '']]}}); }
 /* F06 회고 — 숫자는 장부 · 사역 보드에서 자동, 개선 과제는 칸으로 → 다음 해 같은 사역 기획안 ⑥ · README 4줄 자동 */
 function retroForm(evName, d){ if (tier() !== 0 && docGate(d)) return;
@@ -5593,7 +5595,7 @@ V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 
   add(S.role === '회계', 0, '수입 입력', '회비 · 헌금 · 지원금', 'incomeEntry()');
   add(S.role === '예배국장', 0, '예배 정보 입력', '이번 주 설교 · 콘티 · 위원', "V2.stab='이번 주';go('schedule')");
   add(S.role === '예배국장', 0, '콘티 입력', '이번 주 찬양', "editWorship('conti')");
-  add(S.role === '예배국장', 0, 'PPT · 자막 입력', '이번 주 예배', "editWorship('ppt')");
+  add(S.role === '예배국장', 0, 'PPT 올리기', '이번 주 예배', "editWorship('ppt')");
   add(k === '새가족팀장', 0, '새가족 파송 입력', '이번 주 예배', "editWorship('send')");
   add(!!deptOfRole(S.role), 0, routName163(deptOfRole(S.role)), '한 일 · 일자 · 인원 · 메모 · 사진 — 월 국 기록에 자동으로', 'routLog()');
   add(S.role === '목양국장' || k === '새가족팀장', 0, '새가족 등록', '방문 → 등록', 'newfamForm()');
@@ -8329,8 +8331,8 @@ function sheetTabs(lite){
     EVENTS.map(e => { const c = e.ck27 || {}; return [e.id, e.name, e.form || '', e.dept, e.owner, '', e.date, N(e.end), N(c.state), N(e.prep), cxSt125(e), e.budget || 0, e.place, e.people, J(e.steps), okBy125(e), okAt125(e), J(e.last), N(c.fam), N(c.form || e.form127), e.ck27 ? (c.op === 1 ? '주담당이 운영' : '나눠 맡음') : e.form127 ? (e.op127 === 1 ? '주담당이 운영' : '나눠 맡음') : '', N(c.fund), N(e.ck27 ? c.note : e.note140), (c.subs || []).map(s => s.name).join(' · '), N(c.key), Y(e.church), ...(srvAtLeast('2026-11-27f') ? [J(e.chg125)] : []), ...(srvAtLeast('2026-11-27r') ? [Y(e.attCheck)] : []), ...(srvAtLeast('2026-12-08a') ? [AUD238.includes(e.aud) ? e.aud : ''] : [])]; }));
   if (srvAtLeast('2026-11-27r')) tab(F1, '참석', '노랑', '다락방', '사역 현장 참석 체크 — 사역 · 사람마다 한 줄. 체크를 풀면 상태 칸에 취소(줄은 남음) · 체크한 사람 · 시각은 서버가', ['사역 No', '이름', '셀', '상태|참석,취소', '체크한 사람', '시각', ...(srvAtLeast(SRV163) ? ['회차'] : [])], attRows140());   // v140
   const plain = TASKS.filter(t => t.type !== '청구');
-  tab(F1, '할일', '노랑', '다락방', '체크리스트 줄 · 회의록 결정 · 요청이 한 목록. 청구는 회계장부의 청구 탭 · 단계 칸은 번호(' + stepTxt() + ')', ['No', '제목', '사역', '담당', '기한', `상태|${ST}`, '막힘 사유', '설명', '출처', '요청자', '셀', '성격', '단계', '틀 줄 번호', '맡아서 하는 사람', '실무자', '바꾼 담당(JSON)', '받는 분|지도목사,부장,둘 다', '회의일', '포함 사역', ...(srvAtLeast(SRV26B) ? ['완료일', '대신(JSON)'] : []), ...(srvAtLeast('2026-11-27s') ? ['청구 No'] : [])],
-    plain.map(t => [t.id, t.title, t.ev, own133(t), N(t.due), t.status, isSkip111(t) ? '안 함' + (t.skip ? ' — ' + t.skip : '') : N(t.block), N(t.desc), t.by === '체크리스트' ? '체크리스트' : N(by133(t)), t.by === '체크리스트' ? '' : N(by133(t)), N(t.cell), N(t.ck), N(t.step), N(t.ckr), N(t.doer), N(t.member), J(tChgEnc159(t)), to(t), N(t.rep), N(t.sub), ...(srvAtLeast(SRV26B) ? [N(t.doneAt), J(t.proxy)] : []), ...(srvAtLeast('2026-11-27s') ? [N(t.claimId)] : [])]));
+  tab(F1, '할일', '노랑', '다락방', '체크리스트 줄 · 회의록 결정 · 요청이 한 목록. 청구는 회계장부의 청구 탭 · 단계 칸은 번호(' + stepTxt() + ')', ['No', '제목', '사역', '담당', '기한', `상태|${ST}`, '막힘 사유', '설명', '출처', '요청자', '셀', '성격', '단계', '틀 줄 번호', '맡아서 하는 사람', '실무자', '바꾼 담당(JSON)', '받는 분|지도목사,부장,둘 다', '회의일', '포함 사역', ...(srvAtLeast(SRV26B) ? ['완료일', '대신(JSON)'] : []), ...(srvAtLeast('2026-11-27s') ? ['청구 No'] : []), ...(srvAtLeast('2026-12-13a') ? ['파일(JSON)'] : [])],
+    plain.map(t => [t.id, t.title, t.ev, own133(t), N(t.due), t.status, isSkip111(t) ? '안 함' + (t.skip ? ' — ' + t.skip : '') : N(t.block), N(t.desc), t.by === '체크리스트' ? '체크리스트' : N(by133(t)), t.by === '체크리스트' ? '' : N(by133(t)), N(t.cell), N(t.ck), N(t.step), N(t.ckr), N(t.doer), N(t.member), J(tChgEnc159(t)), to(t), N(t.rep), N(t.sub), ...(srvAtLeast(SRV26B) ? [N(t.doneAt), J(t.proxy)] : []), ...(srvAtLeast('2026-11-27s') ? [N(t.claimId)] : []), ...(srvAtLeast('2026-12-13a') ? [J(t.file293)] : [])]));
   const byCkr = {}; TASKS.forEach(t => { if (t.ckr !== undefined) byCkr[t.ckr] = t; });
   tab(F1, '체크리스트틀', '회색', '관리자', '해마다 다시 쓰는 줄 — 사역을 등록하면 여기서 할일이 생김. 기준 코드 · 값은 마감 계산용(준비 시작 · 행사 날에서 며칠) · 표준 담당과 마감은 올해 날짜로 계산한 값 · 단계 칸은 번호(' + stepTxt() + ')', ['줄 번호', '사역 열쇠', '할 일', '성격', '단계', '기준 코드', '기준 값', '설명', '표지', '기준 사역', '표준 담당', '맡아서 하는 사람', '마감(올해 계산)', '받는 분|지도목사,부장,둘 다'],
     CK27.rows.map((R, n) => { const t = byCkr[n] || {}; return [n, CK27.ev[R[0]][0], CK27.S[R[1]], CK27.crit[R[2]][0], R[3] < 6 ? R[3] : '', R[4], R[5], R[6] ? CK27.S[R[6]] : '', N(R[7]), R[8] ? CK27.ev[R[8] - 1][0] : '', N(t.owner), N(t.doer), N(t.due), t.title ? to(t) : '']; })
@@ -8405,7 +8407,7 @@ function sheetTabs(lite){
   if (srvAtLeast('2026-11-30b')) tab(F3, '재정요약', '노랑', '다락방', '리더에게 보이는 재정 요약 — 해마다 한 줄 · 회계 · 회장의 다락방이 저절로 올림(손으로 고치지 않음). 재원별 숫자 · 통장 잔액 · 사역별 예산과 쓴 돈만', ['연도', '요약(JSON)', '기준일', '올린 사람'], finSumRows156());   // v156
 
   // ================= 주일 예배 운영
-  tab(F4, '주일예배', '노랑', '다락방', '주일마다 항목마다 한 줄', ['주일', '항목', '담당', '마감', '끝남', '칸 이름들', '값들', '입력자'], (live ? (WORSHIP.items || []).filter(x => x.done || (x.vals || []).some(Boolean) || x.value) : WORSHIP.items || []).map(x => [WORSHIP.date, x.label, x.owner, x.due, Y(x.done), A(x.fields), A(x.vals) || N(x.value), N(x.who)]));
+  tab(F4, '주일예배', '노랑', '다락방', '주일마다 항목마다 한 줄', ['주일', '항목', '담당', '마감', '끝남', '칸 이름들', '값들', '입력자'], (live ? (WORSHIP.items || []).filter(x => x.done || (x.vals || []).some(Boolean) || x.value) : WORSHIP.items || []).map(x => [WORSHIP.date, x.label, x.owner, x.due, Y(x.done), A(x.fields), A(x.vals) || (x.files293 ? fuWEnc293(x) : N(x.value)), N(x.who)]));
   tab(F4, '예배일지', '노랑', '다락방', '종이 결재(담당 → 부장 → 지도목사)를 받은 날 그 숫자를 남김 — 그 뒤 보완은 집계에만(목양 규정 4장 ②)', ['주일', '출석 합계', '셀별 출석(JSON)', '신규', '설교', '광고', 'PDF 경로', ...(srvAtLeast(SRV27D) ? ['결재받은 날', '적은 사람'] : [])], wlRows123());
 
   // ---- 다락방 쪽 숫자(읽어 본 시트와 맞춰 볼 것)
@@ -11587,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v291';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v294';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -17844,6 +17846,135 @@ function back291(){ if (!STK291.length || document.querySelector('#modal .box'))
 { const _ma291 = modalAway; modalAway = function(){ try { if (!modalDirty()) STK291 = []; } catch (e) {} return _ma291.apply(this, arguments); }; }   // 바깥 · Esc = 한 번에 다 닫기
 CHANGELOG.unshift(['2026-12-12', '', '시트에서 연 창 닫으면 시트로', [
   "더 보기 · 지금 할 것 · 바로가기 같은 아래 시트에서 연 창을 × 로 닫으면 시트까지 다 닫히지 않고 그 시트로 돌아갑니다 — 한 번에 다 닫으려면 바깥 어두운 곳을 누르면 됩니다"]]);
+
+/* ==================== v293 — 파일 올리기: 주일 준비 PPT · 파일로 끝내는 할 일 (12-12 회장 · 서버 2026-12-13a) ==================== */
+var SRV293 = '2026-12-13a'; SRV_WANT = SRV293;
+const FU_PPT293 = { ppt: ['광고', ['예배국장', '총무', '회장']], pptsong: ['찬양', ['예배국장', '회장']], pptser: ['설교', ['지도목사', '예배국장', '회장']] };
+const fuUrl293 = f => f && f.id && !/^SAMPLE/.test(f.id) ? 'https://drive.google.com/file/d/' + encodeURIComponent(f.id) + '/view' : '';
+const fuNm293 = s => String(s || '').replace(/[\\/:*?"<>|\[\]#%&{}$!'@+`=^~;,]/g, '').replace(/\s+/g, '').slice(0, 60);
+const fuLink293 = (f, cls) => { const u = fuUrl293(f), n = esc(f.n || f.name || '파일'); return u ? `<a class="${cls || 'fu293a'}" href="${u}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📎 ${n}</a>` : `<span class="${cls || 'fu293a'} off">📎 ${n}</span>`; };
+const fuB64293 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+/* 파일 하나 올리기 — 서버면 조각으로(fu.start → fu.chunk …), 예시 판이면 이름 · 크기만 */
+async function fuSend293(file, meta, prog){
+  const ext = (String(file.name).match(/\.([A-Za-z0-9]{1,5})$/) || [, ''])[1].toLowerCase();
+  if (!SRV.on) { await new Promise(z => setTimeout(z, 120)); if (prog) prog(1);
+    const d = meta.date || TODAYISO, idx = meta.idx > 1 ? '_' + meta.idx : '', name = meta.kind === 'ppt' ? `${d}_${meta.sort}${idx}.${ext}` : `${d}_${fuNm293(meta.title) || '파일'}${idx}.${ext}`;
+    return { ok: true, sample: true, file: { id: 'SAMPLE' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, size: file.size } }; }
+  if (!srvAtLeast(SRV293)) return { ok: false, error: '서버 새 판(' + SRV293 + ')을 올린 뒤에 됩니다 — 관리자에게 알려 주세요' };
+  const s0 = await api('fu.start', Object.assign({ name: file.name, size: file.size, mime: file.type || '' }, meta)); if (!s0.ok) return s0;
+  let off = 0, r = null;
+  while (off < file.size) { const part = file.slice(off, off + s0.chunk), data = await fuB64293(part);
+    for (let k = 0; k < 3; k++) { r = await api('fu.chunk', { id: s0.id, off, data }); if (r.ok || r.code !== 'net') break; await new Promise(z => setTimeout(z, 1500 * (k + 1))); }
+    if (!r.ok && r.got !== undefined && r.got > off) { off = r.got; continue; }
+    if (!r.ok) return r; off += part.size; if (prog) prog(off / file.size); }
+  return Object.assign({ priv: s0.priv }, r); }
+const fuProg293 = () => `<div class="fu293p" hidden><i></i></div><small class="fu293t mu"></small>`;
+function fuSetProg293(txt, f){ const b = document.querySelector('#modal .fu293p'), t = document.querySelector('#modal .fu293t'); if (b) { b.hidden = f === null; const i = b.querySelector('i'); if (i && f !== null) i.style.width = Math.round((f || 0) * 100) + '%'; } if (t) t.textContent = txt || ''; }
+
+/* ---------- ① 주일 준비 PPT 세 줄 ---------- */
+{ const I = WORSHIP.items, k = I.findIndex(x => x.k === 'ppt');
+  if (k >= 0 && !I.some(x => x.k === 'pptsong')) { I[k].label = '광고 PPT';
+    I.splice(k + 1, 0, { k: 'pptsong', label: '찬양 PPT', owner: '예배국장', who: '예배국장', due: '금 18:00', done: false, value: '' }, { k: 'pptser', label: '설교 PPT', owner: '지도목사', due: '금 18:00', done: false, value: '' });
+    try { Object.values(YSTORE).forEach(p => { if (p && Array.isArray(p._w) && p._w.length === I.length - 2) p._w.splice(k + 1, 0, { done: false, value: '', vals: [] }, { done: false, value: '', vals: [] }); }); } catch (e) {} } }
+const fuWShow293 = L => L.map(f => `📎 ${f.n} · ${wfSize(f.s || 0)}`).join('\n');
+function fuWEnc293(x){ return (x.files293 || []).map(f => [f.n, f.id, f.s || 0].join('§')).join('\n'); }
+{ const C = CODEC.주일예배, d0 = C.dec; C.dec = R => { const r = d0(R); try { WORSHIP.items.filter(w => FU_PPT293[w.k]).forEach(w => { const L = String(w.value || '').split('\n').map(l => l.split('§')).filter(a => a.length >= 2 && a[1]).map(a => ({ n: a[0].replace(/^📎\s*/, ''), id: a[1], s: +a[2] || 0 }));
+      if (L.length) { w.files293 = L; w.value = fuWShow293(L); } else delete w.files293; }); } catch (x) { console.error('주일예배 — PPT 파일 읽기', x); } return r; }; }
+const fuCanW293 = k => !!FU_PPT293[k] && FU_PPT293[k][1].includes(S.role);
+function fuPpt293(k){ const i = WORSHIP.items.find(x => x.k === k), [sort, who] = FU_PPT293[k], can = fuCanW293(k), L = i.files293 || [];
+  modal(`<div class="head"><div><small>${md(WORSHIP.date)} 주일 예배 · ${esc(i.who || i.owner)}</small><h3>${esc(i.label)}</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><div class="form fu293">
+    <div class="fu293now">${L.length ? L.map(f => `<div>${fuLink293(f)} <small class="mu">· ${wfSize(f.s || 0)}</small></div>`).join('') : '<span class="mu">아직 올린 파일 없음</span>'}</div>
+    ${can ? `<label>${L.length ? '새 파일로 바꾸기' : '파일 고르기'} <input type="file" id="fu293f" multiple accept=".pptx,.ppt,.key,.pdf"></label>
+    <p class="note">드라이브 › 1_운영 › 주일예배 PPT › ${sort} 에 '${WORSHIP.date}_${sort}' 이름으로 저장됩니다. 한 파일 100MB까지 · 영상이 든 PPT도 됩니다. 다시 올리면 전 파일은 드라이브 휴지통으로(30일 안 되살림).</p>
+    ${fuProg293()}<button class="btn p" type="button" id="fu293go" onclick="fuPptGo293('${k}')">올리기</button>${typeof wfDir147 === 'function' && wfDir147() ? `<small class="mu fu293dir">${wfDir147()}</small>` : ''}`
+    : `<p class="note">올리기는 ${who.join(' · ')}만 — 파일은 누르면 드라이브에서 열립니다.</p>`}
+  </div></div>`); }
+async function fuPptGo293(k){ const i = WORSHIP.items.find(x => x.k === k), sort = FU_PPT293[k][0], inp = document.getElementById('fu293f'), F = inp ? [...inp.files] : [], go = document.getElementById('fu293go');
+  if (!F.length) { toast('올릴 파일을 먼저 고르세요'); return; }
+  go.disabled = true; const out = []; let priv = false, sample = false;
+  for (let n = 0; n < F.length; n++) { const f = F[n], pre = F.length > 1 ? `${n + 1}/${F.length} ` : '';
+    fuSetProg293(pre + f.name + ' 올리는 중…', 0);
+    const r = await fuSend293(f, { kind: 'ppt', date: WORSHIP.date, sort, idx: n + 1 }, x => fuSetProg293(pre + f.name + ' ' + Math.round(x * 100) + '%', x));
+    if (!r.ok) { fuSetProg293('', null); go.disabled = false; toast(r.error || '올리지 못했습니다'); return; }
+    priv = priv || !!r.priv; sample = sample || !!r.sample; out.push({ n: r.file.name, id: r.file.id, s: r.file.size }); }
+  i.files293 = out; i.value = fuWShow293(out); i.done = true; delete i.files;
+  log('일정', '예배 정보 입력', `${md(WORSHIP.date)} ${i.label} — 파일 ${out.length}개`); closeModal(); render();
+  toast(sample ? '예시 판 — 파일 이름만 남겼습니다(드라이브에는 가지 않음)' : priv ? '올렸습니다 — 공유 드라이브 링크가 없어 관리자 폴더에 저장됨(관리자에게 알려 주세요)' : '올렸습니다 — 드라이브 주일예배 PPT에 저장, 줄이 끝으로 바뀌었습니다'); }
+{ const _ew293 = editWorship; editWorship = function(k){ if (FU_PPT293[k]) return fuPpt293(k); return _ew293.apply(this, arguments); }; }
+
+/* ---------- ② 파일로 끝내는 할 일 ---------- */
+const FK293 = [   // [할 일 이름, 모양, 저장 곳] — 정리안 ① 연간 운영 · ② 사역 제작물 · ③ 확인
+  [/^국별 \d{4} 사역 ?계획/, 'up', ['1_운영', '국별 사역계획']], [/비전 · 표어/, 'up', ['1_운영', '비전 · 표어']],
+  [/예산안 · 교회지원금 1년 총액 신청/, 'up', ['3_회계', '교회 제출']], [/^교회 제출 장부/, 'up', ['3_회계', '교회 제출']],
+  [/홍보물 초안|홍보물 확정|^홍보물 · 광고|현수막 제작|명찰 · 시간표|제작물 수정 마감|촬영 컷 목록|나눔 질문|소개 자료 · 배너 초안|임명장 만들기|영상 · PPT 제작|대본 · 곡 확정|교재 · 자료 인쇄|찬양 콘티 공유/, 'up', ['ev', '3_내용']],
+  [/결산 발표 자료/, 'up', ['ev', '5_사후']],
+  [/사역 계획 검토/, 'see', t => TASKS.filter(x => /^국별 \d{4} 사역 ?계획/.test(x.title) && x.file293 && x.file293.id && String(x.title).match(/\d{4}/)[0] === (String(t.title).match(/\d{4}/) || [''])[0])],
+  [/대외 홍보물 지도목사님 확인/, 'see', t => TASKS.filter(x => x.ev === t.ev && /홍보물 초안/.test(x.title) && x.file293 && x.file293.id)],
+  [/소개 자료 지도목사님 확인/, 'see', t => TASKS.filter(x => x.ev === t.ev && /소개 자료 · 배너 초안/.test(x.title) && x.file293 && x.file293.id)]];
+function fk293(t){ if (!t || t.type === '청구' || t.ckr === undefined) return null; const h = FK293.find(([re]) => re.test(String(t.title || ''))); if (!h) return null;
+  if (h[1] === 'see') return { mode: 'see', rel: h[2] };
+  const [area, sub] = h[2], e = area === 'ev' ? EVENTS.find(x => x.name === t.ev) : null;
+  if (area === 'ev' && !e) return { mode: 'up', meta: { area: '1_운영', sub: '자료' }, where: '1_운영 › 자료' };
+  return area === 'ev' ? { mode: 'up', meta: { ev: e.id, sub }, where: `4_사역 › ${e.name} 폴더 › ${sub}` } : { mode: 'up', meta: { area, sub }, where: `${area} › ${sub}` }; }
+function fuTask293(id){ const t = TASKS.find(x => x.id === id), k = fk293(t); if (!t || !k) return;
+  const f = t.file293 && t.file293.id ? t.file293 : null, head = `<div class="head"><div><small>${esc(t.ev || '')}${t.owner ? ' · ' + esc(t.owner) : ''}</small><h3>${esc(t.title)}</h3></div><button class="x" onclick="closeModal()">×</button></div>`;
+  if (k.mode === 'see') { const L = k.rel(t);
+    modal(`${head}<div class="cont"><div class="form fu293"><b style="font-size:13px">올라온 파일 ${L.length}</b>
+      <div class="fu293now">${L.length ? L.map(x => `<div>${fuLink293(x.file293)} <small class="mu">· ${esc(x.title)} · ${esc(x.owner || '')}</small></div>`).join('') : '<span class="mu">아직 올라온 파일이 없습니다 — 파일 없이도 확인할 수 있어요</span>'}</div>
+      <button class="btn p" type="button" onclick="closeModal();fuDone293(${id})">확인 — 끝내기</button></div></div>`); return; }
+  modal(`${head}<div class="cont"><div class="form fu293">
+    ${f ? `<div class="fu293now">${fuLink293(f)} <small class="mu">· ${wfSize(f.s || 0)} · ${esc(f.by || '')} ${f.at ? mdS(f.at) : ''}</small></div>` : t.file293 && t.file293.none ? `<div class="fu293now"><span class="mu">파일 없이 끝냄 — ${esc(t.file293.none)}</span></div>` : ''}
+    <label>${f ? '새 파일로 바꾸기' : '파일 고르기'} <input type="file" id="fu293f"></label>
+    <p class="note">이 할 일은 파일을 올리면 끝납니다. 드라이브 › ${esc(k.where)} 에 날짜_할 일 이름으로 저장 · 100MB까지 · 다음 해 같은 할 일에서 이어 봅니다.</p>
+    ${fuProg293()}<button class="btn p" type="button" id="fu293go" onclick="fuTaskGo293(${id})">올리기</button>
+    ${st(t) === '완료' ? '' : `<details class="fu293no"><summary>파일 없이 끝내기</summary><div class="row"><input id="fu293why" placeholder="이유 한 줄 — 예: 종이로 냄 · 카톡으로 받음" maxlength="80"><button class="btn s" type="button" onclick="fuNoFile293(${id})">끝내기</button></div></details>`}
+  </div></div>`); }
+let FUPASS293 = 0;
+function fuDone293(id){ const t = TASKS.find(x => x.id === id); if (!t || st(t) === '완료') { render(); return; } FUPASS293 = 1; try { doneTask(id); } finally { FUPASS293 = 0; } }
+async function fuTaskGo293(id){ const t = TASKS.find(x => x.id === id), k = fk293(t), inp = document.getElementById('fu293f'), f = inp && inp.files[0], go = document.getElementById('fu293go');
+  if (!f) { toast('올릴 파일을 먼저 고르세요'); return; } go.disabled = true; fuSetProg293(f.name + ' 올리는 중…', 0);
+  const d = /^\d{4}-\d\d-\d\d$/.test(String(t.due || '')) ? t.due : TODAYISO, r = await fuSend293(f, Object.assign({ kind: 'task', title: t.title, date: d }, k.meta), x => fuSetProg293(f.name + ' ' + Math.round(x * 100) + '%', x));
+  if (!r.ok) { fuSetProg293('', null); go.disabled = false; toast(r.error || '올리지 못했습니다'); return; }
+  t.file293 = { n: r.file.name, id: r.file.id, s: r.file.size, by: S.role, at: TODAYISO }; log('할 일', '파일 올림', t.title + ' — ' + r.file.name); closeModal();
+  if (st(t) !== '완료') fuDone293(id); else render();
+  toast(r.sample ? '예시 판 — 파일 이름만 남기고 끝냈습니다(드라이브에는 가지 않음)' : r.priv ? '올렸습니다 — 공유 드라이브 링크가 없어 관리자 폴더에 저장됨(관리자에게 알려 주세요)' : '올렸습니다 — 드라이브에 저장하고 할 일을 끝냈습니다'); }
+function fuNoFile293(id){ const t = TASKS.find(x => x.id === id), w = (document.getElementById('fu293why') || {}).value || ''; if (!w.trim()) { toast('이유를 한 줄 적어 주세요'); return; }
+  t.file293 = { none: w.trim().slice(0, 80), by: S.role, at: TODAYISO }; log('할 일', '파일 없이 끝냄', t.title + ' — ' + w.trim()); closeModal(); fuDone293(id); }
+{ const _dt293 = doneTask; doneTask = function(id){ const t = TASKS.find(x => x.id === id);
+    if (!FUPASS293 && t && st(t) !== '완료' && fk293(t)) { fuTask293(id); return; }
+    return _dt293.apply(this, arguments); }; }
+/* 할일 '파일(JSON)' 읽기 */
+{ const C = CODEC.할일, d0 = C.dec; C.dec = R => { const r = d0(R); try { R.forEach(row => { if (row['파일(JSON)'] === undefined) return; const t = TASKS.find(x => x.type !== '청구' && String(x.id) === String(CV.n(row['No']))); if (!t) return;
+      const j = CV.jo(row['파일(JSON)']); if (j && (typeof j.id === 'string' || typeof j.none === 'string')) t.file293 = { n: String(j.n || ''), id: String(j.id || ''), s: +j.s || 0, by: String(j.by || ''), at: String(j.at || ''), none: j.none ? String(j.none) : undefined }; else delete t.file293;
+      if (t.file293 && t.file293.none === undefined) delete t.file293.none; }); } catch (x) { console.error('할일 — 파일 읽기', x); } return r; }; }
+/* 그린 뒤 — 파일 할 일의 '완료' 단추 글자를 '올리기' · '확인'으로 */
+function fuBtn293(root){ (root || document).querySelectorAll('#wk276 .wr276[data-k^="ppt"] .btn').forEach(b => { if (b.textContent.trim() === '입력') b.textContent = '올리기'; });
+  (root || document).querySelectorAll('button[onclick^="doneTask("]').forEach(b => { const id = +((b.getAttribute('onclick') || '').match(/^doneTask\((\d+)\)/) || [])[1], t = id && TASKS.find(x => x.id === id), k = t && fk293(t);
+    if (!k || st(t) === '완료' || b.textContent.trim() !== '완료') return; b.textContent = k.mode === 'see' ? '확인' : '올리기'; b.classList.add('fu293b'); }); }
+{ const _r293 = render; render = function(){ const r = _r293.apply(this, arguments); try { fuBtn293(document.getElementById('page')); } catch (e) { console.error('파일 단추', e); } return r; }; }
+{ const _m293 = modal; modal = function(){ const r = _m293.apply(this, arguments); try { fuBtn293(document.getElementById('modal')); } catch (e) {} return r; }; }
+/* ---------- ③ 운영 탭 — 파일 열기 · 올린 파일 ---------- */
+{ const _ol293 = opsLink253; opsLink253 = function(t){ if (t && t.file293 && t.file293.id && fuUrl293(t.file293)) return ['파일', `window.open('${fuUrl293(t.file293)}','_blank','noopener')`]; return _ol293.apply(this, arguments); }; }
+{ const _or293 = opsRow251; opsRow251 = function(t){ const h = _or293.apply(this, arguments); if (!t || !t.file293 || !t.file293.id || fuUrl293(t.file293)) return h;
+    return h.replace(/(<span class="t"[^>]*>)/, `$1<span class="fu293a off">📎</span> `); }; }
+{ const _hub293 = opsHub253; opsHub253 = function(){ const h = _hub293.apply(this, arguments), L = TASKS.filter(t => t.file293 && t.file293.id).sort((a, b) => String(b.file293.at).localeCompare(String(a.file293.at))).slice(0, 8);
+    if (!L.length) return h; return h + `<div class="bsec181" id="files293"><h3>올린 파일 <small>파일로 끝낸 할 일 · 최근 8개</small></h3><div class="fl293">${L.map(t => `<div class="r">${fuLink293(t.file293)}<small class="mu">${esc(t.ev === '연간 운영' ? '' : t.ev + ' · ')}${esc(t.owner || '')} · ${t.file293.at ? mdS(t.file293.at) : ''}</small></div>`).join('')}</div></div>`; }; }
+{ const st293 = document.createElement('style'); st293.id = 'v293css'; st293.textContent = `
+.fu293{display:grid;gap:10px}.fu293now{display:grid;gap:6px;font-size:13px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper,#fff)}
+.fu293a{color:var(--primary);text-decoration:underline;text-underline-offset:2px;word-break:break-all}.fu293a.off{color:var(--fg);text-decoration:none}
+.fu293p{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.fu293p i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s}
+.fu293no summary{cursor:pointer;font-size:13px;color:var(--muted)}.fu293no .row{display:flex;gap:6px;margin-top:6px}.fu293no input{flex:1;min-width:0}
+.fl293{display:grid;gap:6px}.fl293 .r{display:flex;gap:8px;align-items:baseline;font-size:13px;border-top:1px dotted var(--line);padding-top:6px;min-width:0}.fl293 .r small{margin-left:auto;white-space:nowrap}`; document.head.appendChild(st293); }
+CHANGELOG.unshift(['2026-12-13', '', '파일 올리기 — 주일 PPT · 파일로 끝내는 할 일', [
+  "주일 준비의 PPT가 광고 · 찬양 · 설교 세 줄로 나뉘었습니다 — 파일을 올리면 드라이브 '주일예배 PPT'에 주일 날짜 이름으로 저장되고 그 줄이 끝으로 바뀝니다(100MB까지)",
+  "사역계획 · 비전 · 홍보물처럼 결과가 파일인 할 일은 '완료' 대신 '올리기' — 올리면 끝나고 드라이브에 보관됩니다. 종이로 냈으면 창 안 '파일 없이 끝내기'",
+  "운영 탭 — 파일이 있는 할 일 옆 '파일 열기 ›' · 운영 자료함 아래 '올린 파일'"]]);
+
+/* ==================== v294 — 정기 임원회 회의록에도 메모 (12-13 회장) — 바뀐 곳은 minutesForm · minutesPDF 안 ==================== */
+CHANGELOG.unshift(['2026-12-13', '', '정기 임원회 회의록에도 메모', [
+  "정기 임원회 회의록에 메모 칸이 생겼습니다(나눈 이야기 아래). 회의 중에는 메모에 쭉 이어 적고, 끝날 때 위 '결정 사항'을 채워 마무리하면 됩니다",
+  "메모는 수시 회의와 같은 꼴(1. · 1-1. · -)로 적으면 PDF · 사진에서 항목별로 정리되고, 결정 · 나눈 이야기 뒤에 '메모'로 들어갑니다"]]);
 
 autoBdayNotice();
 render();
