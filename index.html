@@ -3832,7 +3832,7 @@ function renderChrome(r){
   const home = S.role ? homeDoor() : 'home';
   const fourth = ['셀리더','목양국장'].includes(S.role) ? ['cell','우리 셀','◍'] : S.role === '회계' ? ['finance','재정','₩'] : myKey() === '새가족팀장' ? ['newfam','새가족','◍','care'] : S.role === '예배국장' ? ['week','주일 준비','▦','plan'] : ['ask','작성하기','✎'];   // v157 — 자리마다 가장 자주 여는 화면
   const third = S.role === '셀리더' ? ['ask','작성하기','✎'] : ['지도목사','부장'].includes(S.role) ? ['care','목양','◍'] : OFFICERS.includes(S.role) ? ['events','사역','⚑&#xFE0E;','work'] : ['tasks','할 일','☑&#xFE0E;'];   // v181 — 임원은 사역(할 일은 내 화면) · 팀장은 그대로   // v157 — 내 할 일이 거의 없는 자리는 다른 화면으로(할 일은 메뉴 › 사역 · 내 화면의 지금 할 것)
-  const tb = S.role === '마스터' ? [['admin','관리','⚙︎'], ['changelog','변경 이력','≣']] : S.role ? [[home, '내 화면', '◎'], ['home','이번 달','▦'], third, fourth] : [['home','시작','⌂'], ['calendar','일정','▦'], ['tasks','할 일','☑&#xFE0E;'], fourth];
+  const tb = S.role === '마스터' ? [['admin','관리','⚙︎'], ['changelog','변경 이력','≣']] : S.role ? [['home','이번 달','▦'], [home, '내 화면', '◎'], third, fourth] : [['home','시작','⌂'], ['calendar','일정','▦'], ['tasks','할 일','☑&#xFE0E;'], fourth];
   document.getElementById('tabbar').innerHTML = tb.map(([k, l, ic, ik]) => { const n = allowed(k) ? badge(k) : 0; return `<a href="#${k}" class="${r === k || (GROUPS[k] && groupOf(r) === k) ? 'on' : ''}"><span class="ic">${navIco(DOORS.includes(k) ? 'mine' : (ik || k), ic)}</span><span>${l}</span>${n ? `<span class="n">${n}</span>` : ''}</a>`; }).join('')
     + `<button onclick="openMenu()" aria-label="메뉴"><span class="ic">${navIco('menu', '☰')}</span><span>메뉴</span></button>`;
   const tb_ = document.getElementById('testbox'); if (tb_) tb_.innerHTML = TEST.on ? `<b>사용자 테스트 중</b><span>과제를 하다 막히면 그 화면에서 '의견'을 눌러 주세요.</span><span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn s" onclick="feedback()">의견 남기기</button><button class="btn s ghost" onclick="resetAll()">↺ 처음으로 되돌리기</button></span>` : '';
@@ -4713,7 +4713,7 @@ function door(key, panels, left){
   <h1 class="display sm">${esc(S.name || '')} ${esc(S.role || '')}${S.role === '셀리더' ? ` <small class="note" style="font-size:14px;font-weight:400">${myCell()}</small>` : S.role === '팀장' ? ` <small class="note" style="font-size:14px;font-weight:400">${myKey()}</small>` : ''}</h1>`}
   ${quickActions()}
   ${key !== homeDoor() ? `<p class="note" style="margin:0 0 10px">이 자리 사람들의 현황입니다. 내 '지금 할 것'은 <a class="more" href="#${homeDoor()}">내 자리 탭 ↗</a>에 있습니다.</p><div class="stack">${panels}</div>` : `<div class="two">${isCareLead() ? `<div id="carefirst">${careCard()}</div>` : ''}
-    <div><div class="sechead"><h2>지금 할 것</h2><span class="pill ${n ? 'warn' : 'ok'}">${n}</span>${(() => { const m = inbox().filter(x => x.g === 'month').length; return m ? `<small class="note" id="nowsplit">지금 ${n - m} · 이번 달 참고 ${m}</small>` : ''; })()}<span style="margin-left:auto"></span><button class="btn s ghost" onclick="todaySummary()" title="지금 할 것 상위 5개를 톡방용 글로">오늘 요약 복사</button></div>${inboxHTML()}${nextByEvent()}${left ? `<div class="stack leftx" id="leftx">${left}</div>` : ''}</div>
+    <div><div class="sechead"><h2>지금 할 것</h2><span class="pill ${n ? 'warn' : 'ok'}">${n}</span>${(() => { const m = inbox().filter(x => x.g === 'month').length; return m ? `<small class="note" id="nowsplit">지금 ${n - m} · 이번 달 참고 ${m}</small>` : ''; })()}<span style="margin-left:auto"></span></div>${inboxHTML()}${nextByEvent()}${left ? `<div class="stack leftx" id="leftx">${left}</div>` : ''}</div>
     <div class="stack">${panels}</div>
   </div>`}`;
 }
@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v301';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v302';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -16019,14 +16019,13 @@ CHANGELOG.unshift(['2026-12-11', '', '새 디자인 3단계 — 머리 · 다락
 const isPh272 = () => !!(window.matchMedia && matchMedia('(max-width:900px)').matches);
 const attr272 = x => String(x || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 /* 바로가기 — 자주 쓰는 것에서 직책별로 셋(시안). 나머지는 '더'(폰은 칩 줄 끝, PC는 머리 안) */
-const QPICK272 = {회장:['오늘 요약 복사','국 수시 기록','내 한 해','임원회 자료'], 총무:['예배일지','회의록 작성','사역 등록'], 회계:['청구 검토','지출 입력','수입 입력'],
+const QPICK272 = {회장:['내 한 해','국 수시 기록','임원회 자료'], 총무:['예배일지','회의록 작성','사역 등록'], 회계:['청구 검토','지출 입력','수입 입력'],
   목양국장:['셀리더모임 자료','교적부','새가족'], 선교국장:['상시 사역 기록','맡은 사람','국 기록'], 문화국장:['수시 기록','국 기록','내 사역'], 예배국장:['예배 정보 입력','요약 복사','수시 기록'],
   셀리더:['주간 입력','셀보고서','우리 셀'], 지도목사:['셀별 현황','새가족','심방일지'], 부장:['재정','사역 전체','새가족']};
 const ICO272 = [[/복사/, '⧉'], [/승인|검토|확인/, '☑'], [/기록|입력|작성|쓰기|보고서/, '✎'], [/한 해|연간|일정/, '▦'], [/자료|일지|매뉴얼|인쇄/, '≣'], [/재정|청구|지출|수입|정리/, '₩'], [/사역/, '⚑'], [/등록/, '+'], [/조직|국 · 팀/, '⁂'], [/말씀/, '✉'], [/새가족|사람|셀|교적부|현황|돌봄/, '◍']];
 const ico272 = l => (ICO272.find(([r]) => r.test(l)) || [0, '›'])[1];
 function qa272(){ const t = document.createElement('template'); t.innerHTML = quickActions();
   const L = [...t.content.querySelectorAll('button')].map(b => [b.textContent.trim(), b.getAttribute('onclick') || '']);
-  L.push(['오늘 요약 복사', 'todaySummary()']);   // 예전 '지금 할 것' 머리의 단추
   const pk = QPICK272[S.role] || [], at = l => { const i = pk.findIndex(p => l.startsWith(p)); return i < 0 ? 99 : i; }, ap = l => /^승인 대기/.test(l) ? 0 : 1;
   return L.map((x, i) => [x, i]).sort((a, b) => ap(a[0][0]) - ap(b[0][0]) || at(a[0][0]) - at(b[0][0]) || a[1] - b[1]).map(x => x[0]); }
 const qbtn272 = (pre = '') => ([l, oc]) => `<button type="button" class="qt272" onclick="${attr272(pre + oc)}"><i aria-hidden="true">${ico272(l)}</i><span>${esc(l)}</span></button>`;
@@ -16112,7 +16111,7 @@ function home272(panels, left){
   const pick = (MAIN272[S.role] || []).map(k => P.find(x => x.k === k)).filter(Boolean).slice(0, 2); P.forEach(x => { if (pick.length < 2 && !pick.includes(x)) pick.push(x); });
   const rest = P.filter(x => !pick.includes(x)), all = inbox(), rows = all.filter(x => !x.g).concat(all.filter(x => x.g)).slice(0, V2.inboxAll ? 999 : ph ? 2 : 6);   // 예전 '더 보기'(V2.inboxAll)를 켠 채면 다 보임
   const qs = `<div class="qts272" id="qts272">${q3.map(qbtn272()).join('')}${!ph && more.length ? `<button type="button" class="qt272 qm272" onclick="sheet272('qa')" aria-label="바로가기 더 ${more.length}개"><span>더 ${more.length}</span></button>` : ''}</div>`;
-  const now = `<section class="card now272" id="now272"><div class="nh272"><h2>지금 할 것 <b>${all.length}</b></h2><button type="button" class="more272" onclick="sheet272('now')">${ph ? '전체' : '할 일 전체'} ›</button></div>
+  const now = typeof now299 === 'function' ? now299(all, ph) : `<section class="card now272" id="now272"><div class="nh272"><h2>지금 할 것 <b>${all.length}</b></h2><button type="button" class="more272" onclick="sheet272('now')">${ph ? '전체' : '할 일 전체'} ›</button></div>
     <div class="inbox">${ibOnePri174(rows.map(ibRow272).join('')) || '<div class="empty sheep">지금 할 것이 없습니다. 좋은 하루 보내세요.</div>'}</div></section>`;
   const head = `<div class="eyebrow">${ROUTES[homeDoor()]} · ${md(TODAYISO)}</div>${hd271(ph ? '' : qs)}`;
   if (ph) return `${head}<div class="hm272 ph" id="hm272">${rest.length || more.length ? qs.replace(/<\/div>$/, mrBtn279(rest) + '</div>') : qs}${now}${pick.length ? `<div class="sms272" id="sms272">${pick.map(tile272).join('')}</div>` : ''}</div>`;
@@ -16124,7 +16123,7 @@ function home272(panels, left){
 /* 시트 — 폰은 아래에서 올라오는 창, PC는 가운데 창. 안에서 무엇을 하면(render) 그 자리에서 다시 그림 */
 function sheet272(k){ V2.sh272 = k; draw272(true); }
 function draw272(open){ const k = V2.sh272; if (!k) return; let t = '', body = '';
-  if (k === 'now') { t = '지금 할 것'; const a = V2.inboxAll; V2.inboxAll = true; body = `<div class="shtool272"><button class="btn s" onclick="todaySummary()">오늘 요약 복사</button><a class="more" href="#tasks" onclick="closeModal()">할 일 화면 ›</a></div>${inboxHTML()}${nextByEvent()}`; V2.inboxAll = a; }
+  if (k === 'now') { t = '지금 할 것'; const a = V2.inboxAll; V2.inboxAll = true; body = typeof ngBody299 === 'function' ? `${ngBody299()}<div class="shtool272" style="margin-top:8px"><a class="more" href="#tasks" onclick="closeModal()">할 일 화면 ›</a></div>` : `<div class="shtool272"><a class="more" href="#tasks" onclick="closeModal()">할 일 화면 ›</a></div>${inboxHTML()}${nextByEvent()}`; V2.inboxAll = a; }
   else if (k === 'qa') { t = '바로가기'; body = `<div class="qall272">${qa272().map(qbtn272('closeModal();')).join('')}</div>`; }
   else if (k === 'more279') { t = '더 보기'; body = mrBody279(); }
   else { const x = pan272Now().find(p => p.k === k); if (!x) { closeModal(); return; } t = x.t; body = FULL272[k] ? FULL272[k]() : x.html; }
@@ -16523,11 +16522,11 @@ const svWho275 = sv => sv.audience === '전체 청년' && S.role === '셀리더'
 function svC275(sv, px){ const T = tgt(sv), done = T.filter(x => sv.resp[x.key]).length, p = T.length ? Math.round(100 * done / T.length) : 0;
   return `<div class="sv275" role="button" tabindex="0" onclick="go('ask-${sv.id}')"><div class="sv1"><span class="svw"><i data-k="${KINDCLS[sv.kind] || 'grey'}"></i>${esc(svWho275(sv))} · ${KIND[sv.kind]}</span></div><div class="sv2"><b>${esc(sv.title)}</b>${needsMe(sv) ? `<button class="btn p s" onclick="event.stopPropagation();answer(${sv.id})">응답하기</button>` : ''}${px ? svProxyBtn156(sv, 'card') : ''}</div>
     <div class="sv3"><span class="bar275"><i style="width:${p}%"></i></span><small>${done} / ${T.length} 답함 · ${sv.closed ? '마감됨' : `마감 ${mdS(sv.deadline)} ${dday(sv.deadline)}`}</small></div></div>`; }
-function ask275(h){ const A = askParse275(h), mine = SURVEYS.filter(needsMe), open = SURVEYS.filter(sv => !sv.closed && visible(sv) && !needsMe(sv)), me = A.groups.find(g => g.k === 'me'), more = A.groups.filter(g => !['me', 'ask'].includes(g.k));
+function ask275(h){ const A = askParse275(h), mine = SURVEYS.filter(needsMe), open = SURVEYS.filter(sv => !sv.closed && visible(sv) && !needsMe(sv)), me = A.groups.find(g => g.k === 'me'), top299 = ['회장', '총무'].includes(S.role) && A.groups.some(g => ['meet', 'doc'].includes(g.k)), more = A.groups.filter(g => !['me', 'ask'].includes(g.k) && !(top299 && ['meet', 'doc'].includes(g.k)));   /* v299 top299 — 폰에서 회의 · 사역 문서가 위 */
   const grp = g => `<section class="wq a275g" data-k="${g.k}"><div class="wqh a275t"><b>${esc(g.n === '내 자리' ? '내 자리에서 쓰는 것' : g.n)}</b>${g.k === 'me' ? '' : `<small>${esc(g.hint)}</small>`}</div><div class="tl275">${g.items.map(x => tile275(x)).join('')}</div></section>`;
-  const chips = [...more.map(g => [g.n, g.items.length, `ask275sh('${g.k}')`]), ...(me && me.items.length > 3 ? [['내 자리 더', me.items.length - 3, "ask275sh('me')"]] : []), ['내가 쓴 문서', A.recN, "ask275sh('rec')"]];
+  const chips = [...(me && top299 ? [['내 자리', me.items.length, "ask275sh('me')"]] : []), ...more.map(g => [g.n, g.items.length, `ask275sh('${g.k}')`]), ...(me && !top299 && me.items.length > 3 ? [['내 자리 더', me.items.length - 3, "ask275sh('me')"]] : []), ['내가 쓴 문서', A.recN, "ask275sh('rec')"]];
   const svRow = open.length ? `<div class="a275svr" role="button" tabindex="0" onclick="ask275sh('sv')"><i data-k="${KINDCLS[open[0].kind] || 'grey'}"></i><span><b>진행 중인 조사 ${open.length}</b><small>${esc(open[0].title)} · ${(() => { const T = tgt(open[0]); return `${T.filter(x => open[0].resp[x.key]).length} / ${T.length}`; })()}${open.length > 1 ? ` 외 ${open.length - 1}` : ''}</small></span><em>›</em></div>` : '';
-  return `<div id="ask275"><div class="a275h"><h2>작성하기</h2><button class="lk275" onclick="V2.dview='문서함';go('docs')">문서함 ›</button></div>
+  return `<div id="ask275"${top299 ? ' class="md299"' : ''}><div class="a275h"><h2>작성하기</h2><button class="lk275" onclick="V2.dview='문서함';go('docs')">문서함 ›</button></div>
     ${mine.length || open.length ? `<div class="a275top">${mine.length ? `<section class="a275ans"><div class="a275t"><b>내가 답할 것 <em>${mine.length}</em></b>${mine.length > 1 ? `<button class="lk275 ph275" onclick="ask275sh('ans')">모두 ›</button>` : ''}</div><div class="a275c">${mine.map(sv => svC275(sv, true)).join('')}</div></section>` : ''}
       ${open.length ? `<section class="a275svl"><div class="a275t"><b>진행 중인 조사 <em>${open.length}</em></b>${A.closed ? A.closed.replace('class="more"', 'class="more lk275"') : ''}</div><div class="a275c">${open.map(sv => svC275(sv, true)).join('')}</div></section>` : ''}</div>` : ''}
     <div class="wqc a275gs">${A.groups.map(grp).join('')}</div>
@@ -18413,6 +18412,170 @@ CHANGELOG.unshift(['2026-12-13', '', '수시 회의 관련 사역 여러 개 · 
   "수시 회의록의 '관련 사역'을 여러 개 고를 수 있습니다. 고른 사역마다 진행 점검이 채워지고, 회의록 한 장이 그 사역 보드마다 보입니다(복사본이 아니라 같은 회의록)",
   "정한 것은 전처럼 줄마다 사역을 고릅니다 — 고른 사역이 맨 위에 있고, 담당이 있으면 그 사역 보드의 할 일로 갑니다",
   "회의록 창의 자동 칸(보고 · 할 일 한 바퀴 · 안건 · 진행 점검)은 처음에 접혀 있습니다. 제목 줄의 '펼치기'를 누르면 보이고, 접혀 있어도 PDF에는 그대로 들어갑니다"]]);
+
+/* ==================== v299 — 지금 할 것 묶음(사역 / 운영 / 그 밖) · 오늘 요약 복사 뺌 · 폰 아래 메뉴 이번 달 먼저 (12-13 회장) ==================== */
+const NG299 = ['사역', '운영', '그 밖'];
+const nm299 = s => String(s || '').replace(/^20\d\d\s+/, '');
+const late299 = L => L.filter(x => x.tag && x.tag[0] === 'late').length;
+function ngOf299(x){ const tid = /^(t|mb|o)\d+$/.test(x.id) ? +String(x.id).replace(/^\D+/, '') : null, t = tid !== null ? TASKS.find(y => y.id === tid) : null;
+  if (t) { if (t.ev === '연간 운영') return {g:'운영', k:opsArea251(t), t}; const e = EVENTS.find(v => v.name === t.ev); return e ? {g:'사역', k:e.name, e, t} : {g:'그 밖', t}; }
+  const ttl = String(x.title || ''), e = EVENTS.filter(v => v.name && ttl.startsWith(v.name)).sort((a, b) => b.name.length - a.name.length)[0];
+  return e ? {g:'사역', k:e.name, e} : {g:'그 밖'}; }
+function ng299(){ const all = inbox(), G = {사역:[], 운영:[], '그 밖':[]}; all.forEach(x => { const c = ngOf299(x); G[c.g].push(Object.assign({}, x, {_c:c})); }); return {all, G}; }
+function ngRow299(g, L){ const lt = late299(L), sub = g === '그 밖' ? [...new Set(L.map(x => x.tag && x.tag[1]).filter(Boolean))] : [...new Set(L.map(x => x._c.k).filter(Boolean))].map(nm299);
+  return `<button type="button" class="ng299" data-g="${g}" onclick="ngOpen299('${g}')"><span class="ngl299">${g}</span><span class="ngm299"><b>${L.length}</b>${lt ? `<em>늦음 ${lt}</em>` : ''}<small>${esc(sub.slice(0, 2).join(' · '))}${sub.length > 2 ? ` 외 ${sub.length - 2}` : ''}</small></span><i aria-hidden="true">›</i></button>`; }
+function ngOpen299(g){ V2.ng299 = g; sheet272('now'); }
+function ngRe299(){ if (document.querySelector('#modal .sh272[data-k="now"]')) draw272(false); else render(); }
+function ngBody299(){ const {G} = ng299(); let g = V2.ng299; if (!G[g] || !G[g].length) g = NG299.find(k => G[k].length) || '사역';
+  const tabs = `<div class="ngt299" role="tablist">${NG299.map(k => `<button type="button" role="tab" aria-selected="${k === g}" class="${k === g ? 'on' : ''}" data-g="${k}" onclick="V2.ng299='${k}';ngRe299()">${k} <b>${G[k].length}</b></button>`).join('')}</div>`;
+  return tabs + `<div class="ngb299" data-g="${g}">${ibOnePri174(ngGroup299(g, G[g]))}</div>`; }
+function ngGroup299(g, L){ let body = '';
+  if (!L.length) body = '<div class="empty sheep">지금 할 것이 없습니다. 좋은 하루 보내세요.</div>';
+  else if (g === '그 밖') { const a = L.filter(x => !x.g), m = L.filter(x => x.g);
+    body = (a.length ? `<div class="inbox">${a.map(ibRow272).join('')}</div>` : '') + (m.length ? `<div class="ngs299"><div class="ngh299"><b>이번 달 참고</b><small>${m.length}</small></div><div class="inbox">${m.map(ibRow272).join('')}</div></div>` : ''); }
+  else { const by = {}; L.forEach(x => (by[x._c.k] = by[x._c.k] || []).push(x)); const keys = Object.keys(by), evd = k => ((EVENTS.find(e => e.name === k) || {}).date || '9999');
+    if (g === '사역') keys.sort((a, b) => (late299(by[b]) ? 1 : 0) - (late299(by[a]) ? 1 : 0) || String(evd(a)).localeCompare(String(evd(b))));
+    else keys.sort((a, b) => OPSA251.indexOf(a) - OPSA251.indexOf(b));
+    body = keys.map(k => { const R = by[k], e = R[0]._c.e, lt = late299(R);
+      const later = e ? TASKS.filter(t => isMine(t) && t.ev === k && st(t) !== '완료').length - R.filter(x => /^t\d/.test(x.id)).length : 0;
+      return `<div class="ngs299" data-k="${attr272(k)}"><div class="ngh299"><b>${esc(nm299(k))}</b>${e ? `<small>${evDday(e)}</small>` : `<small>${R.length}</small>`}${lt ? `<em>늦음 ${lt}</em>` : ''}${e ? `<a class="more" href="#ev-${e.id}" onclick="closeModal()">사역 보드 ›</a>` : `<a class="more" href="#tasks" onclick="event.preventDefault();closeModal();opsGo251()">할 일 ›</a>`}</div><div class="inbox">${R.map(x => ibRow272(Object.assign({}, x, {meta:String(x.meta || '').split(k + ' · ').join('')}))).join('')}</div>${later > 0 ? `<p class="note ngn299">그 뒤 내 일 ${later}개 — 사역 보드 · 할 일에서</p>` : ''}</div>`; }).join('');
+    if (g === '사역' && !V2.ngNoNext299) body += nextByEvent(); }
+  return body; }
+/* PC · 옛 '다 보기'(V2.inboxAll) — 세 묶음을 위아래로 다 펼침 */
+function ngAll299(){ const {G} = ng299(), mo = V2.inboxAll ? [] : G['그 밖'].filter(x => x.g); if (mo.length) G['그 밖'] = G['그 밖'].filter(x => !x.g); V2.ngNoNext299 = true; try { const h = NG299.filter(k => G[k].length).map(k => `<div class="ngb299 ngp299" data-g="${k}"><div class="ngg299"><span class="ngl299">${k}</span><b>${G[k].length}</b>${late299(G[k]) ? `<em>늦음 ${late299(G[k])}</em>` : ''}</div>${ngGroup299(k, G[k])}</div>`).join('');
+  return (ibOnePri174(h) || '<div class="empty sheep">지금 할 것이 없습니다. 좋은 하루 보내세요.</div>') + (mo.length ? `<button type="button" class="more272 ngmo299" onclick="V2.ng299='그 밖';sheet272('now')">이번 달 참고 ${mo.length} ›</button>` : ''); } finally { V2.ngNoNext299 = false; } }
+function now299(all, ph){ const {G} = ng299(), rows = NG299.filter(k => G[k].length).map(k => ngRow299(k, G[k])).join('');
+  return `<section class="card now272 ng299c" id="now272"><div class="nh272"><h2>지금 할 것 <b>${all.length}</b></h2>${ph ? `<button type="button" class="more272" onclick="sheet272('now')">전체 ›</button>` : `<a class="more272" href="#tasks">할 일 화면 ›</a>`}</div>
+    ${ph && !V2.inboxAll ? `<div class="ngr299">${rows || '<div class="empty sheep">지금 할 것이 없습니다. 좋은 하루 보내세요.</div>'}</div>` : ngAll299()}</section>`; }
+{ const st299 = document.createElement('style'); st299.id = 'nd299css'; st299.textContent = `
+.ngr299{display:grid;padding:2px 0 6px}
+.ng299{display:grid;grid-template-columns:54px minmax(0,1fr) 12px;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 0;border:0;border-top:1px solid var(--line,#EEE9E3);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.ng299:first-child{border-top:0}
+.ngl299{font-size:13px;font-weight:700;text-align:center;padding:5px 0;border-radius:9px;color:var(--pri-text,#B4501A);background:var(--priweak,#FFF0E5)}
+.ng299[data-g="운영"] .ngl299{color:#3F5A86;background:#EAF0F8}
+.ng299[data-g="그 밖"] .ngl299{color:var(--muted,#7A716A);background:var(--tonal,#F1EEEA)}
+.ngm299{display:flex;align-items:baseline;gap:8px;min-width:0}
+.ngm299 b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.ngm299 em,.ngh299 em{font-style:normal;font-size:12px;font-weight:700;color:var(--danger,#D64545);white-space:nowrap}
+.ngm299 small{font-size:13px;color:var(--muted,#7A716A);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ng299 > i{font-style:normal;color:var(--muted,#7A716A)}
+.ngt299{display:flex;gap:6px;margin:2px 0 12px}
+.ngt299 button{flex:1;min-height:38px;border:0;border-radius:12px;background:var(--tonal,#F1EEEA);font:inherit;font-size:14px;font-weight:600;color:var(--fg,#221E1B);cursor:pointer}
+.ngt299 button b{font-weight:700;color:var(--muted,#7A716A);margin-left:2px}
+.ngt299 button.on{background:var(--fg,#221E1B);color:#fff}
+.ngt299 button.on b{color:#FFD9BF}
+.ngs299{margin:0 0 16px}
+.ngh299{display:flex;align-items:baseline;gap:8px;padding:6px 0 6px;border-bottom:1px solid var(--line,#EEE9E3)}
+.ngh299 b{font-size:15px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ngh299 small{font-size:12.5px;color:var(--muted,#7A716A);white-space:nowrap}
+.ngh299 .more{margin-left:auto;font-size:12.5px;white-space:nowrap}
+.ngn299{margin:6px 0 0!important;font-size:12.5px}
+.ngb299 > .inbox{margin-bottom:12px}
+.ngb299 .inbox{display:grid;gap:0;border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+.ngb299 .ibx{border:0!important;border-top:1px solid #EEE9E3!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:10px 0!important;margin:0!important}
+.ngh299{border-bottom:0!important;padding-bottom:0!important}
+.ngp299{margin:6px 0 10px}
+.ngg299{display:flex;align-items:center;gap:8px;margin:4px 0 2px}
+.ngg299 .ngl299{padding:3px 10px;font-size:12.5px}
+.ngp299[data-g="운영"] .ngl299{color:#3F5A86;background:#EAF0F8}
+.ngp299[data-g="그 밖"] .ngl299{color:var(--muted,#7A716A);background:var(--tonal,#F1EEEA)}
+.ngg299 b{font-size:15px;font-weight:800}
+.ngg299 em{font-style:normal;font-size:12px;font-weight:700;color:var(--danger,#D64545)}
+@media (max-width:900px){
+  #ask275.md299 .a275g[data-k="meet"],#ask275.md299 .a275g[data-k="doc"]{display:block!important;order:1}
+  #ask275.md299 .a275g[data-k="me"]{display:none!important}
+  #ask275.md299 .a275g[data-k="meet"] .tl275,#ask275.md299 .a275g[data-k="doc"] .tl275{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #ask275.md299 .a275g[data-k="meet"] .wt275,#ask275.md299 .a275g[data-k="doc"] .wt275{flex-direction:column!important;align-items:center!important;justify-content:center;text-align:center;height:70px!important;padding:6px!important;gap:6px;border-bottom:0!important;background:#fff!important;border-radius:16px!important}
+  #ask275.md299 .a275g[data-k="meet"] .wt275 small,#ask275.md299 .a275g[data-k="doc"] .wt275 small{display:none}
+  #ask275.md299 .a275g[data-k="meet"] .wt275 b,#ask275.md299 .a275g[data-k="doc"] .wt275 b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #ask275.md299 .a275g[data-k="meet"] .wt275 > span,#ask275.md299 .a275g[data-k="doc"] .wt275 > span{align-items:center;width:100%}
+  #ask275.md299 .a275g[data-k="meet"] .a275t small,#ask275.md299 .a275g[data-k="doc"] .a275t small{display:none}
+}
+`; document.head.appendChild(st299); }
+CHANGELOG.unshift(['2026-12-13', '', '지금 할 것 — 사역 · 운영 · 그 밖으로 묶음', [
+  "내 화면 '지금 할 것'이 사역 · 운영 · 그 밖 세 줄로 묶여 보입니다 — 줄마다 개수 · 늦은 개수 · 사역 이름",
+  "누르면 사역별(D-day · 사역 보드 ›) · 운영 분야별로 나눠 보입니다 — 위 탭으로 사역 · 운영 · 그 밖을 바꿈",
+  "'오늘 요약 복사'는 뺐습니다",
+  "폰 아래 메뉴는 '이번 달'이 맨 앞, 그 다음 '내 화면'입니다",
+  "폰 작성하기(회장 · 총무)는 회의 · 사역 문서가 맨 위에 있고, 심방 기록 · 사역 등록 · 공지는 아래 '내 자리' 칩에 있습니다"]]);
+/* v299 — 지금 할 것 묶음 끝 */
+
+/* ==================== v300 — 사역 보드 폰 접기 · 남은 일 위로 (12-13 회장) ==================== */
+function fdOpen300(k){ if (!V2.fd300) { let o = {}; try { o = JSON.parse(localStorage.getItem('sein_fd300') || '{}') || {}; } catch (e) {} V2.fd300 = o; } return !!V2.fd300[k]; }
+function fdSet300(k, v){ fdOpen300(k); V2.fd300[k] = !!v; try { localStorage.setItem('sein_fd300', JSON.stringify(V2.fd300)); } catch (e) {} }
+function fdWrap300(el, k, title, sum){ if (!el || el.closest('.fd300')) return null; const d = document.createElement('details'); d.className = 'fd300'; d.dataset.k = k; if (fdOpen300(k)) d.open = true;
+  d.innerHTML = `<summary><span class="fdt300"><b>${esc(title)}</b><small>${sum || ''}</small></span><i aria-hidden="true"></i></summary>`;
+  el.parentNode.insertBefore(d, el); d.appendChild(el); d.addEventListener('toggle', () => fdSet300(k, d.open)); return d; }
+const txt300 = el => String(el ? el.textContent : '').replace(/\s+/g, ' ').trim();
+function fold300(){ try { if (!isPh272()) return; const R = parseRoute(); if (!R.ev) return; const pg = document.getElementById('page'); if (!pg || pg.dataset.fd300 === String(RN)) return; pg.dataset.fd300 = String(RN);
+  pg.classList.add('ev300');
+  /* 남은 일 → 단계(와 펼친 단계) 바로 아래 */
+  const ll = document.getElementById('leftlist'), left = ll && ll.parentElement, anchor = document.getElementById('evdocs186') || pg.querySelector(':scope > .card.wb') || pg.querySelector(':scope > .two');
+  if (left && anchor && anchor.parentNode === pg) { left.classList.add('left300'); pg.insertBefore(left, anchor); }
+  /* 문서 */
+  const dc = document.getElementById('evdocs186');
+  if (dc) { const S2 = [...dc.querySelectorAll('.ds186')].map(b => [txt300(b.querySelector('small')), txt300(b.querySelector('.pill'))]).filter(([, p]) => p && !/^(아직|없음)$/.test(p));
+    fdWrap300(dc, 'docs', '문서', S2.length ? S2.map(([l, p]) => `${esc(l)} <em>${esc(p)}</em>`).join(' · ') : '아직 쓴 문서 없음'); }
+  /* 주별 마감 */
+  const wb = pg.querySelector(':scope > .card.wb');
+  if (wb) { const n = [...wb.querySelectorAll('.sechead > .note')].map(txt300).find(t => /몰리는/.test(t)) || '', late = wb.querySelectorAll('.wbbar i.bd[style*="height:"]:not([style*="height:0%"])').length;
+    fdWrap300(wb, 'wb', '주별 마감', esc(n) + (late ? ` · <em>지연 · 막힘 있는 주 ${late}</em>` : '')); }
+  /* 예산 · 재원 */
+  const bc = [...pg.querySelectorAll('.card')].find(c => /^예산 · 재원/.test(txt300(c.querySelector('.sechead h2'))));
+  if (bc) { const v = l => { const c = [...bc.querySelectorAll('.five > div')].find(x => txt300(x.querySelector('small')) === l); return c ? txt300(c.querySelector('b')) : ''; };
+    fdWrap300(bc, 'bud', '예산 · 재원', `현재 ${esc(v('현재 예산'))} · 쓴 돈 ${esc(v('쓴 돈'))} · 남음 ${esc(v('남음'))}`); }
+  /* 현장 한 장 */
+  const sc = document.getElementById('sitecard');
+  if (sc) fdWrap300(sc, 'site', '현장 한 장 — 큐시트', sc.querySelector('.btn.p') && /만들기/.test(txt300(sc.querySelector('.btn.p'))) && sc.querySelectorAll('.btn').length === 1 ? '아직 만들지 않음' : '만든 것 보기 · 고치기');
+  /* 사역 정보 */
+  const la = pg.querySelector('.two > .last');
+  if (la) { const dt = [...la.querySelectorAll('dl dt')].find(x => txt300(x) === '형태'), n = la.querySelectorAll('ul.notel > li').length;
+    fdWrap300(la, 'info', '사역 정보 · 알아 둘 것', [dt && dt.nextElementSibling ? esc(txt300(dt.nextElementSibling)) : '', n ? `알아 둘 것 ${n}` : '', '회의록 · 자료'].filter(Boolean).join(' · ')); }
+} catch (e) { console.error('사역 보드 접기', e); } }
+{ const _r300 = render; render = function(){ const o = _r300.apply(this, arguments); fold300(); return o; }; }
+{ let w300 = isPh272(); addEventListener('resize', () => { const w = isPh272(); if (w === w300) return; w300 = w; if (parseRoute().ev) render(); }); }
+{ const st300 = document.createElement('style'); st300.id = 'nd300css'; st300.textContent = `
+.fd300{margin:0 0 10px;background:var(--paper,#fff);border-radius:16px;box-shadow:0 1px 2px rgba(34,30,27,.05)}
+.fd300 > summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;cursor:pointer;border-radius:16px}
+.fd300 > summary::-webkit-details-marker{display:none}
+.fdt300{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fdt300 b{font-size:15px;font-weight:700}
+.fdt300 small{font-size:12.5px;color:var(--muted,#7A716A);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fdt300 small em{font-style:normal;font-weight:600;color:var(--fg,#221E1B)}
+.fd300 > summary > i{flex:none;width:9px;height:9px;border-right:2px solid #A79E95;border-bottom:2px solid #A79E95;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}
+.fd300[open] > summary > i{transform:rotate(-135deg);margin-top:4px}
+.fd300[open] > summary{border-bottom:1px solid var(--line,#EEE9E3);border-radius:16px 16px 0 0}
+.fd300 > :not(summary){margin:0!important;box-shadow:none!important;background:transparent!important;border-radius:0 0 16px 16px!important}
+.fd300 > .card{padding:12px 14px 14px!important}
+.fd300 > .dstrip186{padding:10px 12px 12px!important}
+.fd300 > .dstrip186 .dsh186{display:none}
+.fd300 > .dstrip186 .dsg186{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+.fd300 .ds186{display:grid!important;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:46px!important;height:auto!important;padding:8px 2px!important;border:0!important;border-bottom:1px solid var(--line,#EEE9E3)!important;border-radius:0!important;background:none!important;text-align:left}
+.fd300 .ds186:last-child{border-bottom:0!important}
+.fd300 .ds186 > small{font-size:13px!important;color:var(--muted,#7A716A)}
+.fd300 .ds186 > b{font-size:14px!important;margin:0!important}
+.fd300 .ds186 > .pill{margin:0!important}
+.ev300 .two,.ev300 .two > .stack{display:block!important}
+.fd300 > .card > .sechead > h2:first-child{display:none}
+.fd300 > .last{padding:12px 14px 14px!important}
+.fd300 > .last > h3:first-child{display:none}
+.ev300 > .left300{margin:4px 0 14px}
+.ev300 > .facts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-bottom:10px!important}
+.ev300 > .facts > *{padding:8px 10px!important;min-height:0!important;border-radius:12px!important}
+.ev300 > .facts small{font-size:11px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev300 > .facts small em{display:none}
+.ev300 > .facts b{font-size:13.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ev300 > .facts .bar{display:none!important}
+.ev300 > .steps.big.six{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important;margin-bottom:10px!important}
+.ev300 > .steps.big.six .step{padding:7px 4px 9px!important;min-height:0!important;border-radius:10px!important;text-align:center}
+.ev300 > .steps.big.six .step span{font-size:11.5px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev300 > .steps.big.six .step b{font-size:13px!important;display:block;white-space:nowrap}
+`; document.head.appendChild(st300); }
+CHANGELOG.unshift(['2026-12-13', '', '사역 보드 폰에서 보기 쉽게', [
+  "폰 사역 보드에서 '남은 일'이 단계 칸 바로 아래로 올라왔습니다",
+  "문서 · 주별 마감 · 예산 · 재원 · 현장 한 장 · 사역 정보는 접혀 있고, 접힌 줄에 요약이 보입니다(누르면 펼침 · 펼친 것은 그 기기에서 기억)",
+  "장소 · 인원 · 예산과 단계 여섯 칸은 폰에서 한 줄씩 작게 보입니다"]]);
+/* v300 — 사역 보드 폰 접기 끝 */
 
 autoBdayNotice();
 render();
