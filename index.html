@@ -2739,7 +2739,7 @@ function allowed(k){
   if (k === 'search') return true;
   if (S.role === '마스터') return ['admin','changelog','home','login'].includes(k);
   if (DOORS.includes(k)) return myDoors().includes(k);
-  if (['tasks','ask','kit'].includes(k)) return !!S.role;
+  if (['tasks','ask','surveys','kit'].includes(k)) return !!S.role;
   if (k === 'cell') return canCell() || !!myCell();   // v270 — 우리 셀(셀 노트)은 셀을 맡은 사람(겸임 포함)
   if (k === 'roster') return isOfficerUp();   // v270 — 교적부(전체 명단 표)는 임원 · 목사 · 부장 (11-17: 임원 전체)
   if (k === 'admin') return isAdmin();
@@ -3738,15 +3738,15 @@ const CHANGELOG = [
 ];
 
 /* ================================================================ 라우팅 · 틀 */
-const ROUTES = {admin:'관리자', org:'조직', newfam:'새가족', home:'시작', pastor:'내 화면 · 목사 · 부장', officer:'내 화면 · 임원', leader:'내 화면 · 셀리더 · 팀장', schedule:'일정', tasks:'체크리스트', ask:'작성하기', cell:'우리 셀',
+const ROUTES = {admin:'관리자', org:'조직', newfam:'새가족', home:'시작', pastor:'내 화면 · 목사 · 부장', officer:'내 화면 · 임원', leader:'내 화면 · 셀리더 · 팀장', schedule:'일정', tasks:'체크리스트', ask:'작성하기', surveys:'조사', cell:'우리 셀',
   finance:'재정', visit:'심방일지', mine:'내 화면', care:'목양', library:'자료', qna:'리더 Q&A', edu:'교육 이력', work:'사역', plan:'일정', week:'주일 준비', events:'사역', calendar:'연간 달력', yearly:'연간 요약', docs:'문서함', roster:'교적부', kit:'자료집 · 템플릿', roles:'내 역할', changelog:'변경 이력', login:'로그인', search:'검색'};
-const NEED = {roster:'임원 · 목사 · 부장', finance:'임원 · 목사 · 부장', pastor:'목사 · 부장', officer:'임원', leader:'셀리더 · 팀장', tasks:'로그인한 임리더', ask:'로그인한 임리더', kit:'로그인한 임리더', cell:'셀리더 · 목양국장 · 회장 · 목사 · 부장', newfam:'목양국장 · 새가족팀장 · 회장 · 목사 · 부장', admin:'관리자 (별도 직책 · 화면 아래 \'관리자\' · 비밀번호)', org:'로그인한 임리더', visit:'지도목사 · 부장 · 회장 · 목양국장 (심방 비밀번호 한 번 더)'};
+const NEED = {roster:'임원 · 목사 · 부장', finance:'임원 · 목사 · 부장', pastor:'목사 · 부장', officer:'임원', leader:'셀리더 · 팀장', tasks:'로그인한 임리더', ask:'로그인한 임리더', surveys:'로그인한 임리더', kit:'로그인한 임리더', cell:'셀리더 · 목양국장 · 회장 · 목사 · 부장', newfam:'목양국장 · 새가족팀장 · 회장 · 목사 · 부장', admin:'관리자 (별도 직책 · 화면 아래 \'관리자\' · 비밀번호)', org:'로그인한 임리더', visit:'지도목사 · 부장 · 회장 · 목양국장 (심방 비밀번호 한 번 더)'};
 /* 메뉴 — 묶음 9개 (11-05 C안). 묶음 안의 화면은 위쪽 탭으로 오감. 관리는 메뉴에 없고 화면 왼쪽 아래 '관리자'로만 */
 const NAV = [   // v270 — 새 메뉴(03_메뉴구조 · 회장 12-11): 묶음 안에 숨던 화면을 다 꺼냄. 권한 없는 화면은 안 보임
   ['', [['home','⌂','이번 달'],['mine','◎','내 화면'],['ask','✎','작성하기']]],
   ['일', [['events','⚑','사역'],['tasks','☑','체크리스트'],['week','▦','주일 준비'],['finance','₩','재정']]],
   ['사람', [['roster','▤','교적부'],['cell','◍','우리 셀'],['newfam','◍','새가족'],['visit','◍','심방일지'],['org','⁂','조직']]],
-  ['자료 · 묻기', [['docs','≣','문서함'],['kit','≣','자료집 · 템플릿'],['qna','?','리더 Q&A']]],
+  ['자료 · 묻기', [['surveys','☑','조사'],['docs','≣','문서함'],['kit','≣','자료집 · 템플릿'],['qna','?','리더 Q&A']]],
 ];
 const NAV_MASTER = [['관리자', [['admin','⚙︎','관리자'],['changelog','≣','변경 이력']]]];
 /* v87 — 메뉴 기호: 같은 굵기의 선 그림 (목양 = 양). 표에 없는 길은 옛 글자 */
@@ -3792,7 +3792,7 @@ function parseRoute(){
   if (h === 'schedule') h = Object.keys(STAB).find(k => STAB[k] === V2.stab) || (S.role ? 'week' : 'calendar');
   if (h === 'cell' && S.role && isOfficerUp() && (['전체 표','보관함'].includes(V2.cellv) || !allowed('cell'))) { if (['전체 표','보관함'].includes(V2.cellv)) { V2.rost270 = V2.cellv; V2.cellv = null; } h = 'roster'; try { history.replaceState(null, '', '#roster'); } catch (e) {} }   // v270
   if (h.startsWith('ev-')) return {r:'schedule', ev:h.slice(3)};
-  if (h.startsWith('ask-')) return {r:'ask', sv:+h.slice(4)};
+  if (h.startsWith('ask-')) return {r:'surveys', sv:+h.slice(4)};   /* v311 — 조사 메뉴 */
   return {r: ROUTES[h] ? h : 'home'};
 }
 function go(h){ if (location.hash === '#' + h) render(); else location.hash = '#' + h; }
@@ -3801,7 +3801,7 @@ window.addEventListener('hashchange', render);
 function badge(k){
   if (!S.role) return 0;
   if (k === 'tasks') return TASKS.filter(t => isMine(t) && ['지연','막힘'].includes(st(t))).length;
-  if (k === 'ask') return SURVEYS.filter(needsMe).length;
+  if (k === 'surveys') return SURVEYS.filter(needsMe).length;   /* v311 — 작성하기에서 조사로 */
   if (k === 'library' || k === 'qna') return myQuestions().length;
   if (k === 'work') return badge('tasks');
   if (DOORS.includes(k) && myDoors()[0] === k) return inbox().length;
@@ -3827,7 +3827,7 @@ function renderChrome(r){
   ta.textContent = S.role ? `${S.name || S.role} · 나가기` : '로그인'; document.body.classList.toggle('master', S.role === '마스터'); document.body.classList.toggle('landing', !S.role && r === 'home'); document.body.classList.toggle('loginpg', !S.role && r === 'login'); document.body.classList.toggle('pubcal', !S.role && !!STAB[r]); document.body.classList.toggle('wide', !!S.role && r === 'calendar');   // 로그인 전 연간 달력도 메뉴 없이   // 시작 화면은 메뉴 없이 ta.className = S.role ? 'btn s' : 'btn s p';
   ta.classList.toggle('in', !!S.role); document.body.setAttribute('data-tier', S.role && S.role !== '마스터' ? String(tier()) : '');   // (바로 위 ta.className 줄은 주석 안에 있어 돌지 않음)
   ta.onclick = () => S.role ? logout() : (V2.ldoor = null, go('login'));
-  const yrs = [[THIS_YEAR + 1, `${THIS_YEAR + 1}년 <small>올해</small>`, `${THIS_YEAR + 1}`, 'y-live'], [THIS_YEAR, '예시', '예시', 'y-ex']];
+  const yrs = [[THIS_YEAR + 1, `${THIS_YEAR + 1}년 <small>올해</small>`, `${THIS_YEAR + 1}`, 'y-live']];   // v312 — 예시는 해 고르기에서 뺌(회장 12-15)
   document.getElementById('crumb').innerHTML = `<span class="hide-s">세인 1청년부 다락방 <span style="margin:0 6px">/</span></span> <b id="crumbt" title="맨 위로" onclick="window.scrollTo({top:0,behavior:'smooth'})">${detTitle() || (r === 'home' && S.role && S.role !== '마스터' ? '이번 달' : ROUTES[r])}</b>${S.role ? ` <span class="yseg" id="yseg" role="group" aria-label="해 고르기">${yrs.map(([y, l, sl, cls]) => `<button type="button" class="${cls} ${!S.arch && S.year === y ? 'on' : ''}" data-y="${y}" aria-pressed="${!S.arch && S.year === y}" onclick="yearPick('${y}')"><i class="yd"></i><span class="yl">${l}</span><span class="ys">${sl}</span></button>`).join('')}${S.arch ? `<button type="button" class="y-arch on" data-y="arch" aria-pressed="true" onclick="archClose()" title="불러온 해 닫기 — 올해로"><i class="yd"></i><span class="yl">불러옴 · ${archName(S.arch)} ✕</span><span class="ys">불러옴 ✕</span></button>` : `<button type="button" class="yload" data-y="load" onclick="yearPick('load')" title="마감한 해 불러오기"><span class="yl">불러오기</span><span class="ys">⋯</span></button>`}</span>` : ''}`;
   const home = S.role ? homeDoor() : 'home';
   const fourth = ['셀리더','목양국장'].includes(S.role) ? ['cell','우리 셀','◍'] : S.role === '회계' ? ['finance','재정','₩'] : myKey() === '새가족팀장' ? ['newfam','새가족','◍','care'] : S.role === '예배국장' ? ['week','주일 준비','▦','plan'] : ['ask','작성하기','✎'];   // v157 — 자리마다 가장 자주 여는 화면
@@ -5588,7 +5588,7 @@ function svCard(sv){
 }
 V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 · 묻기/부탁. 권한 없는 단추는 아예 안 보임
   const mine = SURVEYS.filter(needsMe), open = SURVEYS.filter(sv => !sv.closed && visible(sv) && !needsMe(sv)), nclosed = SURVEYS.filter(sv => sv.closed && visible(sv)).length;
-  const dept = deptOfRole(S.role), k = myKey(), top = ['회장','총무'].includes(S.role), G = {}, GN = [['내 자리', '내 직책에서 넣는 것'], ['회의', '회의 전 자료 · 회의 뒤 기록'], ['사역 문서', '기획안 → 현장 한 장 → 회고'], ['정기 보고', '매달 · 반기 · 연말'], ['묻기 · 부탁', tier() === 2 ? '요청 · 질문 · 말씀드리기' : '조사 · 요청 · 질문']];   // v110 — 다섯 묶음 · v133 — 셀리더 · 팀장은 조사 만들기 없음(v131)
+  const dept = deptOfRole(S.role), k = myKey(), top = ['회장','총무'].includes(S.role), G = {}, GN = [['내 자리', '내 직책에서 넣는 것'], ['회의', '회의 전 자료 · 회의 뒤 기록'], ['사역 문서', '기획안 → 현장 한 장 → 회고'], ['정기 보고', '매달 · 반기 · 연말'], ['묻기 · 부탁', tier() === 2 ? '요청 · 질문 · 말씀드리기' : '요청 · 질문 · 말씀드리기']];   // v110 — 다섯 묶음 · v133 — 셀리더 · 팀장은 조사 만들기 없음(v131)
   const LATER174 = [], add = (ok, g, label, sub, oc) => { if (!ok) return; const h = `<div class="wbtn" title="${sub}" onclick="${oc}"><b>+ ${label}</b><small>${sub}</small></div>`; (G[g] = G[g] || []).push(h); };   // v174 · v262 — '그 밖' 없앰(회장 12-08: 현장 한 장은 사역 문서에)
   add(!!myCell(), 0, '주간 입력', '우리 셀 출석 · 경건 · 기도제목', 'weekEntry(myCell())');
   add(S.role === '회계', 0, '지출 입력', '장부에 한 줄 · 영수증', 'expenseEntry()');
@@ -5614,7 +5614,7 @@ V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 
   add(!!dept, 3, '국 기록', '매달 첫 주 · 세 칸 · 집계 자동', `deptRecordForm('${dept || ''}')`);
   add(!!dept || top, 3, '반기 보고', '7월 · 1월 · 숫자 자동', 'halfReport()');
   add(['회장','총무','지도목사','부장'].includes(S.role), 3, '연간 보고', '12월 초안 · 1월 제출', 'annualBrief()');
-  add(true, 4, '조사 만들기', tier() === 2 ? (S.role === '셀리더' ? '우리 셀 — 참석 · 날짜 투표 · 선택' : '셀리더 · 팀장에게 — 참석 · 날짜 투표 · 선택') : '참석 · 차량 · 날짜 투표 · 신청', 'openMake()');   // v173 — 셀리더 · 팀장도 다시(회장 12-03 14:44)   // v131 — 셀리더 · 팀장은 잠시 숨김(우리 셀 대신 응답이 서버에 들어가는 묶음에서 다시 켬)
+  add(!window.SVM311, 4, '조사 만들기', tier() === 2 ? (S.role === '셀리더' ? '우리 셀 — 참석 · 날짜 투표 · 선택' : '셀리더 · 팀장에게 — 참석 · 날짜 투표 · 선택') : '참석 · 차량 · 날짜 투표 · 신청', 'openMake()');   // v173 — 셀리더 · 팀장도 다시(회장 12-03 14:44)   // v131 — 셀리더 · 팀장은 잠시 숨김(우리 셀 대신 응답이 서버에 들어가는 묶음에서 다시 켬)
   add(true, 4, '요청하기', '할 일 부탁 · 청구', 'openRequest()');
   add(true, 4, '리더 Q&A 질문', '답은 FAQ에 쌓입니다', 'askForm()');
   add(tier() >= 1, 4, '말씀드리기', '목사님 · 부장님께 — 한 분만도', 'noteForm()');
@@ -5703,7 +5703,7 @@ function openMake(){
     <div class="row"><label>종류 <select id="m_k"><option value="참석">참석 · 차량</option><option value="투표">날짜 투표</option><option value="선택">선택지</option>${tier() === 2 || !svPub153() ? '' : '<option value="신청">신청 페이지 (공개)</option>'}</select></label>
     <label>대상 <select id="m_a">${auds.map(a => `<option>${a}</option>`).join('')}</select></label></div>
     <div class="row"><label>마감 <input id="m_d" type="date" value="${shift(TODAYISO, 9)}"></label><label id="m_ol" hidden>선택지 (쉼표로 · 날짜는 아래 달력으로 넣기) <input id="m_o" placeholder="12/8 (화), 12/10 (목)"><span style="display:flex;gap:6px;margin-top:2px"><input type="date" id="m_od" aria-label="선택지에 넣을 날짜" style="flex:1;min-width:0"><button type="button" class="btn s" style="flex:none" onclick="optAddDate()">＋ 날짜 넣기</button></span></label></div>
-    <p class="note" id="m_hint" style="margin:0">참석 · 차량: 참석/불참/미정 + 차량 제공 · 필요를 받고, 차량 배정을 자동으로 제안합니다.</p>${tier() === 2 ? '' : svAll156() ? '<p class="note" id="m_all156" style="margin:0">대상이 <b>전체 청년</b>이면 여기서는 질문만 엽니다. 청년에게는 계정이 없어 직접 답하지 않고, 셀리더가 우리 셀 · 새가족팀장이 새가족 · 목양국장이 셀 없는 사람의 답을 모임에서 듣고 <b>응답 넣기</b>로 넣습니다.' + (svPub153() ? '' : ' 청년이 직접 적어야 하는 신청서(연락처 · 회비 입금 등)는 다락방에 아직 없습니다 — 그런 것은 지금처럼 구글 폼으로 받습니다.') + '</p>' : '<p class="note" id="m_pub153" style="margin:0">전체 청년에게 받는 조사는 서버 새 판(2026-11-30b)을 올린 뒤에 만들 수 있습니다 — 그때까지는 지금처럼 구글 폼으로.</p>'}
+    <p class="note" id="m_hint" style="margin:0">참석 · 차량: 참석/불참/미정 + 차량 제공 · 필요를 받고, 차량 배정을 자동으로 제안합니다.</p>${tier() === 2 ? '' : svAll156() ? '<p class="note" id="m_all156" style="margin:0">대상이 <b>전체 청년</b>이면 여기서는 질문만 엽니다. 셀리더는 조사 화면의 <b>셀원이 직접 답하기</b>(링크 · QR)로 우리 셀 셀원이 각자 답하게 하거나, 모임에서 듣고 <b>응답 넣기</b>로 넣습니다. 새가족팀장은 새가족 · 목양국장은 셀 없는 사람의 답을 응답 넣기로 넣습니다.' + (svPub153() ? '' : ' 청년이 직접 적어야 하는 신청서(연락처 · 회비 입금 등)는 다락방에 아직 없습니다 — 그런 것은 지금처럼 구글 폼으로 받습니다.') + '</p>' : '<p class="note" id="m_pub153" style="margin:0">전체 청년에게 받는 조사는 서버 새 판(2026-11-30b)을 올린 뒤에 만들 수 있습니다 — 그때까지는 지금처럼 구글 폼으로.</p>'}
     <button class="btn p">만들기</button></form></div>`, () => {
     const k = document.getElementById('m_k'), hint = { 참석:'참석 · 차량: 참석/불참/미정 + 차량 제공 · 필요를 받고, 차량 배정을 자동으로 제안합니다.', 투표:'날짜 투표: 되는 날을 모두 고르게 하고 가장 많이 되는 날을 보여 줍니다.', 선택:'선택지: 하나를 고르게 합니다 (메뉴 · 시간대 등).', 신청:'신청 페이지: 결혼연애특강처럼 공개 페이지를 사역 정보로 만들고, 명단이 여기로 들어옵니다 (운영 단계).' };
     k.onchange = () => { document.getElementById('m_ol').hidden = !['투표','선택','신청'].includes(k.value); document.getElementById('m_hint').textContent = hint[k.value]; };
@@ -7284,7 +7284,7 @@ document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'E
 let LASTR = null; const HIST = []; const SCRY = {}; let BACKNAV = false;   // v89 — SCRY: 화면마다 보던 자리 · BACKNAV: ← 로 돌아가는 중
 const DETAIL = h => /^#(ev-|ask-|search|changelog)/.test(h);
 function backHref(){ const cur = location.hash; for (let i = HIST.length - 1; i >= 0; i--) { const h = HIST[i]; if (h !== cur && !DETAIL(h)) { const k = h.slice(1), r = GROUPS[k] ? groupFirst(k) : k === 'mine' ? homeDoor() : k === 'schedule' ? 'week' : k, lbl = k === 'home' ? (S.role ? '이번 달' : '시작') : groupOf(r) === 'mine' ? '내 화면' : ROUTES[r] || ROUTES[k] || '이전 화면'; return [h, lbl]; } }
-  const fb = cur.startsWith('#ev-') ? ['#events', '사역'] : cur.startsWith('#ask-') ? ['#ask', '작성하기'] : ['#' + (S.role ? homeDoor() : 'home'), S.role ? '내 화면' : '시작']; if (cur.startsWith('#ev-')) V2.stab = '사역'; return fb; }
+  const fb = cur.startsWith('#ev-') ? ['#events', '사역'] : cur.startsWith('#ask-') ? ['#surveys', '조사'] : ['#' + (S.role ? homeDoor() : 'home'), S.role ? '내 화면' : '시작']; if (cur.startsWith('#ev-')) V2.stab = '사역'; return fb; }
 function backLink(){ const [h, l] = backHref(); return `<a href="${h}" class="note back" onclick="BACKNAV=true">← ${l}</a>`; }
 function goBack(){ const [h] = backHref(); BACKNAV = true; if (location.hash === h) { BACKNAV = false; render(); } else location.hash = h; }
 const detTitle = () => { if (!S.role) return ''; const R = parseRoute(); return R.ev ? esc((EVENTS.find(e => e.id === R.ev) || {}).name || '') : R.sv ? esc((SURVEYS.find(x => x.id === R.sv) || {}).title || '') : ''; };
@@ -7562,8 +7562,7 @@ function yearSwap(){
 function yearPick(v){ if (v === 'load') { render(); yearLoadPick(); return; } if (v === 'arch') return; S.arch = null; S.year = +v; save(); render(); }
 function yearLoadPick(){
   modal(`<div class="head"><div><small>해 고르기 · 불러오기</small><h3>마감한 해의 다락방 불러오기</h3><small>해를 마감하면 그때의 다락방이 한 벌 보관됩니다. 불러오면 그 해의 화면이 그대로 열리고, 고칠 수는 없습니다.</small></div><button class="x" onclick="closeModal()">×</button></div>
-  <div class="cont"><div class="stack" style="gap:8px">${ARCHIVES.length ? ARCHIVES.map(a => `<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>${a.year}년</b><br><small class="note">${a.at} 마감</small></div><button class="btn s p" onclick="archOpen('${a.key}')">불러오기</button></div>`).join('') : `<div class="empty" id="archempty">아직 마감한 해가 없습니다.<br><small class="note">${THIS_YEAR + 2}년 1월에 ${THIS_YEAR + 1}년을 마감하면 여기에 생깁니다.</small></div>`}
-  <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>미리 보기</b><br><small class="note">예시 자료를 '마감본'으로 열어, 불러온 해가 어떻게 보이는지 확인합니다.</small></div><button class="btn s" id="archdemo" onclick="archOpen('demo')" ${YSTORE.pristine ? '' : 'disabled'}>예시 마감본 열기</button></div></div></div>`); }
+  <div class="cont"><div class="stack" style="gap:8px">${ARCHIVES.length ? ARCHIVES.map(a => `<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>${a.year}년</b><br><small class="note">${a.at} 마감</small></div><button class="btn s p" onclick="archOpen('${a.key}')">불러오기</button></div>`).join('') : `<div class="empty" id="archempty">아직 마감한 해가 없습니다.<br><small class="note">${THIS_YEAR + 2}년 1월에 ${THIS_YEAR + 1}년을 마감하면 여기에 생깁니다.</small></div>`}</div></div>`); }   // v312 — 예시 마감본(미리 보기) 칸 뺌
 function archOpen(k){ if (!YSTORE.pristine) { toast('이 브라우저에서는 불러오기를 쓸 수 없습니다'); return; } S.arch = k; S.year = THIS_YEAR; closeModal(); save(); if (parseRoute().r === homeDoor()) render(); else go(homeDoor()); toast(`${archName(k)}을 불러왔습니다 — 읽기 전용`); }
 function archClose(){ S.arch = null; S.year = THIS_YEAR + 1; save(); render(); }
 document.addEventListener('submit', e => { if (YSTORE.mode === 'arch') { e.preventDefault(); e.stopPropagation(); toast('불러온 해는 읽기 전용입니다 — 고칠 수 없습니다'); } }, true);
@@ -11590,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v309';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v312';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -12628,7 +12627,7 @@ const vGoLate173 = mine => `V2.vf167=Object.assign(V2.vf167||{kind:'',q:''},{lat
     catch (x) { console.error('v173 심방 알림', x); } return it; }; }
 /* 조사 만들기 — 셀리더 · 팀장에게 한 줄 안내 */
 { const _om173 = openMake; openMake = function(){ const r = _om173.apply(this, arguments);
-    try { if (tier() === 2) { const h = document.getElementById('m_hint'); if (h && !document.getElementById('m_lead173')) h.insertAdjacentHTML('afterend', `<p class="note" id="m_lead173" style="margin:0">${S.role === '셀리더' ? '<b>우리 셀</b> 조사는 셀원이 직접 답하지 않습니다 — 셀원에게 물어본 뒤 조사 카드의 <b>응답 넣기</b>로 셀리더가 넣습니다.' : '<b>셀리더 · 팀장</b>이 각자 다락방에서 답합니다.'} 전체 청년 신청은 구글 폼으로.</p>`); } }
+    try { if (tier() === 2) { const h = document.getElementById('m_hint'); if (h && !document.getElementById('m_lead173')) h.insertAdjacentHTML('afterend', `<p class="note" id="m_lead173" style="margin:0">${S.role === '셀리더' ? '<b>우리 셀</b> 조사는 만든 뒤 조사 화면의 <b>셀원이 직접 답하기</b>(링크 · QR)로 셀원이 각자 답하거나, 조사 카드의 <b>응답 넣기</b>로 셀리더가 넣습니다.' : '<b>셀리더 · 팀장</b>이 각자 다락방에서 답합니다.'} 전체 청년 신청은 구글 폼으로.</p>`); } }
     catch (x) { console.error('v173 조사 만들기', x); } return r; }; }
 CHANGELOG.unshift(['2026-12-03', '', "심방 다음 연락 알림 · 셀리더 · 팀장 조사 만들기", [
   "심방일지의 다음 연락 날이 되면 담당의 '지금 할 것'에 뜹니다 — 이어 적거나 종결하면 사라집니다",
@@ -16523,7 +16522,7 @@ const svWho275 = sv => sv.audience === '전체 청년' && S.role === '셀리더'
 function svC275(sv, px){ const T = tgt(sv), done = T.filter(x => sv.resp[x.key]).length, p = T.length ? Math.round(100 * done / T.length) : 0;
   return `<div class="sv275" role="button" tabindex="0" onclick="go('ask-${sv.id}')"><div class="sv1"><span class="svw"><i data-k="${KINDCLS[sv.kind] || 'grey'}"></i>${esc(svWho275(sv))} · ${KIND[sv.kind]}</span></div><div class="sv2"><b>${esc(sv.title)}</b>${needsMe(sv) ? `<button class="btn p s" onclick="event.stopPropagation();answer(${sv.id})">응답하기</button>` : ''}${px ? svProxyBtn156(sv, 'card') : ''}</div>
     <div class="sv3"><span class="bar275"><i style="width:${p}%"></i></span><small>${done} / ${T.length} 답함 · ${sv.closed ? '마감됨' : `마감 ${mdS(sv.deadline)} ${dday(sv.deadline)}`}</small></div></div>`; }
-function ask275(h){ const A = askParse275(h), mine = SURVEYS.filter(needsMe), open = SURVEYS.filter(sv => !sv.closed && visible(sv) && !needsMe(sv)), me = A.groups.find(g => g.k === 'me'), top299 = ['회장', '총무'].includes(S.role) && A.groups.some(g => ['meet', 'doc'].includes(g.k)), more = A.groups.filter(g => !['me', 'ask'].includes(g.k) && !(top299 && ['meet', 'doc'].includes(g.k)));   /* v299 top299 — 폰에서 회의 · 사역 문서가 위 */
+function ask275(h){ const A = askParse275(h), mine = [], open = [],   /* v311 — 조사는 따로 메뉴(#surveys) */ me = A.groups.find(g => g.k === 'me'), top299 = ['회장', '총무'].includes(S.role) && A.groups.some(g => ['meet', 'doc'].includes(g.k)), more = A.groups.filter(g => !['me', 'ask'].includes(g.k) && !(top299 && ['meet', 'doc'].includes(g.k)));   /* v299 top299 — 폰에서 회의 · 사역 문서가 위 */
   const grp = g => `<section class="wq a275g" data-k="${g.k}"><div class="wqh a275t"><b>${esc(g.n === '내 자리' ? '내 자리에서 쓰는 것' : g.n)}</b>${g.k === 'me' ? '' : `<small>${esc(g.hint)}</small>`}</div><div class="tl275">${g.items.map(x => tile275(x)).join('')}</div></section>`;
   const chips = [...(me && top299 ? [['내 자리', me.items.length, "ask275sh('me')"]] : []), ...more.map(g => [g.n, g.items.length, `ask275sh('${g.k}')`]), ...(me && !top299 && me.items.length > 3 ? [['내 자리 더', me.items.length - 3, "ask275sh('me')"]] : []), ['내가 쓴 문서', A.recN, "ask275sh('rec')"]];
   const svRow = open.length ? `<div class="a275svr" role="button" tabindex="0" onclick="ask275sh('sv')"><i data-k="${KINDCLS[open[0].kind] || 'grey'}"></i><span><b>진행 중인 조사 ${open.length}</b><small>${esc(open[0].title)} · ${(() => { const T = tgt(open[0]); return `${T.filter(x => open[0].resp[x.key]).length} / ${T.length}`; })()}${open.length > 1 ? ` 외 ${open.length - 1}` : ''}</small></span><em>›</em></div>` : '';
@@ -18762,7 +18761,6 @@ function search308(){ V2.q = ''; if (location.hash === '#search') render(); else
 function yrSheet308(){ const [yk] = yrLab308(), row = (k, on, b, sm, oc) => `<button type="button" class="ysr308 ${k}${on ? ' on' : ''}" onclick="closeModal();${oc}"><i aria-hidden="true"></i><span><b>${b}</b><small>${sm}</small></span>${on ? '<em>보는 중</em>' : ''}</button>`;
   modal(`<div class="head"><div><small>지금 보는 해</small><h3>해 고르기</h3></div><button class="x" onclick="closeModal()">×</button></div><div class="cont ys308">
     ${row('live', yk === 'live', `${THIS_YEAR + 1}년 (올해)`, '실제로 쓰는 자료 · 바꾸면 모두에게 저장', `yearPick('${THIS_YEAR + 1}')`)}
-    ${row('ex', yk === 'ex', '예시', `연습용 가상 자료(기준일 ${md(TODAYISO)}) · 여기서 바꾼 것은 올해에 들어가지 않음`, `yearPick('${THIS_YEAR}')`)}
     ${row('arch', yk === 'arch', '마감한 해 불러오기', '지난 해 자료를 읽기 전용으로', "yearPick('load')")}</div>`); }
 { const _rc308 = renderChrome; renderChrome = function(r){ const x = _rc308.apply(this, arguments); try { const tb = document.getElementById('tabbar'); if (tb) tb.style.setProperty('--tbn308', tb.children.length); tbRender308(); } catch (e) { console.error('위 줄', e); } return x; }; }
 { const _om308 = openMenu, _cm308 = closeMenu; openMenu = function(){ const x = _om308.apply(this, arguments); try { tbSync308(); } catch (e) {} return x; }; closeMenu = function(){ const x = _cm308.apply(this, arguments); try { tbSync308(); } catch (e) {} return x; }; }
@@ -19090,6 +19088,101 @@ CHANGELOG.unshift(['2026-12-15', '', '생각 모음 가볍게', [
   "생각은 어디서든 한 줄로 넣습니다 — 작성하기 '생각 한 줄' 또는 임원회 자료 › 생각 모음의 '+ 생각'. 분류(비전 · 아이디어 · 고민)는 고르지 않아도 됩니다. 회의록의 '나눈 이야기'도 전처럼 쌓입니다",
   "정리 단추는 세 가지입니다 — 안건으로 · 결정 · 접기(옛 '묵혀 두기')",
   "결정은 회의록을 열지 않고 작은 창에서 — 하기로 / 안 하기로 / 보류, 이유(선택), 하기로면 담당 · 기한을 고르면 할 일로, '앞으로 계속 지킬 원칙'을 체크하면 운영 원칙 목록에"]]);
+
+/* ==================== v310 — 셀원 경건 기록: 셀 링크로 각자 내고 셀리더는 주간 입력 창에서 확인 · 저장 (12-15 회장 · 서버 2026-12-15b) ==================== */
+var SRV310 = '2026-12-15b'; SRV_WANT = SRV310;
+const DVDEMO310 = {}, DVLDEMO310 = {};   // 예시 판: 셀|주일 → {이름: 기록} · 셀 → 링크 열쇠
+const dvOn310 = () => !SRV.on || srvAtLeast(SRV310);
+const dvPrayHas310 = (cell, n, t) => PRAY.some(x => x.d === NEXTWISO() && x.c === cell && x.n === n && x.text === t);
+async function dvFetch310(cell){ if (!SRV.on) return DVDEMO310[cell + '|' + NEXTWISO()] || {};
+  if (!srvAtLeast(SRV310)) return null; const j = await api('dv.list', { cell, week: NEXTWISO() }); return j && j.ok ? (j.recs || {}) : null; }
+function dvApply310(cell, recs, fresh){   // 셀원 기록 → 창의 그 사람 칸. fresh = 저장 직전(셀리더가 손대지 않은 칸만)
+  const ms = CELLS[cell] || [], NW = NEXTW(); let n = 0;
+  ms.forEach((m, i) => { const r = recs && recs[m.n], el0 = document.getElementById('w' + i + 'w'), box = el0 && el0.closest('.wkc'); if (!r || !box) return; n++;
+    const h = (m.hist || {})[NW], newer = !h || !h.at || String(r.t || '') > String(h.at);
+    let tag = box.querySelector('.dv310t'); if (!tag) { tag = document.createElement('small'); tag.className = 'dv310t'; tag.style.cssText = 'display:block;color:var(--ok);font-weight:600'; box.querySelector('.nm').appendChild(tag); }
+    const when = String(r.t || '').slice(5).replace('-', '/');
+    if (!newer) { if (!box.dataset.dvt) tag.textContent = '본인 기록 반영됨'; return; }
+    if (fresh && box.dataset.dvt === String(r.t)) return;
+    [['w', r.w], ['q', r.q], ['e', r.e]].forEach(([k, v]) => { const el = document.getElementById('w' + i + k); if (!el || v === undefined) return; if (fresh && el.value !== el.dataset.v0) return; el.value = v; el.dataset.v0 = String(v); });
+    const pl = box.querySelector('.pl'); if (pl && r.p && !dvPrayHas310(cell, m.n, r.p) && (!fresh || pl.value === (pl.dataset.v0 || ''))) { pl.value = r.p; pl.dataset.v0 = r.p; }
+    box.dataset.dvt = String(r.t); tag.textContent = `본인 기록 ${when} — 채워 넣음`; });
+  return n; }
+{ const _we310 = weekEntry; weekEntry = function(cell){ const r = _we310.apply(this, arguments);
+  try { const cont = document.querySelector('#modal .cont'), ms = CELLS[cell] || []; if (!cont || !dvOn310() || S.arch || !document.getElementById('w0w')) return r;
+    cont.querySelectorAll('.wkc input[type=number], .wkc .pl').forEach(el => { el.dataset.v0 = el.value; });
+    const mine = cell === myCell();
+    cont.insertAdjacentHTML('afterbegin', `<div id="dv310" style="margin:0 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--inset)"><div style="display:flex;align-items:center;gap:8px;font-size:14px"><b style="white-space:nowrap">셀원이 직접 적기</b>${mine ? `<button type="button" class="btn s p" style="margin-left:auto" onclick="dvLink310('${esc(cell)}')">링크 · QR</button>` : ''}</div><p class="note" id="dv310n" style="margin:4px 0 0">셀원이 낸 기록을 불러오는 중…</p></div>`);
+    dvFetch310(cell).then(recs => { const nn = document.getElementById('dv310n'); if (!nn) return; if (!recs) { nn.textContent = '셀원 기록을 불러오지 못했습니다 — 창을 닫았다 다시 열어 주세요'; return; }
+      const k = dvApply310(cell, recs, false);
+      nn.innerHTML = k ? `말씀 · 큐티 · 전도 · 기도제목 — 이번 주 <b>${k}/${ms.length}명</b>이 직접 냈어요 — 그 사람 칸에 채워 넣었습니다. 출석을 체크하고 저장하면 집계에 들어갑니다.` : `말씀 · 큐티 · 전도 · 기도제목 — 아직 낸 사람이 없어요. ${mine ? '링크를 셀 톡방에 올리면 셀원이 각자 적고, 여기에 채워집니다.' : ''}`; }); } catch (x) { console.error('주간 입력 — 셀원 기록', x); }
+  return r; }; }
+{ const _sw310 = saveWeek; saveWeek = function(cell){ if (weekBlocked()) return; const args = arguments, self = this;
+  if (!document.getElementById('dv310') || !dvOn310()) return _sw310.apply(self, args);
+  if (!SRV.on) { try { dvApply310(cell, DVDEMO310[cell + '|' + NEXTWISO()] || {}, true); } catch (x) { console.error('저장 전 셀원 기록', x); } return _sw310.apply(self, args); }   // 시험판은 바로(옛 흐름 그대로)
+  const b = document.querySelector('#modal .wksave .btn'); if (b) b.disabled = true;
+  return (async () => { try { const recs = await dvFetch310(cell); if (recs) dvApply310(cell, recs, true); } catch (x) { console.error('저장 전 셀원 기록', x); }
+    if (b) b.disabled = false;
+    if (!document.getElementById('dv310')) { toast('창이 닫혀 저장하지 않았습니다 — 다시 열어 저장해 주세요'); return; }   // 받아 오는 사이 창을 닫음
+    return _sw310.apply(self, args); })(); }; }
+async function dvLink310(cell, renew){
+  if (cell !== myCell()) { toast('그 셀 셀리더만 만들 수 있습니다'); return; }
+  let k;
+  if (SRV.on) { if (!srvAtLeast(SRV310)) { toast('서버 새 판(' + SRV310 + ')을 올린 뒤에 됩니다 — 관리자에게 알려 주세요'); return; }
+    const j = await api('q.make', { dv: 1, renew: renew ? 1 : 0 }); if (!j.ok) { toast(j.error || '링크를 만들지 못했습니다'); return; } k = j.k; }
+  else { if (renew || !DVLDEMO310[cell]) DVLDEMO310[cell] = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); k = DVLDEMO310[cell]; }
+  const url = qlUrl303(k), png = qlPng303(url, ['주일 경건 기록', `${cellTxt(cell)} · 주마다 같은 링크`]);
+  const msg = `[${cellTxt(cell)} 주일 경건 기록] 이번 주 말씀 · 큐티 · 전도 · 기도제목을 각자 적어 주세요 🙏\n링크 누르고 → 내 이름 고르고 → 보내기 (주마다 같은 링크)\n${url}`;
+  if (renew) log('우리 셀', '경건 링크 새로', cell);
+  modal(`<div class="head"><div><small>${esc(cellTxt(cell))} · 셀원 링크</small><h3>주일 경건 기록</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont" id="dv310m"><div style="text-align:center"><img id="dv310img" src="${png}" alt="경건 기록 QR" style="width:min(240px,62vw);height:auto;border:1px solid var(--line);border-radius:12px"><p class="note" style="margin:4px 0 0">폰에서는 그림을 길게 눌러 저장할 수 있어요 · 주마다 같은 링크</p></div>
+    <form class="form" onsubmit="return false" style="margin-top:10px"><label>링크 <input id="dv310u" readonly value="${esc(url)}" onclick="this.select()"></label></form>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn p" type="button" style="grid-column:1/-1" onclick='copy(${AJ(msg)}, "카톡용 글을 복사했습니다 — 셀 톡방에 붙여 넣으세요")'>카톡용 글 복사</button>
+      <button class="btn" type="button" onclick='copy(${AJ(url)}, "링크를 복사했습니다")'>링크만 복사</button><a class="btn" href="${png}" download="${esc(cell)}_경건기록_QR.png" style="text-align:center;text-decoration:none">QR 그림 저장</a>
+      <button class="btn" type="button" style="grid-column:1/-1" onclick="closeModal();weekEntry('${esc(cell)}')">← 주간 입력으로</button></div>
+    <p class="note" style="margin:12px 0 0">셀원은 이름을 고르고 말씀 · 큐티 · 전도 일수와 기도제목을 냅니다. 출석은 셀리더가 체크하고, 주간 입력 창에서 저장해야 집계에 들어갑니다.</p>
+    <p class="note" style="margin:6px 0 0">링크가 다른 곳에 퍼졌다면 <a href="#" id="dv310r" onclick="event.preventDefault();dvRenew310('${esc(cell)}')">새 링크로 바꾸기</a> — 옛 링크는 막힙니다.</p>${SRV.on ? '' : '<p class="note" style="margin:6px 0 0">예시 판이라 링크는 모양만입니다 — 실제 기록은 서버 판에서.</p>'}</div>`);
+}
+function dvRenew310(cell){ const a = document.getElementById('dv310r'); if (!a) return; if (!a.dataset.sure) { a.dataset.sure = '1'; a.textContent = '정말 바꿀까요? 한 번 더 누르면 옛 링크가 막힙니다'; return; } dvLink310(cell, true); }
+
+CHANGELOG.unshift(['2026-12-15', '', '셀원이 경건 기록을 각자 적기', [
+  "셀리더: 주간 입력 창 맨 위 '셀원이 직접 적기' → '링크 · QR'. 셀 톡방에 올리면 셀원이 이름을 고르고 말씀 · 큐티 · 전도 일수와 기도제목을 냅니다(주마다 같은 링크)",
+  "주간 입력 창을 열면 셀원이 낸 기록이 그 사람 칸에 채워집니다. 출석은 전처럼 셀리더가 체크하고, 저장해야 집계 · 기도제목에 들어갑니다",
+  "창을 연 뒤에 들어온 기록도 저장할 때 다시 받아 채웁니다 — 셀리더가 고친 칸은 셀리더 값 그대로"]]);
+
+/* ==================== v311 — 조사를 따로 메뉴로 (12-15 회장) ==================== */
+window.SVM311 = true;
+NAVICO.surveys = "<rect x='5' y='4.6' width='14' height='15.6' rx='3'/><path d='M9.2 4.6V3.4h5.6v1.2'/><path d='m8.6 10.4 1.5 1.5 2.7-2.9M14.6 10.6h1.6M8.6 15.6h.01M11 15.6h5.2'/>";
+V.surveys = () => {
+  if (!S.role) return lockView('surveys');
+  const mine = SURVEYS.filter(needsMe), open = SURVEYS.filter(sv => !sv.closed && visible(sv) && !needsMe(sv)), shut = SURVEYS.filter(sv => sv.closed && visible(sv)).sort((a, b) => String(b.deadline || '').localeCompare(String(a.deadline || ''))), canMake = !S.arch;
+  const sec = (t, n, L, more) => `<section class="sec sv311"><div class="a275t"><b>${t} <em>${n}</em></b>${more || ''}</div><div class="a275c">${L.map(sv => svC275(sv, true)).join('')}</div></section>`;
+  return `<div id="sv311"><div class="a275h"><h2>조사</h2>${canMake ? `<button class="btn p s" id="sv311mk" style="margin-left:auto" onclick="openMake()">+ 조사 만들기</button>` : ''}</div>
+    <p class="note" style="margin:-4px 0 12px">${tier() === 2 ? (S.role === '셀리더' ? '우리 셀 — 참석 · 날짜 투표 · 선택. 셀원 링크 · QR로 셀원이 직접 답할 수도 있어요' : '셀리더 · 팀장에게 — 참석 · 날짜 투표 · 선택') : '참석 · 차량 · 날짜 투표 · 신청'}</p>
+    ${mine.length ? sec('내가 답할 것', mine.length, mine) : ''}
+    ${open.length ? sec('진행 중인 조사', open.length, open) : `<section class="sec sv311"><div class="a275t"><b>진행 중인 조사 <em>0</em></b></div><div class="empty">지금 받고 있는 조사가 없습니다.</div></section>`}
+    ${shut.length ? sec('마감된 조사', shut.length, shut.slice(0, 12), `<a class="more lk275" href="#docs" onclick="V2.dview='문서함';V2.dk='조사'">문서함에서 모두 ›</a>`) : ''}</div>`;
+};
+{ const _va311 = V.ask; V.ask = function(){ const h = _va311.apply(this, arguments); try { if (!S.role) return h;
+    const mine = SURVEYS.filter(needsMe).length, open = SURVEYS.filter(sv => !sv.closed && visible(sv) && !needsMe(sv)).length; if (!mine && !open) return h;
+    const row = `<div class="a275svr" id="sv311row" role="button" tabindex="0" onclick="go('surveys')" onkeydown="if(event.key==='Enter')this.click()"><i data-k="${mine ? 'warn' : 'grey'}"></i><span><b>조사</b><small>${mine ? `답할 것 ${mine}` : ''}${mine && open ? ' · ' : ''}${open ? `진행 중 ${open}` : ''}</small></span><em>›</em></div>`;
+    return h.includes('<div class="a275h">') ? h.replace(/(<div class="a275h">[\s\S]*?<\/div>)/, '$1' + row) : row + h; } catch (e) { console.error('작성하기 — 조사 줄', e); return h; } }; }
+{ const st311 = document.createElement('style'); st311.id = 'nd311css'; st311.textContent = `
+#sv311 .a275h{display:flex;align-items:center;gap:8px;margin:0 0 6px}#sv311 .a275h h2{margin:0}
+#sv311 .sv311{margin-top:14px}#sv311 .a275t{display:flex;align-items:center;gap:8px;margin:0 0 8px}#sv311 .a275t .lk275{margin-left:auto}
+#sv311 .a275c{display:grid;gap:8px}
+@media (min-width:901px){#sv311 .a275c{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#ask275 #sv311row{display:flex!important;margin:0 0 12px}
+`; document.head.appendChild(st311); }
+CHANGELOG.unshift(['2026-12-15', '', '조사를 따로 메뉴로', [
+  "메뉴 '쓰기 · 찾기'에 '조사'가 생겼습니다 — 내가 답할 것 · 진행 중인 조사 · 마감된 조사와 '+ 조사 만들기'가 한 화면에 있습니다",
+  "작성하기에서는 조사 칸이 빠지고, 답할 조사나 진행 중인 조사가 있으면 맨 위 한 줄 '조사 ›'로 갑니다",
+  "메뉴의 숫자(답할 조사)도 작성하기에서 조사로 옮겼습니다"]]);
+
+/* v312 — 해 고르기에서 예시 · 예시 마감본 뺌(회장 12-15, 같이: changes/v312.py) */
+CHANGELOG.unshift(['2026-12-15', '', '해 고르기에서 예시 빼기', [
+  "위 줄 해 칩(PC는 위 해 단추)을 누르면 이제 2027년(올해)과 마감한 해 불러오기만 나옵니다 — 예시(연습용 가상 자료)는 뺐습니다",
+  "마감한 해 불러오기 창의 '예시 마감본 열기'도 뺐습니다. 해를 마감하면(2028년 1월) 그 해가 여기에 생깁니다"]]);
 
 autoBdayNotice();
 render();

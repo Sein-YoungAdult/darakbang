@@ -46,6 +46,10 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:48px;border:1px s
 .done-big{text-align:center;padding:28px 16px}
 .done-big .ck{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);font-size:34px;line-height:64px;margin:0 auto 12px;font-weight:700}
 .done-big h2{font-size:20px;margin:0 0 6px}
+.stp{display:flex;align-items:center;gap:8px;margin:0 0 10px}.stp span{flex:0 0 44px;font-weight:600}.stp small{color:var(--muted);font-size:14px}
+.stp button{appearance:none;width:48px;height:48px;border-radius:12px;border:1px solid var(--line-2);background:var(--tonal);font:inherit;font-size:22px;font-weight:700;color:var(--fg);cursor:pointer}
+.stp input{width:64px;text-align:center;font-weight:700}
+textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;background:var(--paper);color:var(--fg);resize:vertical}
 .foot{font-size:12px;color:var(--t3);text-align:center;margin-top:20px}
 [hidden]{display:none!important}
 </style></head><body>
@@ -68,11 +72,11 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:48px;border:1px s
   function names() {
     me = null; val = {};
     var done = Q.names.filter(function (x) { return x.done; }).length;
-    app.innerHTML = head() + '<p class="sub">' + (Q.deadline ? md(Q.deadline) + '까지 · ' : '') + '우리 셀 ' + Q.names.length + '명 중 ' + done + '명 답함</p>'
+    app.innerHTML = head() + '<p class="sub">' + (Q.dv ? md(Q.week) + ' 주일 · ' : Q.deadline ? md(Q.deadline) + '까지 · ' : '') + '우리 셀 ' + Q.names.length + '명 중 ' + done + '명 ' + (Q.dv ? '냈음' : '답함') + '</p>'
       + '<div class="card"><h2>내 이름을 눌러 주세요</h2><div class="names">'
-      + Q.names.map(function (x, i) { return '<button type="button" class="nm' + (x.done ? ' done' : '') + '" data-i="' + i + '">' + esc(x.n) + (x.done ? '<small>답함 ✓</small>' : '') + '</button>'; }).join('')
+      + Q.names.map(function (x, i) { return '<button type="button" class="nm' + (x.done ? ' done' : '') + '" data-i="' + i + '">' + esc(x.n) + (x.done ? '<small>' + (Q.dv ? '냈음' : '답함') + ' ✓</small>' : '') + '</button>'; }).join('')
       + '</div>' + (Q.names.length ? '' : '<p class="note">셀 명단이 비어 있어요 — 셀리더에게 알려 주세요.</p>') + '</div>'
-      + '<p class="foot">답은 청년부 리더들만 봅니다. 셀리더가 대신 고칠 수도 있어요.</p>';
+      + '<p class="foot">' + (Q.dv ? '기록은 우리 셀 셀리더가 확인하고 저장합니다.' : '답은 청년부 리더들만 봅니다. 셀리더가 대신 고칠 수도 있어요.') + '</p>';
     [].forEach.call(app.querySelectorAll('.nm'), function (b) { b.onclick = function () { form(Q.names[+b.getAttribute('data-i')]); }; });
   }
   function seg(key, opts, cur, cls) {
@@ -81,7 +85,11 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:48px;border:1px s
   function form(x) {
     me = x; window.scrollTo(0, 0);
     var body = '';
-    if (Q.kind === '참석') {
+    var stp = function (id, label, max) { return '<div class="stp"><span>' + label + '</span><button type="button" data-s="' + id + '" data-d="-1" aria-label="' + label + ' 하나 줄이기">−</button><input id="' + id + '" type="number" inputmode="numeric" min="0" max="' + max + '" value="0"><button type="button" data-s="' + id + '" data-d="1" aria-label="' + label + ' 하나 늘리기">+</button><small>' + (max === 7 ? '일' : '명') + '</small></div>'; };
+    if (Q.dv) {
+      body = '<h2>' + md(Q.week) + ' 주일까지 한 주</h2>' + stp('dw', '말씀', 7) + stp('dq', '큐티', 7) + stp('de', '전도', 9)
+        + '<label class="f" for="dp">기도제목 <span style="font-weight:400">(선택)</span></label><textarea id="dp" rows="3" maxlength="200" placeholder="이번 주 기도제목을 적어 주세요"></textarea>';
+    } else if (Q.kind === '참석') {
       body = '<h2>참석하나요?</h2>' + seg('a', [['참석', '참석'], ['부분 참석', '부분 참석'], ['불참', '불참'], ['미정', '아직 몰라요']], [val.a || ''])
         + '<div id="part" hidden><div class="row2"><div><label class="f" for="pf">언제부터</label><input id="pf" type="datetime-local"></div><div><label class="f" for="pt">언제까지</label><input id="pt" type="datetime-local"></div></div></div>'
         + (Q.car ? '<div id="carw" hidden><label class="f" for="car">차량</label><select id="car"><option value="없음">해당 없음</option><option value="제공">태울 수 있어요</option><option value="필요">태워 주세요</option></select>'
@@ -92,9 +100,9 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:48px;border:1px s
       body = '<h2>하나 골라 주세요</h2>' + seg('pick', Q.options.map(function (o) { return [o, o]; }), [], 'list');
     }
     app.innerHTML = head() + '<div class="who"><span>이름</span><b>' + esc(x.n) + '</b><button type="button" id="back">이름 바꾸기</button></div>'
-      + (x.done ? '<div class="msg info">이미 답했어요 — 다시 보내면 새 답으로 바뀌어요.</div>' : '')
+      + (x.done ? '<div class="msg info">이미 ' + (Q.dv ? '냈어요' : '답했어요') + ' — 다시 보내면 새 ' + (Q.dv ? '기록' : '답') + '으로 바뀌어요.</div>' : '')
       + '<div class="card">' + body + '</div><div id="err"></div><button type="button" class="btn" id="send">보내기</button>'
-      + '<p class="foot">' + (Q.deadline ? md(Q.deadline) + '까지 · ' : '') + '답은 청년부 리더들만 봅니다.</p>';
+      + '<p class="foot">' + (Q.dv ? '기록은 우리 셀 셀리더가 확인하고 저장합니다.' : (Q.deadline ? md(Q.deadline) + '까지 · ' : '') + '답은 청년부 리더들만 봅니다.') + '</p>';
     document.getElementById('back').onclick = names;
     [].forEach.call(app.querySelectorAll('[data-k]'), function (g) {
       var k = g.getAttribute('data-k'), multi = / multi/.test(g.className);
@@ -108,6 +116,7 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:48px;border:1px s
       });
     });
     var car = document.getElementById('car'); if (car) car.onchange = sync;
+    [].forEach.call(app.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { var el = document.getElementById(b.getAttribute('data-s')), mx = +el.max; el.value = Math.max(0, Math.min(mx, (Math.floor(+el.value) || 0) + (+b.getAttribute('data-d')))); }; });
     document.getElementById('send').onclick = send;
     sync();
   }
@@ -120,7 +129,11 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:48px;border:1px s
   function send() {
     var err = document.getElementById('err'), v = {};
     var picked = function (k) { return [].map.call(app.querySelectorAll('[data-k="' + k + '"] .opt[aria-pressed="true"]'), function (b) { return b.getAttribute('data-v'); }); };
-    if (Q.kind === '참석') {
+    if (Q.dv) {
+      var num = function (id) { var el = document.getElementById(id), n = Math.floor(+el.value); return isFinite(n) && n >= 0 && n <= +el.max && el.value !== '' ? n : null; };
+      v = { w: num('dw'), q: num('dq'), e: num('de'), p: document.getElementById('dp').value.trim() };
+      if (v.w === null || v.q === null || v.e === null) { err.innerHTML = '<div class="msg bad">말씀 · 큐티는 0~7일, 전도는 0~9명으로 적어 주세요.</div>'; return; }
+    } else if (Q.kind === '참석') {
       v.a = picked('a')[0];
       if (!v.a) { err.innerHTML = '<div class="msg bad">참석 여부를 골라 주세요.</div>'; return; }
       if (v.a === '부분 참석') { v.from = document.getElementById('pf').value; v.to = document.getElementById('pt').value; if (!v.from || !v.to || v.from >= v.to) { err.innerHTML = '<div class="msg bad">언제부터 · 언제까지를 적어 주세요.</div>'; return; } }
@@ -134,9 +147,9 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:48px;border:1px s
     api('q.ans', { name: me.n, value: v }).then(function (j) {
       if (!j || !j.ok) { b.disabled = false; b.textContent = '보내기'; err.innerHTML = '<div class="msg bad">' + esc((j && j.error) || '보내지 못했어요 — 다시 눌러 주세요') + '</div>'; return; }
       me.done = true;
-      var said = Q.kind === '참석' ? (v.a === '미정' ? '아직 몰라요' : v.a) + (v.car === '제공' ? ' · 차량 ' + v.seats + '명 태움' : v.car === '필요' ? ' · 차량 필요' : '') : v.pick.join(', ');
-      app.innerHTML = head() + '<div class="card done-big"><div class="ck">✓</div><h2>' + esc(me.n) + '님 답이 들어갔어요</h2><p style="margin:0;color:var(--muted);font-size:15px">' + esc(said) + '</p></div>'
-        + '<button type="button" class="btn ghost" id="again">다른 사람 답하기</button><p class="foot">바꾸고 싶으면 이 링크로 다시 들어와 보내면 됩니다.</p>';
+      var said = Q.dv ? '말씀 ' + v.w + '일 · 큐티 ' + v.q + '일 · 전도 ' + v.e + '명' + (v.p ? ' · 기도제목 1' : '') : Q.kind === '참석' ? (v.a === '미정' ? '아직 몰라요' : v.a) + (v.car === '제공' ? ' · 차량 ' + v.seats + '명 태움' : v.car === '필요' ? ' · 차량 필요' : '') : v.pick.join(', ');
+      app.innerHTML = head() + '<div class="card done-big"><div class="ck">✓</div><h2>' + esc(me.n) + '님 ' + (Q.dv ? '기록이' : '답이') + ' 들어갔어요</h2><p style="margin:0;color:var(--muted);font-size:15px">' + esc(said) + '</p></div>'
+        + '<button type="button" class="btn ghost" id="again">' + (Q.dv ? '다른 사람 적기' : '다른 사람 답하기') + '</button><p class="foot">바꾸고 싶으면 이 링크로 다시 들어와 보내면 됩니다.</p>';
       document.getElementById('again').onclick = names;
     });
   }
