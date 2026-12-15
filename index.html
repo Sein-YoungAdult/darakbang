@@ -3832,7 +3832,7 @@ function renderChrome(r){
   const home = S.role ? homeDoor() : 'home';
   const fourth = ['셀리더','목양국장'].includes(S.role) ? ['cell','우리 셀','◍'] : S.role === '회계' ? ['finance','재정','₩'] : myKey() === '새가족팀장' ? ['newfam','새가족','◍','care'] : S.role === '예배국장' ? ['week','주일 준비','▦','plan'] : ['ask','작성하기','✎'];   // v157 — 자리마다 가장 자주 여는 화면
   const third = S.role === '셀리더' ? ['ask','작성하기','✎'] : ['지도목사','부장'].includes(S.role) ? ['care','목양','◍'] : OFFICERS.includes(S.role) ? ['events','사역','⚑&#xFE0E;','work'] : ['tasks','체크리스트','☑&#xFE0E;'];   // v181 — 임원은 사역(할 일은 내 화면) · 팀장은 그대로   // v157 — 내 할 일이 거의 없는 자리는 다른 화면으로(할 일은 메뉴 › 사역 · 내 화면의 지금 할 것)
-  const tb = S.role === '마스터' ? [['admin','관리','⚙︎'], ['changelog','변경 이력','≣']] : S.role ? [['home','이번 달','▦'], [home, '내 화면', '◎'], ['events','사역','⚑&#xFE0E;','work'], ['ask','작성하기','✎'], slot308()] : [['home','시작','⌂'], ['calendar','일정','▦'], ['tasks', window.EVLOFF313 ? '체크리스트' : '할 일','☑&#xFE0E;'], fourth];
+  const tb = S.role === '마스터' ? [['admin','관리','⚙︎'], ['changelog','변경 이력','≣']] : S.role ? [['home','이번 달','▦'], [home, '내 화면', '◎'], ['events','사역','⚑&#xFE0E;','work'], ['ask','작성하기','✎'], slot308()].filter(Boolean) : [['home','시작','⌂'], ['calendar','일정','▦'], window.EVLOFF313 ? ['tasks', '체크리스트','☑&#xFE0E;'] : ['events','사역','⚑&#xFE0E;','work'], fourth];
   document.getElementById('tabbar').innerHTML = tb.map(([k, l, ic, ik]) => { const n = allowed(k) ? badge(k) : 0; return `<a href="#${k}" class="${r === k || (GROUPS[k] && groupOf(r) === k) ? 'on' : ''}"><span class="ic">${navIco(DOORS.includes(k) ? 'mine' : (ik || k), ic)}</span><span>${l}</span>${n ? `<span class="n">${n}</span>` : ''}</a>`; }).join('')
     + (S.role ? '' : `<button onclick="openMenu()" aria-label="메뉴"><span class="ic">${navIco('menu', '☰')}</span><span>메뉴</span></button>`);   // v308 — 로그인하면 메뉴는 위 줄 오른쪽
   const tb_ = document.getElementById('testbox'); if (tb_) tb_.innerHTML = TEST.on ? `<b>사용자 테스트 중</b><span>과제를 하다 막히면 그 화면에서 '의견'을 눌러 주세요.</span><span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn s" onclick="feedback()">의견 남기기</button><button class="btn s ghost" onclick="resetAll()">↺ 처음으로 되돌리기</button></span>` : '';
@@ -6742,7 +6742,7 @@ function searchAll(q){
   // 사역 — 등록된 것 + 연간 계획
   add('사역', [...EVENTS.filter(e => hit(e.name, q) || hit(e.dept, q) || hit(e.owner, q)).map(e => ({t:e.name, s:`${md(e.date)} · ${e.dept} · 주담당 ${e.owner}`, go:`go('ev-${e.id}')`})), ...planRows().filter(p => !p.ev && hit(p.base, q)).map(p => ({t:p.base, s:`연간 계획 · ${p.owner} · ${p.cue}`, go:"V2.stab='사역';V2.wv181='사역 전체';go('events')"}))]);
   // 할 일 — 내 것 · 임원 이상은 전부
-  if (S.role && S.role !== '마스터') add('할 일', TASKS.filter(t => (isMine(t) || T <= 1) && (hit(t.title, q) || hit(t.ev, q) || hit(t.owner, q))).slice(0, 30).map(t => ({t:t.title, s:`${t.ev || ''} · ${t.owner} · ${md(t.due)} · ${st(t)}`, go:`V2.tscope='전체';V2.tperson='${t.owner}';go('tasks')`})));
+  if (S.role && S.role !== '마스터') add('할 일', TASKS.filter(t => (isMine(t) || T <= 1) && (hit(t.title, q) || hit(t.ev, q) || hit(t.owner, q))).slice(0, 30).map(t => ({t:t.title, s:`${t.ev || ''} · ${t.owner} · ${md(t.due)} · ${st(t)}`, go:window.EVLOFF313 ? `V2.tscope='전체';V2.tperson='${t.owner}';go('tasks')` : `tkOpen321(${t.id})`})));
   // 규정 · 문서 — 라이브러리(권한) · 규정 조문 · 쓴 문서
   add('규정 · 안내', DATA.docs.filter(canSee).filter(d => hit(d.name, q) || hit(d.purpose, q) || hit(d.users, q)).map(d => ({t:d.name, s:d.purpose.slice(0, 70), go:`openDoc(${d.no})`})));
   if (S.role && S.role !== '마스터') add('쓴 문서', DOCREC.filter(d => d.kind !== '생각' && (hit(d.title, q) || hit(d.kind, q) || hit(d.by, q) || hit(JSON.stringify(d.f || {}), q))).map(d => ({t:`${d.kind === '현장' ? '현장 한 장' : d.kind === '국기록' ? '국 기록' : d.kind === '회고' ? '회고 보고서' : d.kind} · ${d.title}`, s:`${mdS(d.date)} · ${d.by}`, go:`openDocRec(${d.id})`})));
@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v320';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v321';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -18739,7 +18739,7 @@ CHANGELOG.unshift(['2026-12-15', '', '회의록 모든 인원 · 완료 메모',
 /* 아래 막대 맨 오른쪽 한 칸 — 직책의 화면. 없는 직책은 할 일. 칸을 바꿀 때는 이 표만 */
 const TB308 = { '지도목사':['care','목양','◍'], '부장':['care','목양','◍'], '회계':['finance','재정','₩'], '예배국장':['week','주일 준비','▦','plan'],
   '목양국장':['cell','우리 셀','◍'], '셀리더':['cell','우리 셀','◍'], '새가족팀장':['newfam','새가족','◍','care'] };
-const slot308 = () => TB308[S.role] || (S.role === '팀장' && TB308[myKey()]) || ['tasks', window.EVLOFF313 ? '체크리스트' : '할 일', '☑&#xFE0E;'];
+const slot308 = () => TB308[S.role] || (S.role === '팀장' && TB308[myKey()]) || (window.EVLOFF313 ? ['tasks', '체크리스트', '☑&#xFE0E;'] : null);
 const IC308 = { search:"<circle cx='11' cy='11' r='6.6'/><path d='m16 16 4 4'/>", bell:"<path d='M6.2 16.6V11a5.8 5.8 0 0 1 11.6 0v5.6l1.6 2.1H4.6z'/><path d='M10 20.6a2.1 2.1 0 0 0 4 0'/>",
   menu:"<path d='M5 7.2h14M5 12h14M5 16.8h14'/>", x:"<path d='M6.5 6.5l11 11M17.5 6.5l-11 11'/>", back:"<path d='M14.5 5.5 8 12l6.5 6.5'/>", down:"<path d='m8 10 4 4 4-4'/>" };
 const ic308 = (k, sz = 24) => `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC308[k]}</svg>`;
@@ -19582,6 +19582,54 @@ CHANGELOG.unshift(['2026-12-15', '', '사역 하나로 — 사역 보드가 곧 
   "줄을 누르면 그 자리에서 펼쳐져 담당 · 마감 · 설명과 완료(+메모) · 기획안 쓰기 · +1주 · 막힘 단추가 나옵니다",
   "문서 · 예산 · 정보 · 자료는 '이 사역의 것'에 접혀 있고, 할 일 추가 · 요청 · 돌아보기는 맨 아래 한 곳에 있습니다",
   "체크리스트 메뉴는 없어지고 그 자리는 '할 일'(사역을 건너 내 할 일 목록 · 청구 · 담당별)입니다. 준비 흐름 그림은 사역 목록의 '흐름으로 보기'"]]);
+
+/* ==================== v321 — 할 일 메뉴 없애기 (12-15 회장) ==================== */
+const tkOff321 = () => !!window.EVLOFF313;
+if (!tkOff321()) { NAV.forEach(g => { g[1] = g[1].filter(x => x[0] !== 'tasks'); }); if (GROUPS.work) GROUPS.work = GROUPS.work.filter(x => x[0] !== 'tasks'); }
+function tkOpen321(id){ closeModal(); if (location.hash === '#tasks' || location.hash === '#search') { history.replaceState(null, '', '#' + homeDoor()); render(); } taskSheet318(id); }
+function tkGo321(){ const tf = V2.tfocus, tt = V2.ttype, tp = V2.tperson, sc = V2.tscope, tg = V2.tgOpen || {};
+  V2.tfocus = null; V2.ttype = null; V2.tperson = null; V2.tscope = null; V2.tgOpen = {}; V2.tlater = false;
+  if (location.hash === '#tasks') { history.replaceState(null, '', '#' + homeDoor()); render(); }
+  if (tf && tf.id && !tf.mb) return taskSheet318(tf.id);
+  if (tt === '청구') return go('finance');
+  if (tg['연간 운영'] && Object.keys(tg).length === 1 && sc === '전체' && !tp) { V2.evl313g = '운영'; V2.evl313old = 0; return go('events'); }
+  if (tp) return whoAll321(tp);
+  if (sc === '전체') return whoAll321('*');
+  whoAll321(null); }
+{ const _go321 = go; go = function(h){ if (h === 'tasks' && !tkOff321() && S.role) return tkGo321(); return _go321.apply(this, arguments); }; }
+window.addEventListener('hashchange', () => { if (location.hash === '#tasks' && !tkOff321() && S.role) tkGo321(); });
+const evOf321 = t => t.ev || '그 밖';
+function whoAll321(who){ V2.sh318 = ['all321', who]; const me = who === null, all = who === '*', live = t => st(t) !== '완료' && t.type !== '청구';
+  const L = TASKS.filter(t => live(t) && (all ? ['지연', '막힘'].includes(st(t)) : me ? isMine(t) : t.owner === who)).sort(byDue313);
+  const hot = all ? [] : L.filter(t => ['지연', '막힘'].includes(st(t))), rest = all ? L : L.filter(t => !hot.includes(t));
+  const near = rest.filter(t => days(t.due) <= 28), far = rest.filter(t => days(t.due) > 28);
+  const grp = x => { const G = {}; x.forEach(t => (G[evOf321(t)] = G[evOf321(t)] || []).push(t)); return Object.entries(G).map(([k, y]) => { const e = EVENTS.find(v => v.name === k);
+    return `<div class="sg318 aw321"><div class="sgh321">${e ? `<a href="#ev-${esc(String(e.id))}" onclick="sheetClose318()">${esc(nm299(k))} ›</a>` : `<b>${esc(k === '연간 운영' ? '운영' : k)}</b>`}<small>${y.length}${e ? ' · ' + evDday(e) : ''}</small></div><div class="tlist">${y.map(t => ckRow309(t)).join('')}</div></div>`; }).join(''); };
+  const done = TASKS.filter(t => st(t) === '완료' && t.type !== '청구' && !all && (me ? isMine(t) : t.owner === who) && t.due && days(t.due) >= -14 && days(t.due) <= 7);
+  const name = all ? '늦음 · 막힘 — 모든 자리' : me ? '내 할 일' : (typeof roleLab318 === 'function' ? roleLab318(who) : who) + ' 할 일';
+  const body = (hot.length ? `<div class="hot321"><div class="hh321">늦음 · 막힘 ${hot.length}</div><div class="tlist">${hot.map(t => ckRow309(t)).join('')}</div></div>` : '')
+    + (near.length ? grp(near) : (!hot.length ? '<p class="note">남은 일이 없습니다 ✓</p>' : ''))
+    + (far.length ? `<details class="dn318"><summary>4주 뒤 ${far.length}</summary>${grp(far)}</details>` : '')
+    + (done.length ? `<details class="dn318"><summary>최근 끝낸 것 ${done.length}</summary><div class="tlist">${done.map(t => ckRow309(t)).join('')}</div></details>` : '');
+  sheet318(`<h3>${esc(name)} <small>${L.length}개 남음</small></h3><div class="ex313 shb318 aw321">${body}</div>`); }
+{ const _sr321 = sheetRe318; sheetRe318 = function(){ const w = V2.sh318; if (w && w[0] === 'all321') return whoAll321(w[1]); return _sr321.apply(this, arguments); }; }
+/* 파일 할 일(v293)은 시트에서도 '파일 올리기' · '확인' — 12-15 회장 '파일 올리기도 같이 두자' */
+{ const _ts321 = taskSheet318; taskSheet318 = function(id){ const r = _ts321.apply(this, arguments); try { const t = TASKS.find(x => x.id === id), k = t && typeof fk293 === 'function' && fk293(t), sh = document.getElementById('sh318'); if (!k || !sh) return r;
+    const b = sh.querySelector('#done318'), f = t.file293 && t.file293.id ? t.file293 : null, dn = st(t) === '완료';
+    if (b) { b.textContent = k.mode === 'see' ? '✓ 올라온 파일 보고 확인' : '⇪ 파일 올리기 — 올리면 끝'; b.classList.add('fu321'); }
+    const line = k.mode === 'see' ? (() => { const L = k.rel(t); return `<div class="fl321"><b>올라온 파일 ${L.length}</b>${L.length ? L.map(x => `<div>${fuLink293(x.file293)} <small class="mu">· ${esc(x.owner || '')}</small></div>`).join('') : ' <span class="mu">아직 없음</span>'}</div>`; })()
+      : `<div class="fl321"><b>파일</b> ${f ? `${fuLink293(f)} <small class="mu">· ${esc(f.by || '')} ${f.at ? mdS(f.at) : ''}</small>` : t.file293 && t.file293.none ? `<span class="mu">파일 없이 끝냄 — ${esc(t.file293.none)}</span>` : `<span class="mu">아직 없음 · 드라이브 › ${esc(k.where)}</span>`}${dn && k.mode === 'up' ? ` <button type="button" class="btn s" onclick="fuTask293(${id})">${f ? '새 파일로 바꾸기' : '파일 올리기'}</button>` : ''}</div>`;
+    const m = sh.querySelector('.meta318'); if (m) m.insertAdjacentHTML('afterend', line); } catch (e) { console.error('v321 파일 시트', e); } return r; }; }
+{ const st321 = document.createElement('style'); st321.id = 'v321css'; st321.textContent = `
+.sgh321{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px;font-size:14px}.sgh321 a{font-weight:700;color:var(--fg);text-decoration:none}.sgh321 small{color:var(--muted);font-size:12px}
+.hot321{background:#FDF1EF;border-radius:14px;padding:8px 10px 4px;margin:6px 0 4px}.hh321{font-size:13px;font-weight:700;color:#C0392B;margin:2px 2px 6px}
+#sh318 .aw321 .trow > .tdoer{display:inline-flex}
+.fl321{background:#EEF4FA;border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:13.5px;display:grid;gap:4px}.fl321 .btn{justify-self:start;margin-top:4px}`; document.head.appendChild(st321); }
+CHANGELOG.unshift(['2026-12-15', '', "'할 일' 메뉴 없앰", [
+  "메뉴와 아래 막대에서 '할 일'이 빠졌습니다. 내 할 일은 내 화면(불난 곳 · 이번 주)과 사역 보드에서 봅니다",
+  "사람별 진행 · 늦음 · 막힘 경고를 누르면 그 할 일을 사역별로 묶은 아래 시트가 열리고, 줄을 누르면 완료 + 메모 시트가 열립니다",
+  "청구 검토는 재정으로, 운영 일은 사역 · 운영 탭으로 갑니다",
+  "파일로 끝내는 할 일은 할 일 시트에서도 큰 단추가 '파일 올리기'(검토 할 일은 '올라온 파일 보고 확인')이고, 올린 파일이 위에 보입니다"]]);
 
 autoBdayNotice();
 render();
