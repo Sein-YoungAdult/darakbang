@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v324';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v325';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -19675,6 +19675,121 @@ CHANGELOG.unshift(['2026-12-15', '', '폰 작성하기 = 메뉴창 모양', [
   "폰 작성하기에서 아래 칩(회의 · 사역 문서 · 정기 보고 · 내 자리 더 · 내가 쓴 문서)을 없애고, 묶음마다 메뉴창처럼 아이콘 칸으로 모두 펼쳤습니다",
   "설명 글은 빼고 이름만 · 내 자리 아이콘은 주황 · 맨 아래 최근에 쓴 것 세 줄",
   "작성하기의 조사 줄은 뺐습니다 — 조사는 메뉴 '조사'에서"]]);
+
+/* ==================== v325 — 목양일지 주일 줄 · 심방 사람 먼저 (12-15 회장) ==================== */
+const off325 = () => !!window.MJOFF325;
+const WX325 = {맑음:['#FDF1D6', '#C48A1A'], 따뜻함:['#FBE6D6', '#C0662A'], 흐림:['#EEEBE7', '#7E766D'], 비:['#E4ECF5', '#4D6F95']};
+const wxI325 = w => { const c = (WX325[w] || [])[1]; if (!c) return ''; const a = `fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`;
+  return `<svg class="wx325" viewBox="0 0 40 40" width="16" height="16" aria-hidden="true">${({맑음:`<circle cx="20" cy="20" r="7" ${a}/><path d="M20 5v5M20 30v5M5 20h5M30 20h5M9 9l3.5 3.5M27.5 27.5L31 31M31 9l-3.5 3.5M12.5 27.5L9 31" ${a}/>`,
+    따뜻함:`<circle cx="15" cy="15" r="6" ${a}/><path d="M15 4v3M4 15h3M7 7l2 2M23 7l-2 2" ${a}/><path d="M14 31h17a6 6 0 0 0 0-12 8 8 0 0 0-15 2 5 5 0 0 0-2 10z" ${a}/>`,
+    흐림:`<path d="M10 29h20a7 7 0 0 0 0-14 9 9 0 0 0-17 3 5.5 5.5 0 0 0-3 11z" ${a}/>`,
+    비:`<path d="M10 23h20a7 7 0 0 0 0-14 9 9 0 0 0-17 3 5.5 5.5 0 0 0-3 11z" ${a}/><path d="M13 28l-2 5M20 28l-2 5M27 28l-2 5" ${a}/>`})[w]}</svg>`; };
+const sun325 = d => shift(d, -pd(d).getDay());
+const sunsOf325 = ym => { const f = ym + '-01', L = []; for (let x = shift(f, (7 - pd(f).getDay()) % 7); x.slice(0, 7) === ym; x = shift(x, 7)) L.push(x); return L; };
+const ymAdd325 = (ym, n) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const ymLab325 = ym => `${+ym.slice(0, 4)}년 ${+ym.slice(5, 7)}월`;
+function mjForm325(cur, d){ mjForm189(cur); const i = document.getElementById('mj_d'); if (!i || !d) return; i.value = d; const h = document.querySelector('#modal .head h3'); if (h) h.textContent = `${mdS(d)} 일지 쓰기`; }
+
+/* 목양일지 — 주일 줄 */
+{ const _j325 = clJour298; clJour298 = function(cur, ph){ if (off325()) return _j325.apply(this, arguments);
+  const J = mjOf189(cur), can = mjCan189(cur), nt = nbJNote189(cur), sel = J.find(z => String(z.id) === String(V2.nbj189)) || J[0], s0 = sun325(TODAYISO), ym0 = s0.slice(0, 7);
+  if (nt) return `<div class="jo298 mj325"><div class="cd298 em298">${nt}</div></div>`;
+  const yms = J.map(x => sun325(x.d).slice(0, 7)), lo = yms.reduce((a, b) => a < b ? a : b, ym0), hi = yms.reduce((a, b) => a > b ? a : b, ym0);
+  const ym = /^\d{4}-\d\d$/.test(V2.mjym325 || '') && V2.mjym325 >= lo && V2.mjym325 <= hi ? V2.mjym325 : (sel && V2.nbj189 ? sun325(sel.d).slice(0, 7) : ym0);
+  const start = J.length ? sun325(J[J.length - 1].d) : s0, SU = sunsOf325(ym), past = SU.filter(x => x <= s0), by = x => J.filter(z => sun325(z.d) === x);
+  const missOk = x => x < s0 && (ym === ym0 || x >= start);
+  const done = past.filter(x => by(x).length).length, cnt = past.filter(x => by(x).length || missOk(x)).length;
+  const strip = SU.map(x => `<span class="${by(x).length ? 'f' : x > s0 ? '' : missOk(x) || x === s0 ? 'm' : ''}${x === s0 ? ' now' : ''}"></span>`).join('');
+  const dt = (d, cls) => `<span class="dt325${cls ? ' ' + cls : ''}"><b>${+d.slice(8)}</b><small>${+d.slice(5, 7)}월 ${'일월화수목금토'[pd(d).getDay()]}</small></span>`;
+  const row = (z, now) => { const c = (z.came || []).length, w = (z.who || []).length, t = String(mjFirst189(z.talk) || z.talk || z.next || z.cpray || '').trim();
+    return `<button type="button" class="jr298 r325 ${!ph && z === sel ? 'on' : ''}" data-j="${esc(String(z.id))}" onclick="${ph ? `clJSheet298('${cur}',this.dataset.j)` : 'V2.nbj189=this.dataset.j;render()'}">${dt(z.d, now ? 'on' : '')}<span class="t325"><span class="m325">${wxI325(z.wx)}<span class="mt325">${[z.wx, c ? `${c}명 함께` : '', w ? `마음에 남은 ${w}명` : '', z.share === '나만' ? '나만' : ''].filter(Boolean).map(esc).join(' · ')}</span></span><span class="jt">${esc(t) || '<span class="mu">한 줄도 없음</span>'}</span></span><span class="go325">${ic298('chev', 16)}</span></button>`; };
+  const wbtn = (d, id, g) => can ? `<button type="button" class="btn s wr325${g ? ' g' : ''}"${id ? ` id="mjnew189"` : ''} data-d="${d}" onclick="event.stopPropagation();mjForm325('${cur}',this.dataset.d)">${ic298('pen', 15)}쓰기</button>` : '';
+  let rows = '', nowBtn = false;
+  [...past].reverse().forEach(x => { const E = by(x);
+    if (E.length) { rows += E.map((z, i) => row(z, x === s0 && !i)).join(''); return; }
+    if (x === s0) { nowBtn = !!can; rows += `<div class="r325 now">${dt(x, 'on')}<span class="t325"><span class="m325">이번 주일 · ${days(x) === 0 ? '오늘' : `${-days(x)}일 전`}</span><span class="jt mu">셀모임 뒤에 한 쪽 남겨요</span></span>${wbtn(x, true)}</div>`; return; }
+    if (missOk(x)) rows += `<div class="r325 miss">${dt(x)}<span class="t325"><span class="m325">안 쓴 주</span><span class="jt">이 주는 비어 있어요</span></span>${wbtn(x, false, true)}</div>`; });
+  const top = can && !nowBtn ? `<button type="button" class="lk298 wt325" id="mjnew189" onclick="mjForm325('${cur}')">${ic298('pen', 15)}일지 쓰기</button>` : '';
+  const nav = (n, lab, ok) => `<button type="button" class="ar325" aria-label="${lab}" ${ok ? `onclick="V2.mjym325='${ymAdd325(ym, n)}';render()"` : 'disabled'}>${n < 0 ? '‹' : '›'}</button>`;
+  const card = `<div class="cd298 jl298 mj325c"><div class="mh325">${nav(-1, '앞 달', ym > lo)}<b>${ymLab325(ym)}</b>${nav(1, '다음 달', ym < hi)}<span class="sp"></span><small>${cnt ? `${cnt}주 중 ${done}주 씀` : ''}</small></div>${SU.length ? `<div class="st325" aria-hidden="true">${strip}</div>` : ''}
+    ${rows || `<p class="em325">${past.length ? '이 달에는 쓴 일지가 없어요.' : '아직 오지 않은 달이에요.'}</p>`}</div>`;
+  const foot = can ? `<p class="ft298">일지는 쓸 때마다 '나만' · '나 · 목양국장' 중에 골라요. 리더의 한 줄 기도는 늘 나만 봐요.</p>` : '';
+  const hd = `<div class="sh298 top"><b>목양일지</b><em>${J.length}</em><span class="sp"></span>${top}</div>`;
+  if (ph) return `<div class="jo298 mj325">${hd}${card}${foot}</div>`;
+  return `<div class="jo298 pc mj325"><div class="c1">${hd}${card}${foot}</div><div class="c2"><div class="cd298 jv298">${sel ? mjView189(cur, sel) : `<p class="note">${can ? '셀모임이 끝나면 한 쪽 남겨 보세요. 쓴 일지가 여기 펼쳐져요.' : '아직 쓴 일지가 없어요.'}</p>`}</div></div></div>`; }; }
+
+/* 심방 — 사람 먼저 · 기록 */
+const vsCan325 = () => !S.arch && allowed('visit');
+const vsAgo325 = v => { if (!v) return ['기록 없음', '']; const n = -days(v.date); return [n <= 0 ? '오늘' : `${n}일 전`, n >= 30 ? 'bad' : n >= 14 ? 'warn' : 'ok']; };
+const vsKind325 = v => [v.kind, v.type].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ') || '심방';
+const vsNext325 = v => v && v.next && v.status !== '종결' ? (days(v.next) <= 0 ? `연락할 때 (${mdS(v.next)})` : `다음 연락 ${mdS(v.next)}`) : '';
+function vsEnt325(v){ const ed = vCanEdit167(v), op = vBody167(v), nx = vsNext325(v), m = Object.values(CELLS).flat().find(x => x.n === v.m);
+  return `<div class="ev325${ed ? ' ed' : ''}" ${ed ? `role="button" tabindex="0" data-v="${+v.id}" onclick="visitForm167(+this.dataset.v)"` : ''}>${op ? (m ? clAv298(m, '', 'sm') : `<span class="av298 sm">${esc(nbGiven189(v.m))}</span>`) : `<span class="av298 sm">🔒</span>`}<div class="b"><div class="h"><b>${esc(v.m)}</b><span>${esc(vsKind325(v))}</span>${v.secret ? tg298('비밀', 'warn') : ''}${v.status === '종결' ? tg298('종결') : ''}<span class="sp"></span><small>${mdS(v.date)}${v.by ? ' · ' + esc(v.by) : ''}</small></div>${op ? `<p>${esc(v.sum || '')}${v.follow ? `\n→ ${esc(v.follow)}` : ''}</p>` : '<p class="mu">비밀 기록 — 심방 비밀번호로 열어요</p>'}${nx ? `<span class="nx325 ${days(v.next) <= 0 ? 'bad' : ''}">${esc(nx)}</span>` : ''}</div></div>`; }
+function vsTl325(V, max){ const w0 = sun325(TODAYISO), G = []; V.slice(0, max || 40).forEach(v => { const k = Math.round((pd(w0) - pd(sun325(v.date))) / 6048e5), lab = k <= 0 ? '이번 주' : k === 1 ? '지난주' : k <= 4 ? `${k}주 전` : `${+String(v.date).slice(5, 7)}월`; const g = G[G.length - 1]; if (g && g[0] === lab) g[1].push(v); else G.push([lab, [v]]); });
+  return G.map(([lab, L]) => `<div class="dh325">${lab}</div><div class="cd298 ls298 tl325">${L.map(vsEnt325).join('')}</div>`).join(''); }
+function vsWrite325(cur, m){ return vsCan325() ? `<button type="button" class="btn p wb298" id="nbvnewnb261" data-c="${esc(cur)}" data-m="${esc(m || '')}" onclick="visitForm167(null,{cell:this.dataset.c,m:this.dataset.m})">${ic298('plus')}${m ? `${esc(m)} 심방 쓰기` : '심방 한 쪽 쓰기'}</button>` : ''; }
+function vsPerson325(cur, n){ const L = clVis298(cur).filter(v => v.m === n);
+  modal(`<div class="sh272 vp325" data-k="cl298-v:${esc(cur)}|${esc(n)}"><div class="head"><div><small>${esc(cn(cur))} · 심방</small><h3>${esc(n)}</h3></div><button class="x" onclick="closeModal()" aria-label="닫기">×</button></div><div class="cont">${L.length ? `<div class="cd298 ls298 tl325">${L.map(vsEnt325).join('')}</div>` : '<div class="cd298 em298">아직 적은 심방이 없어요.</div>'}${vsWrite325(cur, n).replace('id="nbvnewnb261"', 'id="vpw325"')}</div></div>`);
+  return true; }
+{ const _v325 = clVisit298; clVisit298 = function(cur){ if (off325()) return _v325.apply(this, arguments);
+  const ph = isPh272(), V = clVis298(cur), last = new Map(); V.forEach(v => { if (!last.has(v.m)) last.set(v.m, v); });
+  const MO = ['오래된 순', '최근 순', '다음 연락', '기록'], mo = MO.includes(V2.vs325) ? V2.vs325 : MO[0], pk = !ph && V2.vsp325 && V2.vsp325.c === cur ? V2.vsp325.n : '';
+  const chips = `<div class="chs298 vc325" role="group" aria-label="보기">${MO.map(x => `<button type="button" class="ch298 ${x === mo ? 'on' : ''}" aria-pressed="${x === mo}" onclick="V2.vs325='${x}';render()">${x}</button>`).join('')}</div>`;
+  const P = clMs298(cur).map(({m, lab}) => ({m, lab, v:last.get(m.n)}));
+  const prow = ({m, lab, v}, nxMode) => { const a = nxMode ? [mdS(v.next), days(v.next) <= 0 ? 'bad' : 'ton'] : vsAgo325(v), sub = v ? [`${mdS(v.date)} ${vsKind325(v)}`, nxMode ? (v.follow && vBody167(v) ? v.follow : '') : vsNext325(v)].filter(Boolean).join(' · ') : '아직 만난 기록 없음';
+    return `<button type="button" class="pr325 ${pk === m.n ? 'on' : ''}" data-c="${esc(cur)}" data-n="${esc(m.n)}" onclick="${ph ? 'vsPerson325(this.dataset.c,this.dataset.n)' : 'V2.vsp325={c:this.dataset.c,n:this.dataset.n};render()'}">${clAv298(m, lab, 'sm')}<span class="b"><b>${esc(m.n)}</b><small>${esc(sub)}</small></span><span class="ag325 ${a[1]}">${esc(a[0])}</span></button>`; };
+  const t = x => x.v ? pd(x.v.date).getTime() : -Infinity;
+  let list;
+  if (mo === '기록') list = V.length ? vsTl325(V) + (V.length > 40 ? '<p class="ft298">최근 40개만 보여요.</p>' : '') : '<div class="cd298 em298">아직 적은 심방이 없어요 — 만나거나 연락한 뒤 한 쪽 남겨 보세요.</div>';
+  else if (mo === '다음 연락') { const N = P.filter(x => x.v && x.v.next && x.v.status !== '종결').sort((a, b) => String(a.v.next).localeCompare(String(b.v.next)));
+    list = N.length ? `<div class="cd298 ls298 pl325">${N.map(x => prow(x, true)).join('')}</div>` : '<div class="cd298 em298">잡아 둔 다음 연락이 없어요.</div>'; }
+  else { const L = [...P].sort((a, b) => mo === '최근 순' ? t(b) - t(a) : t(a) - t(b));
+    list = L.length ? `<div class="cd298 ls298 pl325">${L.map(x => prow(x)).join('')}</div>` : '<div class="cd298 em298">셀 식구가 없어요.</div>'; }
+  const hint = mo === '기록' ? '날짜 묶음' : mo === '다음 연락' ? '잡아 둔 날 순' : '마지막 만남부터 지난 날';
+  const link = `<a class="lk298 to" href="#visit">심방일지에서 모아 보기${ic298('chev', 14)}</a>`;
+  const c1 = `<div class="sh298 top"><b>심방</b><em>${V.length}</em><span class="sp"></span><small>${hint}</small></div>${chips}${list}${vsWrite325(cur)}<p class="ft298">우리 셀 식구만 보여요. 비밀 기록은 심방 비밀번호를 넣어야 보여요.</p>${ph ? link : ''}`;
+  if (ph) return `<div class="vs298 v325 ph325">${c1}</div>`;
+  const R = pk ? V.filter(v => v.m === pk) : V;
+  const c2 = `<div class="sh298 top"><b>${pk ? esc(pk) : '기록'}</b><em>${R.length}</em><span class="sp"></span>${pk ? `<button type="button" class="lk298 mu" onclick="V2.vsp325=null;render()">모두 보기${ic298('chev', 14)}</button>` : ''}</div>${R.length ? vsTl325(R, 20) : `<div class="cd298 em298">${pk ? '아직 적은 심방이 없어요.' : '아직 적은 심방이 없어요 — 쓴 것은 심방일지에 함께 모여요.'}</div>`}${pk && vsCan325() ? vsWrite325(cur, pk).replace('id="nbvnewnb261"', 'id="vpw325"') : ''}${link}`;
+  return `<div class="vs298 v325"><div class="c1">${c1}</div><div class="c2">${c2}</div></div>`; }; }
+
+{ const st325 = document.createElement('style'); st325.id = 'v325css'; st325.textContent = `
+.mj325 .sh298 .wt325{gap:4px;font-weight:700;color:#B4501A}
+.cd298.mj325c{padding:14px 18px 6px}
+.mh325{display:flex;align-items:center;gap:4px;margin:0 -6px 10px}.mh325 b{font-size:17px;font-weight:800;padding:0 4px}.mh325 .sp{flex:1}.mh325 small{font-size:12.5px;color:var(--muted)}
+.ar325{width:32px;height:32px;min-height:32px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0;box-shadow:none}.ar325:disabled{opacity:.3;cursor:default}
+.st325{display:flex;gap:6px;margin:0 0 6px}.st325 span{flex:1;height:6px;border-radius:3px;background:#F1EEEA}.st325 span.f{background:#F5B27C}.st325 span.m{background:repeating-linear-gradient(90deg,#DDD6CD 0 4px,transparent 4px 7px)}.st325 span.now:not(.f){box-shadow:inset 0 0 0 1.5px #F5B27C;background:#fff}
+.mj325c .r325{display:flex;gap:14px;align-items:center;width:100%;padding:13px 0;border:0;border-top:1px solid var(--line2);background:transparent;text-align:left;font:inherit;color:inherit;min-height:0;border-radius:0;box-shadow:none}
+.mj325c .st325 + .r325{border-top:0}
+.mj325c button.r325{cursor:pointer}
+.dt325{flex:none;width:44px;text-align:center}.dt325 b{display:block;font-size:22px;font-weight:800;line-height:1.1;color:var(--fg)}.dt325 small{font-size:11px;color:var(--t3,#8F8984)}.dt325.on b{color:#E8792B}
+.t325{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.m325{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}.m325 .wx325{flex:none}.mt325{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t325 .jt{font-family:var(--sans);font-size:14.5px;line-height:1.45;color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.go325{flex:none;color:#C9C2BA;display:flex}
+.r325.miss .dt325 b{color:#C9C2BA}.r325.miss .jt{color:var(--t3,#8F8984)}
+.r325.now{background:#FFF6EE;margin:0 -18px;padding:13px 18px;width:calc(100% + 36px)}
+.mj325c .r325.on{background:#FFF6EE;margin:0 -18px;padding-left:18px;padding-right:18px;width:calc(100% + 36px)}
+.wr325{flex:none;gap:4px;height:34px;min-height:34px;padding:0 14px;border-radius:17px;background:#FF8B3D;color:#fff;border:0;font-weight:700}.wr325.g{background:#FFF0E5;color:#B4501A}
+.em325{margin:6px 0 12px;color:var(--muted);font-size:14px}
+.vs298.ph325{display:block}.v325 .vc325{margin:0 0 12px}
+.cd298.pl325,.cd298.tl325{padding:0 18px}
+.pr325{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line2);background:transparent;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:0;border-radius:0;box-shadow:none}
+.pr325:first-child{border-top:0}.pr325.on{background:#FFF6EE;margin:0 -18px;padding-left:18px;padding-right:18px;width:calc(100% + 36px)}
+.pr325 .b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pr325 .b b{font-size:15.5px}.pr325 .b small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag325{flex:none;font-size:13px;font-weight:800;border-radius:10px;padding:4px 10px;background:#F1EEEA;color:#6B6560}.ag325.ok{background:#E6F5EE;color:#1F7A52}.ag325.warn{background:#FFF1C9;color:#6B520C}.ag325.bad{background:#FDECEC;color:#B83434}
+.dh325{font-size:13px;font-weight:700;color:var(--muted);margin:14px 4px 6px}.dh325:first-child,.vc325 + .dh325{margin-top:0}
+.ev325{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line2);position:relative}.ev325:first-child{border-top:0}.ev325.ed{cursor:pointer}
+.ev325 > .b{flex:1;min-width:0}.ev325 .h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.ev325 .h b{font-size:15px}.ev325 .h > span:not(.sp):not(.tg298){font-size:12.5px;color:var(--muted)}.ev325 .h .sp{flex:1}.ev325 .h small{font-size:12px;color:var(--t3,#8F8984)}
+.ev325 p{margin:3px 0 0;font-size:14px;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ev325 p.mu{color:var(--t3,#8F8984)}
+.nx325{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#1F7A52;background:#E6F5EE;border-radius:8px;padding:2px 8px}.nx325.bad{color:#B83434;background:#FDECEC}
+.v325 .wb298{margin-top:12px}.vp325 .wb298{margin-top:12px;width:100%}
+.v325 .c2 .lk298.to{margin-top:12px}`; document.head.appendChild(st325); }
+CHANGELOG.unshift(['2026-12-15', '', '우리 셀 목양일지 · 심방 새 모양', [
+  "목양일지는 달마다 주일 한 줄씩 봅니다 — 날짜 · 날씨 · 함께한 사람 수 · 나눈 이야기 두 줄, 위의 띠로 쓴 주와 안 쓴 주가 보입니다",
+  "이번 주일을 아직 안 썼으면 맨 위 줄에서 바로 '쓰기', 안 쓴 지난 주일도 그 줄에서 그 날짜로 씁니다",
+  "심방은 사람 먼저 — 셀 식구마다 마지막 만남과 지난 날(30일 넘으면 빨강)을 보고, 누르면 그 사람 기록이 열립니다",
+  "'다음 연락' · '기록'(날짜 묶음) 칩으로 바꿔 봅니다"]]);
 
 autoBdayNotice();
 render();
