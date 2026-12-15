@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v328';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v329';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -17815,7 +17815,7 @@ function taskGo290(t){ if (!t || t.type === '청구' || S.arch) return []; const
   if (/한 줄 기록|다음엔/.test(s) && e && noteCan(e)) L.push(['한 줄 기록 — 알아 둘 것 적기', `noteEdit('${e.id}')`]);
   if (/청구/.test(s)) L.push(['쓴 돈 청구하기', `claimGo290(${n})`]);
   if (/공지/.test(s)) L.push(['공지 쓰기', 'noticeForm()']);
-  if (e) L.push(['사역 보드로 가기', `go('ev-${e.id}')`]);
+  if (e && location.hash !== '#ev-' + e.id) L.push(['사역 보드로 가기', `go('ev-${e.id}')`]);   // v329 — 보드 안 자기 보드 가기 뺌
   return L.slice(0, 4); }
 { const _ti290 = tmItems149; tmItems149 = function(t){ const L = _ti290.apply(this, arguments); try { taskGo290(t).reverse().forEach(([l], i, A) => L.unshift(['go' + (A.length - 1 - i), '→ ' + l])); } catch (e) {} return L; }; }
 { const _td290 = tmDo149; tmDo149 = function(id, k){ if (/^go\d$/.test(k)) { const t = TASKS.find(x => String(x.id) === String(id)), g = taskGo290(t)[+k.slice(2)]; pmClose149(); if (g) { try { (new Function(g[1]))(); } catch (e) { console.error('할 일 바로 가기', e); } } return; } return _td290.apply(this, arguments); }; }
@@ -19905,6 +19905,8 @@ CHANGELOG.unshift(['2026-12-15', '', '운영 탭 다듬기', [
   "앞으로 4주 운영 일을 날짜순 한 목록으로 — 분야는 색 꼬리표, 줄을 누르면 완료 + 메모 시트",
   "1년 리듬(1 ~ 12월 칸, 누르면 그 달) · 자리별 진행 막대(누르면 그 자리) · 운영 자료(예산 · 임원회 · 자료함)",
   "칸마다 제목을 누르면 접고 펼칩니다 — 이 기기에서 기억합니다"]]);
+
+CHANGELOG.unshift(['2026-12-15', '', "사역 보드 안 '사역 보드로 가기' 뺌", ["사역 보드 안에서 할 일 ⋯ 메뉴에 그 보드로 가는 줄이 나오지 않습니다 — 다른 화면에서는 그대로"]]);
 
 autoBdayNotice();
 render();
