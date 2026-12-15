@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v327';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v328';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -19404,7 +19404,7 @@ function evList313(){ const G = evGroups313(), o = V2.evl313f || {}, sec = (k, h
     + sec('later', '그 뒤에 준비할 사역', G.later, 'later', true, '')
     + sec('past', '지난 사역', G.past, 'past', true, '')
     + (!G.now.length && !G.left.length && !G.soon.length ? '<p class="note">지금 준비 중인 사역이 없습니다.</p>' : ''); }
-function evPanel313(g){ V2.ck309only = 0; let h = ckGroupPanel309(g);
+function evPanel313(g){ V2.ck309only = 0; if (g === '운영' && !window.OPSOFF323 && typeof opsView323 === 'function') return opsView323(); let h = ckGroupPanel309(g);
   h = h.replace(/<span class="tg309">[\s\S]*?<\/span>/, '').replace(/<a class="btn s" href="#events" onclick="V2\.ops251=1">운영 탭 ›<\/a>/, '');
   if (g === '운영' && typeof OPS251 === 'function' && OPS251()) h += `<details class="card fx313" ${V2.evl313ops ? 'open' : ''} ontoggle="V2.evl313ops=this.open"><summary><b>운영 한눈</b><small class="mu">예산 · 임원회 · 일정 · 1년 운영 리듬</small></summary><div class="fxb313">${opsBody251()}</div></details>`;
   if (g === '그 밖') h = `<div class="evq313"><small class="mu">회의 결정 · 받은 요청 · 그 밖 — 사역 · 운영에 들지 않는 일</small><button class="btn s" onclick="openRequest()">+ 요청하기</button></div>` + h;
@@ -19821,6 +19821,90 @@ function dwTog327(){ V2.dw327open = !V2.dw327open; dwy327(); }
 }`; document.head.appendChild(st); }
 CHANGELOG.unshift(['2026-12-15', '', '폰 문서함 — 확인 기다리는 것은 양이 알려 줌', [
   "폰 문서함 맨 위 '확인 기다리는 것' 카드 대신 오른쪽 아래 다락방 양에 느낌표가 붙고, 누르면 말풍선에 목록이 보입니다. 기다리는 것이 없으면 양도 없습니다(PC는 그대로)"]]);
+
+/* ==================== v328 — 운영 탭 (12-15 회장 '운영 쪽 잘 다듬어 보자') ==================== */
+const OPSY323 = () => TODAYISO.slice(0, 4);
+const opsL323 = () => opsAll251();
+function opsSig323(L){ const O = L.filter(opn313); return O.some(t => ['지연', '막힘'].includes(st(t))) ? 'r' : O.some(t => days(t.due) <= 7) ? 'y' : 'g'; }
+function opsStrip323(L){ const y = OPSY323(), cm = +TODAYISO.slice(5, 7);
+  return `<div class="ms323">${Array.from({ length: 12 }, (_, i) => { const m = String(i + 1).padStart(2, '0'), x = L.filter(t => String(t.due).slice(0, 7) === y + '-' + m), d = x.filter(t => !opn313(t)).length, bad = x.some(t => ['지연', '막힘'].includes(st(t))), p = x.length ? Math.round(100 * d / x.length) : 0;
+    return `<button type="button" class="mc323${i + 1 === cm ? ' now' : ''}${bad ? ' bad' : ''}${!x.length ? ' emp' : ''}" data-m="${m}" onclick="opsMonth323('${m}')"><i style="height:${p}%"></i><b>${i + 1}</b><small>${x.length ? x.length : ''}</small>${i + 1 === cm ? '<em>지금</em>' : ''}</button>`; }).join('')}</div>`; }
+const OPK323 = ['재정', '사역', '목양'];
+function opsMat323(L){ const y = OPSY323(), R = L.filter(t => /^\d+월 (재정|사역|목양) 보고/.test(t.title) && String(t.due).slice(0, 4) === y), cm = +TODAYISO.slice(5, 7);
+  const ms = [...new Set(R.map(t => +t.title.match(/^(\d+)월/)[1]))].sort((a, b) => a - b); if (!ms.length) return '';
+  const cell = t => { if (!t) return '<td class="no">—</td>'; const s = st(t), c = s === '완료' ? 'ok' : ['지연', '막힘'].includes(s) ? 'bad' : days(t.due) <= 14 ? 'soon' : 'op';
+    return `<td><button type="button" class="mx323 ${c}" data-t="${t.id}" title="${attr272(t.title + ' · ' + t.owner + ' · ' + md(t.due))}" onclick="taskSheet318(${t.id})">${c === 'ok' ? '✓' : c === 'bad' ? '!' : '○'}</button></td>`; };
+  return `<table class="mt323"><tr><th></th>${OPK323.map(k => `<th>${k}</th>`).join('')}</tr>${ms.map(m => `<tr class="${m === cm ? 'now' : ''}"><th>${m}월</th>${OPK323.map(k => cell(R.find(t => +t.title.match(/^(\d+)월/)[1] === m && t.title.includes(k + ' 보고')))).join('')}</tr>`).join('')}</table>
+    <p class="note mtn323">✓ 끝 · ○ 남음 · ! 늦음 — 칸을 누르면 그 보고</p>`; }
+function opsCard323(a, L){ const O = L.filter(opn313).sort(byDue313), D = L.filter(t => !opn313(t)).sort(byDue313).reverse(), c = opsSig323(L), p = L.length ? Math.round(100 * D.length / L.length) : 0;
+  const late = O.filter(t => ['지연', '막힘'].includes(st(t))).length, wk = O.filter(t => days(t.due) <= 7).length, me = O.filter(isMine).length, nx = O[0];
+  const o = V2.ops323o || {}, open = a in o ? o[a] : (late > 0 || wk > 0), near = O.filter(t => days(t.due) <= 42), far = O.filter(t => days(t.due) > 42), mat = a === '월 보고';
+  const badges = [late ? `<span class="b323 r">늦음 ${late}</span>` : '', wk ? `<span class="b323 y">이번 주 ${wk}</span>` : '', me ? `<span class="b323 m">내 몫 ${me}</span>` : ''].join('');
+  const body = !open ? '' : mat ? `<div class="ocb323">${opsMat323(L)}${(() => { const H = O.filter(t => !/^\d+월 (재정|사역|목양) 보고/.test(t.title)); return H.length ? `<div class="tlist">${H.map(t => ckRow309(t)).join('')}</div>` : ''; })()}</div>`
+    : `<div class="ocb323"><div class="tlist">${near.map(t => ckRow309(t)).join('') || '<p class="note">6주 안에 남은 일이 없습니다 ✓</p>'}</div>${far.length ? `<details class="dn318"><summary>그 뒤 ${far.length}</summary><div class="tlist">${far.map(t => ckRow309(t)).join('')}</div></details>` : ''}${D.length ? `<details class="dn318"><summary>끝낸 것 ${D.length}</summary><div class="tlist">${D.map(t => ckRow309(t)).join('')}</div></details>` : ''}</div>`;
+  return `<div class="oc323${open ? ' open' : ''}" data-a="${attr272(a)}"><button type="button" class="och323" aria-expanded="${open}" onclick="V2.ops323o=Object.assign({},V2.ops323o,{'${a}':${!open}});render()">${ring318(c, p, null, 46, p + '%')}<span class="t"><b>${esc(a)}</b><small>${nx ? `다음 ${mdS(nx.due)} · ${esc(nx.title)}` : '남은 일 없음 ✓'}</small><span class="bs">${badges}</span></span><span class="ar">${open ? '⌃' : '›'}</span></button>${body}</div>`; }
+const OPAC323 = {'계획':['#B5561A','#FFEBD9','계획'],'재정 · 예산':['#1E6F6E','#DDF2F1','재정'],'조직 · 사람':['#3E6F96','#E6EFF7','조직'],'국 매뉴얼':['#6b5b95','#ECE6F5','매뉴얼'],'월 보고':['#8A6A12','#F6EED6','월 보고'],'그 밖':['#6B6560','#EEEBE7','그 밖']};
+function opsChip323(t){ const [c, b, n] = OPAC323[opsArea251(t)] || OPAC323['그 밖']; return `<span class="oac323" style="color:${c};background:${b}">${n}</span>`; }
+const opsRep323 = t => /^\d+월 (재정|사역|목양) 보고/.test(t.title);
+function opsReps323(L, m){ const R = L.filter(t => opsRep323(t) && String(t.due).slice(0, 7) === OPSY323() + '-' + m);
+  return OPK323.map(k => { const t = R.find(x => x.title.includes(k + ' 보고')); if (!t) return ''; const s = st(t) === '완료' ? 'ok' : ['지연', '막힘'].includes(st(t)) ? 'bad' : 'op';
+    return `<button type="button" class="rp323 ${s}" onclick="taskSheet318(${t.id})" title="${attr272(t.title + ' · ' + t.owner)}">${s === 'ok' ? '✓' : s === 'bad' ? '!' : '○'} ${k}</button>`; }).join(''); }
+function opsSecs323(){ const d = document.createElement('div'); try { d.innerHTML = opsBody251(); } catch (e) { return {}; } const S2 = [...d.querySelectorAll(':scope > .bsec181')], f = re => S2.find(x => re.test((x.querySelector('h3') || {}).textContent || ''));
+  const bi = f(/예산 · 임원회/), lib = f(/운영 자료함/), o = {}; if (bi) { const bud = bi.querySelector('.bd240'), mt = bi.querySelector('.ops251m'); if (bud) o.bud = bud.outerHTML; if (mt) o.mt = mt.outerHTML; } if (lib) { const h = lib.querySelector('h3'); if (h) h.remove(); o.lib = lib.innerHTML; } return o; }
+let FOLD323 = {}; try { FOLD323 = JSON.parse(localStorage.getItem('sein_ops323_fold') || '{}') || {}; } catch (e) {}
+function opsFold323(k){ FOLD323[k] = !FOLD323[k]; try { localStorage.setItem('sein_ops323_fold', JSON.stringify(FOLD323)); } catch (e) {} render(); }
+function fs323(k, title, body, sum){ const f = !!FOLD323[k]; return `<div class="os323${f ? ' fz323' : ''}" data-k="${k}"><h3 class="bdh313 fh323"><button type="button" aria-expanded="${!f}" onclick="opsFold323('${k}')"><span>${title}</span>${f && sum ? `<em>${sum}</em>` : ''}<i>${f ? '펼치기 ›' : '접기 ⌃'}</i></button></h3>${f ? '' : body}</div>`; }
+function opsView323(){ const L = opsL323(), O = L.filter(opn313).sort(byDue313), y = OPSY323(), cm = TODAYISO.slice(5, 7), ym = t => String(t.due).slice(0, 7);
+  const mT = L.filter(t => ym(t) === y + '-' + cm), mD = mT.filter(t => !opn313(t)).length, late = O.filter(t => ['지연', '막힘'].includes(st(t))), near = O.filter(t => days(t.due) <= 28), far = O.filter(t => days(t.due) > 28);
+  const rp = mT.filter(t => /보고 —/.test(t.title)).map(t => t.due).sort()[0];
+  const head = `<div class="mh323">${ring318(late.length ? 'r' : mT.some(t => opn313(t) && days(t.due) <= 7) ? 'y' : 'g', mT.length ? Math.round(100 * mD / mT.length) : 0, null, 84, +cm + '월', mD + ' / ' + mT.length)}<div class="t"><b>이번 달 운영</b><small>남은 일 ${mT.length - mD}${rp ? ' · 이번 달 보고 ' + mdS(rp) : ''}</small><div class="rps323">${opsReps323(L, cm)}</div></div></div>`;
+  const nums = `<div class="sum318"><div class="r"><b>${late.length}</b><small>늦음 · 막힘</small></div><div class="y"><b>${O.filter(t => days(t.due) <= 7).length}</b><small>이번 주</small></div><div class="m"><b>${O.filter(isMine).length}</b><small>내 몫</small></div></div>`;
+  const list = fs323('near', `앞으로 4주 · 늦은 것 <small class="mu">날짜순 · 색 꼬리표 = 분야</small>`, `${near.length ? `<div class="tlist ol323">${near.map(t => ckRow309(t)).join('')}</div>` : '<p class="note">4주 안에 남은 운영 일이 없습니다 ✓</p>'}`, `${near.length}개`);
+  const strip = fs323('year', `1년 리듬 <small class="mu">${y} · 칸 = 그 달 운영 일, 채움 = 끝낸 만큼 · 누르면 그 달</small>`, `${opsStrip323(L)}${far.length ? `<p class="note mtn323">4주 뒤 남은 일 ${far.length}개 — 달 칸을 누르면 봅니다</p>` : ''}`, `${L.length - O.length} / ${L.length} 끝`);
+  const who = ROLE318.filter(r => L.some(t => t.owner === r)).map(r => { const x = L.filter(t => t.owner === r), o = x.filter(opn313).sort(byDue313), p = x.length ? Math.round(100 * (x.length - o.length) / x.length) : 0, bad = o.some(t => ['지연', '막힘'].includes(st(t)));
+    return `<button type="button" class="rw323" data-r="${r}" onclick="opsWho323('${r}')"><span class="rh323"><b>${esc(roleLab318(r))}</b><span class="bar323"><i style="width:${p}%;background:${bad ? '#D9443A' : '#2E9D62'}"></i></span><small>${o.length ? o.length + ' 남음' : '다 끝 ✓'}</small></span>${o.length ? `<span class="rn323">${o.slice(0, 2).map(t => `<span>${mdS(t.due)} ${opsChip323(t)} ${esc(t.title)}</span>`).join('')}${o.length > 2 ? `<span class="mu">외 ${o.length - 2} ›</span>` : ''}</span>` : ''}</button>`; }).join('');
+  const sec = typeof OPS251 === 'function' && OPS251() ? opsSecs323() : {}, op = V2.ops323t || '';
+  const tiles = [['bud', '₩', '올해 예산', '예산 · 쓴 돈 · 재원'], ['mt', '◷', '임원회', '다음 모임 · 결재'], ['lib', '▤', '운영 자료함', '분야별 화면 · 규정 · 최근 문서']].filter(([k]) => sec[k]);
+  const res = tiles.length ? fs323('res', '운영 자료', `<div class="ogr318">${tiles.map(([k, ic, t, sub]) => `<button type="button" class="og318${op === k ? ' on' : ''}" data-k="${k}" onclick="V2.ops323t=V2.ops323t==='${k}'?'':'${k}';render()"><i>${ic}</i><b>${t}</b><small>${sub}</small></button>`).join('')}</div>${op && sec[op] ? `<div class="opp323">${sec[op]}</div>` : ''}`, '예산 · 임원회 · 자료함') : '';
+  return `<div class="ex313 ops323">${head}${nums}${list}${strip}${who ? fs323('who', `자리별 진행 <small class="mu">막대 = 올해 끝낸 만큼 · 누르면 그 자리 운영 일</small>`, `<div class="rws323">${who}</div>`, `${ROLE318.filter(r => L.some(t => t.owner === r)).length}자리`) : ''}${res}</div>`; }
+{ const _r323 = render; render = function(){ const r = _r323.apply(this, arguments); try { document.querySelectorAll('#page .ops323 .trow[data-tid], #sh318 .ops323s .trow[data-tid]').forEach(x => { const t = TASKS.find(v => v.id === +x.dataset.tid), tb = x.querySelector('.tb149 > b') || x.querySelector('.tb149'); if (t && tb && !x.querySelector('.oac323')) tb.insertAdjacentHTML('beforeend', ' ' + opsChip323(t)); }); } catch (e) {} return r; }; }
+function opsList323(title, L){ V2.sh318 = null; const O = L.filter(opn313).sort(byDue313), D = L.filter(t => !opn313(t)).sort(byDue313);
+  sheet318(`<h3>${esc(title)} <small>${D.length} / ${L.length}</small></h3><div class="ex313 shb318 ops323s">${O.length ? `<div class="tlist">${O.map(t => ckRow309(t)).join('')}</div>` : '<p class="note">남은 일이 없습니다 ✓</p>'}${D.length ? `<details class="dn318"><summary>끝낸 것 ${D.length}</summary><div class="tlist">${D.map(t => ckRow309(t)).join('')}</div></details>` : ''}</div>`); }
+function opsChips323(){ document.querySelectorAll('#sh318 .ops323s .trow[data-tid]').forEach(x => { const t = TASKS.find(v => v.id === +x.dataset.tid), tb = x.querySelector('.tb149 > b') || x.querySelector('.tb149'); if (t && tb && !x.querySelector('.oac323')) tb.insertAdjacentHTML('beforeend', ' ' + opsChip323(t)); }); }
+function opsMonth323(m){ opsList323(`${+m}월 운영 일`, opsL323().filter(t => String(t.due).slice(0, 7) === OPSY323() + '-' + m)); V2.sh318 = ['ops323m', m]; opsChips323(); }
+function opsWho323(r){ opsList323(`${roleLab318(r)} 운영 일`, opsL323().filter(t => t.owner === r)); V2.sh318 = ['ops323w', r]; opsChips323(); }
+{ const _sr323 = sheetRe318; sheetRe318 = function(){ const w = V2.sh318; if (w && w[0] === 'ops323m') return opsMonth323(w[1]); if (w && w[0] === 'ops323w') return opsWho323(w[1]); return _sr323.apply(this, arguments); }; }
+{ const st323 = document.createElement('style'); st323.id = 'v323css'; st323.textContent = `
+.ops323{display:grid;gap:10px;max-width:860px}.ops323 > h3.bdh313{margin:8px 2px 0}.ops323 h3 small{font-weight:400;font-size:11.5px}
+.ms323{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.mc323{position:relative;height:58px;border:0;border-radius:10px;background:var(--paper);overflow:hidden;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
+.mc323 i{position:absolute;left:0;right:0;bottom:0;background:#DDEFE4}.mc323.bad i{background:#F8DAD6}.mc323 b,.mc323 small,.mc323 em{position:relative}.mc323 b{font-size:13px}.mc323 small{font-size:10.5px;color:var(--muted)}
+.mc323.emp{opacity:.45}.mc323.now{box-shadow:inset 0 0 0 2px #2A2522}.mc323 em{position:absolute;top:-1px;left:0;right:0;font-style:normal;font-size:9px;font-weight:700;background:#2A2522;color:#fff;line-height:13px}.mc323.now b{margin-top:8px}
+.ocs323{display:grid;gap:8px}.oc323{background:var(--paper);border-radius:16px;overflow:hidden}
+.och323{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:12px 14px;cursor:pointer}
+.och323 .t{display:grid;gap:3px;min-width:0}.och323 .t b{font-size:15.5px}.och323 .t small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.och323 .ar{color:var(--muted)}
+.bs:empty{display:none}.b323{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:5px}.b323.r{background:#FDECEC;color:#C0392B}.b323.y{background:#FFF3D6;color:#9A6B00}.b323.m{background:#FFEBD9;color:#B5561A}
+.ocb323{padding:0 14px 12px}.ocb323 .tlist{background:none!important;padding:0!important}
+.mt323{width:100%;border-collapse:separate;border-spacing:4px;margin:2px 0 0}.mt323 th{font-size:12px;font-weight:600;color:var(--muted);text-align:center}.mt323 tr > th:first-child{text-align:left;width:44px}.mt323 tr.now th:first-child{color:var(--fg);font-weight:800}
+.mt323 td{text-align:center}.mx323{width:100%;height:32px;border:0;border-radius:8px;font:inherit;font-weight:800;cursor:pointer}.mx323.ok{background:#E8F5EE;color:#1E7A4C}.mx323.op{background:#F1EEEA;color:#8A817A}.mx323.soon{background:#FFF3D6;color:#9A6B00}.mx323.bad{background:#FDECEC;color:#C0392B}.mt323 td.no{color:#C8C1B9}
+.mtn323{margin:2px 2px 8px;font-size:11.5px}
+
+.mh323{display:flex;gap:16px;align-items:center;background:var(--paper);border-radius:20px;padding:16px}.mh323 .t{display:grid;gap:3px;min-width:0}.mh323 .t b{font-size:19px}.mh323 .t small{font-size:12.5px;color:var(--muted)}
+.rps323{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rp323{border:0;font:inherit;font-size:12px;font-weight:700;border-radius:8px;padding:4px 9px;cursor:pointer}.rp323.ok{background:#E8F5EE;color:#1E7A4C}.rp323.op{background:#F1EEEA;color:#6B6560}.rp323.bad{background:#FDECEC;color:#C0392B}
+.sum318 .m b{color:#D9651C}.oac323{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:0 6px;margin:2px 4px 0 0;vertical-align:1px}
+.rws323{display:grid;gap:8px}.rw323{display:grid;gap:6px;width:100%;text-align:left;border:0;background:var(--paper);border-radius:14px;padding:11px 14px;font:inherit;color:inherit;cursor:pointer}
+.rh323{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center}.rh323 b{font-size:14px}.rh323 small{font-size:12px;color:var(--muted)}.bar323{height:8px;background:#ECE7E1;border-radius:9px;overflow:hidden}.bar323 i{display:block;height:100%}
+.rn323{display:grid;gap:3px;margin-left:66px;font-size:12.5px;color:#5C544C}.rn323 > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opp323{background:var(--paper);border-radius:16px;padding:6px 12px 12px}.opp323 > .card{margin:8px 0 0;box-shadow:none}
+@media (min-width:901px){.rws323{grid-template-columns:1fr 1fr}}
+.os323{display:grid;gap:10px}.fh323{margin:8px 2px 0!important}.fh323 button{display:flex;align-items:baseline;gap:8px;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.fh323 button > span{flex:1;min-width:0}.fh323 em{font-style:normal;font-size:12px;color:var(--muted);font-weight:600}.fh323 i{font-style:normal;font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+.os323.fz323 .fh323 small{display:none}.os323.fz323 .fh323 button{border-bottom:1px solid var(--line);padding-bottom:9px}
+@media (min-width:901px){.ocs323{grid-template-columns:1fr 1fr;align-items:start}.mc323{height:64px}}`; document.head.appendChild(st323); }
+CHANGELOG.unshift(['2026-12-15', '', '운영 탭 다듬기', [
+  "맨 위에 이번 달 동그라미와 이번 달 보고(재정 · 사역 · 목양), 그 아래 늦음 · 막힘 / 이번 주 / 내 몫",
+  "앞으로 4주 운영 일을 날짜순 한 목록으로 — 분야는 색 꼬리표, 줄을 누르면 완료 + 메모 시트",
+  "1년 리듬(1 ~ 12월 칸, 누르면 그 달) · 자리별 진행 막대(누르면 그 자리) · 운영 자료(예산 · 임원회 · 자료함)",
+  "칸마다 제목을 누르면 접고 펼칩니다 — 이 기기에서 기억합니다"]]);
 
 autoBdayNotice();
 render();
