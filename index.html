@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v321';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v322';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -19413,7 +19413,7 @@ function evl313(){ const T = ckTasks309(), mineOpen = g => T.filter(t => ckGrp30
   const G = ['사역', ...(ops ? ['운영'] : []), '그 밖'], g = G.includes(V2.evl313g) ? V2.evl313g : '사역', E = evGroups313();
   const cnt = { '사역': E.now.length + E.left.length, '운영': ops ? opsAll251().filter(t => st(t) !== '완료' && String(t.due).slice(0, 7) <= TODAYISO.slice(0, 7)).length : 0, '그 밖': mineOpen('그 밖') };
   const reg = ['회장', '총무'].includes(S.role) ? `<button class="btn s" onclick="newEvent()" title="연간 사역 계획에 없는 것">+ 등록</button>` : '';
-  return `<div class="eyebrow">사역${yearLabel() ? ' · ' + yearLabel() : ''}</div><div class="sechead evh313"><h2>사역</h2><span class="sp"></span><button class="btn s ghost" id="evflow313" onclick="V2.evl313old=1;render()" title="준비 흐름 그림 · 사역 전체 카드">흐름으로 보기</button>${reg}</div>
+  return `<div class="eyebrow">사역${yearLabel() ? ' · ' + yearLabel() : ''}</div><div class="sechead evh313"><h2>사역</h2><span class="sp"></span>${reg}</div>
     <div class="ck309seg evg313" role="tablist">${G.map(x => `<button type="button" role="tab" class="${x === g ? 'on' : ''}" aria-selected="${x === g}" onclick="V2.evl313g='${x}';render()">${x}<em>${cnt[x] || ''}</em></button>`).join('')}</div>
     ${g === '사역' ? `<div class="evw313">${evList313()}</div>` : evPanel313(g)}`; }
 { const _vs313 = V.schedule; V.schedule = function(){ const cur = STAB[parseRoute().r] || (!S.role ? '연간' : (V2.stab || '이번 주'));
@@ -19429,7 +19429,7 @@ function bdMain313(e){ const s = evStat318(e), o = V2.bd313o || {}, X = {}; s.L.
   const cards = [...CKST309, 9].filter(i => X[i]).map(i => { const x = X[i], k = bdKey313(e, i), open = k in o ? o[k] : i === s.cur, O = x.filter(opn313).sort(byDue313), D = x.filter(t => !opn313(t)), last = x.map(t => t.due).filter(Boolean).sort().pop(), wk = O.filter(t => days(t.due) <= 7).length, [c, b] = ST318[i], dk = 'd' + k, dOpen = !!o[dk];
     const note = D.length === x.length ? ' ✓' : i === s.cur ? (last ? ` · ${mdS(last)}까지` : '') : (O[0] ? ` · ${mdS(O[0].due)}부터` : '');
     return `<div class="sc318${open ? ' open' : ''}${D.length === x.length ? ' dn' : ''}${i === s.cur ? ' now' : ''}" data-i="${i}" style="--sc:${c};--sb:${b}"><button type="button" class="sch318" aria-expanded="${open}" onclick="bdTog313('${k}',${!open})"><b>${esc(STN313(i))}</b>${i === s.cur ? '<span class="nowp318">지금</span>' : ''}<small>${D.length} / ${x.length}${note}</small>${wk && !open ? `<span class="wk318">이번 주 ${wk}</span>` : ''}<span class="ar">${open ? '⌃' : '›'}</span></button>${open ? `<div class="tlist">${bdRows313(O)}${!O.length ? '<p class="note">이 단계는 다 끝났습니다 ✓</p>' : ''}${D.length ? `<button type="button" class="dn313" onclick="bdTog313('${dk}',${!dOpen})">끝낸 것 ${D.length} ${dOpen ? '⌃' : '›'}</button>${dOpen ? bdRows313(D) : ''}` : ''}</div>` : ''}</div>`; }).join('');
-  return `<h3 class="bdh313">준비 공정</h3><div class="ex313 sts313">${cards || '<p class="note">아직 할 일이 없습니다 — 아래 + 할 일</p>'}</div>`; }
+  return `<h3 class="bdh313 bdh322">준비 공정<button type="button" class="ck322" id="ck322" onclick="evChecklist('${esc(String(e.id))}')" title="끝난 일까지 단계별 한 표 · 인쇄 · PDF 받기 · 직책별 뽑기">전체 체크리스트 ↓</button></h3><div class="ex313 sts313">${cards || '<p class="note">아직 할 일이 없습니다 — 아래 + 할 일</p>'}</div>`; }
 const ROLE318 = ['회장', '총무', '회계', '예배국장', '목양국장', '선교국장', '문화국장'];
 const roleLab318 = r => String(r).replace(/국장$/, '국');
 function bdPpl318(e){ const L = evT313(e), R = [...new Set(L.map(t => t.owner))].sort((a, b) => { const ia = ROLE318.indexOf(a), ib = ROLE318.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || String(a).localeCompare(String(b), 'ko'); });
@@ -19630,6 +19630,13 @@ CHANGELOG.unshift(['2026-12-15', '', "'할 일' 메뉴 없앰", [
   "사람별 진행 · 늦음 · 막힘 경고를 누르면 그 할 일을 사역별로 묶은 아래 시트가 열리고, 줄을 누르면 완료 + 메모 시트가 열립니다",
   "청구 검토는 재정으로, 운영 일은 사역 · 운영 탭으로 갑니다",
   "파일로 끝내는 할 일은 할 일 시트에서도 큰 단추가 '파일 올리기'(검토 할 일은 '올라온 파일 보고 확인')이고, 올린 파일이 위에 보입니다"]]);
+
+/* ==================== v322 — 사역판 손보기 (12-15 회장) ==================== */
+{ const st322 = document.createElement('style'); st322.id = 'v322css'; st322.textContent = `
+.bdh322{display:flex;align-items:center;gap:8px}.ck322{margin-left:auto;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--fg);cursor:pointer}.ck322:hover{border-color:#F5A066}`; document.head.appendChild(st322); }
+CHANGELOG.unshift(['2026-12-15', '', '사역판 손보기', [
+  "사역 보드 '준비 공정' 오른쪽 '전체 체크리스트 ↓' — 끝난 일까지 단계별 한 표로 보고, 인쇄 · PDF로 받습니다(직책별로도)",
+  "사역 목록 위 '흐름으로 보기' 단추는 뺐습니다"]]);
 
 autoBdayNotice();
 render();
