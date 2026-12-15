@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v322';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v324';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -19637,6 +19637,44 @@ CHANGELOG.unshift(['2026-12-15', '', "'할 일' 메뉴 없앰", [
 CHANGELOG.unshift(['2026-12-15', '', '사역판 손보기', [
   "사역 보드 '준비 공정' 오른쪽 '전체 체크리스트 ↓' — 끝난 일까지 단계별 한 표로 보고, 인쇄 · PDF로 받습니다(직책별로도)",
   "사역 목록 위 '흐름으로 보기' 단추는 뺐습니다"]]);
+
+// v324 — 폰 작성하기 = 메뉴창 모양(칩 없이 다 펼침) · 조사 줄 뺌
+const WRN324 = {me:'내 자리', ask:'묻기 · 부탁'}, WRS324 = {'리더 Q&A 질문':'Q&A 질문'};
+function wr324(h){ if (window.WROFF324 || !/id="ask275"/.test(h)) return h;
+  const t = document.createElement('template'); t.innerHTML = h; const A = t.content.getElementById('ask275'); if (!A) return h;
+  const sv = A.querySelector('#sv311row'); if (sv) sv.remove();   // 조사는 메뉴 '조사'로
+  const G = [...A.querySelectorAll('.a275g')].map(g => ({k:g.dataset.k, n:(g.querySelector('.a275t b') || {}).textContent || '', items:[...g.querySelectorAll('.wt275')].map(x => ({l:(x.querySelector('b') || {}).textContent || '', s:x.getAttribute('title') || '', oc:x.getAttribute('onclick') || '', ic:(x.querySelector('i') || {}).innerHTML || ''}))})).filter(g => g.items.length);
+  const rec = [...A.querySelectorAll('.a275rec .srow')].slice(0, 3), recN = ((A.querySelector('.a275rec .sub') || {}).textContent || '').replace(/\D/g, '') || '0';
+  const tile = x => `<a href="#" role="button" title="${attr272(x.s)}" onclick="event.preventDefault();${attr272(x.oc)}"><span class="ic">${x.ic}</span><span class="nl">${esc(WRS324[x.l] || x.l)}</span></a>`;
+  const w = document.createElement('div'); w.className = 'wr324';
+  w.innerHTML = G.map(g => `<h6>${esc(WRN324[g.k] || g.n)}</h6><div class="g g-${g.k}" data-k="${g.k}">${g.items.map(tile).join('')}</div>`).join('')
+    + `<h6>최근에 쓴 것 <small>내가 쓴 문서 ${recN}</small><button class="lk275" onclick="V2.dview='문서함';go('docs')">문서함 ›</button></h6><div class="rc">${rec.map(a => a.outerHTML).join('') || '<p class="note" style="margin:10px 0">아직 없음</p>'}</div>`;
+  A.appendChild(w); A.classList.add('wr324on');
+  const d = document.createElement('div'); d.appendChild(t.content.cloneNode(true)); return d.innerHTML; }
+{ const _va324 = V.ask; V.ask = function(){ const h = _va324.apply(this, arguments); try { return wr324(h); } catch (e) { console.error('작성하기 v324', e); return h; } }; }
+{ const st = document.createElement('style'); st.id = 'nd324css'; st.textContent = `
+#ask275 .wr324{display:none}
+#ask275.wr324on #sv311row{display:none!important}
+@media (max-width:900px){
+  #ask275.wr324on .a275gs,#ask275.wr324on .a275more,#ask275.wr324on .a275svr,#ask275.wr324on .a275rec{display:none!important}
+  #ask275.wr324on .wr324{display:block;order:5}
+  .wr324 h6{font-size:13px;font-weight:700;color:#8F8984;margin:14px 4px 8px;display:flex;gap:6px;align-items:baseline}
+  .wr324 h6 small{font-weight:500;font-size:12px;color:#B0AAA5}
+  .wr324 h6 .lk275{margin-left:auto;font-size:12.5px}
+  .wr324 .g{background:#fff;border-radius:20px;padding:10px 6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 0}
+  .wr324 .g a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;border-radius:12px;font-size:12.5px;font-weight:600;color:var(--ink,#221E1B);text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent}
+  .wr324 .g a:active{background:#F5F4F2}
+  .wr324 .g a .ic{width:44px;height:44px;border-radius:14px;background:#F5F4F2;color:#6B6560;display:flex;align-items:center;justify-content:center}
+  .wr324 .g a .ic svg{width:20px;height:20px}
+  .wr324 .g-me a .ic{background:#FFF0E5;color:#B4501A}
+  .wr324 .g a .nl{line-height:1.25;word-break:keep-all;max-width:84px}
+  .wr324 .rc{background:#fff;border-radius:20px;padding:4px 16px}
+  .wr324 .rc .srow{border-bottom:1px solid var(--ln)}.wr324 .rc .srow:last-child{border-bottom:0}
+}`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-15', '', '폰 작성하기 = 메뉴창 모양', [
+  "폰 작성하기에서 아래 칩(회의 · 사역 문서 · 정기 보고 · 내 자리 더 · 내가 쓴 문서)을 없애고, 묶음마다 메뉴창처럼 아이콘 칸으로 모두 펼쳤습니다",
+  "설명 글은 빼고 이름만 · 내 자리 아이콘은 주황 · 맨 아래 최근에 쓴 것 세 줄",
+  "작성하기의 조사 줄은 뺐습니다 — 조사는 메뉴 '조사'에서"]]);
 
 autoBdayNotice();
 render();
