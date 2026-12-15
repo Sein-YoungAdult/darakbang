@@ -48,7 +48,8 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:48px;border:1px s
 .done-big h2{font-size:20px;margin:0 0 6px}
 .stp{display:flex;align-items:center;gap:8px;margin:0 0 10px}.stp span{flex:0 0 44px;font-weight:600}.stp small{color:var(--muted);font-size:14px}
 .stp button{appearance:none;width:48px;height:48px;border-radius:12px;border:1px solid var(--line-2);background:var(--tonal);font:inherit;font-size:22px;font-weight:700;color:var(--fg);cursor:pointer}
-.stp input{width:64px;text-align:center;font-weight:700}
+.stp input{width:72px;text-align:center;font-weight:700}
+.pn{display:flex;align-items:center;gap:8px;margin:0 0 8px}.pn b{flex:0 0 18px;color:var(--muted)}.pn input{flex:1;min-width:0}
 textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;background:var(--paper);color:var(--fg);resize:vertical}
 .foot{font-size:12px;color:var(--t3);text-align:center;margin-top:20px}
 [hidden]{display:none!important}
@@ -85,10 +86,10 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
   function form(x) {
     me = x; window.scrollTo(0, 0);
     var body = '';
-    var stp = function (id, label, max) { return '<div class="stp"><span>' + label + '</span><button type="button" data-s="' + id + '" data-d="-1" aria-label="' + label + ' 하나 줄이기">−</button><input id="' + id + '" type="number" inputmode="numeric" min="0" max="' + max + '" value="0"><button type="button" data-s="' + id + '" data-d="1" aria-label="' + label + ' 하나 늘리기">+</button><small>' + (max === 7 ? '일' : '명') + '</small></div>'; };
+    var stp = function (id, label, max, unit) { return '<div class="stp"><span>' + label + '</span><button type="button" data-s="' + id + '" data-d="-1" aria-label="' + label + ' 하나 줄이기">−</button><input id="' + id + '" type="number" inputmode="numeric" min="0" max="' + max + '" value="0"><button type="button" data-s="' + id + '" data-d="1" aria-label="' + label + ' 하나 늘리기">+</button><small>' + unit + '</small></div>'; };
     if (Q.dv) {
-      body = '<h2>' + md(Q.week) + ' 주일까지 한 주</h2>' + stp('dw', '말씀', 7) + stp('dq', '큐티', 7) + stp('de', '전도', 9)
-        + '<label class="f" for="dp">기도제목 <span style="font-weight:400">(선택)</span></label><textarea id="dp" rows="3" maxlength="200" placeholder="이번 주 기도제목을 적어 주세요"></textarea>';
+      body = '<h2>' + md(Q.week) + ' 주일까지 한 주</h2>' + stp('dw', '말씀', 999, '장') + stp('dq', '큐티', 99, '회') + stp('de', '전도', 99, '회')   // 12-15 회장: 일수가 아니라 장 수 · 횟수
+        + '<label class="f" for="dp1">이번 주 기도제목을 적어 주세요</label>' + [1, 2, 3].map(function (i) { return '<div class="pn"><b>' + i + '.</b><input id="dp' + i + '" type="text" maxlength="150" aria-label="기도제목 ' + i + '"></div>'; }).join('');
     } else if (Q.kind === '참석') {
       body = '<h2>참석하나요?</h2>' + seg('a', [['참석', '참석'], ['부분 참석', '부분 참석'], ['불참', '불참'], ['미정', '아직 몰라요']], [val.a || ''])
         + '<div id="part" hidden><div class="row2"><div><label class="f" for="pf">언제부터</label><input id="pf" type="datetime-local"></div><div><label class="f" for="pt">언제까지</label><input id="pt" type="datetime-local"></div></div></div>'
@@ -131,8 +132,8 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
     var picked = function (k) { return [].map.call(app.querySelectorAll('[data-k="' + k + '"] .opt[aria-pressed="true"]'), function (b) { return b.getAttribute('data-v'); }); };
     if (Q.dv) {
       var num = function (id) { var el = document.getElementById(id), n = Math.floor(+el.value); return isFinite(n) && n >= 0 && n <= +el.max && el.value !== '' ? n : null; };
-      v = { w: num('dw'), q: num('dq'), e: num('de'), p: document.getElementById('dp').value.trim() };
-      if (v.w === null || v.q === null || v.e === null) { err.innerHTML = '<div class="msg bad">말씀 · 큐티는 0~7일, 전도는 0~9명으로 적어 주세요.</div>'; return; }
+      v = { w: num('dw'), q: num('dq'), e: num('de'), p: [1, 2, 3].map(function (i) { return document.getElementById('dp' + i).value.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n') };
+      if (v.w === null || v.q === null || v.e === null) { err.innerHTML = '<div class="msg bad">말씀 · 큐티 · 전도 숫자를 다시 확인해 주세요.</div>'; return; }
     } else if (Q.kind === '참석') {
       v.a = picked('a')[0];
       if (!v.a) { err.innerHTML = '<div class="msg bad">참석 여부를 골라 주세요.</div>'; return; }
@@ -147,7 +148,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
     api('q.ans', { name: me.n, value: v }).then(function (j) {
       if (!j || !j.ok) { b.disabled = false; b.textContent = '보내기'; err.innerHTML = '<div class="msg bad">' + esc((j && j.error) || '보내지 못했어요 — 다시 눌러 주세요') + '</div>'; return; }
       me.done = true;
-      var said = Q.dv ? '말씀 ' + v.w + '일 · 큐티 ' + v.q + '일 · 전도 ' + v.e + '명' + (v.p ? ' · 기도제목 1' : '') : Q.kind === '참석' ? (v.a === '미정' ? '아직 몰라요' : v.a) + (v.car === '제공' ? ' · 차량 ' + v.seats + '명 태움' : v.car === '필요' ? ' · 차량 필요' : '') : v.pick.join(', ');
+      var said = Q.dv ? '말씀 ' + v.w + '장 · 큐티 ' + v.q + '회 · 전도 ' + v.e + '회' + (v.p ? ' · 기도제목 ' + v.p.split('\n').length : '') : Q.kind === '참석' ? (v.a === '미정' ? '아직 몰라요' : v.a) + (v.car === '제공' ? ' · 차량 ' + v.seats + '명 태움' : v.car === '필요' ? ' · 차량 필요' : '') : v.pick.join(', ');
       app.innerHTML = head() + '<div class="card done-big"><div class="ck">✓</div><h2>' + esc(me.n) + '님 ' + (Q.dv ? '기록이' : '답이') + ' 들어갔어요</h2><p style="margin:0;color:var(--muted);font-size:15px">' + esc(said) + '</p></div>'
         + '<button type="button" class="btn ghost" id="again">' + (Q.dv ? '다른 사람 적기' : '다른 사람 답하기') + '</button><p class="foot">바꾸고 싶으면 이 링크로 다시 들어와 보내면 됩니다.</p>';
       document.getElementById('again').onclick = names;
