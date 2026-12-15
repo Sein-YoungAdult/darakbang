@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v329';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v330';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -19907,6 +19907,50 @@ CHANGELOG.unshift(['2026-12-15', '', '운영 탭 다듬기', [
   "칸마다 제목을 누르면 접고 펼칩니다 — 이 기기에서 기억합니다"]]);
 
 CHANGELOG.unshift(['2026-12-15', '', "사역 보드 안 '사역 보드로 가기' 뺌", ["사역 보드 안에서 할 일 ⋯ 메뉴에 그 보드로 가는 줄이 나오지 않습니다 — 다른 화면에서는 그대로"]]);
+
+/* ==================== v330 — 완료 창 파일 붙이기 (12-15 회장 카드 '아이콘 모양') ==================== */
+const FASUB330 = {5:'1_기획', 0:'1_기획', 1:'2_모집명단', 2:'3_내용', 3:'4_현장', 4:'5_사후'};
+function faWhere330(t){ const e = t.ev ? EVENTS.find(x => x.name === t.ev) : null;
+  if (e) { const sub = FASUB330[t.step] || '3_내용'; return { meta: { ev: e.id, sub }, where: `4_사역 › ${e.name} 폴더 › ${sub}` }; }
+  const area = typeof opsArea251 === 'function' && opsArea251(t) === '재정 · 예산' ? '3_회계' : '1_운영'; return { meta: { area, sub: '자료' }, where: `${area} › 자료` }; }
+const faCan330 = t => !!t && t.type !== '청구' && !S.arch && !(typeof fk293 === 'function' && fk293(t)) && !!S.role && FAWHO330(t).includes(S.role);
+const FATOP330 = ['지도목사', '부장', '회장', '총무', '회계', '목양국장', '선교국장', '문화국장', '예배국장'], FAWHO330 = t => t.ev && EVENTS.find(x => x.name === t.ev) ? FATOP330.concat(['셀리더', '새가족팀장', '한가족팀장']) : FATOP330;   // 서버 fuStart 권한 그대로(사역 LEAD · 운영 TOP)
+const faName330 = (t, f) => { const ext = (String(f.name).match(/\.([A-Za-z0-9]{1,5})$/) || [, ''])[1].toLowerCase(), d = /^\d{4}-\d\d-\d\d$/.test(String(t.due || '')) ? t.due : TODAYISO; return `${d}_${fuNm293(t.title) || '파일'}${ext ? '.' + ext : ''}`; };
+async function faSend330(t, f, line){ const w = faWhere330(t), d = /^\d{4}-\d\d-\d\d$/.test(String(t.due || '')) ? t.due : TODAYISO;
+  const r = await fuSend293(f, Object.assign({ kind: 'task', title: t.title, date: d }, w.meta), x => { if (line) line.textContent = `올리는 중 ${Math.round(x * 100)}%`; });
+  if (!r.ok) { toast(r.error || '올리지 못했습니다'); return false; }
+  t.file293 = { n: r.file.name, id: r.file.id, s: r.file.size, by: S.role, at: TODAYISO }; log('할 일', '파일 붙임', t.title + ' — ' + r.file.name);
+  if (r.priv) toast('공유 드라이브 링크가 없어 관리자 폴더에 저장됨(관리자에게 알려 주세요)'); return true; }
+{ const _dm330 = dmOpen307; dmOpen307 = function(t){ const r = _dm330.apply(this, arguments); try { if (!faCan330(t)) return r;
+    const a = document.getElementById('dm307t'), fm = document.getElementById('dmf307'); if (!a || !fm || document.getElementById('fa330b')) return r;
+    const wrap = document.createElement('div'); wrap.className = 'tw330'; a.parentNode.insertBefore(wrap, a); wrap.appendChild(a);
+    wrap.insertAdjacentHTML('beforeend', `<button type="button" class="pc330" id="fa330b" aria-label="파일 붙이기 (선택)" title="파일 붙이기 (선택)">📎</button><input type="file" id="fa330f" hidden>`);
+    wrap.insertAdjacentHTML('afterend', `<div class="fn330" id="fa330n" hidden></div>`);
+    const b = document.getElementById('fa330b'), inp = document.getElementById('fa330f'), ln = document.getElementById('fa330n'), w = faWhere330(t);
+    const show = () => { const f = inp.files && inp.files[0]; b.classList.toggle('on', !!f); ln.hidden = !f; ln.innerHTML = f ? `<i>📎</i><span><b>${esc(faName330(t, f))}</b><small>${esc(w.where)}</small></span><button type="button" class="x330" aria-label="파일 빼기">✕</button>` : '';
+      const x = ln.querySelector('.x330'); if (x) x.onclick = () => { inp.value = ''; show(); }; };
+    b.onclick = () => inp.click(); inp.onchange = show;
+    const orig = fm.onsubmit; fm.onsubmit = async ev => { ev.preventDefault(); const f = inp.files && inp.files[0]; if (!f) return orig(ev);
+      const ok = document.getElementById('dm307ok'); if (ok) ok.disabled = true; const st_ = ln.querySelector('small');
+      const done = await faSend330(t, f, st_); if (!done) { if (ok) ok.disabled = false; if (st_) st_.textContent = w.where; return; } return orig(ev); };
+  } catch (e) { console.error('v330 파일 붙이기', e); } return r; }; }
+function faChange330(id){ const t = TASKS.find(x => x.id === id); if (!t) return; const w = faWhere330(t);
+  modal(`<div class="head"><div><small>파일 바꾸기 · ${esc(t.ev || '')}</small><h3>${esc(t.title)}</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><div class="form fu293"><label>파일 고르기 <input type="file" id="fa330c"></label><p class="note">드라이브 › ${esc(w.where)} 에 날짜_할 일 이름으로 — 옛 파일은 바뀝니다</p><small class="mu" id="fa330p"></small>
+  <button class="btn p" type="button" id="fa330go">올리기</button></div></div>`, () => { document.getElementById('fa330go').onclick = async () => { const f = (document.getElementById('fa330c').files || [])[0]; if (!f) { toast('올릴 파일을 먼저 고르세요'); return; }
+    const g = document.getElementById('fa330go'); g.disabled = true; if (await faSend330(t, f, document.getElementById('fa330p'))) { closeModal(); render(); toast('파일을 바꿨습니다'); } else g.disabled = false; }; }); }
+{ const _ts330 = taskSheet318; taskSheet318 = function(id){ const r = _ts330.apply(this, arguments); try { const t = TASKS.find(x => x.id === id), sh = document.getElementById('sh318');
+    if (!t || !sh || !faCan330(t) || sh.querySelector('.fl321')) return r; const f = t.file293 && t.file293.id ? t.file293 : null; if (!f) return r;
+    const m = sh.querySelector('.meta318'); if (m) m.insertAdjacentHTML('afterend', `<div class="fl321"><b>붙인 파일</b><span>${fuLink293(f)} <small class="mu">· ${esc(f.by || '')} ${f.at ? mdS(f.at) : ''}</small></span><button type="button" class="btn s" onclick="faChange330(${id})">파일 바꾸기</button></div>`); } catch (e) { console.error('v330 시트 파일', e); } return r; }; }
+{ const st330 = document.createElement('style'); st330.id = 'v330css'; st330.textContent = `
+.tw330{position:relative}.tw330 textarea{padding-right:48px!important;width:100%}
+.pc330{position:absolute;right:8px;bottom:10px;width:36px;height:36px;min-height:0!important;border-radius:50%;border:0;background:#F1EEEA;font-size:17px;line-height:36px;padding:0;cursor:pointer}.pc330.on{background:#DCEAF6}
+.fn330{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 2px 0;font-size:12.5px;color:#3E6F96}.fn330[hidden]{display:none}.fn330 i{font-style:normal}.fn330 b{font-weight:600;word-break:break-all}.fn330 small{display:block;color:#8A817A;font-size:11.5px}
+.x330{border:0;background:none;color:#8A817A;font-size:14px;min-height:0!important;padding:4px;cursor:pointer}`; document.head.appendChild(st330); }
+CHANGELOG.unshift(['2026-12-15', '', '완료 창 📎 파일 붙이기', [
+  "할 일을 끝낼 때 메모 칸 오른쪽 아래 📎를 누르면 파일을 하나 붙일 수 있습니다(선택). 붙이지 않으면 예전과 같습니다",
+  "드라이브 저장: 사역 일은 4_사역 › 사역 폴더 › 단계 폴더, 운영 일은 1_운영(재정은 3_회계) › 자료 — 이름은 마감날짜_할일이름",
+  "할 일 시트에 붙인 파일 링크와 '파일 바꾸기'가 나옵니다"]]);
 
 autoBdayNotice();
 render();
