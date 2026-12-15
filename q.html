@@ -50,6 +50,7 @@ select,input{font:inherit;font-size:16px;width:100%;min-height:48px;border:1px s
 .stp button{appearance:none;width:48px;height:48px;border-radius:12px;border:1px solid var(--line-2);background:var(--tonal);font:inherit;font-size:22px;font-weight:700;color:var(--fg);cursor:pointer}
 .stp input{width:72px;text-align:center;font-weight:700}
 .pn{display:flex;align-items:center;gap:8px;margin:0 0 8px}.pn b{flex:0 0 18px;color:var(--muted)}.pn input{flex:1;min-width:0}
+.pnadd{appearance:none;border:1px dashed var(--line-2);background:none;border-radius:12px;width:100%;min-height:44px;font:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}.pnadd[hidden]{display:none}
 textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;background:var(--paper);color:var(--fg);resize:vertical}
 .foot{font-size:12px;color:var(--t3);text-align:center;margin-top:20px}
 [hidden]{display:none!important}
@@ -83,13 +84,14 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
   function seg(key, opts, cur, cls) {
     return '<div class="' + (cls || 'seg') + '" data-k="' + key + '">' + opts.map(function (o) { var v = o[0]; return '<button type="button" class="opt" data-v="' + esc(v) + '" aria-pressed="' + (cur.indexOf(v) >= 0) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>';
   }
+  var PN_MAX = 5;
   function form(x) {
     me = x; window.scrollTo(0, 0);
     var body = '';
     var stp = function (id, label, max, unit) { return '<div class="stp"><span>' + label + '</span><button type="button" data-s="' + id + '" data-d="-1" aria-label="' + label + ' 하나 줄이기">−</button><input id="' + id + '" type="number" inputmode="numeric" min="0" max="' + max + '" value="0"><button type="button" data-s="' + id + '" data-d="1" aria-label="' + label + ' 하나 늘리기">+</button><small>' + unit + '</small></div>'; };
     if (Q.dv) {
       body = '<h2>' + md(Q.week) + ' 주일까지 한 주</h2>' + stp('dw', '말씀', 999, '장') + stp('dq', '큐티', 99, '회') + stp('de', '전도', 99, '회')   // 12-15 회장: 일수가 아니라 장 수 · 횟수
-        + '<label class="f" for="dp1">이번 주 기도제목을 적어 주세요</label>' + [1, 2, 3].map(function (i) { return '<div class="pn"><b>' + i + '.</b><input id="dp' + i + '" type="text" maxlength="150" aria-label="기도제목 ' + i + '"></div>'; }).join('');
+        + '<label class="f" for="dp1">이번 주 기도제목을 적어 주세요</label>' + [1, 2, 3].map(function (i) { return '<div class="pn"><b>' + i + '.</b><input id="dp' + i + '" type="text" maxlength="150" aria-label="기도제목 ' + i + '"></div>'; }).join('') + '<button type="button" class="pnadd" id="dpadd">+ 기도제목 더</button>';   // 12-15 회장: 셋보다 많을 수 있음 — 다섯까지(서버도 다섯 줄)
     } else if (Q.kind === '참석') {
       body = '<h2>참석하나요?</h2>' + seg('a', [['참석', '참석'], ['부분 참석', '부분 참석'], ['불참', '불참'], ['미정', '아직 몰라요']], [val.a || ''])
         + '<div id="part" hidden><div class="row2"><div><label class="f" for="pf">언제부터</label><input id="pf" type="datetime-local"></div><div><label class="f" for="pt">언제까지</label><input id="pt" type="datetime-local"></div></div></div>'
@@ -118,6 +120,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
     });
     var car = document.getElementById('car'); if (car) car.onchange = sync;
     [].forEach.call(app.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { var el = document.getElementById(b.getAttribute('data-s')), mx = +el.max; el.value = Math.max(0, Math.min(mx, (Math.floor(+el.value) || 0) + (+b.getAttribute('data-d')))); }; });
+    var pa = document.getElementById('dpadd'); if (pa) pa.onclick = function () { var n = app.querySelectorAll('.pn').length + 1; if (n > PN_MAX) return; pa.insertAdjacentHTML('beforebegin', '<div class="pn"><b>' + n + '.</b><input id="dp' + n + '" type="text" maxlength="150" aria-label="기도제목 ' + n + '"></div>'); document.getElementById('dp' + n).focus(); pa.hidden = n >= PN_MAX; };
     document.getElementById('send').onclick = send;
     sync();
   }
@@ -132,7 +135,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
     var picked = function (k) { return [].map.call(app.querySelectorAll('[data-k="' + k + '"] .opt[aria-pressed="true"]'), function (b) { return b.getAttribute('data-v'); }); };
     if (Q.dv) {
       var num = function (id) { var el = document.getElementById(id), n = Math.floor(+el.value); return isFinite(n) && n >= 0 && n <= +el.max && el.value !== '' ? n : null; };
-      v = { w: num('dw'), q: num('dq'), e: num('de'), p: [1, 2, 3].map(function (i) { return document.getElementById('dp' + i).value.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n') };
+      v = { w: num('dw'), q: num('dq'), e: num('de'), p: [].map.call(app.querySelectorAll('.pn input'), function (el) { return el.value.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n') };
       if (v.w === null || v.q === null || v.e === null) { err.innerHTML = '<div class="msg bad">말씀 · 큐티 · 전도 숫자를 다시 확인해 주세요.</div>'; return; }
     } else if (Q.kind === '참석') {
       v.a = picked('a')[0];
