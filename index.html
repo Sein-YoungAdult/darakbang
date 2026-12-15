@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v312';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v313';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14014,7 +14014,7 @@ function va201Bar(){ let el = document.getElementById('va201'); const on = va201
   if (!on) { if (el) el.remove(); if (typeof SRV !== 'undefined' && SRV.on && SRV.state === 'in' && SRV.user && !SRV.user.va) vaClr201(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'va201'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
   const left = SRV.on && SRV.exp201 ? Math.max(0, Math.round((SRV.exp201 - Date.now()) / 60000)) : 0;
-  el.innerHTML = `<span>👁 관리자 보기 — <b>${esc(S.name || '')} · ${esc(vaSeat201())}</b> 화면 · 읽기 전용${SRV.on ? ' · 바꿔도 저장되지 않음' : ''}</span>${left ? `<span class="n">${left}분 남음</span>` : ''}<button type="button" onclick="vaBack201()">관리자로 돌아가기</button>`; }
+  el.innerHTML = `<span class="t313">👁 <span class="lg313">관리자 보기 — </span><b>${esc(S.name || '')} · ${esc(vaSeat201())}</b><span class="lg313"> 화면 · 읽기 전용${SRV.on ? ' · 바꿔도 저장되지 않음' : ''}</span><span class="ph313"> 보는 중</span></span>${left ? `<span class="n">${left}분<span class="lg313"> 남음</span></span>` : ''}<button type="button" onclick="vaBack201()"><span class="lg313">관리자로 </span>돌아가기</button>`; }   // v313 — 폰은 한 줄(lg313 숨김 · ph313 보임)
 /* 들어가기 — 실제 판 */
 async function va201(i){ const u = (SRV.users || [])[i]; if (!u || va201.busy) return;
   if (!confirm(`${u.name} · ${u.role}${u.seat && u.seat !== u.role ? ' ' + u.seat : ''} — 이 자리의 화면을 읽기 전용으로 봅니다(1시간). 작업 기록에 남습니다. 볼까요?`)) return;
@@ -19183,6 +19183,25 @@ CHANGELOG.unshift(['2026-12-15', '', '조사를 따로 메뉴로', [
 CHANGELOG.unshift(['2026-12-15', '', '해 고르기에서 예시 빼기', [
   "위 줄 해 칩(PC는 위 해 단추)을 누르면 이제 2027년(올해)과 마감한 해 불러오기만 나옵니다 — 예시(연습용 가상 자료)는 뺐습니다",
   "마감한 해 불러오기 창의 '예시 마감본 열기'도 뺐습니다. 해를 마감하면(2028년 1월) 그 해가 여기에 생깁니다"]]);
+
+/* ==================== v313 — 폰 관리자 보기 띠가 위 줄(메뉴)을 덮던 것 (회장 12-15 iPhone, 같이: changes/v313.py) ==================== */
+{ const st313 = document.createElement('style'); st313.id = 'nd313css'; st313.textContent = `
+.ph313{display:none}
+@media screen and (max-width:900px){
+ #va201{flex-wrap:nowrap;justify-content:flex-start;gap:8px;box-sizing:border-box;height:calc(44px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) max(8px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))!important;font-size:13.5px;white-space:nowrap}
+ #va201 .lg313{display:none}#va201 .ph313{display:inline}
+ #va201 .t313{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ #va201 .n{flex:none}#va201 button{flex:none;min-height:32px;padding:5px 12px}
+ body.va201.tb308{padding-top:0!important}
+ body.va201.tb308 #tb308:not([hidden]){top:calc(env(safe-area-inset-top,0px) + 44px)!important;height:52px!important;padding-top:0!important}
+ body.va201.tb308 .page{padding-top:calc(env(safe-area-inset-top,0px) + 102px)!important}
+ body.va201.tb308 .subtabs{top:calc(env(safe-area-inset-top,0px) + 96px)!important}
+ body.va201.tb308 .srvst{top:calc(env(safe-area-inset-top,0px) + 102px)!important}
+ body.va201.tb308.menu-open .sb{top:calc(env(safe-area-inset-top,0px) + 96px)!important}
+}
+`; document.head.appendChild(st313); }
+CHANGELOG.unshift(['2026-12-15', '', '폰 관리자 보기 띠', [
+  "폰에서 관리자 보기 안내 띠가 위 줄을 덮어 메뉴 · 종 · 찾기가 눌리지 않던 것을 고쳤습니다 — 띠는 한 줄(👁 이름 · 자리 보는 중 · 남은 분 · 돌아가기)로 줄이고, 위 줄은 그 아래에 붙습니다"]]);
 
 autoBdayNotice();
 render();
