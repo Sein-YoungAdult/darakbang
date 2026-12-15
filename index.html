@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v317';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v319';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -18748,11 +18748,11 @@ function yrLab308(){ return S.arch ? ['arch', (typeof archName === 'function' ? 
 function tbRender308(){ let el = document.getElementById('tb308'); const on = tbOn308(); document.body.classList.toggle('tb308', on);
   if (!on) { if (el) el.hidden = true; return; }
   if (!el) { el = document.createElement('div'); el.id = 'tb308'; el.setAttribute('role', 'banner'); document.body.appendChild(el); }
-  el.hidden = false; const det = document.body.classList.contains('detail'), m = S.role === '마스터', A = m ? [] : alerts(), red = A.some(a => a.lvl === 'red'), [yk, yl] = yrLab308();
+  el.hidden = false; const det = document.body.classList.contains('detail'), m = S.role === '마스터', [yk, yl] = yrLab308(), fn = m ? 0 : fdCount314();   // v314 — 종 = 새 소식
   el.innerHTML = (det ? `<button type="button" class="tbk308" aria-label="뒤로" onclick="closeMenu();goBack()">${ic308('back')}</button>` : `<button type="button" class="tbb308" aria-label="다락방 — 내 화면으로" onclick="closeMenu();go(homeDoor())"><span class="bsheep270" aria-hidden="true"></span><b>다락방</b></button>`)
     + (m ? '' : `<button type="button" class="tby308 ${yk}" aria-label="해 고르기 — 지금 ${esc(yl)}" onclick="closeMenu();yrSheet308()">${esc(yl)}${ic308('down', 14)}</button>`)
     + `<span class="tbs308"></span><button type="button" class="tbi308" id="tbq308" aria-label="찾기" onclick="closeMenu();search308()">${ic308('search')}</button>`
-    + (m ? '' : `<button type="button" class="tbi308" id="tbl308" aria-label="살펴볼 것${A.length ? ' ' + A.length + '개' : ''}" onclick="closeMenu();alertList()">${ic308('bell')}${A.length ? `<i class="${red ? 'r' : 'y'}">${A.length > 99 ? '99+' : A.length}</i>` : ''}</button>`)
+    + (m ? '' : `<button type="button" class="tbi308" id="tbl308" aria-label="알림${fn ? ' — 새 소식 ' + fn + '개' : ''}" onclick="closeMenu();bellSheet314(null)">${ic308('bell')}${fn ? `<i class="r">${fn > 99 ? '99+' : fn}</i>` : ''}</button>`)
     + `<button type="button" class="tbi308" id="tbm308" aria-label="메뉴" aria-expanded="false" onclick="menuTog308()">${ic308('menu')}</button>`;
   tbSync308(); }
 function tbSync308(){ const b = document.getElementById('tbm308'); if (!b) return; const o = document.body.classList.contains('menu-open'); b.innerHTML = ic308(o ? 'x' : 'menu'); b.setAttribute('aria-label', o ? '메뉴 닫기' : '메뉴'); b.setAttribute('aria-expanded', String(o)); }
@@ -18795,10 +18795,6 @@ function yrSheet308(){ const [yk] = yrLab308(), row = (k, on, b, sm, oc) => `<bu
  .ysr308 span{display:grid;gap:2px;min-width:0;flex:1}.ysr308 b{font-size:15px}.ysr308 small{font-size:12.5px;color:var(--muted);line-height:1.4;white-space:normal;word-break:keep-all}
  .ysr308 em{font-style:normal;font-size:12px;font-weight:700;color:var(--pri-text);flex:none}
  .ysr308.on{box-shadow:inset 0 0 0 2px #F3B78C;background:#FFF8F2}
-}
-@media screen and (max-width:900px) and (max-height:720px){
- /* 키 작은 폰(iPhone Safari): 위 줄 52px만큼 — 그림 머리의 경고등 알약은 위 줄 종이(같은 목록)가 대신 */
- body.tb308 #page .hd271 .hdp271{display:none!important}
 }
 `; document.head.appendChild(st308); }
 CHANGELOG.unshift(['2026-12-15', '', '폰 위 줄 · 아래 막대 통일', [
@@ -19266,6 +19262,104 @@ CHANGELOG.unshift(['2026-12-15', 'v317', '경건 기록 단위 · 기도제목 1
   "말씀은 장 수, 큐티 · 전도는 횟수로 — 주간 입력 · 셀원 링크 모두 7 · 9를 넘게 적을 수 있습니다(말씀 999 · 큐티 · 전도 99까지)",
   "셀원 링크 기도제목은 '이번 주 기도제목을 적어 주세요' 아래 1. 2. 3. 칸 — 셀리더 창에는 한 칸에 하나씩 들어옵니다",
   "셀원 기록을 못 불러오면 까닭을 보여 줍니다(새해 판에서 연 창은 주일이 달라 채우지 않음 등) · 관리자 '이 직책으로 보기'에서도 보입니다(서버 2026-12-15d)"]]);
+
+/* ==================== v314 — 종 = 새 소식 알림함(묶음별) · 경고등은 내 화면 알약으로 (회장 12-15, 같이: changes/v314.py) ==================== */
+const FDG314 = ['요청', '조사', '공지', '사역', '문서', '할 일', '청구'];
+let BG314 = null;
+const fdDate314 = str => { const m = /(\d{1,2})\/(\d{1,2})/.exec(String(str || '')); if (!m) return ''; let y = +TODAYISO.slice(0, 4); const iso = (yy) => `${yy}-${String(m[1]).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}`; return iso(y) > TODAYISO ? iso(y - 1) : iso(y); };
+function fdStore314(){ let A = {}; try { A = JSON.parse(localStorage.getItem('sein_feed314') || '{}') || {}; } catch (e) { A = {}; } return A; }
+function fdMine314(){ const A = fdStore314(), k = S.name || S.role || ''; return { A, k, me: A[k] || null }; }
+function fdSave314(A){ if (typeof va201On === 'function' && va201On()) return; try { localStorage.setItem('sein_feed314', JSON.stringify(A)); } catch (e) {} }
+/* 새 소식 모으기 — {k, g, t, who, d, due, go} */
+function feed314raw(){ if (!S.role || S.role === '마스터') return [];
+  const out = [], me = S.role, D30 = shift(TODAYISO, -30), T = tier(), all = isBoss() || T === 0 || ['회장', '총무'].includes(me), dept = deptOfRole(me), cell = myCell ? myCell() : null;
+  const evOf = n => EVENTS.find(e => e.name === n) || {}, inScope = ev => all || (dept && evOf(ev).dept === dept) || evOf(ev).owner === me;
+  const okDoc = new Set();
+  /* 요청 — 결재 · 확인 · 반려 */
+  if (typeof boss245 === 'function' && boss245()) okAll245().forEach(x => { if (x.d) okDoc.add(x.d.id); out.push({k:'q:' + (x.ap ? 'a' + x.ap.id : x.d ? 'd' + x.d.id : x.t), g:'요청', t:x.t + (x.ok ? ' — 결재' : ' — 확인'), who:x.ap ? x.ap.owner : x.d ? x.d.by : '', d:x.d ? x.d.date : x.ap ? fdDate314(x.ap.date) : '', go:x.run}); });
+  else EX.approvals.filter(a => a.status === '대기' && a.owner !== me && (T === 0 || (me === '회장' && (a.type === '문서 수정' || (a.type === '상태 변경' && canStatus()))))).forEach(a => out.push({k:'q:a' + a.id, g:'요청', t:a.name, who:a.owner, d:fdDate314(a.date), go:`openSummary(${a.id})`}));
+  EX.approvals.filter(a => a.type === '문서 수정' && a.status === '반려' && a.owner === me).forEach(a => out.push({k:'q:r' + a.id, g:'요청', t:`${a.name} — 반려`, who:a.ok || '', d:fdDate314(a.date), go:`openSummary(${a.id})`}));
+  /* 조사 — 내 답 · 셀리더는 우리 셀 응답 */
+  SURVEYS.filter(sv => needsMe(sv)).forEach(sv => out.push({k:'s' + sv.id, g:'조사', t:`${sv.title} — 내 답 기다림`, who:sv.by, d:sv.at || '', due:sv.deadline, go:`go('ask-${sv.id}')`}));
+  if (me === '셀리더' && cell) SURVEYS.filter(sv => !sv.closed && sv.kind !== '신청' && visible(sv) && !needsMe(sv) && tgt(sv).some(x => x.group === cell && !sv.resp[x.key])).forEach(sv => out.push({k:'sc' + sv.id, g:'조사', t:`${sv.title} — 우리 셀 응답 받기`, who:sv.by, d:sv.at || '', due:sv.deadline, go:`go('ask-${sv.id}')`}));
+  /* 공지 · 사역 공지 */
+  NOTICES.filter(n => n.date >= D30 && n.date <= TODAYISO).forEach(n => out.push({k:'n' + n.id, g:n.kind === '사역' ? '사역' : '공지', t:n.text, who:n.by, d:n.date, own:n.by === me, read:SEEN.has(`n${n.id}:${S.name}`), go:'noticeList()'}));
+  /* 문서 — 남이 올린 것 */
+  DOCREC.filter(d => !d._ver && d.date >= D30 && d.date <= TODAYISO && d.by !== me && !okDoc.has(d.id) && (d.ev ? inScope(d.ev) : T <= 1 && d.kind === '회의록')).forEach(d => out.push({k:'d' + d.id, g:'문서', t:`${d.kind === '국기록' ? '국 기록' : d.kind} — ${d.title}`, who:d.by, d:d.date, go:`docRun({d:DOCREC.find(x=>x.id===${d.id})})`}));
+  /* 할 일 — 남이 맡긴 일 */
+  TASKS.filter(t => isMine(t) && st(t) !== '완료' && t.type !== '청구' && t.by && t.by !== me && !['체크리스트', '매월'].includes(t.by) && (!t.fresh || t.fresh >= D30)).forEach(t => out.push({k:'t' + t.id, g:'할 일', t:t.title + (t.ev ? ' · ' + t.ev : ''), who:t.by, d:t.fresh || '', go:`ibGo235('t${t.id}')`}));
+  /* 청구 — 이체 완료 */
+  const mk = myKey();
+  TASKS.filter(t => t.type === '청구' && t.paidOut && t.paidOut >= D30 && ((mk && t.byKey === mk) || (!t.byKey && t.by === me))).forEach(t => out.push({k:'c' + t.id, g:'청구', t:`${t.title} — 이체 완료 ${won(t.amt || 0)}원`, who:'회계', d:t.paidOut, go:`openClaim(${t.id})`}));
+  return out; }
+/* 읽음 — 처음 쓸 때 날짜 없는 것(조사 빼고) · 7일 넘은 것은 읽음으로 시작 */
+function feed314(){ const F = feed314raw(), { A, k, me } = fdMine314(); let M = me;
+  if (!M && F.length) { const w7 = shift(TODAYISO, -7); M = A[k] = { base:TODAYISO, seen:F.filter(x => x.d ? x.d < w7 : x.g !== '조사').map(x => x.k) }; fdSave314(A); }
+  const seen = new Set((M && M.seen) || []);
+  F.forEach(x => { x.un = !(seen.has(x.k) || x.own || x.read); });
+  return F.sort((a, b) => (b.un - a.un) || String(b.d || b.due || '').localeCompare(String(a.d || a.due || ''))); }
+function fdCount314(){ try { return feed314().filter(x => x.un).length; } catch (e) { console.error('알림 수', e); return 0; } }
+function fdMark314(keys){ const { A, k } = fdMine314(); const M = A[k] = A[k] || { base:TODAYISO, seen:[] }; const S0 = new Set(M.seen); keys.forEach(x => S0.add(x));
+  const live = new Set(feed314raw().map(x => x.k)); M.seen = [...S0].filter(x => live.has(x) || keys.includes(x)).slice(-600); fdSave314(A); }
+function fdAll314(g){ fdMark314(feed314().filter(x => x.un && (!g || x.g === g)).map(x => x.k)); bellSheet314(); fdBadge314(); }
+function fdGo314(k){ const x = feed314().find(y => y.k === k); fdMark314([k]); closeModal(); fdBadge314(); if (x && x.go) setTimeout(() => { try { (0, eval)(x.go); } catch (e) { console.error('알림 열기', e); } }, 30); }
+function fdBadge314(){ try { if (typeof tbRender308 === 'function') tbRender308(); pcBell314(); } catch (e) {} }
+function bellSheet314(g){ if (g !== undefined) BG314 = g; const F = feed314(), un = F.filter(x => x.un);
+  const row = x => `<button type="button" class="fr314${x.un ? ' un' : ''}" onclick="fdGo314('${x.k}')"><span class="fm314"><b>${esc(x.t)}</b><small>${esc(x.who || '')}${x.who ? ' · ' : ''}${x.due ? '마감 ' + md(x.due) : x.d ? md(x.d) : ''}</small></span><i${x.un ? ' class="fd314"' : ''}></i></button>`;
+  let head, body;
+  if (!BG314 || !F.some(x => x.g === BG314)) { BG314 = null; const G = FDG314.map(g => ({g, L:F.filter(x => x.g === g)})).filter(o => o.L.length);
+    head = `<div><h3>알림</h3></div>${un.length ? `<button type="button" class="fall314" onclick="fdAll314()">모두 읽음</button>` : ''}`;
+    body = (G.length ? `<div class="gr314">${G.map(o => { const n = o.L.filter(x => x.un), top = n[0] || o.L[0]; return `<button type="button" class="ng299 g314${n.length ? '' : ' rd'}" data-g="${o.g}" onclick="bellSheet314('${o.g}')"><span class="ngl299">${o.g}</span><span class="gm314"></span><span class="gn314">${n.length ? `<b>${n.length}</b>개` : `<em class="z">새 소식 없음</em>`}</span><i>›</i></button>`; }).join('')}</div>` : `<div class="empty sheep" id="fdempty314">최근 30일 새 소식이 없습니다</div>`)
+      + `<p class="fn314">최근 30일 · 읽음 표시는 이 기기에 남습니다</p>`;
+  } else { const L = F.filter(x => x.g === BG314), n = L.filter(x => x.un);
+    head = `<button type="button" class="bk314" aria-label="알림 묶음으로" onclick="bellSheet314(null)">‹</button><div><h3>${BG314} <b class="hc314">${L.length}</b></h3></div>${n.length ? `<button type="button" class="fall314" onclick="fdAll314(BG314)">모두 읽음</button>` : ''}`;
+    body = L.map(row).join(''); }
+  modal(`<div class="head bh314">${head}<button class="x" onclick="closeModal()">×</button></div><div class="cont fs314" id="fd314">${body}</div>`);
+  const md_ = document.getElementById('modal'); if (md_) md_.classList.add('bell314'); }
+{ const _cm314 = closeModal; closeModal = function(){ const r = _cm314.apply(this, arguments); try { const m = document.getElementById('modal'); if (m && !document.getElementById('fd314')) m.classList.remove('bell314'); } catch (e) {} return r; }; }
+/* PC — 위 경로 줄 오른쪽 종 */
+function pcBell314(){ const tb = document.querySelector('.topbar'); if (!tb) return; let b = document.getElementById('pcb314'); const on = !!S.role && S.role !== '마스터';
+  if (!on) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'pcb314'; b.className = 'pcb314'; b.onclick = () => bellSheet314(null); const a = document.getElementById('topauth'); tb.insertBefore(b, a || null); }
+  const n = fdCount314(); b.setAttribute('aria-label', '알림' + (n ? ' — 새 소식 ' + n + '개' : '')); b.innerHTML = ic308('bell', 22) + (n ? `<i>${n > 99 ? '99+' : n}</i>` : ''); }
+{ const _rc314 = renderChrome; renderChrome = function(){ const x = _rc314.apply(this, arguments); try { pcBell314(); } catch (e) { console.error('PC 종', e); } return x; }; }
+{ const st314 = document.createElement('style'); st314.id = 'nd314css'; st314.textContent = `
+.bell314 .bh314{align-items:center}.bell314 .bh314 > div{flex:1;min-width:0}.bell314 .bh314 h3{margin:0;font-size:20px}
+.fall314{border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--pri-text,#B4501A);padding:8px 6px;margin-right:4px;cursor:pointer;flex:none}
+.bk314{border:0;background:none;font:inherit;font-size:26px;line-height:1;color:var(--fg);width:36px;height:40px;margin-left:-8px;cursor:pointer;flex:none}
+.hc314{font-size:16px;color:var(--muted,#7A716A);font-weight:700;margin-left:2px}
+.fs314{display:grid;padding-top:2px!important}
+.gr314{display:grid;padding:0 0 4px}
+.g314{grid-template-columns:54px minmax(0,1fr) auto 12px!important}
+.g314 .gn314{display:flex;align-items:baseline;gap:2px;font-size:14px;color:var(--fg,#221E1B)}
+.g314 .gn314 b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--danger,#D64545)}
+.g314 .gn314 em.z{font-style:normal;font-size:13px;color:var(--muted,#7A716A);font-weight:600}
+.g314.rd .ngl299{opacity:.6}
+.g314[data-g="요청"] .ngl299{color:#6A3FA0;background:#F1EAFA}
+.g314[data-g="조사"] .ngl299{color:#2E6B4F;background:#E6F3EC}
+.g314[data-g="공지"] .ngl299{color:#B4501A;background:#FFF0E5}
+.g314[data-g="사역"] .ngl299{color:#8A6A00;background:#FFF6D6}
+.g314[data-g="문서"] .ngl299{color:#3F5A86;background:#EAF0F8}
+.g314[data-g="할 일"] .ngl299{color:#A23B5A;background:#FBEAF0}
+.g314[data-g="청구"] .ngl299{color:#1F6E73;background:#E3F3F4}
+.fr314{display:grid;grid-template-columns:minmax(0,1fr) 10px;gap:12px;align-items:center;width:100%;padding:11px 2px;border:0;border-top:1px solid var(--line,#EEE9E3);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fs314 > .fr314:first-child{border-top:0}
+.fm314{display:grid;gap:3px;min-width:0}
+.fm314 b{font-size:14.5px;font-weight:500;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.fr314.un .fm314 b{font-weight:700}
+.fm314 small{font-size:12.5px;color:var(--muted,#7A716A)}
+.fr314:not(.un){opacity:.62}
+.fd314{width:8px;height:8px;border-radius:50%;background:var(--pri,#F07A2A)}
+.fn314{font-size:12px;color:var(--muted,#7A716A);text-align:center;margin:16px 0 4px}
+.pcb314{position:relative;width:40px;height:40px;margin-left:auto;border:0;border-radius:10px;background:none;color:var(--fg,#2B2621);display:grid;place-items:center;cursor:pointer;flex:none}
+.pcb314:hover{background:rgba(43,38,33,.06)}
+.pcb314 + #topauth{margin-left:0}
+.pcb314 i{position:absolute;top:3px;left:21px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:999px;font-style:normal;font-size:10.5px;font-weight:700;line-height:14px;text-align:center;color:#fff;background:var(--danger,#E5484D);border:2px solid var(--paper,#fff)}
+`; document.head.appendChild(st314); }
+CHANGELOG.unshift(['2026-12-15', '', '종 = 새 소식 알림함', [
+  "위 줄 종(PC는 위 경로 줄 오른쪽 종)을 누르면 새 소식이 묶음별로 보입니다 — 요청(결재 · 확인) · 조사 · 공지 · 사역(등록 · 일정 변경 · 취소) · 문서 · 할 일(남이 맡긴 일) · 청구(이체 완료)",
+  "묶음을 누르면 그 목록, 줄을 누르면 그 화면으로 가며 읽음이 됩니다. 숫자는 안 읽은 소식 수 · 최근 30일 · 읽음 표시는 이 기기에 남습니다",
+  "경고등(지연 · 막힘 등)은 종에서 빼고 내 화면 그림 머리 알약으로 봅니다(작은 폰에서도 보임)"]]);
 
 autoBdayNotice();
 render();
