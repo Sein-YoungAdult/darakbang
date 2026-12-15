@@ -4416,7 +4416,7 @@ function docList(){ V2.dview = '문서함'; go('docs'); }
 function docList_old(){
   modal(`<div class="head"><div><small>문서 기록 · 시트 '문서' 탭</small><h3>기획안 · 회의록 · 회고 보고서 · 현장 한 장</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><div class="tblwrap"><table class="tbl mtbl"><thead><tr><th>종류</th><th>제목</th><th>날짜</th><th>작성</th><th></th></tr></thead><tbody>${DOCREC.slice().sort((a, b) => b.date.localeCompare(a.date)).map(d => `<tr><td data-l="종류"><span class="pill ${d.kind === '회의록' ? 'navy' : d.kind === '회고' ? 'coral' : d.kind === '현장' ? 'ok' : d.kind === '국기록' ? 'warn' : 'grey'}">${d.kind === '현장' ? '현장 한 장' : d.kind === '국기록' ? '국 기록' : d.kind === '회고' ? '회고 보고서' : d.kind}</span></td><td class="full"><b>${esc(d.title)}</b><small>${d.pdf}</small></td><td data-l="날짜">${mdS(d.date)}</td><td data-l="작성">${d.by}</td><td class="full"><button class="btn s" onclick="openDocRec(${d.id})">열기</button></td></tr>`).join('')}</tbody></table></div>
-  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${gate(mtCan('정기'), `<button class="btn s p" onclick="minutesForm()">+ 회의록</button>`, '임원')}<button class="btn s" onclick="openForm('F06','가을수련회')">+ 회고 보고서 (가을수련회)</button><button class="btn s" onclick="openForm('F01','2027 겨울수련회')">+ 기획안 (겨울수련회)</button><button class="btn s" onclick="openForm('F03','임리더 MT (교제 · 비전 · 인수인계)')">+ 현장 한 장 (임리더 MT)</button></div></div>`);
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${gate(mtCan('수시'), `<button class="btn s p" onclick="minutesForm()">+ 회의록</button>`, '임원')}<button class="btn s" onclick="openForm('F06','가을수련회')">+ 회고 보고서 (가을수련회)</button><button class="btn s" onclick="openForm('F01','2027 겨울수련회')">+ 기획안 (겨울수련회)</button><button class="btn s" onclick="openForm('F03','임리더 MT (교제 · 비전 · 인수인계)')">+ 현장 한 장 (임리더 MT)</button></div></div>`);
 }
 /* 끝난 사역의 문서 (11-17 사용자) — 열면 PDF. 고치려면 '수정 요청' → 지도목사 · 부장 · 회장 중 한 명 승인 → 요청한 사람이 한 번 고침 → 이전 판 · 수정 이력이 남음.
    요청한 사람은 자기 요청을 승인할 수 없음(회장이 낸 요청은 지도목사 · 부장). 회의록 · 국 기록은 사역 문서가 아니라 대상 아님 */
@@ -4494,7 +4494,7 @@ const MTYPES = {
   번개:{name:'번개 회의', tag:'번개', sub:'급한 일로 잠깐 · 주제 하나', dir:'1_운영/회의록/번개', hint:'왜 모였는지와 정한 것만 적습니다. 결정은 "최근 결정"과 담당자의 할 일로 가고, 다음 정기 임원회 안건에 "번개 보고"로 올라갑니다.'},
   사역:{name:'사역 준비 회의', tag:'사역 준비', sub:'사역 하나를 놓고 · 진행 점검', dir:'4_사역/<사역 폴더>/회의', hint:'고른 사역의 진행(단계 · 4주 안 남은 일 · 가까운 마감)을 다락방이 채웁니다. 결정은 그 사역 보드의 할 일로 갑니다.'}};
 const mtOf = d => mtRaw210(d) === '정기' ? '정기' : '수시';   /* v210 — 번개 · 사역 준비는 모두 수시(원래 종류는 mtRaw210) */   // v188 — 서버에서 불러온 줄에는 mt가 없음 → 칸으로
-const mtCan = k => !!S.role && S.role !== '마스터' && tier() === 1;   // v104 — 정기 임원회도 임원 누구나(전에는 회장 · 총무). 같은 날 정기 회의록이 있으면 새로 만들지 않음
+const mtCan = k => !!S.role && S.role !== '마스터' && tier() !== null && (tier() <= 1 || k === '수시');   /* v307 — 모든 인원(12-15 회장): 목사 · 부장 · 임원은 정기 · 수시, 셀리더 · 팀장은 수시 */   // v104 — 정기 임원회도 임원 누구나(전에는 회장 · 총무). 같은 날 정기 회의록이 있으면 새로 만들지 않음
 const mtBar = (d, mt) => { const M = MTYPES[mt]; return d ? `<div class="mtfix"><span class="pill navy">${M.name}</span><span class="note">${M.sub}</span>${mtConvBtn222(d, mt)}</div>` : `<div class="mtyp" id="mtyp" role="tablist" aria-label="회의 종류">${['정기', '수시'].filter(mtCan).map(k => `<button type="button" role="tab" aria-selected="${k === mt}" class="${k === mt ? 'on' : ''}" data-t="${k}" onclick="minutesForm(null,'${k}')"><b>${MTYPES[k].name}</b><small>${MTYPES[k].sub}</small></button>`).join('')}</div><p class="note mthint">${M.hint}</p>`; };
 const mtQuickSince = () => { const reg = DOCREC.filter(x => x.kind === '회의록' && !x._ver && mtOf(x) === '정기').map(x => x.date).sort().pop() || ''; return DOCREC.filter(x => x.kind === '회의록' && !x._ver && mtOf(x) === '수시' && x.date > reg).sort((a, b) => a.date.localeCompare(b.date)); };   // 지난 정기 임원회 뒤에 한 번개 회의 — 다음 정기 안건에 '번개 보고'
 const mnDecRow = r => `<div class="drow" style="display:grid;grid-template-columns:minmax(0,1fr) 110px 130px auto;gap:6px;align-items:center"><input class="dc" value="${esc(r[0])}" data-o="${esc(r[0])}" placeholder="정한 내용"><select class="dw" onchange="dwPick198(this)">${dwOpts198(r[1])}</select><input class="dd" type="date" value="${r[2] || ''}"><button type="button" class="btn s ghost" onclick="this.parentNode.remove()">−</button></div>`;
@@ -4559,7 +4559,7 @@ function minutesPDF2(d){ const f = d.f, mt = mtOf(d), M = MTYPES[mt], dec = f.de
     sign:[['기록', d.by, md(d.date)], ['고칠 수 있는 날', done ? '잠김' : lock ? mdS(lock) + '까지' : '—', done ? '고치려면 수정 요청' : ''], ['수정', `${(d.edits || []).length}회`, ''], ['결정 → 할 일', `${toTask}건`, mt === '사역' ? '사역 보드로' : '']]}}); }
 const roleCrit = role => { if (!ck27On()) return ''; const L = CK27.crit.filter(c => c[1] === role); return L.length ? `<h4>사역에서 맡는 것 <a class="more" style="margin:0 0 0 4px;padding:0;min-height:0;font-weight:500" onclick="event.stopPropagation();critView({who:'${role}'})">담당 기준 ↗</a></h4><p class="rkinds">${L.map(c => `<span class="pill grey">${esc(c[0])}</span>`).join('')}</p>` : ''; };   // 내 역할 카드 → 담당 기준
 function minutesForm(d, mt0){ if (docGate(d)) return; if (mt0 === '번개' || mt0 === '사역') mt0 = '수시'; if (V2.mtype === '번개' || V2.mtype === '사역') V2.mtype = '수시';
-  const mt = d ? mtOf(d) : MTYPES[mt0] ? (mtCan(mt0) ? mt0 : null) : (MTYPES[V2.mtype] && mtCan(V2.mtype) ? V2.mtype : mtCan('정기') ? (['회장','총무'].includes(S.role) ? '정기' : '수시') : null); if (!mt) { noPerm('임원'); return; }   // v94 — 회의 종류: 새로 쓸 때는 창 위에서 고름. 종류를 정해서 불렀는데 그 자리가 쓸 수 없는 종류면 열지 않음(임원회 자료의 '회의록 작성' 단추 = 정기)
+  const mt = d ? mtOf(d) : MTYPES[mt0] ? (mtCan(mt0) ? mt0 : null) : (MTYPES[V2.mtype] && mtCan(V2.mtype) ? V2.mtype : mtCan('정기') ? (['회장','총무'].includes(S.role) ? '정기' : '수시') : mtCan('수시') ? '수시' : null); if (!mt) { noPerm('임원 · 리더'); return; }   // v94 — 회의 종류: 새로 쓸 때는 창 위에서 고름. 종류를 정해서 불렀는데 그 자리가 쓸 수 없는 종류면 열지 않음(임원회 자료의 '회의록 작성' 단추 = 정기)
   if (!d) V2.mtype = mt; const typ = mtBar(d, mt); if (mt === '수시') { minutesSusi210(d, typ); return; }
   const cls = {}; Object.values(CELLS).flat().forEach(m => { const k = care(m, pctOf(m))[0]; cls[k] = (cls[k] || 0) + 1; }); const F = fin();
   const auto = d ? d.f : {place:'교육관 2층', attend:mnWhoAll(), report:mnReport168(cls, F), agenda:agLines175({blocked:[]}).join('\n'), decisions:[['', '', '']], next:yearMode() === 'empty' ? nextSun214(TODAYISO) : '2026-12-14', ...(first211(yearMode() === 'empty' ? TODAYISO : '2026-11-11') ? {} : {inc:{report:false}})};   /* v216 — 매주: 다음은 + 7일, 보고는 그 달 첫 회의 */
@@ -5604,7 +5604,7 @@ V.ask = () => {   // 작성하기 — 답할 것 · 내 자리 입력 · 문서 
   add(top, 0, '사역 등록', '새 사역 · 체크리스트 자동', 'newEvent()');
   add(isCareLead(), 0, '돌봄 연락 기록', '내 화면의 돌봄 대상에서 연락한 사람의 연락했어요를 누릅니다', "go(homeDoor());if(typeof sheet272==='function'&&isPh272())setTimeout(()=>sheet272('care'),80)");   // v157
   add(true, 0, '공지', '이번 달 화면에 뜨는 글', 'noticeForm()');
-  add(top || tier() === 1, 1, '회의록', '정기 임원회 · 수시 회의', 'minutesForm()');   // v94 — 번개 · 사역 준비 회의록은 임원 누구나
+  add(mtCan('수시'), 1, '회의록', mtCan('정기') ? '정기 임원회 · 수시 회의' : '수시 회의 — 셀 · 팀 모임 등', 'minutesForm()');   // v94 — 번개 · 사역 준비 회의록은 임원 누구나
   add(tier() <= 1, 1, '임원회 자료', '매주 회의 때 — 안건 · 보고 · 회의록 초안이 자동으로', 'boardPack()');
   add(tier() <= 1, 1, '주간 현황(톡방)', '주마다 — 할 일 · 사역 · 청구를 톡방용 글로', 'statusReport()');
   add(tier() <= 1, 2, '기획안', '준비 시작 · ⑦칸 · 작년 과제 자동', "pickEventFor('F01')");
@@ -8331,8 +8331,8 @@ function sheetTabs(lite){
     EVENTS.map(e => { const c = e.ck27 || {}; return [e.id, e.name, e.form || '', e.dept, e.owner, '', e.date, N(e.end), N(c.state), N(e.prep), cxSt125(e), e.budget || 0, e.place, e.people, J(e.steps), okBy125(e), okAt125(e), J(e.last), N(c.fam), N(c.form || e.form127), e.ck27 ? (c.op === 1 ? '주담당이 운영' : '나눠 맡음') : e.form127 ? (e.op127 === 1 ? '주담당이 운영' : '나눠 맡음') : '', N(c.fund), N(e.ck27 ? c.note : e.note140), (c.subs || []).map(s => s.name).join(' · '), N(c.key), Y(e.church), ...(srvAtLeast('2026-11-27f') ? [J(e.chg125)] : []), ...(srvAtLeast('2026-11-27r') ? [Y(e.attCheck)] : []), ...(srvAtLeast('2026-12-08a') ? [AUD238.includes(e.aud) ? e.aud : ''] : [])]; }));
   if (srvAtLeast('2026-11-27r')) tab(F1, '참석', '노랑', '다락방', '사역 현장 참석 체크 — 사역 · 사람마다 한 줄. 체크를 풀면 상태 칸에 취소(줄은 남음) · 체크한 사람 · 시각은 서버가', ['사역 No', '이름', '셀', '상태|참석,취소', '체크한 사람', '시각', ...(srvAtLeast(SRV163) ? ['회차'] : [])], attRows140());   // v140
   const plain = TASKS.filter(t => t.type !== '청구');
-  tab(F1, '할일', '노랑', '다락방', '체크리스트 줄 · 회의록 결정 · 요청이 한 목록. 청구는 회계장부의 청구 탭 · 단계 칸은 번호(' + stepTxt() + ')', ['No', '제목', '사역', '담당', '기한', `상태|${ST}`, '막힘 사유', '설명', '출처', '요청자', '셀', '성격', '단계', '틀 줄 번호', '맡아서 하는 사람', '실무자', '바꾼 담당(JSON)', '받는 분|지도목사,부장,둘 다', '회의일', '포함 사역', ...(srvAtLeast(SRV26B) ? ['완료일', '대신(JSON)'] : []), ...(srvAtLeast('2026-11-27s') ? ['청구 No'] : []), ...(srvAtLeast('2026-12-13a') ? ['파일(JSON)'] : [])],
-    plain.map(t => [t.id, t.title, t.ev, own133(t), N(t.due), t.status, isSkip111(t) ? '안 함' + (t.skip ? ' — ' + t.skip : '') : N(t.block), N(t.desc), t.by === '체크리스트' ? '체크리스트' : N(by133(t)), t.by === '체크리스트' ? '' : N(by133(t)), N(t.cell), N(t.ck), N(t.step), N(t.ckr), N(t.doer), N(t.member), J(tChgEnc159(t)), to(t), N(t.rep), N(t.sub), ...(srvAtLeast(SRV26B) ? [N(t.doneAt), J(t.proxy)] : []), ...(srvAtLeast('2026-11-27s') ? [N(t.claimId)] : []), ...(srvAtLeast('2026-12-13a') ? [J(t.file293)] : [])]));
+  tab(F1, '할일', '노랑', '다락방', '체크리스트 줄 · 회의록 결정 · 요청이 한 목록. 청구는 회계장부의 청구 탭 · 단계 칸은 번호(' + stepTxt() + ')', ['No', '제목', '사역', '담당', '기한', `상태|${ST}`, '막힘 사유', '설명', '출처', '요청자', '셀', '성격', '단계', '틀 줄 번호', '맡아서 하는 사람', '실무자', '바꾼 담당(JSON)', '받는 분|지도목사,부장,둘 다', '회의일', '포함 사역', ...(srvAtLeast(SRV26B) ? ['완료일', '대신(JSON)'] : []), ...(srvAtLeast('2026-11-27s') ? ['청구 No'] : []), ...(srvAtLeast('2026-12-13a') ? ['파일(JSON)'] : []), ...(srvAtLeast('2026-12-15a') ? ['완료 메모'] : [])],
+    plain.map(t => [t.id, t.title, t.ev, own133(t), N(t.due), t.status, isSkip111(t) ? '안 함' + (t.skip ? ' — ' + t.skip : '') : N(t.block), N(t.desc), t.by === '체크리스트' ? '체크리스트' : N(by133(t)), t.by === '체크리스트' ? '' : N(by133(t)), N(t.cell), N(t.ck), N(t.step), N(t.ckr), N(t.doer), N(t.member), J(tChgEnc159(t)), to(t), N(t.rep), N(t.sub), ...(srvAtLeast(SRV26B) ? [N(t.doneAt), J(t.proxy)] : []), ...(srvAtLeast('2026-11-27s') ? [N(t.claimId)] : []), ...(srvAtLeast('2026-12-13a') ? [J(t.file293)] : []), ...(srvAtLeast('2026-12-15a') ? [N(dmEnc307(t))] : [])]));
   const byCkr = {}; TASKS.forEach(t => { if (t.ckr !== undefined) byCkr[t.ckr] = t; });
   tab(F1, '체크리스트틀', '회색', '관리자', '해마다 다시 쓰는 줄 — 사역을 등록하면 여기서 할일이 생김. 기준 코드 · 값은 마감 계산용(준비 시작 · 행사 날에서 며칠) · 표준 담당과 마감은 올해 날짜로 계산한 값 · 단계 칸은 번호(' + stepTxt() + ')', ['줄 번호', '사역 열쇠', '할 일', '성격', '단계', '기준 코드', '기준 값', '설명', '표지', '기준 사역', '표준 담당', '맡아서 하는 사람', '마감(올해 계산)', '받는 분|지도목사,부장,둘 다'],
     CK27.rows.map((R, n) => { const t = byCkr[n] || {}; return [n, CK27.ev[R[0]][0], CK27.S[R[1]], CK27.crit[R[2]][0], R[3] < 6 ? R[3] : '', R[4], R[5], R[6] ? CK27.S[R[6]] : '', N(R[7]), R[8] ? CK27.ev[R[8] - 1][0] : '', N(t.owner), N(t.doer), N(t.due), t.title ? to(t) : '']; })
@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v306';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v307';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -18686,6 +18686,54 @@ function prepMig306(){ if (!panOn305() || !TASKS.some(t => t.ckr !== undefined))
 CHANGELOG.unshift(['2026-12-15', '', '준비 시작도 2027년 판', [
   '사역의 준비 시작 날짜를 2027년 판(준비 흐름표의 첫 일 시작)에 맞췄습니다 — 손으로 옮긴 사역은 그대로',
   '미리 잡기 줄(주제 정하기 · 설교자 확인 등)은 준비 시작까지 끝내도록 마감을 맞췄습니다']]);
+
+/* ==================== v307 — 회의록 모든 인원 · 완료 메모 (12-15 회장 · 서버 2026-12-15a) ==================== */
+var SRV307 = '2026-12-15a'; SRV_WANT = SRV307;
+/* 메모는 t.dm307 = {m, name, at}. 시트 '완료 메모' 칸에는 '메모 — 이름' 한 줄(날짜는 완료일 칸) */
+const dmEnc307 = t => t && t.dm307 && t.dm307.m && st(t) === '완료' ? `${t.dm307.m}${t.dm307.name ? ' — ' + t.dm307.name : ''}` : '';
+{ const C = CODEC.할일, d0 = C.dec; C.dec = R => { const r = d0(R); try { R.forEach(row => { if (row['완료 메모'] === undefined) return; const t = TASKS.find(x => x.type !== '청구' && String(x.id) === String(CV.n(row['No']))); if (!t) return;
+      const v = CV.s(row['완료 메모']).trim(); if (!v) { delete t.dm307; return; } const i = v.lastIndexOf(' — '); t.dm307 = i > 0 ? { m: v.slice(0, i), name: v.slice(i + 3), at: t.doneAt || '' } : { m: v, name: '', at: t.doneAt || '' }; }); } catch (x) { console.error('할일 — 완료 메모 읽기', x); } return r; }; }
+let PASS307 = 0; const DMPEND307 = {};
+const dmChips307 = ['계획대로 끝냄', '일부만 — 남은 것은 메모에', '다음 해로 넘김'];
+function dmOpen307(t){ const e = EVENTS.find(x => x.name === t.ev), stp = t.step !== undefined && typeof STEPS !== 'undefined' ? STEPS[t.step] : '';
+  modal(`<div class="head"><div><small>완료 · ${esc(t.ev || '')}${stp ? ' · ' + esc(stp) : ''}${isMine(t) ? '' : ' · 담당 ' + esc(t.owner)}</small><h3>${esc(t.title)}</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><form class="form dm307" id="dmf307"><label>어떻게 끝났나요? <span class="note">결과 한 줄 — 비워도 됩니다. 할 일 줄 아래와 임원회 '할 일 한 바퀴'에 보입니다</span>
+    <textarea id="dm307t" rows="3" maxlength="200" placeholder="예: 부서별 10분 · 전체 리허설 12/19(토) 7시로 확정"></textarea></label>
+    <div class="dmc307">${dmChips307.map(c => `<button type="button" class="btn s ghost" onclick="const a=document.getElementById('dm307t');a.value=a.value?a.value+' · '+this.textContent:this.textContent;a.focus()">${c}</button>`).join('')}</div>
+    <div class="dmb307"><button type="button" class="btn" onclick="closeModal()">취소</button><button class="btn p" id="dm307ok">완료로 표시</button></div></form></div>`, () => {
+    const f = document.getElementById('dmf307'), a = document.getElementById('dm307t'); setTimeout(() => { try { a.focus(); } catch (x) {} }, 60);
+    f.onsubmit = ev => { ev.preventDefault(); const m = String(a.value || '').replace(/\s+/g, ' ').trim().slice(0, 200); closeModal();
+      if (m) DMPEND307[t.id] = { m, name: S.name || S.role, at: TODAYISO }; else delete DMPEND307[t.id];
+      PASS307 = 1; try { doneTask(t.id); } finally { PASS307 = 0; } dmApply307(t.id); }; }); }
+function dmApply307(id){ const t = TASKS.find(x => x.id === id), p = DMPEND307[id]; if (!t || !p || st(t) !== '완료') return; delete DMPEND307[id]; t.dm307 = p; log('할 일', '완료 메모', `${t.title} — ${p.m}`); render(); }
+function dmUndo307(t){ modal(`<div class="head"><div><small>완료 되돌리기 · ${esc(t.ev || '')}</small><h3>${esc(t.title)}</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><p style="margin:0 0 10px">${isSkip111(t) ? '안 함으로 닫은 일입니다.' : '끝낸 일입니다.'} 다시 진행 중으로 돌릴까요?${t.dm307 ? `<br><small class="note">메모 — ${esc(t.dm307.m)}</small>` : ''}</p>
+  <div class="dmb307"><button type="button" class="btn" onclick="closeModal()">그대로 두기</button><button type="button" class="btn p" onclick="closeModal();PASS307=1;try{doneTask(${t.id})}finally{PASS307=0}">진행 중으로 되돌리기</button></div></div>`); }
+{ const _dt307 = doneTask; doneTask = function(id){ const t = TASKS.find(x => x.id === id);
+    if (PASS307 || FUPASS293 || window.DMOFF307 || !t || t.type === '청구') return _dt307.apply(this, arguments);   // FUPASS293 — 파일 올리기 창에서 끝냄 · DMOFF307 — 옛 시험(바로 끝냄)
+    if (st(t) === '완료') { if (!taskCan113(t)) return _dt307.apply(this, arguments); dmUndo307(t); return; }
+    if (fk293(t)) return _dt307.apply(this, arguments);   // 파일로 끝내는 할 일은 올리기 창
+    if (!taskCan113(t)) return _dt307.apply(this, arguments);
+    dmOpen307(t); }; }
+{ const _d307 = doneAs113; doneAs113 = function(id){ const r = _d307.apply(this, arguments); dmApply307(id); return r; }; }
+{ const _r307 = doneTask; doneTask = function(id){ const t = TASKS.find(x => x.id === id), was = t && st(t); const r = _r307.apply(this, arguments); if (t && was === '완료' && st(t) !== '완료') delete t.dm307; return r; }; }
+/* 회의록 안 '끝냄'(할 일 한 바퀴)은 회의 중이라 바로 — 창을 띄우지 않음 */
+{ const _h307 = hlDo257; hlDo257 = function(k){ if (k !== 'done') return _h307.apply(this, arguments); PASS307 = 1; try { return _h307.apply(this, arguments); } finally { PASS307 = 0; } }; }
+/* 보이기 — 할 일 줄 아래 '✓ 메모' · 전체 체크리스트 표 */
+const dmLine307 = t => t && t.dm307 && t.dm307.m && st(t) === '완료' ? `<small class="dm307l">✓ ${esc(t.dm307.m)}${t.dm307.name ? ` <span class="mu">— ${esc(t.dm307.name)}${t.dm307.at ? ' · ' + mdS(t.dm307.at) : ''}</span>` : ''}</small>` : '';
+{ const _tr307 = taskRow; taskRow = function(t){ const h = _tr307.apply(this, arguments); try { const m = dmLine307(t); if (m && typeof h === 'string') { const i = h.indexOf('</small></div>'); if (i > 0) return h.slice(0, i) + '</small>' + m + h.slice(i + 8); } } catch (e) { console.error('완료 메모 줄', e); } return h; }; }
+{ const _ec307 = evChecklist; evChecklist = function(){ const r = _ec307.apply(this, arguments); try { document.querySelectorAll('#modal .ckl224 tr').forEach(tr => { const id = +(tr.dataset.tid || 0); if (!id) return; const t = TASKS.find(x => x.id === id), m = dmLine307(t); if (m && tr.cells[1]) tr.cells[1].insertAdjacentHTML('beforeend', '<br>' + m); }); } catch (e) {} return r; }; }
+{ const st307 = document.createElement('style'); st307.id = 'v307css'; st307.textContent = `
+.dm307{display:grid;gap:10px}.dm307 textarea{width:100%;font-size:15px}
+.dmc307{display:flex;flex-wrap:wrap;gap:6px}
+.dmb307{display:grid;grid-template-columns:1fr 2fr;gap:8px}.dmb307 .btn{justify-content:center;text-align:center}
+.dm307l{display:block;margin-top:3px;font-size:12px;color:var(--fg,#2A2522);background:#F4F8F5;border-left:3px solid var(--ok,#1E7A4E);border-radius:6px;padding:3px 8px;white-space:normal}
+.dm307l .mu{color:var(--muted)}`; document.head.appendChild(st307); }
+CHANGELOG.unshift(['2026-12-15', '', '회의록 모든 인원 · 완료 메모', [
+  '회의록은 이제 모든 인원이 씁니다 — 지도목사 · 부장도 정기 임원회 · 수시 회의, 셀리더 · 팀장은 수시 회의(셀 · 팀 모임 등). 정한 것에 담당을 고르면 그 사람의 할 일로 갑니다',
+  "할 일 동그라미를 누르면 '어떻게 끝났나요?' 창이 뜹니다 — 결과 한 줄(비워도 됨)을 적고 '완료로 표시'. 실수로 눌러도 바로 끝나지 않습니다",
+  "적은 메모는 할 일 줄 아래 '✓ …'로 남아 누구나 결과를 봅니다. 끝낸 일을 되돌릴 때도 한 번 더 묻습니다",
+  "파일로 끝내는 할 일(올리기 · 확인)과 회의록 안 '할 일 한 바퀴'의 끝냄은 전과 같습니다"]]);
 
 autoBdayNotice();
 render();
