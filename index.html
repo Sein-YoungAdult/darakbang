@@ -5920,7 +5920,7 @@ function newfamForm(i){ const f = i === undefined ? null : NEWFAM[i];
   modal(`<div class="head"><div><small>새가족 명부 · ${f ? '수정' : '새가족 · 첫 주일'}</small><h3>${f ? esc(f.n) : '새가족 적기'}</h3></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><form class="form" id="nff"><div class="cards c2" style="gap:10px"><label>이름 <input id="nf_n" value="${esc(f ? f.n : '')}" required></label><label>나이 <input id="nf_a" type="number" min="18" max="45" value="${f && f.age ? f.age : ''}"></label><label>연락처 <input id="nf_p" value="${esc(f ? f.phone || '' : '')}" placeholder="010-"></label><label>구분 <select id="nf_k">${KINDS.map(k => `<option ${f && f.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label><label>인도자 ${pick('nf_l', {val:f && f.lead !== '—' ? f.lead || '' : '', ph:'데려온 사람 — 이름을 치고 고르기 · 없으면 비움', label:'인도자'})}</label><label>상태 <select id="nf_j" onchange="document.getElementById('nf_jx').hidden=this.value!=='기타'">${JOBS.map(j => `<option ${f && (JOBS.includes(f.job) ? f.job === j : j === '기타') ? 'selected' : ''}>${j}</option>`).join('')}</select></label></div><label id="nf_jx" ${f && f.job && !JOBS.includes(f.job) ? '' : 'hidden'}>기타 — 직접 <input id="nf_jv" value="${esc(f && !JOBS.includes(f.job) ? f.job || '' : '')}"></label>
   ${f ? regBox119(f) : `<label>첫 방문일 <input id="nf_d" type="date" value="${TODAYISO}"></label><label>양육 담당 (새가족팀) <select id="nf_c"><option value="">미지정</option>${[...new Set([nameOf('새가족팀장'), ...Object.values(DEPTS).flatMap(D => (D.teams['새가족팀'] || []).map(m => m.n))].filter(Boolean))].map(n => `<option>${esc(n)}</option>`).join('')}</select></label>`}
-  <div style="display:flex;gap:8px"><button class="btn p">${f ? '저장' : '명부에 넣기'}</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form><p class="note" style="margin-top:8px">수집 안내: 이름 · 연락처는 청년부 새가족 돌봄에만 쓰고, 등록 확정일 1년 뒤까지 파송되지 않으면 명부에서 지웁니다(목양 규정 7장 · 10장).</p>${privNote122('newfam')}</div>`, () => {
+  <div style="display:flex;gap:8px"><button class="btn p">${f ? '저장' : '명부에 넣기'}</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form><p class="note" style="margin-top:8px">수집 안내: 이름 · 연락처는 청년부 새가족 돌봄에만 쓰고, 마지막 기록 3년 뒤 명부에서 지웁니다 — 다른 교회에 정착하면 바로(목양 규정 7장 · 10장).</p>${privNote122('newfam')}</div>`, () => {
     document.getElementById('nf_n').focus(); document.getElementById('nff').onsubmit = e => { e.preventDefault(); const g = k => (document.getElementById(k) || {}).value || ''; const n = g('nf_n').trim(); if (!n) return; const job = g('nf_j') === '기타' ? (g('nf_jv').trim() || '기타') : g('nf_j');
       const rec = {n, age:+g('nf_a') || undefined, phone:g('nf_p').trim(), kind:g('nf_k'), lead:g('nf_l').trim() || '—', job};
       if (f) { Object.assign(f, rec); if (document.getElementById('nf_r')) f.reg = g('nf_r'); log('새가족', '정보 수정', n); } else { NEWFAM.push(Object.assign(rec, {stage:'방문', cell:'—', care:g('nf_c').trim() || '미지정', since:g('nf_d') || TODAYISO, last:g('nf_d') || TODAYISO})); log('새가족', '새가족 등록', n); }
@@ -8381,7 +8381,7 @@ function sheetTabs(lite){
     mem.flatMap(([c, m]) => (m.hist && Object.keys(m.hist).length ? Object.entries(m.hist).map(([w, h]) => [wkISO(w), c, mid(m.n), m.n, N(h.a), N(h.c), N(h.w), N(h.q), N(h.e), N(h.by), N(h.at), ...(srvAtLeast(SRV27L) ? [N(h.k)] : [])]) : (m.att || []).map((v, i) => v === null || v === undefined ? null : [WEEKS[i], c, mid(m.n), m.n, v, '', '', '', '', '', '', ...(srvAtLeast(SRV27L) ? [''] : [])]).filter(Boolean))));
   tab(F2, '기도제목', '노랑', '다락방', '제목 하나가 한 줄 — 셀리더는 자기 셀만', ['No', '날짜', '셀', '교적부 ID', '이름', '제목', '입력자'], nid(PRAY).map((x, i) => [x.id, x.d, x.c, mid(x.n), x.n, x.text, '']));
   tab(F2, '셀편성', '노랑', '다락방(관리자)', '셀 목록의 원본 — 편성은 관리자(셀 편성판). 셀원 명단은 교적부의 셀 열', ['셀 이름', '셀리더', '셀리더 사용자 ID', '부리더', '순서', '상태|운영,폐지', '인원'], Object.keys(CELLS).map((c, i) => [c, cellLeader(c), UID[cellLeader(c)] || '', (CELLS[c].find(m => m.vice) || {}).n || '', i + 1, '운영', CELLS[c].length]));
-  tab(F2, '새가족명부', '노랑', '다락방', '', ['No', '이름', '나이', '연락처', '구분|기신자,태신자', '인도자', '상태', '양육 담당', '첫 방문일', '단계', '주차', '교육(4)', '마지막 연락', '파송일', '셀', '주소', ...(srvAtLeast(SRV27A) ? ['등록 확정일'] : [])], nid119(NEWFAM).map((x, i) => [x.id, x.n, N(x.age), N(x.phone), x.kind, N(x.lead), N(x.job), N(x.care), x.since, x.stage, N(x.wk), A(x.edu), N(x.last), N(x.sent), N(x.cell), N(x.addr), ...(srvAtLeast(SRV27A) ? [N(x.reg)] : [])]).concat(nfGoneRows119()));
+  tab(F2, '새가족명부', '노랑', '다락방', '', ['No', '이름', '나이', '연락처', '구분|기신자,태신자', '인도자', '상태', '양육 담당', '첫 방문일', '단계', '주차', '교육(4)', '마지막 연락', '파송일', '셀', '주소', ...(srvAtLeast(SRV27A) ? ['등록 확정일'] : []), ...(srvAtLeast('2026-12-16e') ? NFX337C : [])], nid119(NEWFAM.concat(NFPAST337)).map((x, i) => [x.id, x.n, N(x.age), N(x.phone), x.kind, N(x.lead), N(x.job), N(x.care), x.since, x.stage, N(x.wk), A(x.edu), N(x.last), N(x.sent), N(x.cell), N(x.addr), ...(srvAtLeast(SRV27A) ? [N(x.reg)] : []), ...(srvAtLeast('2026-12-16e') ? nfExt337(x) : [])]).concat(nfGoneRows119()));
   tab(F2, '새가족심방', '노랑', '다락방', '새가족 심방 기록 — 장부에는 "새가족 심방 n명"만', ['No', '일자', '대상들', '동행자', '청년 동행', '동행 이유', '인원', '금액', '결제 수단', '단가 초과 사유', '입력자', '청구 No', '장부 ID'], NFVISITS.map(x => [x.id, x.date, A(x.targets), A(x.with), N(x.youth), N(x.why), x.people, x.amt, x.pay, N(x.over), x.by, N(x.claim), N(x.ledger)]));
   tab(F2, '돌봄', '노랑', '다락방', '돌봄 대상과 연락 기록. 빼면 상태 칸에 삭제(다시 올리면 되살림)', ['교적부 ID', '이름', '까닭', '시작일', '마지막 연락', '다음 연락', '연락 기록(JSON)', '자동', ...(srvAtLeast('2026-11-27h') ? ['상태|삭제'] : [])], CARE.map(x => [mid(x.n), x.n, x.why, x.since, N(x.last), N(x.next), J(x.log), Y(x.auto), ...(srvAtLeast('2026-11-27h') ? [''] : [])]));
   if (srvAtLeast(SRV163)) tab(F2, '안부', '노랑', '다락방', '특별관리(군복무 · 해외 선교 · 타지역 대학 · 근무 등) 안부 연락 — 한 사람 · 하루 · 적은 자리마다 한 줄. 지우면 상태 칸에 삭제', ['교적부 ID', '이름', '일자', '방법|전화,문자 · 톡,만남,편지 · 소포,기타', '한 줄', '다음 연락', '적은 자리', '상태|삭제'], ANBU163.map(x => [mid(x.n) || x.mid || '', x.n, x.date, x.how, x.memo, N(x.next), x.by, '']));   // v163
@@ -9723,14 +9723,14 @@ const NFGONE119 = [];   // 명부에서 지운 줄의 번호 — 시트에는 �
 const nfReg119 = f => f.reg || (f.stage && f.stage !== '방문' ? f.since : '');   // 등록 확정일이 비어 있는 옛 줄은 첫 방문일로 봄
 const nfDue119 = f => { const r = nfReg119(f); return !!r && !f.sent && !['방문', '정착 관찰', '파송'].includes(f.stage) && shift(r, 365) <= TODAYISO; };   // 파송되지 않은 채 등록 확정일 1년
 function nfDates119(f, i, can){ const r = nfReg119(f), d = x => md(x).split(' ')[0];
-  return `${r ? `등록 ${d(r)}${f.reg ? '' : ' <span class="muted">(방문일 기준)</span>'}<br>` : ''}<span class="${r ? 'muted' : ''}">방문 ${d(f.since)}</span>${nfDue119(f) ? `<br><span class="pill bad" style="font-size:var(--fs10,10px)">등록 1년 지남</span>${can ? ` <button class="btn s ghost" style="padding:2px 8px" onclick="nfDrop119(${i})">명부에서 지우기</button>` : ''}` : ''}`; }
-const regBox119 = f => f.stage && f.stage !== '방문' ? `<label>등록 확정일 <span class="note">(두 번째로 왔거나 등록하겠다고 한 날 — 이날부터 1년 안에 파송되지 않으면 명부에서 지웁니다)</span> <input id="nf_r" type="date" value="${esc(f.reg || '')}"></label>` : '';
+  return `${r ? `등록 ${d(r)}${f.reg ? '' : ' <span class="muted">(방문일 기준)</span>'}<br>` : ''}<span class="${r ? 'muted' : ''}">방문 ${d(f.since)}</span>${nfDue119(f) ? `<br><span class="pill bad" style="font-size:var(--fs10,10px)">등록 1년 지남</span>${can ? ` <button class="btn s ghost" style="padding:2px 8px" onclick="nfEnd337(${i})">지난 새가족으로</button>` : ''}` : ''}`; }
+const regBox119 = f => f.stage && f.stage !== '방문' ? `<label>등록 확정일 <span class="note">(두 번째로 왔거나 등록하겠다고 한 날 — 이날부터 1년 안에 파송되지 않으면 '지난 새가족'으로 옮깁니다)</span> <input id="nf_r" type="date" value="${esc(f.reg || '')}"></label>` : '';
 function nfDrop119(i, go){ const f = NEWFAM[i]; if (!f) return; if (!(S.role === '목양국장' || myKey() === '새가족팀장')) { noPerm('새가족팀장 · 목양국장'); return; }
   if (!go) return modal(`<div class="head"><div><small>새가족 명부 · 목양 규정 7장 · 10장</small><h3>${esc(f.n)} — 명부에서 지울까요?</h3><small>등록 확정일 ${esc(nfReg119(f))}에서 1년이 지났고 파송되지 않았습니다. 이름 · 연락처 · 주소가 다락방과 시트에서 지워지고 되돌릴 수 없습니다.</small></div></div>
     <div class="cont"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="nfdel119" onclick="nfDrop119(${i},1)">지우기</button><button class="btn" onclick="closeModal()">그대로 두기</button></div></div>`);
   if (f.id) NFGONE119.push({id:f.id, kind:f.kind || '기신자'}); NEWFAM.splice(i, 1); log('새가족', '명부에서 지움', `등록 1년 지남 · 번호 ${f.id || '—'}`); closeModal(); render(); toast('명부에서 지웠습니다'); }
 const nid119 = L => { let mx = Math.max(0, ...L.map(x => +x.id || 0), ...NFGONE119.map(x => +x.id || 0)); L.forEach(x => { if (!x.id) x.id = ++mx; }); return L; };
-const nfGoneRows119 = () => NFGONE119.map(x => [x.id, '(지움)', '', '', x.kind || '기신자', '', '', '', '', '지움', '', '', '', '', '', '', ...(srvAtLeast(SRV27A) ? [''] : [])]);
+const nfGoneRows119 = () => NFGONE119.map(x => [x.id, '(지움)', '', '', x.kind || '기신자', '', '', '', '', '지움', '', '', '', '', '', '', ...(srvAtLeast(SRV27A) ? [''] : []), ...(srvAtLeast('2026-12-16e') ? NFX337C.map(() => '') : [])]);
 { const _d119 = CODEC.새가족명부.dec; CODEC.새가족명부.dec = function(R){ const G = R.filter(r => CV.s(r['단계']) === '지움'); NFGONE119.splice(0, NFGONE119.length, ...G.map(r => ({id:CV.n0(r['No']), kind:CV.s(r['구분']) || '기신자'}))); return _d119.call(this, R.filter(r => CV.s(r['단계']) !== '지움')); }; }
 
 /* ---------- ② 장결자를 돌봄 대상에 자동으로 올리는 것 — 돌봄 탭에 쓸 수 있는 자리(회장 · 목양국장 · 한가족팀장)에서만 ---------- */
@@ -9825,7 +9825,7 @@ function privNote122(kind){ const wk = kind === 'week';
   return `<div class="f228w priv122" style="margin:${wk ? '0 18px 2px' : '8px 0 0'}"><button type="button" class="f228q" aria-expanded="false" aria-label="개인정보 안내 보기" title="개인정보 안내 — 왜 받고 · 누가 보고 · 언제 지우나">?</button><div class="f228b"><div class="note" style="font-size:12px;display:grid;gap:4px;line-height:1.55"><div><b>개인정보 안내</b> — 왜 받고 · 누가 보고 · 언제 지우나</div>
     <div><b>수집 목적</b> 출석 · 정착 관리, 셀 · 사역 운영, 생일 알림, 회비 안내, 외부 기관 출입 명단</div>
     <div><b>보는 사람</b> ${wk ? '지도목사 · 부장 · 임원, 셀리더는 자기 셀. 기도제목은 지도목사 · 부장 · 회장 · 목양국장과 자기 셀 셀리더만' : '지도목사 · 부장 · 회장 · 목양국장 · 새가족팀장(명부는 총무도)'}</div>
-    <div><b>보관 기간</b> ${wk ? '주간 입력과 기도제목은 2년 뒤 이름을 지우고 통계만 남깁니다. 교적 정보는 재적인 동안 두고, 재적에서 빠지면 3년 뒤 파기합니다' : '등록 확정일 1년 뒤까지 파송되지 않으면 명부에서 지웁니다. 파송되면 교적부로 옮겨 재적인 동안 둡니다'}</div>
+    <div><b>보관 기간</b> ${wk ? '주간 입력과 기도제목은 2년 뒤 이름을 지우고 통계만 남깁니다. 교적 정보는 재적인 동안 두고, 재적에서 빠지면 3년 뒤 파기합니다' : '적은 것은 마지막 기록 3년 뒤 명부에서 지웁니다(다른 교회에 정착하면 바로). 파송되면 교적부로 옮겨 재적인 동안 둡니다'}</div>
     <div>주소 · 학교/직장은 원하지 않으면 적지 않아도 됩니다. 주민등록번호는 받지 않습니다 (목양 규정 3장 · 10장)</div></div></div></div>`; }
 
 CHANGELOG.unshift(['2026-11-27', '', '목양 — 인원은 특별관리를 빼고 셈 · 개인정보 안내문', [
@@ -11138,10 +11138,10 @@ function nfXls154(){ if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'
   modal(`<div class="head"><div><small>새가족 명부 · 엑셀로 여러 명</small><h3>지금까지 온 사람을 한 번에</h3><small>새 사람만 넣습니다 — 명부나 교적부에 이미 있는 이름은 건너뜁니다.</small></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><ol class="notel" style="margin:0 0 12px;padding-left:18px;line-height:1.9"><li><b>양식 받기</b> — '명단' 시트에 한 줄 = 한 사람. 이름만 꼭 적고 나머지는 아는 만큼.</li><li>단계는 방문 · 등록 · 교육(교육이면 교육 횟수 0 ~ 4). 비우면 '방문'.</li><li>이미 셀로 <b>파송한 사람은 여기에 넣지 않습니다</b> — 교적부(목양 › 우리 셀 › 붙여넣기)에 셀과 함께.</li><li><b>파일 올리기</b> → 미리보기에서 확인 → 넣기.</li></ol>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nfxdown154" onclick="nfXlsDown154()">양식 받기</button><button class="btn p" id="nfxpick154" onclick="nfXlsPick154()">파일 올리기 (.xlsx · .csv)</button><button class="btn ghost" onclick="closeModal()">닫기</button></div>
-  <p class="note" style="margin:10px 0 0">이 파일에는 이름 · 연락처가 들어갑니다. 올린 뒤에는 기기에서 지워 주세요. 이름 · 연락처는 새가족 돌봄에만 쓰고, 등록 확정일 1년 뒤까지 파송되지 않으면 명부에서 지웁니다(목양 규정 7장 · 10장).</p></div>`); }
+  <p class="note" style="margin:10px 0 0">이 파일에는 이름 · 연락처가 들어갑니다. 올린 뒤에는 기기에서 지워 주세요. 이름 · 연락처는 새가족 돌봄에만 쓰고, 마지막 기록 3년 뒤 명부에서 지웁니다 — 다른 교회에 정착하면 바로(목양 규정 7장 · 10장).</p></div>`); }
 function nfXlsDown154(){ if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'); return; }
   const team = [...new Set([nameOf('새가족팀장'), ...Object.values(DEPTS).flatMap(D => ((D.teams || {})['새가족팀'] || []).map(m => m.n))].filter(Boolean))];
-  const guide = [['새가족 명부 — 엑셀로 채워 올리기'], [''], ['1', '"명단" 시트에 한 줄 = 한 사람. 첫 줄(칸 이름)은 그대로 둡니다.'], ['2', '이름만 꼭 적습니다. 나머지는 아는 만큼 — 비워도 됩니다.'], ['3', '첫 방문일 · 등록 확정일은 2026-09-13처럼 적습니다(엑셀 날짜 칸이어도 됩니다). 첫 방문일을 비우면 올리는 날로 들어갑니다.'], ['4', '단계: 방문(한 번 옴) · 등록(두 번째로 왔거나 등록하겠다고 함) · 교육(새가족 교육 중 — 교육 횟수에 마친 횟수 0 ~ 4). 비우면 방문.'], ['5', '등록 확정일은 단계가 등록 · 교육일 때만. 비우면 첫 방문일로 봅니다(이날부터 1년 안에 파송되지 않으면 명부에서 지웁니다).'], ['6', '이미 셀로 파송한 사람은 여기에 넣지 않습니다 — 교적부에 셀과 함께 넣습니다.'], ['7', '명부나 교적부에 이미 있는 이름은 건너뜁니다(올리면 미리보기에서 보입니다). 이름이 같은 다른 사람이면 이름 뒤에 구분을 붙여 주세요(예: 김민수B).'], ['8', '이 파일에는 이름 · 연락처가 들어갑니다. 올린 뒤에는 기기에서 지워 주세요.'], [''], ['예', '홍길동 · 24 · 010-0000-0000 · 태신자 · (데려온 사람) · 직장인 · 2026-09-13 · 교육 · 2 · 2026-09-20 · (새가족팀 이름)'], [''], ['구분', ...KINDS], ['상태', ...JOBS, '(다른 말도 됩니다)'], ['단계', ...NFST154], ['양육 담당', ...(team.length ? team : ['(새가족팀 이름 — 비우면 미지정)'])]];
+  const guide = [['새가족 명부 — 엑셀로 채워 올리기'], [''], ['1', '"명단" 시트에 한 줄 = 한 사람. 첫 줄(칸 이름)은 그대로 둡니다.'], ['2', '이름만 꼭 적습니다. 나머지는 아는 만큼 — 비워도 됩니다.'], ['3', '첫 방문일 · 등록 확정일은 2026-09-13처럼 적습니다(엑셀 날짜 칸이어도 됩니다). 첫 방문일을 비우면 올리는 날로 들어갑니다.'], ['4', '단계: 방문(한 번 옴) · 등록(두 번째로 왔거나 등록하겠다고 함) · 교육(새가족 교육 중 — 교육 횟수에 마친 횟수 0 ~ 4). 비우면 방문.'], ['5', '등록 확정일은 단계가 등록 · 교육일 때만. 비우면 첫 방문일로 봅니다(이날부터 1년 안에 파송되지 않으면 “지난 새가족”으로 옮깁니다).'], ['6', '이미 셀로 파송한 사람은 여기에 넣지 않습니다 — 교적부에 셀과 함께 넣습니다.'], ['7', '명부나 교적부에 이미 있는 이름은 건너뜁니다(올리면 미리보기에서 보입니다). 이름이 같은 다른 사람이면 이름 뒤에 구분을 붙여 주세요(예: 김민수B).'], ['8', '이 파일에는 이름 · 연락처가 들어갑니다. 올린 뒤에는 기기에서 지워 주세요.'], [''], ['예', '홍길동 · 24 · 010-0000-0000 · 태신자 · (데려온 사람) · 직장인 · 2026-09-13 · 교육 · 2 · 2026-09-20 · (새가족팀 이름)'], [''], ['구분', ...KINDS], ['상태', ...JOBS, '(다른 말도 됩니다)'], ['단계', ...NFST154], ['양육 담당', ...(team.length ? team : ['(새가족팀 이름 — 비우면 미지정)'])]];
   return fileSave112('새가족_명부_양식.xlsx', XL112.make([{name:'명단', rows:[NFX154.slice()], widths:[12, 8, 18, 10, 12, 10, 14, 10, 10, 14, 12], lists:[{col:3, values:KINDS}, {col:5, values:JOBS}, {col:7, values:NFST154}, {col:8, values:['0', '1', '2', '3', '4']}].concat(team.length ? [{col:10, values:team}] : [])}, {name:'안내', rows:guide, widths:[10, 70], head:false}])); }
 function nfXlsParse154(sheets){ const sh = (sheets || []).find(x => (x.rows[0] || []).includes('이름') && (x.rows[0] || []).includes('첫 방문일')) || (sheets || []).find(x => (x.rows[0] || []).includes('이름')) || (sheets || [])[0], head = ((sh && sh.rows[0]) || []).map(v => String(v === undefined || v === null ? '' : v).trim()), has = head.includes('이름'), at = n => head.indexOf(n), cl = v => String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim(), out = [], errs = [], seen = new Set();
   if (!has) return {rows:out, errs:[[1, '첫 줄(칸 이름: 이름 · 나이 · 연락처 …)이 없습니다 — 받은 양식의 첫 줄을 그대로 두고 올려 주세요']]};
@@ -11590,7 +11590,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v335';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v337';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -20250,6 +20250,138 @@ ICO272.unshift([/할 일 부탁/, svg275('send')]);
 CHANGELOG.unshift(['2026-12-16', '', "작성하기 — '할 일 부탁' · '청구하기' 따로", [
   "작성하기 › 묻기 · 부탁의 '요청하기'를 '할 일 부탁'과 '청구하기' 두 칸으로 나눴습니다",
   "청구하기는 쓴 돈 청구(영수증) · 구매 요청만 고르고, 받는 사람은 회계입니다. 할 일 부탁은 누구에게나 보냅니다"]]);
+
+/* ==================== v337 — 지난 새가족 3년 보관 (12-16 회장 '다른 교회 정착이 아니면 3년 보관 · 저장하는 것 모두') ==================== */
+var SRV337 = '2026-12-16e'; SRV_WANT = SRV337;
+var NFPAST337 = [];   /* 지난 새가족 — 새가족명부 탭에서 단계가 '끝남' · '정착'인 줄 */
+var NFX337C = ['성별', '등록 배경', '심방', '교육 날짜', '수료일', '사역팀'], NFEND337 = ['끝남', '정착'];
+var NFPH337 = ['이름', '성별', '나이', '연락처', '인도자', '등록 배경', '첫 방문일', '심방', '교육 날짜', '수료일', '셀', '사역팀', '결과'];
+const nfV337 = v => v === undefined || v === null ? '' : v;
+function nfExt337(x){ return [nfV337(x.sex), nfV337(x.bg), (x.visits || []).join(' · '), (x.eduD || []).join(' · '), nfV337(x.done), nfV337(x.team)]; }
+function nfExtDec337(r, x){ cvSet(x, 'sex', CV.o(r['성별'])); cvSet(x, 'bg', CV.o(r['등록 배경'])); const v = CV.a(r['심방']), e = CV.a(r['교육 날짜']);
+  if (v.length) x.visits = v; else delete x.visits; if (e.length) x.eduD = e; else delete x.eduD; cvSet(x, 'done', CV.os(r['수료일'])); cvSet(x, 'team', CV.o(r['사역팀'])); return x; }
+const nfDay337 = v => /^\d{4}-\d\d-\d\d/.test(String(v || '')) ? String(v).slice(0, 10) : '';
+function nfLast337(x){ const L = [x.since, x.reg, x.last, x.sentAt || x.sent, x.done, ...(x.visits || []), ...(x.eduD || [])].map(nfDay337).filter(Boolean).sort(); return L[L.length - 1] || ''; }
+const nfUntil337 = x => { const d = nfLast337(x); return d ? (+d.slice(0, 4) + 3) + d.slice(4) : ''; };
+const nfDue337 = x => { const u = nfUntil337(x); return !!u && u <= TODAYISO; };
+const nfEduN337 = x => (x.eduD || []).length || (x.edu || []).filter(v => +v).length;
+{ const _d337 = CODEC.새가족명부.dec; CODEC.새가족명부.dec = function(R){ const isP = r => NFEND337.includes(CV.s(r['단계'])), by = new Map(NFPAST337.map(x => [String(x.id), x]));
+  const P = R.filter(isP).map(r => { const x = by.get(String(CV.n(r['No']))) || {}; x.id = CV.n(r['No']); x.n = CV.s(r['이름']); cvSet(x, 'age', CV.n(r['나이'])); cvSet(x, 'phone', CV.os(r['연락처'])); x.kind = CV.s(r['구분']);
+    cvSet(x, 'lead', CV.o(r['인도자'])); cvSet(x, 'job', CV.o(r['상태'])); cvSet(x, 'care', CV.o(r['양육 담당'])); x.since = CV.s(r['첫 방문일']); x.stage = CV.s(r['단계']); cvSet(x, 'last', CV.os(r['마지막 연락']));
+    cvSet(x, 'sent', CV.os(r['파송일'])); cvSet(x, 'cell', CV.o(r['셀'])); cvSet(x, 'addr', CV.o(r['주소'])); cvSet(x, 'reg', CV.os(r['등록 확정일'])); const ed = CV.a(r['교육(4)']); if (ed.length) x.edu = ed.map(v => +v ? 1 : 0); else delete x.edu;
+    return nfExtDec337(r, x); });
+  NFPAST337.splice(0, NFPAST337.length, ...P); const A0 = R.filter(r => !isP(r)), out = _d337.call(this, A0);
+  try { const m = new Map(A0.map(r => [String(CV.n(r['No'])), r])); NEWFAM.forEach(f => { const r = m.get(String(f.id)); if (r) nfExtDec337(r, f); }); } catch (e) { console.error('새가족 — 더한 칸', e); }
+  return out; }; }
+{ const _pk337 = yearPackAll; yearPackAll = function(){ const P = _pk337.apply(this, arguments); P._v337 = JSON.parse(JSON.stringify(NFPAST337)); return P; }; }
+{ const _ld337 = yearLoadAll; yearLoadAll = function(P){ const r = _ld337.apply(this, arguments); NFPAST337.splice(0, NFPAST337.length, ...(((P && P._v337) || []))); return r; }; }
+/* 본인 요청으로 교적부에서 지우면 지난 새가족에서도 */
+{ const _md337 = memDrop124; memDrop124 = function(m, kind){ const r = _md337.apply(this, arguments);
+  try { if (r && kind === '지움' && m) for (let i = NFPAST337.length - 1; i >= 0; i--) if (NFPAST337[i].n === m.n) { if (NFPAST337[i].id) NFGONE119.push({id:NFPAST337[i].id, kind:NFPAST337[i].kind || '기신자'}); NFPAST337.splice(i, 1); } } catch (e) { console.error('지난 새가족 지움', e); }
+  return r; }; }
+
+/* 진행 중 → 지난 새가족 · 다른 교회(바로 지움) */
+function nfEnd337(i, how){ const f = NEWFAM[i]; if (!f) return; if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'); return; }
+  if (!how) return modal(`<div class="head"><div><small>새가족 명부 · 목양 규정 7장 · 10장</small><h3>${esc(f.n)} — 더 오지 않나요?</h3><small>적은 것은 '지난 새가족'으로 옮겨 마지막 기록 3년 뒤까지 둡니다. 다시 오면 이어서 씁니다. 다른 교회에 정착했으면 바로 지웁니다.</small></div><button class="x" onclick="closeModal()">×</button></div>
+    <div class="cont"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="nfend337" onclick="nfEnd337(${i},'끝남')">지난 새가족으로</button><button class="btn" id="nfother337" onclick="nfEnd337(${i},'다른 교회')">다른 교회에 정착 — 지우기</button><button class="btn ghost" onclick="closeModal()">취소</button></div></div>`);
+  NEWFAM.splice(i, 1);
+  if (how === '다른 교회') { if (f.id) NFGONE119.push({id:f.id, kind:f.kind || '기신자'}); log('새가족', '명부에서 지움', `다른 교회 정착 · 번호 ${f.id || '—'}`); toast('명부에서 지웠습니다'); }
+  else { f.stage = '끝남'; delete f.wk; NFPAST337.push(f); log('새가족', '지난 새가족으로', f.n); toast(`${f.n} — 지난 새가족으로 옮겼습니다`); }
+  closeModal(); render(); }
+const nfAt337 = id => NFPAST337.findIndex(x => String(x.id) === String(id));
+function nfBack337(id){ const k = nfAt337(id), x = NFPAST337[k]; if (!x) return; if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'); return; }
+  NFPAST337.splice(k, 1); const old = x.since; x.stage = '방문'; x.since = TODAYISO; x.last = TODAYISO; delete x.reg; delete x.edu; delete x.wk; delete x.sent; delete x.sentAt;
+  x.cell = '—'; x.care = x.care || '미지정'; x.kind = x.kind || '기신자'; x.lead = x.lead || '—'; x.bg = [x.bg, old ? `전에 ${old} 첫 방문` : ''].filter(Boolean).join(' · ');
+  NEWFAM.push(x); log('새가족', '다시 옴', x.n); closeModal(); render(); toast(`${x.n} — 다시 '방문'으로 올렸습니다`); }
+function nfDel337(id, go){ const k = nfAt337(id), x = NFPAST337[k]; if (!x) return; if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'); return; }
+  if (!go) return modal(`<div class="head"><div><small>지난 새가족 · 목양 규정 7장 · 10장</small><h3>${esc(x.n)} — 명부에서 지울까요?</h3><small>${nfDue337(x) ? `마지막 기록(${nfLast337(x)})에서 3년이 지났습니다.` : '다른 교회에 정착했거나 본인이 원할 때 지웁니다.'} 이름 · 연락처 등 적은 것이 다락방과 시트에서 지워지고 되돌릴 수 없습니다.</small></div></div>
+    <div class="cont"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="nfdel337" onclick="nfDel337('${x.id}',1)">지우기</button><button class="btn" onclick="closeModal()">그대로 두기</button></div></div>`);
+  NFPAST337.splice(k, 1); if (x.id) NFGONE119.push({id:x.id, kind:x.kind || '기신자'}); log('새가족', '명부에서 지움', `${nfDue337(x) ? '3년 지남' : '지난 새가족'} · 번호 ${x.id || '—'}`); closeModal(); render(); toast('명부에서 지웠습니다'); }
+
+/* 새가족 화면 아래 — 지난 새가족 카드(접힘) */
+function nfPF337(v){ const q = String(v || '').trim(); document.querySelectorAll('#nfp337 .nfp337r').forEach(e => { e.hidden = !!q && !(e.dataset.n || '').includes(q); }); }
+function nfPastCard337(can){ const L = NFPAST337.slice().sort((a, b) => String(b.since).localeCompare(String(a.since)) || String(a.n).localeCompare(String(b.n)));
+  if (!L.length && !can) return '';
+  const ys = [...new Set(L.map(x => String(x.since).slice(0, 4)).filter(y => /^\d{4}$/.test(y)))], y0 = ys.includes(V2.nfpy337) ? V2.nfpy337 : '', S0 = y0 ? L.filter(x => String(x.since).startsWith(y0)) : L, due = L.filter(nfDue337).length, c = k => S0.filter(x => x.stage === k).length;
+  const row = x => { const bits = [x.sex, x.age ? x.age + '세' : '', x.since ? '첫 방문 ' + mdS(x.since) : '', nfEduN337(x) ? `교육 ${nfEduN337(x)}회` : '', x.done ? '수료 ' + mdS(x.done) : '', x.cell && x.cell !== '—' ? '셀 ' + x.cell : '', x.team ? x.team : '', x.lead && x.lead !== '—' ? '인도 ' + x.lead : '', x.bg || '', can && x.phone ? x.phone : ''].filter(Boolean);
+    return `<div class="nfp337r" data-n="${esc(x.n)}" data-st="${esc(x.stage)}"><div><b>${esc(x.n)}</b> <span class="pill ${x.stage === '정착' ? 'ok' : 'grey'}" style="font-size:var(--fs10,10px)">${esc(x.stage)}</span>${nfDue337(x) ? ' <span class="pill bad" style="font-size:var(--fs10,10px)">3년 지남</span>' : ''}<small class="note" style="display:block">${bits.map(esc).join(' · ')}</small><small class="note" style="display:block">지울 날 ${esc(nfUntil337(x) || '—')}</small></div>
+      ${can ? `<span class="x">${x.stage === '끝남' ? `<button class="btn s" onclick="nfBack337('${x.id}')">다시 왔어요</button>` : ''}<button class="btn s ghost" onclick="nfDel337('${x.id}')">지우기</button></span>` : ''}</div>`; };
+  return `<details class="card sec" id="nfp337" ${V2.nfpo337 ? 'open' : ''} ontoggle="V2.nfpo337=this.open"><summary><h2 style="font-size:15px;margin:0">지난 새가족 ${L.length}</h2><span class="note">정착 ${L.filter(x => x.stage === '정착').length} · 끝남 ${L.filter(x => x.stage === '끝남').length}${due ? ` · <b style="color:var(--bad)">3년 지남 ${due}</b>` : ''}</span><span class="tg">${V2.nfpo337 ? '접기' : '펼치기'}</span></summary>
+    <p class="note" style="margin:8px 0">마지막 기록 3년 뒤에 지웁니다 · 다른 교회에 정착하면 바로 (목양 규정 7장 · 10장)</p>
+    <div class="bar337">${ys.length > 1 ? ['', ...ys].map(y => `<button type="button" class="chip337${y === y0 ? ' on' : ''}" onclick="V2.nfpy337='${y}';render()">${y || '전체'}</button>`).join('') : ''}<input type="search" id="nfps337" placeholder="이름 찾기" oninput="nfPF337(this.value)">${can ? '<button class="btn s" id="nfpx337" onclick="nfPastXls337()">지난 기록 올리기</button>' : ''}</div>
+    ${S0.length ? `<small class="note" style="display:block;margin:6px 0 0">${y0 ? y0 + '년 ' : ''}${S0.length}명 · 정착 ${c('정착')} · 끝남 ${c('끝남')}</small><div class="nfp337l">${S0.map(row).join('')}</div>` : '<div class="empty" style="padding:12px">아직 없습니다 — 지난 해 기록부를 \'지난 기록 올리기\'로 넣거나, 더 오지 않는 새가족을 옮기면 여기에 모입니다.</div>'}</details>`; }
+{ const _vn337 = V.newfam; V.newfam = function(){ const h = _vn337.apply(this, arguments); if (typeof h !== 'string') return h;
+  try { const card = nfPastCard337(nfCan154()); if (!card) return h; const k = h.indexOf('고3 진급 새내기'), at = k < 0 ? -1 : h.lastIndexOf('<div class="card sec">', k); return at < 0 ? h + card : h.slice(0, at) + card + h.slice(at); } catch (x) { console.error('지난 새가족', x); return h; } }; }
+
+/* '+ 새가족' 창 — 전에 왔던 이름이면 알림 · 수정 창에는 '더 안 와요' */
+{ const _nf337 = newfamForm; newfamForm = function(i){ const r = _nf337.apply(this, arguments);
+  try { const box = document.getElementById('nf_n'), form = document.getElementById('nff'); if (!box || !form) return r;
+    if (i === undefined) { const d = document.createElement('div'); d.id = 'nfre337'; form.prepend(d);
+      const chk = () => { const v = box.value.trim(), M = v ? NFPAST337.filter(x => x.n === v) : []; d.innerHTML = M.length ? `<div class="callout" style="margin:0 0 10px"><b>전에 왔던 분일 수 있어요</b>${M.map(x => `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><span>${esc(x.n)} · ${esc(x.since || '')} 첫 방문 · ${esc(x.stage)}${nfEduN337(x) ? ` · 교육 ${nfEduN337(x)}회` : ''}${x.lead && x.lead !== '—' ? ' · 인도 ' + esc(x.lead) : ''}</span>${x.stage === '끝남' && nfCan154() ? `<button type="button" class="btn s p" onclick="nfBack337('${x.id}')">다시 왔어요 — 이어 쓰기</button>` : ''}</div>`).join('')}<small class="note" style="display:block;margin-top:4px">같은 사람이면 이어 쓰고, 다른 사람이면 그대로 적어 주세요.</small></div>` : ''; };
+      box.addEventListener('input', chk); chk(); }
+    else if (nfCan154() && NEWFAM[i]) { const sv = form.querySelector('button.btn.p'); if (sv && sv.parentElement) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.id = 'nfendb337'; b.textContent = '더 안 와요'; b.onclick = () => { closeModal(); nfEnd337(i); }; sv.parentElement.appendChild(b); } } }
+  catch (x) { console.error('새가족 창 — 지난 기록', x); }
+  return r; }; }
+
+/* 지난 기록 올리기 — 엑셀 */
+function nfPastXls337(){ if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'); return; }
+  modal(`<div class="head"><div><small>지난 새가족 · 엑셀 올리기</small><h3>지난 해 기록부를 한 번에</h3><small>셀로 간 사람은 '정착', 더 오지 않은 사람은 '끝남'. 지금 다니는 사람은 '엑셀로 여러 명'으로 넣습니다.</small></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><ol class="notel" style="margin:0 0 12px;padding-left:18px;line-height:1.9"><li><b>양식 받기</b> — 한 줄 = 한 사람. 이름 · 결과만 꼭, 나머지는 아는 만큼.</li><li>날짜는 2025-03-09처럼. 심방 · 교육 날짜는 여러 개면 쉼표로.</li><li>이름과 첫 방문일이 같은 줄이 이미 있으면 건너뜁니다. 마지막 기록에서 3년이 지난 사람은 넣지 않습니다.</li></ol>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nfpdown337" onclick="nfPastDown337()">양식 받기</button><button class="btn p" id="nfppick337" onclick="nfPastPick337()">파일 올리기 (.xlsx · .csv)</button><button class="btn ghost" onclick="closeModal()">닫기</button></div>
+  <p class="note" style="margin:10px 0 0">이 파일에는 이름 · 연락처가 들어갑니다. 올린 뒤에는 기기에서 지워 주세요. 마지막 기록 3년 뒤 명부에서 지웁니다 — 다른 교회에 정착하면 바로(목양 규정 7장 · 10장).</p></div>`); }
+function nfPastDown337(){ if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'); return; }
+  const guide = [['지난 새가족 — 엑셀로 채워 올리기'], [''], ['1', '"지난 새가족" 시트에 한 줄 = 한 사람. 첫 줄(칸 이름)은 그대로 둡니다.'], ['2', '이름 · 결과만 꼭 적습니다. 결과: 정착(셀로 감) · 끝남(더 오지 않음).'], ['3', '날짜는 2025-03-09처럼. 심방 · 교육 날짜는 여러 개면 쉼표로(예: 2025-03-09, 2025-03-16).'], ['4', '첫 방문일을 비우면 적힌 날짜 가운데 가장 이른 날로 봅니다.'], ['5', '이름과 첫 방문일이 같은 줄이 이미 있으면 건너뜁니다. 마지막 기록에서 3년이 지난 사람은 넣지 않습니다.'], ['6', '이 파일에는 이름 · 연락처가 들어갑니다. 올린 뒤에는 기기에서 지워 주세요.']];
+  return fileSave112('지난_새가족_양식.xlsx', XL112.make([{name:'지난 새가족', rows:[NFPH337.slice()], widths:[12, 6, 6, 16, 12, 20, 13, 24, 40, 13, 10, 12, 8], lists:[{col:1, values:['남', '여']}, {col:12, values:NFEND337}]}, {name:'안내', rows:guide, widths:[10, 70], head:false}])); }
+function nfPastParse337(sheets){ const sh = (sheets || []).find(x => (x.rows[0] || []).includes('이름') && (x.rows[0] || []).includes('결과')) || (sheets || [])[0], head = ((sh && sh.rows[0]) || []).map(v => String(v === undefined || v === null ? '' : v).trim()), at = n => head.indexOf(n), cl = v => String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim(), out = [], errs = [], seen = new Set();
+  if (!head.includes('이름') || !head.includes('결과')) return {rows:out, errs:[[1, '첫 줄(칸 이름: 이름 · 성별 · … · 결과)이 없습니다 — 받은 양식의 첫 줄을 그대로 두고 올려 주세요']]};
+  const have = new Set([...NEWFAM, ...NFPAST337].map(x => x.n + '|' + x.since)), d1 = v => { const d = xlDate112(v); return /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(pd(d).getTime()) && d <= TODAYISO ? d : null; };
+  sh.rows.slice(1).forEach((r, i) => { const line = i + 2, raw = n => { const k = at(n); return k < 0 ? '' : r[k]; }, g = n => cl(raw(n)); if (!r.some(v => cl(v) !== '')) return;
+    const n = g('이름').slice(0, 20); if (!n) { errs.push([line, '이름 칸이 비었습니다']); return; }
+    const res = g('결과'); if (!NFEND337.includes(res)) { errs.push([line, res === '' ? '결과 칸이 비었습니다 — 정착 · 끝남' : "결과는 정착 · 끝남 — 지금 다니는 사람은 '엑셀로 여러 명'으로"]); return; }
+    const sex = g('성별'); if (sex && !['남', '여'].includes(sex)) { errs.push([line, '성별은 남 · 여']); return; }
+    const av = g('나이'), age = av === '' ? undefined : +av; if (av !== '' && !(Number.isInteger(age) && age >= 10 && age <= 60)) { errs.push([line, '나이는 숫자로(예: 24)']); return; }
+    let bad = ''; const one = (k) => { const v = raw(k); if (cl(v) === '') return ''; const d = d1(v); if (!d) bad = bad || k; return d || ''; }, many = k => { const v = raw(k); if (cl(v) === '') return []; if (typeof v === 'number') { const d = d1(v); if (!d) bad = bad || k; return d ? [d] : []; } return String(v).split(/[,，·\n]+/).map(t => t.trim()).filter(Boolean).map(t => { const d = d1(t); if (!d) bad = bad || k; return d; }).filter(Boolean); };
+    const visits = many('심방'), eduD = many('교육 날짜'), done = one('수료일'); let since = one('첫 방문일');
+    if (bad) { errs.push([line, `${bad} 날짜를 읽지 못했습니다 — 2025-03-09처럼(오늘보다 뒤면 안 됨)`]); return; }
+    if (!since) since = [...visits, ...eduD, done].filter(Boolean).sort()[0] || ''; if (!since) { errs.push([line, '첫 방문일이 없고 다른 날짜도 없습니다']); return; }
+    const rec = {n, sex, age, phone:g('연락처').slice(0, 30), lead:g('인도자').slice(0, 20), bg:g('등록 배경').slice(0, 80), since, visits, eduD, done, cell:g('셀').slice(0, 20), team:g('사역팀').slice(0, 20), stage:res}, key = n + '|' + since;
+    rec.kind2 = have.has(key) ? '이미 있음' : seen.has(key) ? '파일에 두 번' : nfDue337(rec) ? '3년 지남' : '새로'; seen.add(key); out.push(rec); });
+  if (!out.length && !errs.length) errs.push([2, '파일에 사람이 한 줄도 없습니다 — 첫 줄 아래에 적어 주세요']);
+  return {rows:out, errs}; }
+function nfPastPick337(){ if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'); return; } filePick112((sheets, fname) => nfPastPreview337(nfPastParse337(sheets), fname)); }
+function nfPastPreview337(P, fname){ window._NFP337 = P; const add = P.rows.filter(r => r.kind2 === '새로').length, skip = P.rows.length - add, k = t => P.rows.filter(r => r.kind2 === t).length;
+  modal(`<div class="head"><div><small>지난 새가족 · 엑셀 올리기</small><h3>미리보기 — ${esc(fname || '')}</h3><small id="nfpsum337">새로 ${add}명${skip ? ` · 건너뜀 ${skip}명(이미 있음 ${k('이미 있음')} · 파일에 두 번 ${k('파일에 두 번')} · 3년 지남 ${k('3년 지남')})` : ''}${P.errs.length ? ` · 읽지 못한 줄 ${P.errs.length}` : ''}</small></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont">${P.errs.length ? `<div class="callout" id="nfperr337" style="border-left-color:var(--bad);background:var(--bad-bg);margin:0 0 10px"><b>읽지 못한 줄 ${P.errs.length}개 — 고쳐서 다시 올려 주세요</b><ul class="notel" style="margin:6px 0 0">${P.errs.slice(0, 12).map(([l, m]) => `<li>${l}번째 줄 — ${esc(m)}</li>`).join('')}</ul></div>` : ''}
+  ${P.rows.length ? `<div class="tblwrap"><table class="tbl" id="nfptbl337"><thead><tr><th>이름</th><th>결과</th><th>첫 방문</th><th>교육</th><th></th></tr></thead><tbody>${P.rows.slice(0, 150).map(r => `<tr><td><b>${esc(r.n)}</b><small class="note" style="display:block">${[r.sex, r.age ? r.age + '세' : '', r.lead ? '인도 ' + r.lead : ''].filter(Boolean).map(esc).join(' · ')}</small></td><td>${r.stage}</td><td>${mdS(r.since)} <small class="note">${r.since.slice(0, 4)}</small></td><td>${r.eduD.length ? r.eduD.length + '회' : '—'}</td><td><span class="pill ${r.kind2 === '새로' ? 'ok' : 'grey'}" style="font-size:var(--fs10,10px)">${r.kind2 === '새로' ? '새로' : r.kind2 + ' — 건너뜀'}</span></td></tr>`).join('')}</tbody></table></div>` : ''}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="nfpgo337" ${P.errs.length || !add ? 'disabled' : ''} onclick="nfPastApply337()">넣기 — ${add}명</button><button class="btn" onclick="nfPastPick337()">다른 파일</button><button class="btn ghost" onclick="closeModal()">취소</button></div></div>`); }
+function nfPastApply337(){ const P = window._NFP337; if (!P || P.errs.length || !nfCan154()) return; let mx = Math.max(0, ...NEWFAM.map(x => +x.id || 0), ...NFPAST337.map(x => +x.id || 0), ...NFGONE119.map(x => +x.id || 0)), a = 0;
+  const have = new Set([...NEWFAM, ...NFPAST337].map(x => x.n + '|' + x.since));
+  P.rows.forEach(r => { const key = r.n + '|' + r.since; if (r.kind2 !== '새로' || have.has(key)) return; const x = {id:++mx, n:r.n, kind:'', stage:r.stage, since:r.since, cell:r.cell || '—'};
+    ['sex', 'age', 'phone', 'lead', 'bg', 'done', 'team'].forEach(k => { if (r[k] !== undefined && r[k] !== '') x[k] = r[k]; }); if (r.visits.length) x.visits = r.visits; if (r.eduD.length) x.eduD = r.eduD;
+    NFPAST337.push(x); have.add(key); a++; });
+  window._NFP337 = null; log('새가족', '지난 기록 올리기', `${a}명`); V2.nfpo337 = true; closeModal(); render(); toast(`지난 새가족 ${a}명을 넣었습니다`); }
+
+{ const st = document.createElement('style'); st.id = 'nf337css'; st.textContent = `
+#nfp337 > summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;list-style:none}
+#nfp337 > summary::-webkit-details-marker{display:none}
+#nfp337 > summary .tg{margin-left:auto;font-size:12.5px;color:#B4501A;font-weight:600}
+#nfp337 .bar337{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#nfp337 .chip337{border:1px solid #E5DED6;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;color:#5A524B;cursor:pointer}
+#nfp337 .chip337.on{background:#2B2621;border-color:#2B2621;color:#fff}
+#nfp337 #nfps337{flex:1;min-width:120px;max-width:240px;border:1px solid #E5DED6;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;background:#fff}
+#nfp337 .nfp337l{margin-top:4px}
+.nfp337r{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #EEE9E3}
+.nfp337r > div{flex:1;min-width:0}
+.nfp337r .x{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+.nfp337r[hidden]{display:none}
+@media (max-width:700px){ .nfp337r{flex-wrap:wrap} .nfp337r .x{width:100%} #nfp337 #nfps337{max-width:none} }
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-16', '', '새가족 — 지난 새가족 3년 보관', [
+  "새가족 명부의 보관이 '마지막 기록 3년 뒤 지움 · 다른 교회에 정착하면 바로'로 바뀌었습니다(전에는 등록 확정일 1년 뒤 지움)",
+  "더 오지 않는 새가족은 수정 창의 '더 안 와요'(또는 '등록 1년 지남' 옆 단추)로 '지난 새가족'에 옮깁니다 — 적은 것은 그대로 남습니다",
+  "새가족 화면 아래 '지난 새가족' 카드 — 해마다 · 이름 찾기 · 다시 왔어요 · 지우기 · 3년 지남 표시",
+  "'+ 새가족'에 전에 왔던 이름을 적으면 알려 줍니다 — '다시 왔어요'로 이어 쓸 수 있습니다",
+  "지난 해 기록부를 '지난 기록 올리기'(엑셀)로 넣습니다. 명부에 성별 · 등록 배경 · 심방 · 교육 날짜 · 수료일 · 사역팀 칸이 생겼습니다(서버 2026-12-16e)"]]);
 
 autoBdayNotice();
 render();
