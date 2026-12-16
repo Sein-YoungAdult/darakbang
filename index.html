@@ -4928,6 +4928,7 @@ V.officer = () => {
   const mine0 = EVENTS.filter(e => !e.cx125 && e.owner === S.role), mine = ck27On() ? (() => { const seen = new Set(); return mine0.filter(e => days(e.end || e.date) >= 0).sort((a, b) => a.date.localeCompare(b.date)).filter(e => { const g = (e.ck27 || {}).grp; if (!g) return true; if (seen.has(g)) return false; seen.add(g); return true; }).slice(0, 5); })() : mine0;
   p += mine.length && !isBoss() ? `<div><div class="sechead"><h2 style="font-size:15px">내 사역</h2><a class="more" href="#events" onclick="V2.wv181='내 사역'">사역 ↗</a></div>${wbMini181()}</div>` : (isBoss() || tier() === 0 ? attnEvents() : '');   // v72: 맡은 사역이 없는 임원(회계 등)에게 남의 막힘 카드는 안 보임
   if (!isBoss() && tier() !== 0 && S.role !== '회계') p += approvalsList();
+  if (typeof myc344 === 'function') p += myc344();   /* v344 */
   return door('officer', p, left);
 };
 
@@ -4949,6 +4950,7 @@ V.leader = () => {
   if (S.role === '팀장' && myKey() !== '한가족팀장') p += worshipCard(true);   // 예배 정보(새가족 파송 등)는 한가족팀장 일이 아님
   p += `<div class="card"><div class="sechead"><h2 style="font-size:15px">다가오는 청년부 일정</h2><a class="more" href="#calendar">연간 ↗</a></div>${(ck27On() ? EVENTS.filter(e => !e.cx125 && days(e.end || e.date) >= 0).sort((a, b) => a.date.localeCompare(b.date)) : EVENTS.filter(e => !e.cx125)).slice(0, 4).map(e => `<div style="display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px"><span class="note" style="width:84px;flex:none">${md(e.date)}</span><span>${e.name}</span><span class="note" style="margin-left:auto">${evDday(e)}</span></div>`).join('')}</div>`;
   if (tier() === 2) p += notesCard();
+  if (typeof myc344 === 'function') p += myc344();   /* v344 */
   return door('leader', p);
 };
 
@@ -8456,6 +8458,7 @@ const CODEC = {
     if (r['완료일'] !== undefined) cvSet(t, 'doneAt', CV.os(r['완료일'])); if (r['대신(JSON)'] !== undefined) { const px = CV.jo(r['대신(JSON)']); if (px && typeof px.by === 'string') t.proxy = {by:px.by, name:String(px.name || ''), at:String(px.at || ''), ack:px.ack || false, how:px.how === '함' ? '함' : '체크'}; else delete t.proxy; }
     return t; }); TASKS.splice(0, TASKS.length, ...L, ...keep); }},
   청구: {key:['No'], dec:R => { const keep = TASKS.filter(t => t.type !== '청구'), L = TASKS.filter(t => t.type === '청구'); cvList(L, R, t => t.id, r => r['No'], (r, t) => {
+    if (r['상태'] === '삭제') return null;   /* v344 — 거둔 청구 */
     const nw = !t.type; t.type = '청구'; t.id = CV.n(r['No']); { const who = CV.s(r['청구자']); if (t.byKey || (nw && TEAMS.includes(who))) { t.byKey = who; t.by = t.by || '팀장'; } else t.by = who; } cvSet(t, 'due', CV.os(r['기한'])); t.ev = CV.s(r['사역']); t.title = CV.s(r['제목']); t.amt = CV.n0(r['금액']);
     [['shop', '구입처'], ['account', '결제 수단'], ['payDue', '이체 기한'], ['paid', '이체일'], ['receipt', '영수증'], ['review', '상태'], ['fund', '재원'], ['ledger', '장부 ID'], ['note', '메모'], ['approve', '예산 확인']].forEach(([k, c]) => cvSet(t, k, CV.os(r[c]))); cvSet(t, 'people', CV.n(r['인원'])); cvSet(t, 'link', CV.url(r['링크'])); if (r['승인자'] !== undefined) { const by = CV.s(r['승인자']); if (by) t.appr = {by, at:CV.s(r['승인일']), post:CV.y(r['사후 승인'])}; else delete t.appr; }
     const cat = [r['대항목'], r['중항목'], r['소항목']].map(CV.s); if (cat.some(Boolean) || t.cat) t.cat = cat; t.owner = t.owner || '회계'; if (nw || !t.status) t.status = t.review === '확정' ? '완료' : '예정'; return t; }); TASKS.splice(0, TASKS.length, ...keep, ...L); }},
@@ -8493,7 +8496,7 @@ const CODEC = {
   심방일지: {key:['No'], skip:['교적부 ID', '이름', '셀'], dec:R => cvList(VISITS, R, v => v.id, r => r['No'], (r, v) => { v.id = CV.n(r['No']); v.date = CV.s(r['일자']); v.m = CV.s(r['이름']); v.cell = CV.s(r['셀']); v.type = CV.s(r['유형']); v.by = CV.s(r['담당']); ['why', 'sum'].forEach((k, i) => { const c = ['계기', '요약'][i]; if (c in r) v[k] = CV.s(r[c]); }); if ('후속' in r) cvSet(v, 'follow', CV.o(r['후속'])); if ('다음 연락' in r) cvSet(v, 'next', CV.o(r['다음 연락'])); v.status = CV.s(r['상태']); v.secret = CV.y(r['비공개']); return v; })},
   장부: {key:['ID'], skip:['영수증', '실지출일'], dec:R => cvList(LEDGER, R, l => l.no, r => r['ID'], (r, l) => { l.no = CV.s(r['ID']); l.date = CV.s(r['거래일']); l.fund = CV.s(r['재원']); l.cat = [r['대항목'], r['중항목'], r['소항목']].map(CV.s); l.amt = CV.n0(r['금액']); l.what = CV.s(r['적요']); l.pay = CV.s(r['결제 수단']); cvSet(l, 'by', CV.o(r['지출자'])); l.receipt = r['영수증'] !== ''; l.via = CV.s(r['입력 경로']); cvSet(l, 'paid', CV.os(r['이체일'])); cvSet(l, 'etc', CV.o(r['기타 종류'])); cvSet(l, 'people', CV.n(r['인원'])); cvSet(l, 'note', CV.o(r['비고'])); cvSet(l, 'rcFrom', CV.o(r['영수증 원행'])); if (r['목적'] !== undefined) cvSet(l, 'purpose', CV.o(r['목적'])); return l; })},
   수입: {key:['No'], dec:R => cvList(INCOME, R, x => x.id, r => r['No'], (r, x) => { x.id = CV.n(r['No']); x.date = CV.s(r['일자']); cvSet(x, 'kind', CV.o(r['종류'])); x.fund = CV.s(r['재원']); x.amt = CV.n0(r['금액']); x.what = CV.s(r['내용']); cvSet(x, 'ev', CV.o(r['사역'])); cvSet(x, 'donor', CV.o(r['후원자'])); cvSet(x, 'for', CV.o(r['지정 사역'])); if (r['감면 인원'] !== undefined) { cvSet(x, 'waiveN', CV.n(r['감면 인원']) || undefined); cvSet(x, 'waiveAmt', CV.n(r['감면 금액']) || undefined); } if (r['목적'] !== undefined) cvSet(x, 'purpose', CV.o(r['목적'])); return x; })},
-  영수증: {key:['번호'], skip:['사진 경로', '사진 ID'], dec:R => cvList(RECEIPTS, R, x => x.no, r => r['번호'], (r, x) => { x.no = CV.s(r['번호']); x.date = CV.s(r['실지출일']); x.ledger = CV.s(r['장부 ID']); x.amt = CV.n0(r['금액']); x.what = CV.s(r['적요']); x.who = CV.s(r['올린 사람']); if (!('img' in x)) x.img = null; if (r['사진 ID'] !== undefined) { const f = CV.s(r['사진 ID']); if (f) x.fid = f; else if (!x.relink134) delete x.fid; } return x; })},   /* v134 — 사진 ID */
+  영수증: {key:['번호'], skip:['사진 경로', '사진 ID'], dec:R => cvList(RECEIPTS, R, x => x.no, r => r['번호'], (r, x) => { if (/^거둔 /.test(String(r['장부 ID'] || ''))) return null;   /* v344 — 거둔 청구의 영수증 */ x.no = CV.s(r['번호']); x.date = CV.s(r['실지출일']); x.ledger = CV.s(r['장부 ID']); x.amt = CV.n0(r['금액']); x.what = CV.s(r['적요']); x.who = CV.s(r['올린 사람']); if (!('img' in x)) x.img = null; if (r['사진 ID'] !== undefined) { const f = CV.s(r['사진 ID']); if (f) x.fid = f; else if (!x.relink134) delete x.fid; } return x; })},   /* v134 — 사진 ID */
   재원변경: {key:['No'], dec:R => cvList(FUNDMOVES, R, x => x.id, r => r['No'], (r, x) => { x.id = CV.n(r['No']); x.date = CV.s(r['일자']); x.kind = CV.s(r['종류']); cvSet(x, 'ev', CV.o(r['사역'])); x.from = CV.s(r['어디서']); x.to = CV.s(r['어디로']); x.amt = CV.n0(r['금액']); x.why = CV.s(r['사유']); x.by = CV.s(r['입력자']); return x; })},
   예산조정: {key:null, dec:R => BUDGET_ADJ.splice(0, BUDGET_ADJ.length, ...R.map(r => ({date:CV.s(r['일자']), from:CV.s(r['어디서']), to:CV.s(r['어디로']), amt:CV.n0(r['금액']), why:CV.s(r['사유']), ok:CV.s(r['승인']), by:CV.s(r['입력자'])})))},
   회비현황: {key:['셀'], dec:R => R.forEach(r => { DUES[CV.s(r['셀'])] = [CV.n0(r['대상']), CV.n0(r['납부'])]; })},
@@ -11294,7 +11297,7 @@ function finLeadBody156(mine){ const live = on114() && !mine, D = live ? (FINSUM
 function finLeadView156(){ const live = on114(), at = live ? (FINSUM156 && FINSUM156.at) : TODAYISO;
   return `<div class="eyebrow">재정</div><div class="sechead"><h2>재정 요약</h2>${at ? `<span class="note" style="margin-left:auto">${md(at)} 기준</span>` : ''}</div>
   <div class="sec">${finLeadBody156()}</div>
-  <p class="note" style="margin:12px 0 0">셀리더 · 팀장에게는 통장 잔액, 재원별 남은 돈, 사역 · 국별 예산과 쓴 돈만 보입니다. 장부의 한 줄 한 줄 · 영수증 · 청구 · 후원과 회비 납부 내역은 임원만 봅니다. 더 알고 싶은 것은 회계 · 회장에게 물어 주세요. 내 청구가 어디까지 갔는지는 <a href="#tasks">할 일</a>에서 봅니다.</p>`; }
+  <p class="note" style="margin:12px 0 0">셀리더 · 팀장에게는 통장 잔액, 재원별 남은 돈, 사역 · 국별 예산과 쓴 돈만 보입니다. 장부의 한 줄 한 줄 · 영수증 · 청구 · 후원과 회비 납부 내역은 임원만 봅니다. 더 알고 싶은 것은 회계 · 회장에게 물어 주세요. 내 청구가 어디까지 갔는지는 내 화면 '내 청구'에서 봅니다.</p>`; }
 function finLeadPeek156(){ const mine = finSumCan156(); modal(`<div class="head"><div><small>재정 · 셀리더 · 팀장에게 보이는 화면</small><h3>재정 요약</h3></div><button class="x" onclick="closeModal()">×</button></div><div class="cont">${finLeadBody156(mine)}<p class="note" style="margin:10px 0 0">리더에게는 이 숫자만 갑니다(장부 줄 · 영수증 · 청구 · 사람 이름은 가지 않습니다). 회계 · 회장이 다락방에서 저장할 때 저절로 새로 올라갑니다.</p></div>`); }
 { const _vf156 = V.finance; V.finance = function(){ if (finLead156()) return finLeadView156(); const h = _vf156.apply(this, arguments);
     if (!finFull156() || (V2.ftab && V2.ftab !== '한눈에') || (on114() && (!srvAtLeast(SRV30B) || S.arch))) return h;
@@ -11590,7 +11593,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v343';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v344';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -16039,7 +16042,7 @@ const T272 = {ppl:'사람별 진행', attn:'막힘 · 지연 사역', notes:() =
   rout:() => routName163(deptOfRole(S.role)) || '수시 기록', sp:'맡은 사람', att:'예배 출석', pray:'청년 기도제목', fin:'재정', dec:'최근 결정', cell:'우리 셀', cal:'다가오는 일정', cells:'셀별 이번 주', wk:'이번 주일 예배', wkp:'주일 준비'};
 function pan272(panels, left){ const t = document.createElement('template'); t.innerHTML = (panels || '') + (left || ''); const out = [];
   [...t.content.children].forEach((el, i) => { const h = ((el.querySelector('h2') || {}).textContent || '').trim(), id = el.id;
-    const k = id === 'carecard' || id === 'carefirst' ? 'care' : id === 'rout163' ? 'rout' : id === 'spc163' ? 'sp' : id === 'apprcard' ? 'appr' : id === 'mokweek' ? 'mok'
+    const k = id === 'carecard' || id === 'carefirst' ? 'care' : id === 'rout163' ? 'rout' : id === 'spc163' ? 'sp' : id === 'apprcard' ? 'appr' : id === 'mokweek' ? 'mok' : id === 'myc344' ? 'myc'
       : el.classList.contains('cards') ? 'att' : /^사람별 진행/.test(h) ? 'ppl' : /^막힘 · 지연/.test(h) ? 'attn' : /^(말씀드린 것|임원이 드린 말씀)/.test(h) ? 'notes' : /^청구/.test(h) ? 'claim'
       : /^내 사역/.test(h) ? 'mine' : /^재정/.test(h) ? 'fin' : /^최근 결정/.test(h) ? 'dec' : /기도제목/.test(h) ? 'pray' : /^다가오는/.test(h) ? 'cal' : /^셀별 이번 주/.test(h) ? 'cells'
       : el.classList.contains('wk') ? 'wk' : /go\('cell'\)/.test(el.getAttribute('onclick') || '') ? 'cell' : 'p' + i;
@@ -20527,6 +20530,42 @@ CHANGELOG.unshift(['2026-12-16', '', '교적부 — 목사님이 상태 변경 �
   "지도목사님은 상태 변경 · 재적 제외 제안 창에서 '확인 — 바로 바꾸기'를 누르면 교적부가 바로 바뀝니다(재적 제외는 보관함으로). 목양국장이 올린 제안 그대로만 바뀝니다(서버 2026-12-16f)",
   "목양국장은 잘못 올린 제안을 '제안 거두기'로 거둘 수 있습니다. 교적부는 그대로입니다",
   "셀 편성판 '아직 셀이 없는 사람'에 전출 · 졸업은 나오지 않습니다. 보관함의 '연말 정리'는 셀이 없는 전출 · 졸업도 함께 옮깁니다"]]);
+
+/* ==================== v344 — 내 청구 · 청구자가 거두기 (12-16 회장) ==================== */
+var SRV344 = '2026-12-16g'; SRV_WANT = SRV344;
+const mycMine344 = t => !!t && t.type === '청구' && !!S.role && t.by === S.role && (!t.byKey || t.byKey === myKey());   /* 청구 창의 mineUp과 같음 */
+const mycOn344 = () => !!S.role && S.role !== '회계' && S.role !== '마스터' && !!myKey();
+const mycLive344 = t => (t.review || '접수') !== '확정' || (!!t.payDue && !t.paidOut);
+const mycList344 = () => TASKS.filter(mycMine344).sort((a, b) => (mycLive344(b) - mycLive344(a)) || b.id - a.id);
+const wdCan344 = t => mycMine344(t) && !S.arch && (t.review || '접수') === '접수' && !t.ledger && (!srvLive() || srvAtLeast(SRV344));
+function mycRow344(t){ const rv = t.review || '접수', paid = rv === '확정' ? (t.paidOut ? '이체 완료' : t.payDue ? '이체 대기' : '확정') : rv;
+  const sub = [esc(t.ev || ''), t.paid ? '지출 ' + mdS(t.paid) : t.due ? '필요 ' + mdS(t.due) : '', rv === '반려' ? '<span style="color:var(--bad)">고쳐서 다시 내기</span>' : rv !== '확정' && !t.receipt ? '<span style="color:var(--bad)">영수증 없음</span>' : ''].filter(Boolean).join(' · ');
+  return `<div class="myc344" data-id="${t.id}" role="button" tabindex="0" style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer" onclick="openClaim(${t.id})" onkeydown="if(event.key==='Enter'){event.preventDefault();openClaim(${t.id})}"><span class="pill ${rv === '확정' ? 'ok' : REV[rv] || 'grey'}" style="justify-self:start">${paid}</span><div style="min-width:0;display:grid;gap:2px"><b style="font-size:13.5px;font-weight:600">${esc(t.title)} · ${won(t.amt || 0)}원</b><small class="note">${sub}</small></div><div>${wdCan344(t) ? `<button class="btn s ghost wd344" onclick="event.stopPropagation();wd344(${t.id})">거두기</button>` : '<span class="note" aria-hidden="true">›</span>'}</div></div>`; }
+function myc344(){ if (!mycOn344()) return ''; const L = mycList344(), live = L.filter(mycLive344), old = L.filter(t => !mycLive344(t)), oldShow = V2.myc344 ? old : old.slice(0, 3);
+  return `<div class="card" id="myc344"><div class="sechead"><h2 style="font-size:15px">내 청구</h2><span class="pill ${live.length ? 'warn' : 'ok'}">진행 중 ${live.length}</span><button class="btn s" style="margin-left:auto" onclick="closeModal();openRequest({mode:'money'})">+ 청구하기</button></div>
+    ${L.length ? live.concat(oldShow).map(mycRow344).join('') + (old.length > 3 ? `<button class="btn s ghost" style="margin-top:6px" onclick="V2.myc344=!V2.myc344;render();if(typeof V2.sh272==='string'&&document.getElementById('modal'))draw272()">${V2.myc344 ? '접기' : `지난 청구 ${old.length - 3}건 더 보기`}</button>` : '') : '<p class="note" style="margin:6px 0 0">아직 낸 청구가 없습니다.</p>'}
+    ${L.some(t => (t.review || '접수') === '접수') ? `<p class="note" style="margin:8px 0 0">'접수'는 회계가 아직 보기 전이라 직접 거둘 수 있습니다. 검토가 시작된 뒤에는 회계에게 반려를 부탁해 주세요.</p>` : ''}</div>`; }
+T272.myc = '내 청구';
+SUM272.myc = () => { const L = mycList344().filter(mycLive344); return big272(L.length, '진행 중') + li272(L.slice(0, 2).map(t => [(t.review || '접수') === '반려' || ((t.review || '접수') !== '확정' && !t.receipt) ? 'warn' : '', `${esc(t.title)} ${won(t.amt || 0)}`])); };
+function wd344(id){ const t = TASKS.find(x => x.id === id); if (!wdCan344(t)) { noPerm('청구한 사람 — 접수 상태일 때만'); return; }
+  const rc = RECEIPTS.filter(r => r.ledger === `청구 ${t.id}`).length;
+  modal(`<div class="head"><div><small>내 청구 거두기</small><h3>${esc(t.title)}</h3><small>${won(t.amt || 0)}원 · ${esc(t.ev || '')} · 접수</small></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><ul class="notel" id="wdwhat344"><li>회계의 청구 목록과 내 청구에서 빠집니다.</li>${rc ? `<li>올린 영수증 ${rc}장은 드라이브 휴지통으로 갑니다(30일 안에는 관리자가 되살릴 수 있음).</li>` : ''}${srvLive() ? `<li>시트에는 '삭제' 표시로 남습니다.</li>` : ''}<li>잘못 적은 것이면 거둔 뒤 새로 청구하면 됩니다.</li></ul>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" id="wdgo344" onclick="wdGo344(${t.id})">거두기</button><button class="btn" onclick="closeModal()">취소</button></div></div>`); }
+async function wdGo344(id){ const t = TASKS.find(x => x.id === id); if (!wdCan344(t)) return; const btn = document.getElementById('wdgo344');
+  if (srvLive()) { if (SRV.busy || srvPending()) { toast('저장하는 중입니다 — 잠시 뒤 다시 눌러 주세요'); srvSync(); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '거두는 중…'; }
+    const j = await api('write', {tab:'청구', op:'delete', rows:[{No:t.id}]});
+    if (!j.ok) { toast(/지우기는 안 되는 탭|op는/.test(j.error || '') ? '서버가 옛 판이라 아직 거둘 수 없습니다 — 서버를 새 판으로 올린 뒤에 됩니다' : /지울 수 없습니다/.test(j.error || '') ? '회계가 이미 보기 시작한 청구입니다 — 회계에게 반려를 부탁해 주세요' : (j.error || '거두지 못했습니다')); if (btn) { btn.disabled = false; btn.textContent = '거두기'; } return; } }
+  const k = TASKS.indexOf(t); if (k >= 0) TASKS.splice(k, 1); for (let i = RECEIPTS.length - 1; i >= 0; i--) if (RECEIPTS[i].ledger === `청구 ${t.id}`) RECEIPTS.splice(i, 1);
+  log('재정', '청구 거둠', `${t.title} · ${won(t.amt || 0)}원`); closeModal(); render(); toast('청구를 거뒀습니다'); }
+{ const _oc344 = openClaim; openClaim = function(id){ const r = _oc344.apply(this, arguments);
+    try { const t = TASKS.find(x => x.id === id), c = document.querySelector('#modal .cont'); if (c && wdCan344(t) && !c.querySelector('.wd344b')) c.insertAdjacentHTML('beforeend', `<div class="wd344b" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)"><button class="btn s ghost" onclick="wd344(${id})">이 청구 거두기</button><span class="note">회계가 보기 전(접수)이라 직접 거둘 수 있습니다</span></div>`); } catch (x) { console.error('v344 청구 거두기', x); }
+    return r; }; }
+CHANGELOG.unshift(['2026-12-16', '', '내 청구 · 청구 거두기', [
+  '청구하는 사람(임원 · 셀리더 · 팀장) 내 화면에 ‘내 청구’ — 낸 청구가 어디까지 갔는지(접수 · 검토 중 · 영수증 요청 · 반려 · 확정 · 이체) 한눈에',
+  '‘접수’(회계가 보기 전)일 때는 청구한 사람이 직접 거둘 수 있습니다 — 올린 영수증 사진은 드라이브 휴지통으로(서버 2026-12-16g)',
+]]);
 
 autoBdayNotice();
 render();
