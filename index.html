@@ -11593,7 +11593,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v348';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v349';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -19477,7 +19477,7 @@ function wk313(id){ const t = TASKS.find(x => x.id === id); if (!t) return; if (
   t.dfix = { from: std, why: '사역 보드 +1주', by: S.role, at: TODAYISO }; t.due = nw; log('할 일', '마감 바꿈', `${t.title} · ${md(old)} → ${md(nw)}`); render(); }
 /* ---------- 아래 시트 — 자리를 누르면 · 할 일 줄을 누르면 ---------- */
 function sheet318(html){ let d = document.getElementById('sh318'); if (!d) { d = document.createElement('div'); d.id = 'sh318'; (document.getElementById('page') || document.body).appendChild(d); }
-  d.innerHTML = `<div class="dim318" onclick="if (window.SHOFF342) sheetClose318()"></div><div class="sht318" role="dialog" aria-modal="true"><div class="gr318"></div><button type="button" class="x318" aria-label="닫기" onclick="sheetClose318()">×</button>${html}</div>`; document.body.classList.add('sh318on'); }
+  d.innerHTML = `<div class="dim318" onclick="if (window.SHOFF342) sheetClose318()"></div><div class="sht318" role="dialog" aria-modal="true"><div class="gr318"></div><button type="button" class="x318" aria-label="닫기" onclick="shX349()">×</button>${html}</div>`; document.body.classList.add('sh318on'); }
 function sheetClose318(){ const d = document.getElementById('sh318'); if (d) d.remove(); document.body.classList.remove('sh318on'); V2.sh318 = null; }
 function sheetRe318(){ const w = V2.sh318; if (!w) return; if (w[0] === 'who') bdWho318(w[1], w[2]); else if (w[0] === 'task') taskSheet318(w[1]); }
 function bdWho318(id, r){ const e = EVENTS.find(x => String(x.id) === String(id)); if (!e) return; V2.sh318 = ['who', id, r]; const x = evT313(e).filter(t => t.owner === r), O = x.filter(opn313).sort(byDue313);
@@ -19494,7 +19494,7 @@ function taskSheet318(id){ const t = TASKS.find(x => x.id === id); if (!t) retur
   sheet318(`<h3 class="tt318">${esc(t.title)}</h3><div class="meta318">${meta}</div>${desc ? `<div class="desc318">${desc}</div>` : ''}${big}${sm.length ? `<div class="smb318" style="grid-template-columns:repeat(${sm.length},1fr)">${sm.join('')}</div>` : ''}`); }
 function rowOpen313(row){ const id = +row.dataset.tid; if (id) taskSheet318(id); }
 document.addEventListener('click', ev => { const t = ev.target; if (!t || !t.closest) return; const row = t.closest('.ex313 .trow'); if (!row || t.closest('button, a, input, select, label, textarea')) return; rowOpen313(row); });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.getElementById('sh318') && !document.querySelector('#modal .modal')) sheetClose318(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.getElementById('sh318') && !document.querySelector('#modal .modal')) shX349(); });
 { const st313 = document.createElement('style'); st313.id = 'v313css'; st313.textContent = `
 .evh313{gap:8px;flex-wrap:wrap}.evh313 h2{margin:0}.evh313 .sp{flex:1}
 .evw313{display:grid;gap:14px;max-width:860px}
@@ -20713,6 +20713,67 @@ const v348css = document.createElement('style'); v348css.textContent = `
 .org348{background:#F6F3EF;border-radius:12px;padding:10px 12px;font-size:13px;color:#5E5650;margin:6px 0 10px}.org348 summary{cursor:pointer;list-style:none}.org348 summary span{display:block;margin-top:2px}.org348[open] summary span{display:none}.ot348{white-space:pre-wrap;margin:6px 0}
 .up348{margin-top:14px;padding:12px;border-radius:12px;border:1px dashed #1E6F6E;background:#F3FAF9;font-size:13px}.up348 b{color:#1E6F6E}`; document.head.appendChild(v348css);
 CHANGELOG.unshift(['2026-12-16', '', '받은 요청', ["사역 › 그 밖에 '받은 요청' — 교회 · 부서 · 집사님이 부탁한 일을 넣고 정할 것 · 교회에 요청 · 할 일 줄로 나눠 맡습니다", "줄은 맡은 사람 할 일에 뜨고, 매주 하는 일이 되면 '사역으로 올리기'를 회장에게 요청합니다"]]);
+
+/* v349 — ✕는 한 겹만 (회장 12-17) */
+let ms349 = [], last349 = null, sht349 = 0, ux349 = 0;
+function key349(){ const m = document.getElementById('modal'); if (!m || !m.innerHTML) return null;
+  const s = m.querySelector('.sh272'); if (s && s.dataset.k) { const k = s.dataset.k; return {k:'s272:' + k, f:() => sheet272(k)}; }
+  if (m.querySelector('#fd314')) { const g = BG314; return {k:'bell', f:() => bellSheet314(g)}; } return null; }
+function push349(x){ const t = ms349[ms349.length - 1]; if (t && t.k === x.k) ms349.pop(); ms349.push({k:x.k, f:x.f, h:x.h !== undefined ? x.h : location.hash}); }
+{ const _m349 = modal; modal = function(html){ if (!window.CLOFF349) { try {
+    const cur = key349(), nk = /class="sh272"/.test(html) ? 's272:' + ((String(html).match(/data-k="([^"]+)"/) || [])[1] || '') : /id="fd314"/.test(html) ? 'bell' : null,
+      has = !!(document.getElementById('modal') || {}).innerHTML, rc = last349 && Date.now() - last349.t < 1500;
+    ms349 = ms349.filter(x => x.h === location.hash);
+    if (cur) { if (cur.k !== nk) push349(cur); }
+    else if (!has && rc && last349.k !== nk) { if (!last349.st) push349(last349); }
+    else if (!has && !rc && nk) ms349 = [];
+    if (nk) ms349 = ms349.filter(x => x.k !== nk);   // 다시 열린 창은 앞 창 목록에서 뺌
+    last349 = null; } catch (e) { console.error('v349 창', e); } }
+  return _m349.apply(this, arguments); }; }
+{ const _c349 = closeModal; closeModal = function(){ if (window.CLOFF349) return _c349.apply(this, arguments);
+  const cur = key349(), has = !!(document.getElementById('modal') || {}).innerHTML, ux = ux349; ux349 = 0;
+  if (ux && cur && cur.k === 'bell' && BG314) { bellSheet314(null); return; }   // 알림 묶음 안 → 묶음 목록   (사람이 ✕ · Esc · 바깥으로 닫은 창은 다음 창의 '앞 창'이 되지 않음)
+  const r = _c349.apply(this, arguments); if (!has) return r;
+  const h = location.hash, top = ms349[ms349.length - 1];
+  last349 = ux ? null : cur ? {k:cur.k, f:cur.f, h, t:Date.now()} : top && top.h === h ? {k:top.k, f:top.f, h, t:Date.now(), st:1} : null;
+  if (top) { const t0 = Date.now(); setTimeout(() => { try { const m = document.getElementById('modal'); if ((m && m.innerHTML) || sht349 >= t0) return;
+      const t = ms349[ms349.length - 1]; if (!t || location.hash !== h || t.h !== h) { if (location.hash !== h) ms349 = []; return; }
+      ms349.pop(); last349 = null; t.f(); } catch (e) { console.error('v349 앞 창', e); } }, 60); }
+  return r; }; }
+document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#modal .x')) ux349 = 1; }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('#modal .modal')) ux349 = 1; }, true);
+{ const _ma349 = modalAway; modalAway = function(){ ux349 = 1; const r = _ma349.apply(this, arguments); ux349 = 0; return r; }; }
+{ const _s349 = sheet318; sheet318 = function(){ if (!window.CLOFF349) { try { sht349 = Date.now(); const fresh = !document.getElementById('sh318');
+    if (last349 && Date.now() - last349.t < 1500) { V2.par349 = {k:last349.k, f:last349.f, h:last349.h, ch:null}; if (last349.st) ms349.pop(); last349 = null; }
+    else if (fresh && V2.par349 && V2.par349.ch && V2.par349.ch !== location.hash) V2.par349 = null; } catch (e) { console.error('v349 시트', e); } }
+  const r = _s349.apply(this, arguments); if (V2.par349 && !V2.par349.ch) V2.par349.ch = location.hash; return r; }; }
+{ const _sc349 = sheetClose318; sheetClose318 = function(){ const r = _sc349.apply(this, arguments); setTimeout(() => { if (!document.getElementById('sh318')) V2.par349 = null; }, 0); return r; }; }
+function shX349(){ if (window.CLOFF349) { sheetClose318(); return; }
+  if (V2.sh342b && !window.SHOFF342 && typeof shBack342 === 'function') { shBack342(); return; }   // 내 할 일 → 할 일 줄 → ✕ = 내 할 일
+  const p = V2.par349; sheetClose318(); V2.par349 = null; if (!p) return;
+  if (location.hash === p.h || (!p.h && !location.hash)) { p.f(); return; }
+  window.addEventListener('hashchange', () => setTimeout(p.f, 0), {once:true}); location.hash = p.h || '#'; }
+/* v349 — 셀리더모임 없는 주 빼기 (회장 카드 A, 12-17) */
+const SK349 = '셀리더모임 없음';
+const skCan349 = () => typeof meetCanAdd170 === 'function' && meetCanAdd170() && ['회장', '총무', '목양국장'].includes(S.role);
+const skOf349 = d => MEET.find(x => x.t === SK349 && x.d === d);
+{ const _mi349 = monthItems; monthItems = function(){ const out = _mi349.apply(this, arguments); if (window.SKOFF349) return out;
+  try { Object.keys(out).forEach(d => { const sk = skOf349(d), sat = x => x.cls === 'sat' && x.t === '셀리더모임';
+    out[d] = out[d].filter(x => !(sk && sat(x))).map(x => sat(x) && !x.go ? Object.assign({}, x, {go:'sat349-' + d}) : sk && x.go === 'meet170-' + meetKey170(sk) ? Object.assign({}, x, {cls:x.cls + ' sk349'}) : x); }); } catch (e) { console.error('v349 셀리더모임', e); }
+  return out; }; }
+{ const _g349 = go; go = function(h){ const m = /^sat349-(\d{4}-\d\d-\d\d)$/.exec(String(h || '')); if (m && !window.SKOFF349) { satOpen349(m[1]); return; } return _g349.apply(this, arguments); }; }
+function satOpen349(d){ const can = skCan349();
+  modal(`<div class="head"><div><small>달력 · 토요일마다 저절로</small><h3>셀리더모임</h3><small>${esc(md(d))} (토)</small></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><p class="note" style="margin:0 0 12px">모임이 없는 주는 빼 두세요. 리더 모두의 달력에서 이 토요일만 빠지고, 나중에 되돌릴 수 있습니다.</p>
+  ${can ? `<div style="display:flex;gap:8px"><button class="btn p" id="sk349" onclick="satSkip349('${d}')">이번 주 없음</button>${S.role === '목양국장' ? `<button class="btn" onclick="closeModal();leaderMeeting()">모임 자료</button>` : ''}</div>` : '<p class="note" style="margin:0">빼기는 회장 · 총무 · 목양국장이 합니다.</p>'}</div>`); }
+let skBusy349 = false;
+async function satSkip349(d){ if (!skCan349() || skBusy349) return; if (skOf349(d)) { closeModal(); render(); return; } skBusy349 = true;
+  try { if (srvLive()) { const j = await api('write', {tab:'연간일정', op:'insert', rows:[{종류:'모임', 주관:'청년부', 상태:'', '사역 열쇠':'', 담당:S.role, 시작:d, 끝:'', 이름:SK349, 분류:'', 비고:''}]}); if (!j.ok) { toast('빼지 못했습니다 — ' + (j.error || '다시 해 주세요')); return; } await reload170('연간일정'); }
+    else MEET.push({lid:++MLID170, by:S.role, d, t:SK349}); } finally { skBusy349 = false; }
+  log('달력', '셀리더모임 없음', mdS(d)); closeModal(); V2.hm = d.slice(0, 7); render(); toast('뺐습니다 — 되돌리려면 그날 "셀리더모임 없음"을 눌러 주세요'); }
+{ const _mo349 = meetOpen170; meetOpen170 = function(k){ const r = _mo349.apply(this, arguments); try { const x = meetFind170(k); if (x && x.t === SK349 && !window.SKOFF349) { const b = document.getElementById('mt_del'), e = document.getElementById('mt_edit'); if (b) { b.textContent = '되돌리기 (모임 있음)'; b.className = 'btn p'; } if (e) e.remove(); const n = document.querySelector('#modal .cont .note'); if (n) n.textContent = `이 토요일 셀리더모임을 뺀 표시입니다${x.by ? ' · ' + x.by : ''}`; } } catch (e) {} return r; }; }
+{ const c = document.createElement('style'); c.textContent = '.mi.sk349{opacity:.55;font-style:italic}'; document.head.appendChild(c); }
+CHANGELOG.unshift(['2026-12-17', '', '✕는 한 겹만', ['창 안에서 다른 창으로 들어갔다가 ✕를 누르면 바로 앞 창으로 돌아갑니다(지금 할 것 → 내 할 일 전체 → ✕ = 지금 할 것)', '알림 묶음 안에서 ✕ = 알림 목록, 할 일 줄에서 ✕ = 내 할 일', '달력 토요일 셀리더모임을 누르면 "이번 주 없음"으로 그 주만 뺄 수 있습니다(회장 · 총무 · 목양국장)']]);
 
 autoBdayNotice();
 render();
