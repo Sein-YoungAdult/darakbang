@@ -11590,7 +11590,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v337';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v339';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -20306,9 +20306,9 @@ function nfPastCard337(can){ const L = NFPAST337.slice().sort((a, b) => String(b
   const row = x => { const bits = [x.sex, x.age ? x.age + '세' : '', x.since ? '첫 방문 ' + mdS(x.since) : '', nfEduN337(x) ? `교육 ${nfEduN337(x)}회` : '', x.done ? '수료 ' + mdS(x.done) : '', x.cell && x.cell !== '—' ? '셀 ' + x.cell : '', x.team ? x.team : '', x.lead && x.lead !== '—' ? '인도 ' + x.lead : '', x.bg || '', can && x.phone ? x.phone : ''].filter(Boolean);
     return `<div class="nfp337r" data-n="${esc(x.n)}" data-st="${esc(x.stage)}"><div><b>${esc(x.n)}</b> <span class="pill ${x.stage === '정착' ? 'ok' : 'grey'}" style="font-size:var(--fs10,10px)">${esc(x.stage)}</span>${nfDue337(x) ? ' <span class="pill bad" style="font-size:var(--fs10,10px)">3년 지남</span>' : ''}<small class="note" style="display:block">${bits.map(esc).join(' · ')}</small><small class="note" style="display:block">지울 날 ${esc(nfUntil337(x) || '—')}</small></div>
       ${can ? `<span class="x">${x.stage === '끝남' ? `<button class="btn s" onclick="nfBack337('${x.id}')">다시 왔어요</button>` : ''}<button class="btn s ghost" onclick="nfDel337('${x.id}')">지우기</button></span>` : ''}</div>`; };
-  return `<details class="card sec" id="nfp337" ${V2.nfpo337 ? 'open' : ''} ontoggle="V2.nfpo337=this.open"><summary><h2 style="font-size:15px;margin:0">지난 새가족 ${L.length}</h2><span class="note">정착 ${L.filter(x => x.stage === '정착').length} · 끝남 ${L.filter(x => x.stage === '끝남').length}${due ? ` · <b style="color:var(--bad)">3년 지남 ${due}</b>` : ''}</span><span class="tg">${V2.nfpo337 ? '접기' : '펼치기'}</span></summary>
+  return `<details class="card sec" id="nfp337" ${V2.nfpo337 || (!L.length && V2.nfpo337 === undefined) ? 'open' : ''} ontoggle="V2.nfpo337=this.open"><summary><h2 style="font-size:15px;margin:0">지난 새가족 ${L.length}</h2><span class="note">정착 ${L.filter(x => x.stage === '정착').length} · 끝남 ${L.filter(x => x.stage === '끝남').length}${due ? ` · <b style="color:var(--bad)">3년 지남 ${due}</b>` : ''}</span>${can ? '<button type="button" class="btn s" id="nfpxh339" onclick="event.preventDefault();event.stopPropagation();nfPastXls337()">지난 기록 올리기</button>' : ''}<span class="tg">${V2.nfpo337 || (!L.length && V2.nfpo337 === undefined) ? '접기' : '펼치기'}</span></summary>
     <p class="note" style="margin:8px 0">마지막 기록 3년 뒤에 지웁니다 · 다른 교회에 정착하면 바로 (목양 규정 7장 · 10장)</p>
-    <div class="bar337">${ys.length > 1 ? ['', ...ys].map(y => `<button type="button" class="chip337${y === y0 ? ' on' : ''}" onclick="V2.nfpy337='${y}';render()">${y || '전체'}</button>`).join('') : ''}<input type="search" id="nfps337" placeholder="이름 찾기" oninput="nfPF337(this.value)">${can ? '<button class="btn s" id="nfpx337" onclick="nfPastXls337()">지난 기록 올리기</button>' : ''}</div>
+    <div class="bar337">${ys.length > 1 ? ['', ...ys].map(y => `<button type="button" class="chip337${y === y0 ? ' on' : ''}" onclick="V2.nfpy337='${y}';render()">${y || '전체'}</button>`).join('') : ''}<input type="search" id="nfps337" placeholder="이름 찾기" oninput="nfPF337(this.value)"></div>
     ${S0.length ? `<small class="note" style="display:block;margin:6px 0 0">${y0 ? y0 + '년 ' : ''}${S0.length}명 · 정착 ${c('정착')} · 끝남 ${c('끝남')}</small><div class="nfp337l">${S0.map(row).join('')}</div>` : '<div class="empty" style="padding:12px">아직 없습니다 — 지난 해 기록부를 \'지난 기록 올리기\'로 넣거나, 더 오지 않는 새가족을 옮기면 여기에 모입니다.</div>'}</details>`; }
 { const _vn337 = V.newfam; V.newfam = function(){ const h = _vn337.apply(this, arguments); if (typeof h !== 'string') return h;
   try { const card = nfPastCard337(nfCan154()); if (!card) return h; const k = h.indexOf('고3 진급 새내기'), at = k < 0 ? -1 : h.lastIndexOf('<div class="card sec">', k); return at < 0 ? h + card : h.slice(0, at) + card + h.slice(at); } catch (x) { console.error('지난 새가족', x); return h; } }; }
@@ -20364,6 +20364,8 @@ function nfPastApply337(){ const P = window._NFP337; if (!P || P.errs.length || 
 { const st = document.createElement('style'); st.id = 'nf337css'; st.textContent = `
 #nfp337 > summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;list-style:none}
 #nfp337 > summary::-webkit-details-marker{display:none}
+#nfp337 > summary #nfpxh339{margin-left:auto}
+#nfp337 > summary #nfpxh339 + .tg{margin-left:0}
 #nfp337 > summary .tg{margin-left:auto;font-size:12.5px;color:#B4501A;font-weight:600}
 #nfp337 .bar337{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #nfp337 .chip337{border:1px solid #E5DED6;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;color:#5A524B;cursor:pointer}
