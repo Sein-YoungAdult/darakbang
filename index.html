@@ -11593,7 +11593,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v347';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v348';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -20619,6 +20619,100 @@ function siteMenu347(){ const name = (document.querySelector('.hero318 h1, .h318
   } catch (e) { console.error('v347 현장 한 장', e); } return r; }; }
 const v347css = document.createElement('style'); v347css.textContent = `.sm347{display:grid;gap:8px}.sm347 .btn{width:100%;min-height:44px;justify-content:center}`; document.head.appendChild(v347css);
 CHANGELOG.unshift(['2026-12-16', '', "문서 칸 '현장 한 장' 한 번만", ["문서 칸의 현장 한 장을 누르면 큐시트 · 시간표 · 참가자 안내 복사 · 수정 · 지우기를 고릅니다", "손으로 넣은 할 일은 임원 누구나 ⋯ › 지우기로 지울 수 있습니다(체크리스트 줄 · 청구는 그대로)", "사역 보드 '그 밖' 칸은 다시 보입니다"]]);
+
+/* v348 — 받은 요청 (회장 12-16) */
+const RQK348 = [['q', '정할 것'], ['r', '교회에 요청'], ['t', '할 일']], RQFQ348 = ['한 번', '매주', '기간'];
+const RQWHO348 = ['지도목사', '부장', '회장', '총무', '회계', '목양국장', '선교국장', '문화국장', '예배국장'];
+const rqCan348 = () => !!S.role && !S.arch && RQWHO348.includes(S.role);
+const rqDocs348 = () => DOCREC.filter(d => d.kind === '받은 요청' && !d._ver && d.st !== '삭제');
+const rqEv348 = d => '받은 요청 · ' + d.title;
+const rqT348 = d => TASKS.filter(t => t.ev === rqEv348(d) && st(t) !== '삭제');
+const rqKind348 = t => { const m = String(t.title || '').match(/^\[(정할 것|교회에 요청|할 일|사역으로 올리기)\]\s*/); return m ? m[1] : '할 일'; };
+const rqBody348 = t => String(t.title || '').replace(/^\[(정할 것|교회에 요청|할 일|사역으로 올리기)\]\s*/, '');
+const rqCls348 = k => ({ '정할 것': 'q', '교회에 요청': 'r', '할 일': 't', '사역으로 올리기': 'u' })[k] || 't';
+function rqCard348(d){ const T = rqT348(d), O = T.filter(t => st(t) !== '완료').sort((a, b) => String(a.due).localeCompare(String(b.due))), f = d.f || {};
+  const cnt = k => O.filter(t => rqKind348(t) === k).length, late = O.some(t => st(t) === '지연');
+  const chips = RQK348.map(([c, k]) => cnt(k) ? `<span class="ch348 ${c}">${k} ${cnt(k)}</span>` : '').join('') + (f.freq && f.freq !== '한 번' ? `<span class="ch348 wk">${esc(f.freq)}</span>` : '') + (T.length ? `<span class="ch348">끝 ${T.length - O.length} / ${T.length}</span>` : '');
+  return `<button type="button" class="rc348${late ? ' late' : ''}${O.length ? '' : ' dn'}" onclick="rqOpen348(${d.id})"><div class="t"><b>${esc(d.title)}</b><em>${O[0] ? (O.length ? '다음 ' : '') + md(O[0].due) : '다 끝 ✓'}</em></div><div class="w">${esc([f.from, mdS(d.date) + ' 받음', f.freq, f.owner ? '담당 ' + f.owner : ''].filter(Boolean).join(' · '))}</div><div class="c">${chips}</div></button>`; }
+function rqList348(){ const D = rqDocs348(), open = D.filter(d => { const T = rqT348(d); return !T.length || T.some(t => st(t) !== '완료'); }), done = D.filter(d => !open.includes(d));
+  open.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return `<div class="rq348" id="rq348"><h4>받은 요청 <small>${open.length}</small>${rqCan348() ? '<button type="button" class="btn s" onclick="rqNew348()">+ 받은 요청 넣기</button>' : ''}</h4>
+    ${open.length ? open.map(rqCard348).join('') : '<p class="note" style="margin:0 2px 8px">교회 · 부서 · 집사님이 부탁한 일을 여기에 넣고 줄로 나눠 맡습니다.</p>'}
+    ${done.length ? `<details class="dn318"><summary>끝난 요청 ${done.length}</summary>${done.map(rqCard348).join('')}</details>` : ''}</div>`; }
+/* 넣기 창 */
+function rqLine348(k, v){ const who = RQWHO348.map(o => `<option${o === (v && v.who || S.role) ? ' selected' : ''}>${o}</option>`).join('');
+  return `<div class="ln348 ed" data-k="${k}"><span class="ch348 ${rqCls348(k)}">${k}</span><input class="lt348" maxlength="120" placeholder="${k === '정할 것' ? '예) 맡을지 · 몇 명씩 · 언제부터' : k === '교회에 요청' ? '예) 조끼 · 경광봉 받을 곳 · 시간' : '예) 섬김 순서표 만들기'}" value="${esc(v && v.t || '')}"><button type="button" class="x348" aria-label="줄 빼기" onclick="this.parentNode.remove()">×</button>
+    <span></span><span class="lm348"><select class="lw348">${who}</select><input type="date" class="ld348" value="${v && v.due || shift(TODAYISO, 7)}"></span><span></span></div>`; }
+function rqAddLine348(k){ const L = document.getElementById('rql348'); if (L) { L.insertAdjacentHTML('beforeend', rqLine348(k)); const i = L.lastElementChild.querySelector('.lt348'); if (i) i.focus(); } }
+function rqNew348(){ if (!rqCan348()) { noPerm('임원 · 목사 · 부장'); return; } V2.sh318 = null;
+  const own = RQWHO348.map(o => `<option${o === S.role ? ' selected' : ''}>${o}</option>`).join('');
+  sheet318(`<h3>받은 요청 넣기</h3><form class="fm348" id="rqf348" onsubmit="event.preventDefault();rqSave348()">
+    <label>요청한 곳 <input id="rqfrom348" maxlength="60" placeholder="예) 교회 관리부 집사님" required></label>
+    <label>짧은 이름 <input id="rqname348" maxlength="40" placeholder="예) 주차 관리 섬김" required></label>
+    <label>받은 내용 (문자 · 카톡 붙여 넣기) <textarea id="rqtext348" maxlength="2000" rows="4"></textarea></label>
+    <div class="lb348">얼마나</div><div class="seg348" id="rqfq348">${RQFQ348.map((x, i) => `<button type="button" class="${i ? '' : 'on'}" onclick="[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b===this))">${x}</button>`).join('')}</div>
+    <label>맡을 자리 <select id="rqown348">${own}</select></label>
+    <div class="lb348">줄 나누기 <small>— 줄마다 맡은 사람 할 일에 뜹니다</small></div><div id="rql348">${rqLine348('정할 것')}</div>
+    <div class="ad348">${RQK348.map(([c, k]) => `<button type="button" onclick="rqAddLine348('${k}')">+ ${k}</button>`).join('')}</div>
+    <div class="bt348"><button type="submit" class="btn p">넣기</button><button type="button" class="btn" onclick="sheetClose318()">취소</button></div></form>`); }
+function rqMk348(d, k, txt, who, due){ const t = { id: Math.max(0, ...TASKS.map(t => t.id)) + 1, title: `[${k}] ${txt}`, ev: rqEv348(d), owner: who, by: S.role, due: due || shift(TODAYISO, 7), status: '예정', desc: `받은 요청 — ${(d.f || {}).from || ''}` };
+  TASKS.push(t); return t; }
+function rqSave348(){ const g = id => String((document.getElementById(id) || {}).value || '').trim();
+  const from = g('rqfrom348'), name = g('rqname348').replace(/\s+/g, ' ').slice(0, 40), text = g('rqtext348'), fq = (document.querySelector('#rqfq348 button.on') || {}).textContent || '한 번', own = g('rqown348');
+  if (!from || !name) { toast('요청한 곳과 짧은 이름을 적어 주세요'); return; }
+  if (rqDocs348().some(d => d.title === name)) { toast('같은 이름의 받은 요청이 있습니다 — 이름을 조금 다르게'); return; }
+  const L = [...document.querySelectorAll('#rql348 .ln348')].map(r => ({ k: r.dataset.k, t: (r.querySelector('.lt348').value || '').trim(), who: r.querySelector('.lw348').value, due: r.querySelector('.ld348').value })).filter(x => x.t);
+  const d = { id: DOCSEQ++, kind: '받은 요청', title: name, date: TODAYISO, by: S.role, okBy: '없음', f: { from, text, freq: fq, owner: own } }; DOCREC.push(d);
+  L.forEach(x => rqMk348(d, x.k, x.t, x.who, x.due));
+  log('사역', '받은 요청', `${name} · ${from} · 줄 ${L.length}`); if (srvLive()) try { srvKick111(); } catch (x) {}
+  toast(L.length ? `받은 요청을 넣었습니다 — 줄 ${L.length}개가 맡은 사람 할 일에 뜹니다` : '받은 요청을 넣었습니다'); rqOpen348(d.id); render(); }
+/* 요청 창 */
+function rqOpen348(id){ const d = DOCREC.find(x => x.id === id); if (!d) return; V2.sh318 = ['rq348', id]; const f = d.f || {}, T = rqT348(d);
+  const O = T.filter(t => st(t) !== '완료').sort((a, b) => String(a.due).localeCompare(String(b.due))), D = T.filter(t => st(t) === '완료');
+  const up = T.find(t => rqKind348(t) === '사역으로 올리기'), canUp = rqCan348() && f.freq && f.freq !== '한 번';
+  const row = t => ckRow309(t).replace(/(<b[^>]*>)\[(정할 것|교회에 요청|할 일|사역으로 올리기)\]\s*/, (m, b, k) => `${b}<span class="ch348 ${rqCls348(k)}">${k}</span> `);
+  sheet318(`<h3>${esc(d.title)} <small>${esc([f.freq, f.owner].filter(Boolean).join(' · '))}</small></h3>
+    <details class="org348"><summary><b>${esc(f.from || '')} · ${mdS(d.date)}</b><span>${esc(String(f.text || '').slice(0, 60))}${String(f.text || '').length > 60 ? '…' : ''}</span></summary><div class="ot348">${esc(f.text || '(받은 내용 없음)')}</div><small class="mu">넣은 자리 ${esc(d.by || '')}</small></details>
+    <div class="ex313 shb318">${O.length ? `<div class="tlist">${O.map(row).join('')}</div>` : '<p class="note">남은 줄이 없습니다 ✓</p>'}
+    ${D.length ? `<details class="dn318"><summary>끝낸 줄 ${D.length}</summary><div class="tlist">${D.map(row).join('')}</div></details>` : ''}</div>
+    ${rqCan348() ? `<div class="ad348">${RQK348.map(([c, k]) => `<button type="button" onclick="rqMore348(${id},'${k}')">+ ${k}</button>`).join('')}</div>` : ''}
+    ${canUp ? `<div class="up348"><b>매주 하는 섬김이 됐나요?</b><br>사역으로 올리면 사역 목록에 들어가 체크리스트로 챙깁니다. 회장 · 총무가 사역 등록으로 확인합니다.<div style="margin-top:8px">${up ? `<span class="pill ${st(up) === '완료' ? 'ok' : 'grey'}">${st(up) === '완료' ? '올림 ✓' : '회장에게 요청함'}</span>` : `<button type="button" class="btn s" onclick="rqUp348(${id})">사역으로 올리기 요청</button>`}</div></div>` : ''}`); }
+function rqMore348(id, k){ const d = DOCREC.find(x => x.id === id); if (!d || !rqCan348()) return;
+  modal(`<div class="head"><div><small>${esc(d.title)}</small><h3>+ ${esc(k)}</h3></div><button class="x" onclick="closeModal()" aria-label="닫기">×</button></div><div class="cont"><form class="fm348" onsubmit="event.preventDefault();rqMoreGo348(${id},'${k}')"><div id="rql348">${rqLine348(k)}</div><div class="bt348"><button type="submit" class="btn p">더하기</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form></div>`);
+  setTimeout(() => { const i = document.querySelector('#modal .lt348'); if (i) i.focus(); }, 60); }
+function rqMoreGo348(id, k){ const d = DOCREC.find(x => x.id === id), r = document.querySelector('#modal .ln348'); if (!d || !r) return; const t = (r.querySelector('.lt348').value || '').trim(); if (!t) { toast('내용을 적어 주세요'); return; }
+  rqMk348(d, k, t, r.querySelector('.lw348').value, r.querySelector('.ld348').value); log('사역', '받은 요청 줄', `${d.title} · [${k}] ${t}`); if (srvLive()) try { srvKick111(); } catch (x) {} closeModal(); rqOpen348(id); render(); }
+function rqUp348(id){ const d = DOCREC.find(x => x.id === id); if (!d || !rqCan348()) return; rqMk348(d, '사역으로 올리기', `${d.title} — 사역 등록 확인 (${(d.f || {}).freq || ''})`, '회장', shift(TODAYISO, 7));
+  log('사역', '받은 요청 → 사역으로', d.title); if (srvLive()) try { srvKick111(); } catch (x) {} toast('회장에게 사역 등록 확인을 요청했습니다'); rqOpen348(id); render(); }
+{ const _sr348 = sheetRe318; sheetRe318 = function(){ const w = V2.sh318; if (w && w[0] === 'rq348') return rqOpen348(w[1]); return _sr348.apply(this, arguments); }; }
+try { if (typeof SHLIST342 !== 'undefined') SHLIST342.push('rq348'); } catch (e) {}
+{ const _sn348 = shName342; shName342 = function(w){ if (w && w[0] === 'rq348') { const d = DOCREC.find(x => x.id === w[1]); return d ? d.title : '받은 요청'; } return _sn348.apply(this, arguments); }; }
+/* 할 일 줄 제목 앞 [정할 것] 등은 색 칩으로 */
+{ const _tr348 = taskRow; taskRow = function(t){ const h = _tr348.apply(this, arguments); try { if (typeof h === 'string' && t && String(t.ev || '').startsWith('받은 요청 · ')) return h.replace(/\[(정할 것|교회에 요청|할 일|사역으로 올리기)\]\s*/, (m, k) => `<span class="ch348 ${rqCls348(k)}">${k}</span> `); } catch (e) {} return h; }; }
+/* 그 밖 탭에 붙이기 · 그 밖 목록의 같은 줄 묶음 숨김 */
+{ const _r348 = render; render = function(){ const o = _r348.apply(this, arguments); if (window.RQOFF348) return o; try {
+    const q = document.querySelector('.evq313'); if (q && !document.getElementById('rq348')) q.insertAdjacentHTML('afterend', rqList348());
+    if (q) document.querySelectorAll('.ck309sec[data-s^="받은 요청 · "]').forEach(x => x.remove());
+  } catch (e) { console.error('v348 받은 요청', e); } return o; }; }
+const v348css = document.createElement('style'); v348css.textContent = `
+.rq348{margin:4px 0 16px}.rq348 h4{display:flex;align-items:center;gap:8px;margin:4px 2px 8px;font-size:15px}.rq348 h4 small{font-weight:600;color:var(--muted,#7A716A)}.rq348 h4 .btn{margin-left:auto}
+.rc348{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card,#fff);border:0;border-radius:14px;padding:12px 14px;margin:0 0 8px;border-left:2px solid #3E6F96;box-shadow:0 1px 2px rgba(60,40,20,.05);cursor:pointer}
+.rc348.late{border-left-color:var(--danger,#D64545)}.rc348.dn{opacity:.7;border-left-color:#D9D3CC}
+.rc348 .t{display:flex;gap:8px;align-items:baseline}.rc348 .t b{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rc348 .t em{margin-left:auto;font-style:normal;font-size:12px;color:var(--muted,#7A716A);white-space:nowrap}
+.rc348 .w{font-size:12.5px;color:var(--muted,#7A716A);margin:2px 0 6px}.rc348 .c{display:flex;gap:6px;flex-wrap:wrap}
+.ch348{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#F1EEEA;color:#5E5650;white-space:nowrap}
+.ch348.q{background:#ECE6F5;color:#6b5b95}.ch348.r{background:#E6EFF7;color:#3E6F96}.ch348.t{background:#FFEBD9;color:#B5561A}.ch348.u,.ch348.wk{background:#DDF2F1;color:#1E6F6E}
+.fm348 label{display:block;font-size:13px;font-weight:700;margin:10px 0 0}.fm348 label > input,.fm348 label > textarea,.fm348 label > select{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line,#E3DDD6);border-radius:10px;background:#fff}
+.lb348{font-size:13px;font-weight:700;margin:12px 0 5px}.lb348 small{font-weight:400;color:var(--muted,#7A716A)}
+.seg348{display:flex;gap:6px}.seg348 button{flex:1;min-height:36px;border:0;border-radius:10px;background:var(--tonal,#F1EEEA);font:inherit;font-size:13px;font-weight:600;cursor:pointer}.seg348 button.on{background:var(--fg,#221E1B);color:#fff}
+.ln348.ed{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#EEE9E3)}
+.ln348 .lt348{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line,#E3DDD6);border-radius:8px;min-width:0}.lm348{display:flex;gap:6px}.lm348 select,.lm348 input{font:inherit;font-size:12.5px;padding:5px 7px;border:1px solid var(--line,#E3DDD6);border-radius:8px;background:#fff;min-width:0}
+.x348{border:0;background:none;font-size:18px;color:var(--muted,#7A716A);cursor:pointer}
+.ad348{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ad348 button{font:inherit;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px dashed #CFC7BE;background:none;color:#5E5650;cursor:pointer}
+.bt348{display:flex;gap:8px;margin-top:14px}.bt348 .p{flex:1}
+.org348{background:#F6F3EF;border-radius:12px;padding:10px 12px;font-size:13px;color:#5E5650;margin:6px 0 10px}.org348 summary{cursor:pointer;list-style:none}.org348 summary span{display:block;margin-top:2px}.org348[open] summary span{display:none}.ot348{white-space:pre-wrap;margin:6px 0}
+.up348{margin-top:14px;padding:12px;border-radius:12px;border:1px dashed #1E6F6E;background:#F3FAF9;font-size:13px}.up348 b{color:#1E6F6E}`; document.head.appendChild(v348css);
+CHANGELOG.unshift(['2026-12-16', '', '받은 요청', ["사역 › 그 밖에 '받은 요청' — 교회 · 부서 · 집사님이 부탁한 일을 넣고 정할 것 · 교회에 요청 · 할 일 줄로 나눠 맡습니다", "줄은 맡은 사람 할 일에 뜨고, 매주 하는 일이 되면 '사역으로 올리기'를 회장에게 요청합니다"]]);
 
 autoBdayNotice();
 render();
