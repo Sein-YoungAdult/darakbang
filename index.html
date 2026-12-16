@@ -11593,7 +11593,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v344';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v345';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -16127,11 +16127,11 @@ function home272(panels, left){
 /* 시트 — 폰은 아래에서 올라오는 창, PC는 가운데 창. 안에서 무엇을 하면(render) 그 자리에서 다시 그림 */
 function sheet272(k){ V2.sh272 = k; draw272(true); }
 function draw272(open){ const k = V2.sh272; if (!k) return; let t = '', body = '';
-  if (k === 'now') { t = '지금 할 것'; const a = V2.inboxAll; V2.inboxAll = true; body = typeof ngBody299 === 'function' ? `${ngBody299()}<div class="shtool272" style="margin-top:8px"><a class="more" href="#tasks" onclick="closeModal()">할 일 화면 ›</a></div>` : `<div class="shtool272"><a class="more" href="#tasks" onclick="closeModal()">할 일 화면 ›</a></div>${inboxHTML()}${nextByEvent()}`; V2.inboxAll = a; }
+  if (k === 'now') { t = '지금 할 것'; const a = V2.inboxAll; V2.inboxAll = true; body = typeof ngBody299 === 'function' ? `${ngBody299()}` : `<div class="shtool272"><a class="more" href="#tasks" onclick="closeModal()">할 일 화면 ›</a></div>${inboxHTML()}${nextByEvent()}`; V2.inboxAll = a; }
   else if (k === 'qa') { t = '바로가기'; body = `<div class="qall272">${qa272().map(qbtn272('closeModal();')).join('')}</div>`; }
   else if (k === 'more279') { t = '더 보기'; body = mrBody279(); }
   else { const x = pan272Now().find(p => p.k === k); if (!x) { closeModal(); return; } t = x.t; body = FULL272[k] ? FULL272[k]() : x.html; }
-  const html = `<div class="sh272" data-k="${k}"><div class="head"><div><h3>${esc(t)}</h3></div><button class="x" onclick="closeModal()" aria-label="닫기">×</button></div><div class="cont">${body}</div></div>`;
+  const html = `<div class="sh272" data-k="${k}"><div class="head"><div class="hl345"><h3>${esc(t)}</h3>${k === 'now' ? '<a class="pl345" href="#tasks" onclick="closeModal()">내 할 일 전체 ›</a>' : ''}</div><button class="x" onclick="closeModal()" aria-label="닫기">×</button></div><div class="cont">${body}</div></div>`;
   const cur = document.querySelector('#modal .sh272');
   if (open || !cur) modal(html); else { const sc = cur.closest('.box') ? cur.closest('.box').scrollTop : 0; cur.outerHTML = html; const b = document.querySelector('#modal .box'); if (b) b.scrollTop = sc; } }
 { const _cm272 = closeModal; closeModal = function(){ V2.sh272 = null; return _cm272.apply(this, arguments); }; }
@@ -18449,7 +18449,7 @@ function ngGroup299(g, L){ let body = '';
 function ngAll299(){ const {G} = ng299(), mo = V2.inboxAll ? [] : G['그 밖'].filter(x => x.g); if (mo.length) G['그 밖'] = G['그 밖'].filter(x => !x.g); V2.ngNoNext299 = true; try { const h = NG299.filter(k => G[k].length).map(k => `<div class="ngb299 ngp299" data-g="${k}"><div class="ngg299"><span class="ngl299">${k}</span><b>${G[k].length}</b>${late299(G[k]) ? `<em>늦음 ${late299(G[k])}</em>` : ''}</div>${ngGroup299(k, G[k])}</div>`).join('');
   return (ibOnePri174(h) || '<div class="empty sheep">지금 할 것이 없습니다. 좋은 하루 보내세요.</div>') + (mo.length ? `<button type="button" class="more272 ngmo299" onclick="V2.ng299='그 밖';sheet272('now')">이번 달 참고 ${mo.length} ›</button>` : ''); } finally { V2.ngNoNext299 = false; } }
 function now299(all, ph){ const {G} = ng299(), rows = NG299.filter(k => G[k].length).map(k => ngRow299(k, G[k])).join('');
-  return `<section class="card now272 ng299c" id="now272"><div class="nh272"><h2>지금 할 것 <b>${all.length}</b></h2>${ph ? `<button type="button" class="more272" onclick="sheet272('now')">전체 ›</button>` : `<a class="more272" href="#tasks">할 일 화면 ›</a>`}</div>
+  return `<section class="card now272 ng299c" id="now272"><div class="nh272"><h2>지금 할 것 <b>${all.length}</b></h2>${ph ? `<button type="button" class="more272" onclick="sheet272('now')">전체 ›</button>` : `<a class="more272" href="#tasks">내 할 일 전체 ›</a>`}</div>
     ${ph && !V2.inboxAll ? `<div class="ngr299">${rows || '<div class="empty sheep">지금 할 것이 없습니다. 좋은 하루 보내세요.</div>'}</div>` : ngAll299()}</section>`; }
 { const st299 = document.createElement('style'); st299.id = 'nd299css'; st299.textContent = `
 .ngr299{display:grid;padding:2px 0 6px}
@@ -20566,6 +20566,20 @@ CHANGELOG.unshift(['2026-12-16', '', '내 청구 · 청구 거두기', [
   '청구하는 사람(임원 · 셀리더 · 팀장) 내 화면에 ‘내 청구’ — 낸 청구가 어디까지 갔는지(접수 · 검토 중 · 영수증 요청 · 반려 · 확정 · 이체) 한눈에',
   '‘접수’(회계가 보기 전)일 때는 청구한 사람이 직접 거둘 수 있습니다 — 올린 영수증 사진은 드라이브 휴지통으로(서버 2026-12-16g)',
 ]]);
+
+/* v345 — 지금 할 것: 사역별 왼쪽 가는 선(지금 단계 색) · 제목 옆 '내 할 일 전체 ›' (회장 12-16 A + E3) */
+function ngC345(k){ try { const L = TASKS.filter(t => t.ev === k && isMine(t) && st(t) !== '완료').sort((a, b) => String(a.due || '9').localeCompare(String(b.due || '9')));
+    const e = EVENTS.find(x => x.name === k); if (!e || !L.length) return ''; const c = (ST318[stepOf318(L[0])] || [])[0]; return c || ''; } catch (e) { return ''; } }
+{ const _g345 = ngGroup299; ngGroup299 = function(){ const h = _g345.apply(this, arguments); if (window.NLOFF345) return h;
+    return String(h).replace(/<div class="ngs299" data-k="([^"]*)">/g, (m, k) => { const c = ngC345(k.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')); return c ? `<div class="ngs299 ln345" data-k="${k}" style="--c:${c}">` : `<div class="ngs299 ln345" data-k="${k}">`; }); }; }
+const v345css = document.createElement('style'); v345css.textContent = `
+.ngs299.ln345{margin:0 0 14px;padding:10px 0 10px 14px;border-left:2px solid var(--c,#D9D3CC)}
+.ngs299.ln345 .ngh299{padding-top:0}
+.ngs299.ln345 + .ngs299.ln345{margin-top:16px}
+.sh272 .head{position:sticky;top:0;z-index:3;background:var(--card,#fff)}
+.hl345{display:flex;align-items:center;gap:10px;min-width:0}
+.pl345{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:var(--priweak,#FFF1E6);color:var(--pri-text,#C2571A);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}`; document.head.appendChild(v345css);
+CHANGELOG.unshift(['2026-12-16', '', "'지금 할 것' 사역별 선 · 위에 '내 할 일 전체'", ["지금 할 것 창에서 사역마다 왼쪽 가는 선(지금 단계 색)으로 나뉩니다", "'내 할 일 전체 ›'가 창 제목 옆에 붙어 내려도 늘 보입니다"]]);
 
 autoBdayNotice();
 render();
