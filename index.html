@@ -11531,7 +11531,7 @@ cbSorted = function(L){ const gi = m => { if (isSp161(m)) return 10; const k = G
   return L.slice().sort(V2.cbSort === 'age' ? (a, b) => (memAge(b) || 0) - (memAge(a) || 0) || byN(a, b) : V2.cbSort === 'grade' ? (a, b) => gi(a) - gi(b) || (memAge(b) || 0) - (memAge(a) || 0) || byN(a, b) : byN); };
 function cbPoolBody161(NC){ const L = cbSorted(NC); if (V2.cbSort !== 'grade') return L.map(cbChip).join('');
   let last = null; return L.map(m => { const k = gradeKey161(m), h = k !== last ? `<span class="cbgh161">${k} <small>${NC.filter(x => gradeKey161(x) === k).length}</small></span>` : ''; last = k; return h + cbChip(m); }).join(''); }
-cellBoardHtml = function(){ const cells = Object.keys(CELLS), tot = rollN122(Object.values(CELLS).flat()), sort = ['age', 'grade'].includes(V2.cbSort) ? V2.cbSort : 'name', can = cbCan(), NC = noCell161(), SP = spPool161(), spN = spAll161().length;
+cellBoardHtml = function(){ const cells = Object.keys(CELLS), tot = rollN122(Object.values(CELLS).flat()), sort = ['age', 'grade'].includes(V2.cbSort) ? V2.cbSort : 'name', can = cbCan(), NC = noCell161().filter(m => !OUT343.includes(m.status)), SP = spPool161(), spN = spAll161().length;
   const mf = L => { const a = L.filter(m => m.sex === '남').length, b = L.filter(m => m.sex === '여').length; return a || b ? ` · 남 ${a} · 여 ${b}` : ''; };
   return `<div class="cbtop"><span class="tabs" id="cbsort"><button type="button" class="${sort === 'name' ? 'on' : ''}" onclick="V2.cbSort='name';cbDraw()">가나다순</button><button type="button" class="${sort === 'age' ? 'on' : ''}" onclick="V2.cbSort='age';cbDraw()">나이순</button><button type="button" class="${sort === 'grade' ? 'on' : ''}" onclick="V2.cbSort='grade';cbDraw()">분류순</button></span>
     <span class="cbleg" aria-label="색 설명"><span>아래 줄</span><i class="cbsx sx-m"></i>남 <i class="cbsx sx-f"></i>여<span>분류</span>${cbLegend()}<span><em class="cbs">★</em> 임리더</span></span>
@@ -11590,7 +11590,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v342';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v343';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -20486,6 +20486,47 @@ function shBack342(){ const k = V2.sh342b; V2.sh342b = null; if (!k) return; V2.
     try { if (w && location.hash === h && V2.sh318 && String(V2.sh318) === String(w) && !document.getElementById('sh318')) { V2.sh342b = bk; sheetRe318(); shPut342(z); } } catch (e) { console.error('v342 시트 다시', e); } return o; }; }
 const v342css = document.createElement('style'); v342css.textContent = `.bk342{display:block;margin:0 0 6px;padding:4px 10px 4px 2px;border:0;background:none;color:var(--muted,#7a6f66);font:inherit;font-size:13px;font-weight:600;cursor:pointer}.bk342:hover{color:var(--ink,#2b2420)}`; document.head.appendChild(v342css);
 CHANGELOG.unshift(['2026-12-16', '', '할 일 창이 ✕ 누를 때만 닫힘', ["내 할 일 · 자리별 할 일 창에서 체크하거나 바꿔도 창이 그대로 있고 보던 자리도 그대로입니다", "줄을 눌러 할 일 하나를 보면 위에 '‹ 내 할 일'로 돌아갈 수 있습니다", "창 바깥을 눌러도 닫히지 않습니다 — ✕로 닫습니다"]]);
+
+/* ==================== v343 — 상태 변경 · 재적 제외: 목사님이 바로 확인 · 목양국장이 제안 거두기 (12-16 회장) ==================== */
+var SRV343 = '2026-12-16f'; SRV_WANT = SRV343;
+const pasCan343 = a => !!a && a.status === '대기' && ((a.type === '상태 변경' && !DROPK124.includes(a.to) && !!a.who) || a.type === '재적 정리') && (!srvLive() || srvAtLeast(SRV343));
+function pasOk343(id){ const a = EX.approvals.find(x => x.id === id); if (!a || S.role !== '지도목사' || !pasCan343(a)) { noPerm('지도목사'); return; }
+  const day = mdS(TODAYISO);
+  if (a.type === '재적 정리') { const hit = Object.entries(CELLS).flatMap(([c, ms]) => ms.map((m, i) => ({c, m, i}))).find(x => x.m.n === a.who); if (!hit) { toast('교적부에서 찾지 못했습니다 — 목양국장에게 알려 주세요'); return; }
+    const d = a.detail || {}; arPut120({n:hit.m.n, cell:hit.c, status:'재적 제외', at:TODAYISO, by:'지도목사', reason:`6개월 이상 결석 — 협의 · 지도목사 확인 (연락 ${d.calls || 0}번)`, m:arKeep120(hit.m)}, true);
+    CELLS[hit.c].splice(hit.i, 1); const ci = CARE.findIndex(x => x.n === a.who); if (ci >= 0) CARE.splice(ci, 1);
+    a.status = '승인'; a.ok = '지도목사'; a.date = `${day} 지도목사 확인`; log('우리 셀', '재적 제외', `${a.who} · 지도목사 확인`);
+    closeModal(); render(); toast(`${a.who} — 보관함으로 옮겼습니다 (재적 제외 · 돌아오면 되살림)`); return; }
+  const to = a.to; applyStatus(a.who, to, a.detail && a.detail.sp); a.status = '확인'; a.ok = '지도목사'; a.date += ` · ${day} 지도목사 확인`;
+  log('우리 셀', '상태 변경 확인', `${a.who} · ${to} · 지도목사`); closeModal(); render(); toast(`${a.who} → ${to} 바꿨습니다 — 후속 할 일 ${(FOLLOW[to] || []).length}개가 담당자에게 갔습니다`); }
+function propDrop343(id){ const a = EX.approvals.find(x => x.id === id); if (!a || S.role !== '목양국장' || a.status !== '대기') { noPerm('목양국장'); return; }
+  if (!confirm343(a)) return; a.status = '반려'; a.ok = '목양국장'; a.date += ` · ${mdS(TODAYISO)} 거둠`; log('우리 셀', '제안 거둠', `${a.who} · ${a.to}`); closeModal(); render(); toast(`${a.who} 제안을 거뒀습니다 — 교적부는 그대로입니다`); }
+const confirm343 = a => { const b = document.getElementById('pdrop343'); if (b && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 거둡니다'; return false; } return true; };
+{ const _os343 = openSummary; openSummary = function(id){ const r = _os343.apply(this, arguments);
+    try { const a = EX.approvals.find(x => x.id === id), c = document.querySelector('#modal .cont'); if (!a || !c || !['상태 변경', '재적 정리'].includes(a.type)) return r;
+      const ps = [...c.querySelectorAll(':scope > p.note')], last = ps[ps.length - 1];
+      if (S.role === '지도목사' && pasCan343(a)) {
+        const what = a.type === '재적 정리' ? '재적에서 빼고 보관함으로 옮깁니다(돌아오면 되살림)' : `교적부 상태를 '${esc(a.to)}'(으)로 바꾸고 후속 할 일 ${(FOLLOW[a.to] || []).length}개를 담당자에게 보냅니다`;
+        const h = `<div class="pas343" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px"><button class="btn p s" id="pasok343" onclick="pasOk343(${a.id})">확인 — 바로 바꾸기</button><span class="note">누르면 ${what}. 목양국장 화면에도 '지도목사 확인'으로 남습니다.</span></div>`;
+        if (last) { last.insertAdjacentHTML('beforebegin', h); last.textContent = '목양국장과 다르게 생각하시면 누르지 말고 목양국장에게 말씀해 주세요 — 목양국장이 제안을 거둡니다.'; } else c.insertAdjacentHTML('beforeend', h + '<p class="note">목양국장과 다르게 생각하시면 누르지 말고 목양국장에게 말씀해 주세요 — 목양국장이 제안을 거둡니다.</p>'); }
+      else if (S.role === '지도목사' && a.status === '대기' && last && a.type === '상태 변경' && srvLive() && !srvAtLeast(SRV343)) last.textContent = '확인은 통화 · 카톡으로 목양국장에게 — 서버를 새 판(2026-12-16f)으로 올리면 여기서 바로 확인할 수 있습니다.';
+      if (S.role === '목양국장' && a.status === '대기') {
+        const h = `<button type="button" class="btn s" id="pdrop343" onclick="propDrop343(${a.id})">제안 거두기</button>`, ok = c.querySelector('button[onclick^="confirmStatus("], button[onclick^="rollClear("]');
+        if (ok) ok.insertAdjacentHTML('afterend', h); else c.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:8px;margin:0 0 10px">${h}</div>`); }
+      const tail = t => { if (last) last.textContent = t; else c.insertAdjacentHTML('beforeend', `<p class="note">${t}</p>`); };
+      if (a.ok === '지도목사' && ['확인', '승인'].includes(a.status)) tail('지도목사님이 다락방에서 확인해 바로 바뀌었습니다.');
+      if (a.status === '반려' && a.ok === '목양국장') tail('목양국장이 거둔 제안입니다 — 교적부는 바뀌지 않았습니다.');
+    } catch (e) { console.error('상태 변경 확인 v343', e); } return r; }; }
+var OUT343 = ['전출', '졸업'];   /* 셀 편성 대상이 아님 — 연말 정리 때 보관함으로 */
+const yeL343 = () => Object.entries(CELLS).flatMap(([c, ms]) => ms.map((m, i) => ({c, m, i}))).concat(POOL.map((m, i) => ({c:'', m, i, pool:1}))).filter(({m}) => OUT343.includes(m.status));
+yearEndArchive = function(){ const L = yeL343(); if (!L.length) { toast('전출 · 졸업 상태인 사람이 없습니다'); return; }
+  modal(`<div class="head"><div><small>교적부 · 연말 정리 · 목양국장</small><h3>전출 · 졸업 ${L.length}명 보관함으로</h3></div><button class="x" onclick="closeModal()">×</button></div><div class="cont"><div class="names" style="margin-bottom:10px">${L.map(({c, m}) => `<span class="pill ${stCls(m.status)}">${esc(m.n)} · ${m.status} · ${c ? cn(c) : '셀 없음'}</span>`).join('')}</div><div style="display:flex;gap:8px"><button class="btn p" onclick="yearEndArchiveDo()">보관함으로 ${L.length}명</button><button class="btn" onclick="closeModal()">취소</button></div></div>`); };
+yearEndArchiveDo = function(){ const L = yeL343(); L.sort((a, b) => b.i - a.i).forEach(({c, m, i, pool}) => { (pool ? POOL : CELLS[c]).splice(i, 1); arPut120({n:m.n, cell:c, status:m.status, at:TODAYISO, by:S.role, reason:`연말 정리 — ${m.status}`, m:arKeep120(m)}); });
+  log('우리 셀', '연말 정리 보관', `${L.length}명`); closeModal(); V2.cellv = '보관함'; render(); toast(`${L.length}명을 보관함으로 옮겼습니다`); };
+CHANGELOG.unshift(['2026-12-16', '', '교적부 — 목사님이 상태 변경 · 재적 제외를 바로 확인 · 제안 거두기', [
+  "지도목사님은 상태 변경 · 재적 제외 제안 창에서 '확인 — 바로 바꾸기'를 누르면 교적부가 바로 바뀝니다(재적 제외는 보관함으로). 목양국장이 올린 제안 그대로만 바뀝니다(서버 2026-12-16f)",
+  "목양국장은 잘못 올린 제안을 '제안 거두기'로 거둘 수 있습니다. 교적부는 그대로입니다",
+  "셀 편성판 '아직 셀이 없는 사람'에 전출 · 졸업은 나오지 않습니다. 보관함의 '연말 정리'는 셀이 없는 전출 · 졸업도 함께 옮깁니다"]]);
 
 autoBdayNotice();
 render();
