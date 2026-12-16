@@ -11593,7 +11593,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v345';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v346';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -19379,7 +19379,7 @@ const byDue313 = (a, b) => String(a.due || '').localeCompare(String(b.due || '')
 /* v320 2안(12-15 회장 카드 '큰 숫자 · 카드'): 단계 색 = 다락방 단계 색(--s0~s5) · 동그라미 = 끝낸 만큼(색 = 신호) + 검은 눈금 = 준비 기간 중 오늘 */
 const ST318 = {5:['#A1445B','#F8E6EB'],0:['#B5561A','#FFEBD9'],1:['#3E6F96','#E6EFF7'],2:['#6b5b95','#ECE6F5'],3:['#1E6F6E','#DDF2F1'],4:['#8A6A12','#F6EED6'],9:['#6B6560','#F1EEEA']};
 const SIGC318 = {r:'#D9443A', y:'#E3A21A', g:'#2E9D62', n:'#C9C3BC'};
-const stepOf318 = t => (t.step === undefined || t.step === null || !STEPS[t.step]) ? 9 : t.step;
+const stepOf318 = t => (t.step === undefined || t.step === null || !STEPS[t.step]) ? (window.STOFF346 ? 9 : stepNear346(t)) : t.step;   // v346 — 단계 없는 줄은 날짜가 가까운 단계로
 function curStep318(L){ for (const i of [...CKST309, 9]) if (L.some(t => stepOf318(t) === i && opn313(t))) return i; return null; }
 function stTag318(i, sm){ const [c, b] = ST318[i] || ST318[9]; return `<span class="stg318${sm ? ' sm' : ''}" style="color:${c};background:${b}">${esc(STN313(i))}</span>`; }
 function ring318(c, p, t, sz, txt, sub){ return `<span class="rg318" style="--sz:${sz}px;--c:${SIGC318[c] || SIGC318.n};--p:${p}%">${t !== null && t !== undefined ? `<i class="tk" style="--t:${t}"></i>` : ''}<span class="ct"><b>${txt}</b>${sub ? `<small>${sub}</small>` : ''}</span></span>`; }
@@ -20580,6 +20580,30 @@ const v345css = document.createElement('style'); v345css.textContent = `
 .hl345{display:flex;align-items:center;gap:10px;min-width:0}
 .pl345{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:var(--priweak,#FFF1E6);color:var(--pri-text,#C2571A);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}`; document.head.appendChild(v345css);
 CHANGELOG.unshift(['2026-12-16', '', "'지금 할 것' 사역별 선 · 위에 '내 할 일 전체'", ["지금 할 것 창에서 사역마다 왼쪽 가는 선(지금 단계 색)으로 나뉩니다", "'내 할 일 전체 ›'가 창 제목 옆에 붙어 내려도 늘 보입니다"]]);
+
+/* v346 — 단계 없는 할 일(손으로 넣은 줄 · 청구 등)은 '그 밖' 칸 대신 같은 사역에서 마감이 가장 가까운 줄의 단계로 (회장 12-16 '그 밖 빼기') */
+function stepNear346(t){ try { if (!t || !t.ev) return 9; const d = String(t.due || ''); let best = null, bd = Infinity;
+    TASKS.forEach(x => { if (x === t || x.ev !== t.ev || x.step === undefined || x.step === null || !STEPS[x.step] || !x.due) return;
+      const g = d ? Math.abs(new Date(x.due) - new Date(d)) : 0; if (g < bd || (g === bd && best !== null && x.step > best)) { bd = g; best = x.step; } });
+    return best === null ? 9 : best; } catch (e) { return 9; } }
+/* v346 — 현장 한 장 칸을 문서 칸 안으로 (회장 12-16) */
+{ const _bd346 = bd313; bd313 = function(){ const r = _bd346.apply(this, arguments); if (window.SITEOFF346) return r; try {
+    const tile = document.querySelector('.og318[data-k="site"]'), sp = document.querySelector('.op318[data-k="site"]'), dp = document.querySelector('.op318[data-k="docs"]');
+    if (!tile || !sp || !dp) return r; const sc = sp.querySelector('#sitecard');
+    if (sc && /저장됨/.test(sc.textContent)) { sc.classList.add('sc346'); const h = sc.querySelector('.sechead h2'); if (h) h.textContent = '현장 한 장'; dp.appendChild(sc); }
+    tile.remove(); sp.remove(); if (V2.bd318k === 'site') { V2.bd318k = 'docs'; document.querySelector('.og318[data-k="docs"]')?.classList.add('on'); dp.hidden = false; }
+  } catch (e) { console.error('v346 현장 한 장', e); } return r; }; }
+/* v346 — 펼친 칸은 다른 화면으로 나갔다 오면 다시 접힘(회장 12-16 '되도록 접힘') — 기기에 남기던 sein_fd300 · sein_rec292도 이제 안 씀 */
+const FOLDK346 = ['fd300', 'bd313o', 'bd318k', 'ck309o', 'nxOpen', 'ops323o', 'tgOpen', 'stepOpen', 'rec292'];
+try { if (!window.FOLDOFF346) { localStorage.removeItem('sein_fd300'); localStorage.removeItem('sein_rec292'); } } catch (e) {}
+{ const _sf346 = fdSet300; fdSet300 = function(k, v){ if (window.FOLDOFF346) return _sf346.apply(this, arguments); fdOpen300(k); V2.fd300[k] = !!v; }; }
+{ const _rs346 = recSet292; recSet292 = function(){ if (window.FOLDOFF346) return _rs346.apply(this, arguments); V2.rec292 = !recOpen292(); render(); }; }
+let rt346 = null;
+{ const _r346 = render; render = function(){ if (!window.FOLDOFF346) { try { const R = parseRoute(), k = R.r + '|' + (R.ev || '');
+      if (rt346 !== null && k !== rt346) FOLDK346.forEach(x => { if (x === 'fd300') V2.fd300 = {}; else if (x === 'rec292') V2.rec292 = false; else delete V2[x]; }); rt346 = k; } catch (e) {} }
+    return _r346.apply(this, arguments); }; }
+const v346css = document.createElement('style'); v346css.textContent = `#sitecard.sc346{margin:12px 0 0;padding:12px 0 0;border:0;border-top:1px solid var(--line,#EEE9E3);border-radius:0;box-shadow:none;background:none}#sitecard.sc346 .sechead{margin:0 0 8px}#sitecard.sc346 .sechead h2{font-size:14px!important}`; document.head.appendChild(v346css);
+CHANGELOG.unshift(['2026-12-16', '', "사역 보드 '현장 한 장' 칸을 문서 안으로", ["'이 사역의 것'이 문서 · 예산 · 정보 · 자료 · 정할 것 네 칸이 됩니다", "현장 한 장의 시간표 · 참가자 안내 복사 · 수정은 문서 칸을 펼치면 아래에 있습니다", "펼친 칸은 다른 화면에 다녀오면 다시 접혀 있습니다", "단계가 없는 할 일(손으로 넣은 줄 · 청구 등)은 '그 밖' 칸 대신 마감이 가까운 단계 안에 들어갑니다"]]);
 
 autoBdayNotice();
 render();
