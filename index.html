@@ -11590,7 +11590,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v339';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v340';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -20384,6 +20384,79 @@ CHANGELOG.unshift(['2026-12-16', '', '새가족 — 지난 새가족 3년 보관
   "새가족 화면 아래 '지난 새가족' 카드 — 해마다 · 이름 찾기 · 다시 왔어요 · 지우기 · 3년 지남 표시",
   "'+ 새가족'에 전에 왔던 이름을 적으면 알려 줍니다 — '다시 왔어요'로 이어 쓸 수 있습니다",
   "지난 해 기록부를 '지난 기록 올리기'(엑셀)로 넣습니다. 명부에 성별 · 등록 배경 · 심방 · 교육 날짜 · 수료일 · 사역팀 칸이 생겼습니다(서버 2026-12-16e)"]]);
+
+/* ==================== v340 — 지난 새가족 돌아보기 (12-16 회장 '나열식이라 의미를 모르겠다 · 파악하고 싶은 것이 잘 보이게') ==================== */
+const nfAct340 = x => { const L = [x.since, x.reg, x.sentAt || x.sent, x.done, ...(x.visits || []), ...(x.eduD || [])].map(nfDay337).filter(Boolean).sort(); return L[L.length - 1] || ''; };   /* 온 기록(연락은 뺌) */
+const nfSelf340 = x => /자진/.test(String(x.bg || '') + String(x.lead || '')) ? 1 : (x.lead && x.lead !== '—') || x.bg ? 0 : -1;
+const nfPct340 = (a, b) => b ? Math.round(100 * a / b) : 0;
+function nfCall340(id){ const k = nfAt337(id), x = NFPAST337[k]; if (!x) return; if (!nfCan154()) { noPerm('새가족팀장 · 목양국장'); return; }
+  x.last = TODAYISO; log('새가족', '지난 새가족 연락', x.n); render(); toast(`${x.n} — 오늘 연락함으로 적었습니다`); }
+function nfLook340(S0, all, y0, can){ const n = S0.length, ok = x => x.stage === '정착', two = x => nfEduN337(x) >= 2, settled = S0.filter(ok).length, n2 = S0.filter(two).length, s2 = S0.filter(x => two(x) && ok(x)).length, n1 = n - n2, s1 = S0.filter(x => !two(x) && ok(x)).length;
+  const bar = (w, c) => `<span class="b340"><i class="${c || ''}" style="width:${Math.max(0, Math.min(100, w))}%"></i></span>`;
+  const fun = `<div class="c340"><h3>어디서 멈췄나</h3>
+    <div class="f340"><span>첫 방문</span>${bar(100)}<b>${n}</b></div>
+    <div class="f340 hot"><span>두 번 이상 옴</span>${bar(nfPct340(n2, n), 'o')}<b>${n2} <small>${nfPct340(n2, n)}%</small></b></div>
+    <div class="f340"><span>셀에 정착</span>${bar(nfPct340(settled, n), 'g')}<b>${settled} <small>${nfPct340(settled, n)}%</small></b></div>
+    ${n1 ? `<div class="call340"><b>${n1}명(${nfPct340(n1, n)}%)이 첫 주일 다음에 오지 않았어요.</b> 두 번째 주일까지 온 사람은 ${nfPct340(s2, n2)}%가 셀에 정착했어요${n1 >= 5 ? ` — 한 번만 온 사람은 ${nfPct340(s1, n1)}%` : ''}.</div>` : ''}</div>`;
+  /* 정착한 사람에게 있던 것 — 두 쪽 다 5명 이상일 때만 */
+  const cmp = [], pair = (lab, A, B, labB, warn) => { if (A.length < 5 || B.length < 5) return; const a = nfPct340(A.filter(ok).length, A.length), b = nfPct340(B.filter(ok).length, B.length);
+    cmp.push(`<div class="cr340"><span class="k">${lab} <small>${A.length}명</small></span><span class="v"><b class="${a >= b ? 'g' : 'r'}">${a}%</b><small>${labB} ${b}%</small></span><span class="bb">${bar(a, a >= b ? 'g' : 'r')}${bar(b, 'x')}</span></div>`); };
+  pair('새가족 심방 받음', S0.filter(x => (x.visits || []).length), S0.filter(x => !(x.visits || []).length), '안 받음');
+  pair('스스로 찾아옴', S0.filter(x => nfSelf340(x) === 1), S0.filter(x => nfSelf340(x) === 0), '데려온 사람 있음');
+  { const M = {}; S0.forEach(x => { const m = +String(x.since).slice(5, 7); if (m) M[m] = (M[m] || 0) + 1; }); const top = Object.entries(M).sort((a, b) => b[1] - a[1])[0];
+    if (top && top[1] >= Math.max(8, n * 0.15)) { const m = +top[0]; pair(`${m}월에 처음 옴 <small class="muted">(가장 많이 온 달)</small>`, S0.filter(x => +String(x.since).slice(5, 7) === m), S0.filter(x => +String(x.since).slice(5, 7) !== m), '그 밖'); } }
+  const why = cmp.length ? `<div class="c340"><h3>정착한 사람에게 있던 것</h3>${cmp.join('')}<p class="note" style="margin:8px 0 0">같이 나타난 숫자예요. 이것만으로 원인이라고 하긴 어려워요.</p></div>` : '';
+  /* 다시 연락 · 한 번 오고 끊긴 사람 — 지난 1년 안(해 칩과 상관없이 모두에서) */
+  const yago = shift(TODAYISO, -365), warm = all.filter(x => x.stage === '끝남' && two(x) && nfAct340(x) >= yago), once = all.filter(x => x.stage === '끝남' && !two(x) && nfAct340(x) >= yago);
+  const called = x => !!x.last && nfDay337(x.last) > nfAct340(x), srt = L => L.slice().sort((a, b) => (called(a) - called(b)) || String(nfAct340(b)).localeCompare(String(nfAct340(a))));
+  const mon = d => Math.max(0, Math.floor(-days(d) / 30)), pr = x => `<div class="p340" data-n="${esc(x.n)}"><span class="av277">${esc(x.n.slice(1) || x.n)}</span><div class="m"><b>${esc(x.n)}</b><small>첫 방문 ${mdS(x.since)} · ${nfEduN337(x) ? `교육 ${nfEduN337(x)}회` : '한 번'}${(x.visits || []).length ? ' · 심방함' : ''}${x.lead && x.lead !== '—' ? ' · 인도 ' + esc(x.lead) : ''}</small><small class="d">마지막 ${mdS(nfAct340(x))} · ${mon(nfAct340(x)) ? mon(nfAct340(x)) + '달 전' : '이번 달'}${called(x) ? ` · <span style="color:#3F8A5C;font-weight:600">${mdS(x.last)} 연락함</span>` : ''}${can && x.phone ? ' · ' + esc(x.phone) : ''}</small></div>${can ? `<span class="x"><button class="btn s" onclick="nfCall340('${x.id}')">연락했어요</button><button class="btn s ghost" onclick="nfBack337('${x.id}')">다시 왔어요</button></span>` : ''}</div>`;
+  const back = `<div class="c340"><h3>다시 연락해 볼 사람 <em>${warm.filter(x => !called(x)).length}</em></h3><p class="note" style="margin:-6px 0 4px">두 번 이상 왔다가 끊긴 지 1년이 안 된 사람</p>
+    ${warm.length ? srt(warm).map(pr).join('') : '<div class="note" style="padding:8px 0">지금은 없어요.</div>'}
+    ${once.length ? `<details class="sub340" ${V2.nfo340 ? 'open' : ''} ontoggle="V2.nfo340=this.open"><summary>한 번 오고 끊긴 사람(최근 1년) ${once.length}명 <span>›</span></summary>${srt(once).map(pr).join('')}</details>` : ''}</div>`;
+  /* 해마다 · 몇 주 */
+  const ys = [...new Set(all.map(x => String(x.since).slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse(), Y = y => all.filter(x => String(x.since).startsWith(y));
+  const wk = S0.filter(x => ok(x) && x.done && x.since).map(x => Math.round((pd(x.done) - pd(x.since)) / 864e5)).filter(d => d >= 0).sort((a, b) => a - b), med = wk.length >= 3 ? wk[Math.floor(wk.length / 2)] : null;
+  const yr = ys.length > 1 ? `<div class="c340"><h3>해마다</h3>${ys.map(y => { const L = Y(y), k = L.filter(ok).length; return `<div class="y340${y === y0 ? ' on' : ''}"><span>${y}</span>${bar(nfPct340(k, L.length), 'g')}<b>${L.length}명 중 ${k} <small>${nfPct340(k, L.length)}%</small></b></div>`; }).join('')}${med !== null ? `<p class="note" style="margin:8px 0 0">처음 와서 셀에 가기까지 보통 ${Math.max(1, Math.round(med / 7))}주(${med}일)</p>` : ''}</div>` : (med !== null ? `<p class="note">처음 와서 셀에 가기까지 보통 ${Math.max(1, Math.round(med / 7))}주(${med}일)</p>` : '');
+  return `<div class="g340"><div class="col">${fun}${why}</div><div class="col">${back}${yr}</div></div>`; }
+nfPastCard337 = function(can){ const L = NFPAST337.slice().sort((a, b) => String(b.since).localeCompare(String(a.since)) || String(a.n).localeCompare(String(b.n)));
+  if (!L.length && !can) return '';
+  const ys = [...new Set(L.map(x => String(x.since).slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse(), y0 = ys.includes(V2.nfpy337) ? V2.nfpy337 : '', S0 = y0 ? L.filter(x => String(x.since).startsWith(y0)) : L, due = L.filter(nfDue337).length;
+  const op = V2.nfpo337 || (!L.length && V2.nfpo337 === undefined), sp = nfPct340(L.filter(x => x.stage === '정착').length, L.length), yago = shift(TODAYISO, -365);
+  const warmN = L.filter(x => x.stage === '끝남' && nfEduN337(x) >= 2 && nfAct340(x) >= yago && !(x.last && nfDay337(x.last) > nfAct340(x))).length;
+  const row = x => { const bits = [x.sex, x.age ? x.age + '세' : '', x.since ? '첫 방문 ' + mdS(x.since) : '', nfEduN337(x) ? `교육 ${nfEduN337(x)}회` : '', x.done ? '수료 ' + mdS(x.done) : '', x.cell && x.cell !== '—' ? '셀 ' + x.cell : '', x.team ? x.team : '', x.lead && x.lead !== '—' ? '인도 ' + x.lead : '', x.bg || '', can && x.phone ? x.phone : ''].filter(Boolean);
+    return `<div class="nfp337r" data-n="${esc(x.n)}" data-st="${esc(x.stage)}"><div><b>${esc(x.n)}</b> <span class="pill ${x.stage === '정착' ? 'ok' : 'grey'}" style="font-size:var(--fs10,10px)">${esc(x.stage)}</span>${nfDue337(x) ? ' <span class="pill bad" style="font-size:var(--fs10,10px)">3년 지남</span>' : ''}<small class="note" style="display:block">${bits.map(esc).join(' · ')}</small><small class="note" style="display:block">지울 날 ${esc(nfUntil337(x) || '—')}</small></div>
+      ${can ? `<span class="x">${x.stage === '끝남' ? `<button class="btn s" onclick="nfBack337('${x.id}')">다시 왔어요</button>` : ''}<button class="btn s ghost" onclick="nfDel337('${x.id}')">지우기</button></span>` : ''}</div>`; };
+  const list = S0.length ? `<details class="card340 lst340" id="nfl340" ${V2.nfl340 ? 'open' : ''} ontoggle="V2.nfl340=this.open"><summary><b>명단 ${S0.length}명</b><span class="note">정착 ${S0.filter(x => x.stage === '정착').length} · 끝남 ${S0.filter(x => x.stage === '끝남').length} · 이름 찾기</span><span class="tg">${V2.nfl340 ? '접기' : '펼치기'}</span></summary>
+      <div class="bar337"><input type="search" id="nfps337" placeholder="이름 찾기" oninput="nfPF337(this.value)"></div><div class="nfp337l">${S0.map(row).join('')}</div><p class="note" style="margin:8px 0 0">마지막 기록 3년 뒤에 지웁니다 · 다른 교회에 정착하면 바로 (목양 규정 7장 · 10장)</p></details>` : '';
+  return `<details class="card sec" id="nfp337" ${op ? 'open' : ''} ontoggle="V2.nfpo337=this.open"><summary><h2 style="font-size:15px;margin:0">지난 새가족 ${L.length}</h2>${L.length ? `<span class="note">정착 ${sp}%${warmN ? ` · <b style="color:#B4501A">다시 연락해 볼 사람 ${warmN}</b>` : ''}${due ? ` · <b style="color:var(--bad)">3년 지남 ${due}</b>` : ''}</span>` : ''}${can ? '<button type="button" class="btn s" id="nfpxh339" onclick="event.preventDefault();event.stopPropagation();nfPastXls337()">지난 기록 올리기</button>' : ''}<span class="tg">${op ? '접기' : '펼치기'}</span></summary>
+    ${L.length ? `${ys.length > 1 ? `<div class="bar337" style="margin-top:12px">${['', ...ys].map(y => `<button type="button" class="chip337${y === y0 ? ' on' : ''}" onclick="V2.nfpy337='${y}';render()">${y || '전체'}</button>`).join('')}</div>` : ''}${nfLook340(S0, L, y0, can)}${list}` : '<div class="empty" style="padding:12px;margin-top:10px">아직 없습니다 — 지난 해 기록부를 \'지난 기록 올리기\'로 넣거나, 더 오지 않는 새가족을 옮기면 여기에 모입니다.</div>'}</details>`; };
+{ const st = document.createElement('style'); st.id = 'nf340css'; st.textContent = `
+#nfp337 .g340{display:block;margin-top:12px}
+@media (min-width:901px){ #nfp337 .g340{display:grid;grid-template-columns:1fr 1fr;gap:12px} }
+#nfp337 .c340{border:1px solid #F0EBE5;border-radius:14px;padding:14px 16px;margin-bottom:12px;background:#fff}
+#nfp337 .c340 h3{font-size:14.5px;margin:0 0 10px}#nfp337 .c340 h3 em{font-style:normal;color:#B4501A}
+#nfp337 .b340{display:block;height:10px;background:#F1ECE6;border-radius:6px;overflow:hidden}#nfp337 .b340 i{display:block;height:100%;background:#CFC6BC;border-radius:6px}
+#nfp337 .b340 i.g{background:#4E9A6B}#nfp337 .b340 i.o{background:#F28A3C}#nfp337 .b340 i.r{background:#E07A5F}#nfp337 .b340 i.x{background:#DDD5CC}
+#nfp337 .f340{display:grid;grid-template-columns:92px 1fr 74px;align-items:center;gap:10px;margin:8px 0;font-size:13px}#nfp337 .f340 > span:first-child{color:#5A524B}
+#nfp337 .f340 b,#nfp337 .y340 b{text-align:right;font-size:14px}#nfp337 .f340 b small,#nfp337 .y340 b small{font-weight:500;color:#8A8178;font-size:11.5px}
+#nfp337 .call340{margin-top:10px;background:#FFF4EA;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.55;color:#5A3A1F}
+#nfp337 .cr340{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-top:1px solid #F0EBE5}#nfp337 .cr340:first-of-type{border-top:0;padding-top:0}
+#nfp337 .cr340 .k{font-size:13.5px}#nfp337 .cr340 .k small{color:#A0968C;font-size:11.5px}#nfp337 .cr340 .v{text-align:right}#nfp337 .cr340 .v b{font-size:16px}#nfp337 .cr340 .v b.g{color:#3F8A5C}#nfp337 .cr340 .v b.r{color:#C2553A}
+#nfp337 .cr340 .v small{display:block;font-size:11.5px;color:#8A8178}#nfp337 .cr340 .bb{grid-column:1/3;display:flex;flex-direction:column;gap:3px}#nfp337 .cr340 .bb .b340{height:6px}
+#nfp337 .p340{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #F0EBE5;flex-wrap:wrap}#nfp337 .p340 .m{flex:1;min-width:0}#nfp337 .p340 .m b{font-size:14px}
+#nfp337 .p340 .m small{display:block;font-size:12px;color:#6F665E;margin-top:2px}#nfp337 .p340 .m small.d{color:#A0968C}#nfp337 .p340 .x{display:flex;gap:6px;flex:none}
+#nfp337 .sub340{margin-top:4px;border-top:1px solid #F0EBE5}#nfp337 .sub340 > summary{display:flex;justify-content:space-between;padding:10px 0;font-size:13px;color:#5A524B;cursor:pointer;list-style:none}#nfp337 .sub340 > summary::-webkit-details-marker{display:none}
+#nfp337 .sub340[open] > summary span{transform:rotate(90deg)}
+#nfp337 .y340{display:grid;grid-template-columns:42px 1fr 118px;gap:10px;align-items:center;font-size:13px;margin:7px 0}#nfp337 .y340.on > span:first-child{font-weight:700;color:#B4501A}
+#nfp337 .lst340{border:1px solid #F0EBE5;border-radius:14px;padding:12px 16px;margin-top:0}
+#nfp337 .lst340 > summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;list-style:none}#nfp337 .lst340 > summary::-webkit-details-marker{display:none}
+#nfp337 .lst340 > summary .tg{margin-left:auto;font-size:12.5px;color:#B4501A;font-weight:600}#nfp337 .lst340 .bar337{margin-top:10px}
+@media (max-width:700px){ #nfp337 .p340 .x{width:100%} #nfp337 .f340{grid-template-columns:86px 1fr 70px} }
+`; document.head.appendChild(st); }
+CHANGELOG.unshift(['2026-12-16', '', '지난 새가족 — 돌아보기', [
+  "지난 새가족 카드를 펼치면 명단 대신 돌아보기가 먼저 나옵니다 — 어디서 멈췄나(첫 방문 → 두 번 이상 → 셀 정착) · 정착한 사람에게 있던 것(심방 · 스스로 찾아옴 · 가장 많이 온 달) · 해마다 정착률",
+  "'다시 연락해 볼 사람' — 두 번 이상 왔다가 끊긴 지 1년이 안 된 사람. '연락했어요'를 누르면 그날이 마지막 연락으로 남고 아래로 내려갑니다. 한 번 오고 끊긴 사람(1년 안)은 접어 둠",
+  "접힌 줄에 정착 비율 · 다시 연락해 볼 사람 수. 명단은 맨 아래 '명단'을 펼치면 나옵니다"]]);
 
 autoBdayNotice();
 render();
