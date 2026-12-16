@@ -8331,8 +8331,8 @@ function sheetTabs(lite){
     EVENTS.map(e => { const c = e.ck27 || {}; return [e.id, e.name, e.form || '', e.dept, e.owner, '', e.date, N(e.end), N(c.state), N(e.prep), cxSt125(e), e.budget || 0, e.place, e.people, J(e.steps), okBy125(e), okAt125(e), J(e.last), N(c.fam), N(c.form || e.form127), e.ck27 ? (c.op === 1 ? '주담당이 운영' : '나눠 맡음') : e.form127 ? (e.op127 === 1 ? '주담당이 운영' : '나눠 맡음') : '', N(c.fund), N(e.ck27 ? c.note : e.note140), (c.subs || []).map(s => s.name).join(' · '), N(c.key), Y(e.church), ...(srvAtLeast('2026-11-27f') ? [J(e.chg125)] : []), ...(srvAtLeast('2026-11-27r') ? [Y(e.attCheck)] : []), ...(srvAtLeast('2026-12-08a') ? [AUD238.includes(e.aud) ? e.aud : ''] : [])]; }));
   if (srvAtLeast('2026-11-27r')) tab(F1, '참석', '노랑', '다락방', '사역 현장 참석 체크 — 사역 · 사람마다 한 줄. 체크를 풀면 상태 칸에 취소(줄은 남음) · 체크한 사람 · 시각은 서버가', ['사역 No', '이름', '셀', '상태|참석,취소', '체크한 사람', '시각', ...(srvAtLeast(SRV163) ? ['회차'] : [])], attRows140());   // v140
   const plain = TASKS.filter(t => t.type !== '청구');
-  tab(F1, '할일', '노랑', '다락방', '체크리스트 줄 · 회의록 결정 · 요청이 한 목록. 청구는 회계장부의 청구 탭 · 단계 칸은 번호(' + stepTxt() + ')', ['No', '제목', '사역', '담당', '기한', `상태|${ST}`, '막힘 사유', '설명', '출처', '요청자', '셀', '성격', '단계', '틀 줄 번호', '맡아서 하는 사람', '실무자', '바꾼 담당(JSON)', '받는 분|지도목사,부장,둘 다', '회의일', '포함 사역', ...(srvAtLeast(SRV26B) ? ['완료일', '대신(JSON)'] : []), ...(srvAtLeast('2026-11-27s') ? ['청구 No'] : []), ...(srvAtLeast('2026-12-13a') ? ['파일(JSON)'] : []), ...(srvAtLeast('2026-12-15a') ? ['완료 메모'] : [])],
-    plain.map(t => [t.id, t.title, t.ev, own133(t), N(t.due), t.status, isSkip111(t) ? '안 함' + (t.skip ? ' — ' + t.skip : '') : N(t.block), N(t.desc), t.by === '체크리스트' ? '체크리스트' : N(by133(t)), t.by === '체크리스트' ? '' : N(by133(t)), N(t.cell), N(t.ck), N(t.step), N(t.ckr), N(t.doer), N(t.member), J(tChgEnc159(t)), to(t), N(t.rep), N(t.sub), ...(srvAtLeast(SRV26B) ? [N(t.doneAt), J(t.proxy)] : []), ...(srvAtLeast('2026-11-27s') ? [N(t.claimId)] : []), ...(srvAtLeast('2026-12-13a') ? [J(t.file293)] : []), ...(srvAtLeast('2026-12-15a') ? [N(dmEnc307(t))] : [])]));
+  tab(F1, '할일', '노랑', '다락방', '체크리스트 줄 · 회의록 결정 · 요청이 한 목록. 청구는 회계장부의 청구 탭 · 단계 칸은 번호(' + stepTxt() + ')', ['No', '제목', '사역', '담당', '기한', `상태|${ST}`, '막힘 사유', '설명', '출처', '요청자', '셀', '성격', '단계', '틀 줄 번호', '맡아서 하는 사람', '실무자', '바꾼 담당(JSON)', '받는 분|지도목사,부장,둘 다', '회의일', '포함 사역', ...(srvAtLeast(SRV26B) ? ['완료일', '대신(JSON)'] : []), ...(srvAtLeast('2026-11-27s') ? ['청구 No'] : []), ...(srvAtLeast('2026-12-13a') ? ['파일(JSON)'] : []), ...(srvAtLeast('2026-12-15a') ? ['완료 메모'] : []), ...(srvAtLeast('2026-12-16c') ? ['정할 것(JSON)'] : [])],
+    plain.map(t => [t.id, t.title, t.ev, own133(t), N(t.due), t.status, isSkip111(t) ? '안 함' + (t.skip ? ' — ' + t.skip : '') : N(t.block), N(t.desc), t.by === '체크리스트' ? '체크리스트' : N(by133(t)), t.by === '체크리스트' ? '' : N(by133(t)), N(t.cell), N(t.ck), N(t.step), N(t.ckr), N(t.doer), N(t.member), J(tChgEnc159(t)), to(t), N(t.rep), N(t.sub), ...(srvAtLeast(SRV26B) ? [N(t.doneAt), J(t.proxy)] : []), ...(srvAtLeast('2026-11-27s') ? [N(t.claimId)] : []), ...(srvAtLeast('2026-12-13a') ? [J(t.file293)] : []), ...(srvAtLeast('2026-12-15a') ? [N(dmEnc307(t))] : []), ...(srvAtLeast('2026-12-16c') ? [J(q331Enc(t))] : [])]));
   const byCkr = {}; TASKS.forEach(t => { if (t.ckr !== undefined) byCkr[t.ckr] = t; });
   tab(F1, '체크리스트틀', '회색', '관리자', '해마다 다시 쓰는 줄 — 사역을 등록하면 여기서 할일이 생김. 기준 코드 · 값은 마감 계산용(준비 시작 · 행사 날에서 며칠) · 표준 담당과 마감은 올해 날짜로 계산한 값 · 단계 칸은 번호(' + stepTxt() + ')', ['줄 번호', '사역 열쇠', '할 일', '성격', '단계', '기준 코드', '기준 값', '설명', '표지', '기준 사역', '표준 담당', '맡아서 하는 사람', '마감(올해 계산)', '받는 분|지도목사,부장,둘 다'],
     CK27.rows.map((R, n) => { const t = byCkr[n] || {}; return [n, CK27.ev[R[0]][0], CK27.S[R[1]], CK27.crit[R[2]][0], R[3] < 6 ? R[3] : '', R[4], R[5], R[6] ? CK27.S[R[6]] : '', N(R[7]), R[8] ? CK27.ev[R[8] - 1][0] : '', N(t.owner), N(t.doer), N(t.due), t.title ? to(t) : '']; })
@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v332';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v333';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -19990,6 +19990,213 @@ CHANGELOG.unshift(['2026-12-16', '', '셀 이름 바꾸기', [
   "관리자 › 셀 편성 '+ 새 셀' 옆에 '셀 이름 바꾸기' — 셀을 고르고 새 이름을 적으면, 바꿀 곳을 먼저 세어 보여 준 뒤 바꿉니다",
   "교적부 · 출석 · 기도제목 · 목양 노트 · 심방일지 · 할 일 담당 · 셀리더 로그인 자리 · 셀원 링크(QR)까지 한 번에 바뀝니다. 셀리더는 다시 로그인하지 않아도 되고, 나눠 준 셀원 링크도 그대로 쓰입니다",
   "작업 기록과 '전년 셀' 칸은 그때 이름 그대로 둡니다 (서버 2026-12-16b)"]]);
+
+/* ==================== v331 — 정할 것: 체크리스트 줄에 고민 · 결정 (12-16 회장 · 서버 2026-12-16c) ==================== */
+var SRV331 = '2026-12-16c'; SRV_WANT = SRV331;
+SMERGE.할일 = ['정할 것(JSON)'];   /* 자리마다 자기 몫만 보냄(남의 의견을 덮지 않게) */
+/* t.q331 = {자리: [항목]} — 항목: {k:'q', id, t, at} 물음 · {k:'o', id, q, n, p, m, at} 후보 · {k:'c', id, q, t, at} 의견
+   · {k:'s', id, q, s:'정함'|'미룸'|'열림'|'안건', t, why, amt, at} 상태 · {k:'x', id, at} 내 것 지움 */
+const Q331K = ['q', 'o', 'c', 's', 'x'], Q331S = ['정함', '미룸', '열림', '안건'];
+const q331Str = (v, n) => String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+function q331Clean(j){ const out = {}; if (!j || typeof j !== 'object' || Array.isArray(j)) return out;
+  Object.entries(j).forEach(([who, L]) => { if (!Array.isArray(L) || String(who).length > 40) return; const M = L.filter(x => x && typeof x === 'object' && Q331K.includes(x.k) && typeof x.id === 'string' && x.id.length <= 24).map(x => {
+      const o = { k: x.k, id: x.id, at: q331Str(x.at, 30) }; if (x.q !== undefined) o.q = q331Str(x.q, 24);
+      if (x.k === 'q' || x.k === 'c') o.t = q331Str(x.t, 200);
+      if (x.k === 'o') { o.n = q331Str(x.n, 100); o.p = q331Str(x.p, 120); o.m = q331Str(x.m, 120); }
+      if (x.k === 's') { o.s = Q331S.includes(x.s) ? x.s : '열림'; o.t = q331Str(x.t, 200); o.why = q331Str(x.why, 200); o.amt = +x.amt > 0 ? Math.round(+x.amt) : 0; if (x.ag) o.ag = q331Str(x.ag, 260); }
+      return o; }); if (M.length) out[String(who)] = M; }); return out; }
+const q331Enc = t => t && t.q331 && Object.keys(t.q331).length ? t.q331 : '';
+{ const C = CODEC.할일, d0 = C.dec; C.dec = R => { const r = d0(R); try { R.forEach(row => { if (row['정할 것(JSON)'] === undefined) return; const t = TASKS.find(x => x.type !== '청구' && String(x.id) === String(CV.n(row['No']))); if (!t) return;
+      const j = q331Clean(CV.jo(row['정할 것(JSON)'])); if (Object.keys(j).length) t.q331 = j; else delete t.q331; }); } catch (x) { console.error('할일 — 정할 것 읽기', x); } return r; }; }
+const q331Now = () => { const d = new Date(); return `${TODAYISO}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}.${String(d.getMilliseconds()).padStart(3, '0')}`; };
+let Q331N = 0; const q331Id = () => Date.now().toString(36) + (Q331N++ % 1296).toString(36).padStart(2, '0');
+/* 모아 보기 — 모든 자리의 항목을 때 순서로 */
+function q331Fold(t){ const all = []; Object.entries((t && t.q331) || {}).forEach(([who, L]) => L.forEach(x => all.push(Object.assign({ who }, x))));
+  all.sort((a, b) => String(a.at).localeCompare(String(b.at))); const gone = new Set(all.filter(x => x.k === 'x').map(x => x.who + '|' + x.id)), Q = [];
+  all.forEach(x => { if (gone.has(x.who + '|' + x.id)) return; if (x.k === 'q') Q.push({ id: x.id, t: x.t, by: x.who, at: x.at, opts: [], cms: [], st: '열림', old: [] }); });
+  const byId = Object.fromEntries(Q.map(q => [q.id, q]));
+  all.forEach(x => { const q = x.q && byId[x.q]; if (!q || gone.has(x.who + '|' + x.id)) return;
+    if (x.k === 'o') q.opts.push({ id: x.id, n: x.n, p: x.p, m: x.m, by: x.who, at: x.at });
+    else if (x.k === 'c') q.cms.push({ id: x.id, t: x.t, by: x.who, at: x.at });
+    else if (x.k === 's') { if (q.st === '정함' && q.dec) q.old.push({ t: q.dec, by: q.decBy, at: q.decAt }); q.st = x.s; q.lastBy = x.who; q.lastAt = x.at;
+      if (x.s === '정함') { q.dec = x.t; q.why = x.why; q.amt = x.amt; q.decBy = x.who; q.decAt = x.at; } else { q.dec = ''; q.why = ''; q.amt = 0; }
+      q.ag = x.s === '안건' ? x.ag : ''; } });
+  Q.forEach(q => { if (q.st !== '안건' || !q.ag) return; const d = DOCREC.find(d => d.kind === '생각' && !d._ver && d.f && Array.isArray(d.f.talks) && d.f.talks[0] && d.f.talks[0][1] === q.ag); if (!d) return; const tk = d.f.talks[0];
+    const e = (d.f.dec257 || []).find(o => o.t === tk[1]); if (tk[2] === '결정' && e) { q.st = '정함'; q.dec = e.w; q.why = e.why || ''; q.decBy = '임원회'; q.decAt = e.at || d.date; } else if (tk[2] === '묵힘') q.st = '미룸'; });
+  return Q; }
+const q331Open = q => q.st === '열림' || q.st === '안건';
+const q331Left = t => q331Fold(t).filter(q331Open).length;
+const q331Can = () => !!S.role && S.role !== '마스터' && !S.arch && tier() !== null && tier() <= 1;
+function q331CanDec(t){ if (!q331Can()) return false; const e = EVENTS.find(x => x.name === t.ev); return ['회장', '총무'].includes(S.role) || isMine(t) || (e && e.owner === S.role); }
+const q331Day = at => mdS(String(at || '').slice(0, 10));
+const q331Who = w => String(w || '').replace(/국장$/, '국장');
+function q331Push(t, x){ if (!q331Can()) { noPerm('임원 · 목사 · 부장'); return false; } const me = srvMyKey(); t.q331 = t.q331 || {}; const L = t.q331[me] = t.q331[me] || [];
+  x.at = q331Now(); if (!x.id) x.id = q331Id(); L.push(x);
+  if (JSON.stringify(L).length > 4800) { L.pop(); toast('이 줄에 내가 적은 글이 너무 많습니다 — 지난 의견을 지우고 다시 적어 주세요'); return false; }
+  if (srvLive()) try { srvKick111(); } catch (e) {} return true; }
+function q331Re(tid, qid){ if (qid && document.getElementById('q331m')) q331Show(tid, qid); try { if (document.getElementById('sh318')) sheetRe318(); else render(); } catch (e) {} }
+/* ---------- 할 일 시트 안 '정할 것' 칸 ---------- */
+function q331Box(t){ const Q = q331Fold(t), left = Q.filter(q331Open).length, can = q331Can();
+  if (!Q.length && !can) return '';
+  const old = srvLive() && !srvAtLeast(SRV331) ? `<p class="note qold331">서버 새 판(${SRV331})을 올린 뒤부터 저장됩니다 — 지금은 이 화면에만</p>` : '';
+  if (!Q.length) return `<div class="q331 empty"><button type="button" class="qadd331" onclick="q331Add(${t.id})">+ 정할 것 <small>고민 · 결정 남기기</small></button>${old}</div>`;
+  const row = q => { const ic = q.st === '정함' ? ['zd', '✓'] : q.st === '미룸' ? ['zp', '–'] : q.st === '안건' ? ['za', '안'] : ['zo', '?'];
+    const sub = q.st === '정함' ? `<span class="dec331">${esc(q.dec)}${q.amt ? ` · 예상 ${won(q.amt)}원` : ''} <i>— ${esc(q331Who(q.decBy))} ${q331Day(q.decAt)}</i></span>`
+      : `<small>${q.st === '안건' ? '임원회 안건으로 올림 · ' : q.st === '미룸' ? '미룸 · ' : ''}후보 ${q.opts.length} · 의견 ${q.cms.length}${q.cms.length ? ` · 마지막 ${esc(q331Who(q.cms[q.cms.length - 1].by))} ${q331Day(q.cms[q.cms.length - 1].at)}` : ''}</small>`;
+    return `<button type="button" class="qr331 ${ic[0]}" data-q="${esc(q.id)}" onclick="q331Show(${t.id},'${esc(q.id)}')"><i class="qi331 ${ic[0]}">${ic[1]}</i><span><b>${esc(q.t)}</b>${sub}</span></button>`; };
+  return `<div class="q331"><div class="qh331"><b>정할 것</b><small class="${left ? 'lf' : ''}">${left ? left + '개 남음' : '모두 정함 ✓'}</small></div>${Q.map(row).join('')}${can ? `<button type="button" class="qadd331 in" onclick="q331Add(${t.id})">+ 정할 것 더하기</button>` : ''}${old}</div>`; }
+{ const _ts331 = taskSheet318; taskSheet318 = function(id){ const r = _ts331.apply(this, arguments); try { const t = TASKS.find(x => x.id === id), sh = document.getElementById('sh318'); if (!t || !sh || sh.querySelector('.q331')) return r;
+    const h = q331Box(t); if (!h) return r; const at = sh.querySelector('#done318, .big318') || sh.querySelector('.smb318'); if (at) at.insertAdjacentHTML('beforebegin', h); else sh.querySelector('.sht318').insertAdjacentHTML('beforeend', h); } catch (e) { console.error('v331 시트 정할 것', e); } return r; }; }
+/* ---------- 물음 적기 ---------- */
+function q331Add(tid){ const t = TASKS.find(x => x.id === tid); if (!t) return; if (!q331Can()) { noPerm('임원 · 목사 · 부장'); return; }
+  modal(`<div class="head"><div><small>${esc(nm299(t.ev || '그 밖'))} · ${esc(t.title)}</small><h3>정할 것 — 무엇을 고민하나요?</h3></div><button class="x" onclick="closeModal()" aria-label="닫기">×</button></div><div class="cont">
+    <form class="form q331f" id="q331a" onsubmit="event.preventDefault();q331AddSave(${tid})"><label>물음 한 줄 <input id="q331at" maxlength="200" required placeholder="예) 70개를 어디서 한 번에 사나?"></label>
+    <p class="note">후보와 의견은 다음 창에서 — 임원 누구나 한 줄씩 남길 수 있습니다</p>
+    <div class="q331bt"><button type="button" class="btn" onclick="closeModal()">취소</button><button class="btn p" id="q331as">넣기</button></div></form></div>`);
+  setTimeout(() => { const i = document.getElementById('q331at'); if (i) i.focus(); }, 60); }
+function q331AddSave(tid){ const t = TASKS.find(x => x.id === tid), v = q331Str((document.getElementById('q331at') || {}).value, 200); if (!t) return; if (!v) { toast('물음을 한 줄 적어 주세요'); return; }
+  const id = q331Id(); if (!q331Push(t, { k: 'q', id, t: v })) return; log('할 일', '정할 것', `${t.title} — ${v}`); closeModal(); q331Show(tid, id); q331Re(tid); }
+/* ---------- 물음 하나 — 후보 · 의견 · 정하기 ---------- */
+function q331Show(tid, qid){ const t = TASKS.find(x => x.id === tid), q = t && q331Fold(t).find(x => x.id === qid); if (!q) { closeModal(); return; }
+  const can = q331Can(), dec = q331CanDec(t), me = srvMyKey(), mine = w => w === me;
+  const del = (kid) => `<button type="button" class="qx331" aria-label="지우기" onclick="q331Del(${tid},'${esc(qid)}','${esc(kid)}')">✕</button>`;
+  const opts = q.opts.map(o => `<div class="qo331${q.st === '정함' && q.dec && q.dec.indexOf(o.n) === 0 ? ' on' : ''}"><div><b>${esc(o.n)}</b>${o.p ? `<span class="pp">＋ ${esc(o.p)}</span>` : ''}${o.m ? `<span class="mm">－ ${esc(o.m)}</span>` : ''}<small>${esc(q331Who(o.by))} ${q331Day(o.at)}</small></div>${can && mine(o.by) ? del(o.id) : ''}</div>`).join('');
+  const cms = q.cms.map(c => `<div class="qm331"><span class="av">${esc(String(q331Who(c.by)).slice(0, 2))}</span><div><b>${esc(q331Who(c.by))}</b> <small>${q331Day(c.at)}</small><p>${esc(c.t)}</p></div>${can && mine(c.by) ? del(c.id) : ''}</div>`).join('');
+  const old = q.old.length ? `<div class="qold331">${q.old.map(o => `<s>${esc(o.t)}</s> <small>${esc(q331Who(o.by))} ${q331Day(o.at)}</small>`).join('<br>')}</div>` : '';
+  const stl = q.st === '정함' ? `<div class="qd331"><b>정함</b> ${esc(q.dec)}${q.amt ? ` · 예상 ${won(q.amt)}원` : ''}${q.why ? `<br><small>이유 — ${esc(q.why)}</small>` : ''}<br><small>${esc(q331Who(q.decBy))} · ${q331Day(q.decAt)}</small></div>`
+    : q.st === '안건' ? `<div class="qd331 ag"><b>임원회 안건으로 올림</b> <small>임원회에서 결정하면 여기로 돌아옵니다 · ${esc(q331Who(q.lastBy))} ${q331Day(q.lastAt)}</small></div>`
+    : q.st === '미룸' ? `<div class="qd331 pp"><b>미룸</b> <small>${esc(q331Who(q.lastBy))} ${q331Day(q.lastAt)}</small></div>` : '';
+  const open = q331Open(q);
+  const foot = !can ? '' : open ? `<div class="qft331">${q.st === '열림' ? `<button type="button" class="btn" onclick="q331Agenda(${tid},'${esc(qid)}')">안건으로</button>` : ''}${dec ? `<button type="button" class="btn" onclick="q331St(${tid},'${esc(qid)}','미룸')">미루기</button><button type="button" class="btn p" onclick="q331Dec(${tid},'${esc(qid)}')">정했어요 ✓</button>` : `<small class="mu">정하기는 이 줄 담당 · 사역 주담당 · 회장 · 총무</small>`}</div>`
+    : dec ? `<div class="qft331"><button type="button" class="btn" onclick="q331St(${tid},'${esc(qid)}','열림')">다시 열기</button></div>` : '';
+  modal(`<div class="head" id="q331m"><div><small>${esc(t.title)} › 정할 것</small><h3>${esc(q.t)}</h3><small class="mu">물은 자리 ${esc(q331Who(q.by))} · ${q331Day(q.at)}</small></div><button class="x" onclick="closeModal()" aria-label="닫기">×</button></div><div class="cont q331s">
+    ${stl}${old}
+    <div class="qsec331"><b>후보</b>${can && open ? `<button type="button" class="btn s ghost" onclick="document.getElementById('q331of').hidden=false;document.getElementById('q331on').focus()">+ 후보</button>` : ''}</div>
+    ${opts || '<p class="note">아직 후보가 없습니다</p>'}
+    ${can && open ? `<form class="form qof331" id="q331of" hidden onsubmit="event.preventDefault();q331Opt(${tid},'${esc(qid)}')"><input id="q331on" maxlength="100" placeholder="후보 — 예) 코스트코 냉동 호빵 10개 × 7봉" required><input id="q331op" maxlength="120" placeholder="＋ 좋은 점 (선택)"><input id="q331om" maxlength="120" placeholder="－ 걸리는 점 (선택)"><button class="btn s p">후보 넣기</button></form>` : ''}
+    <div class="qsec331"><b>의견</b></div>
+    ${cms || '<p class="note">아직 의견이 없습니다</p>'}
+    ${can ? `<form class="qcf331" onsubmit="event.preventDefault();q331Cm(${tid},'${esc(qid)}')"><input id="q331c" maxlength="200" placeholder="한 줄 의견 남기기…"><button class="btn s p">남기기</button></form>` : ''}
+    ${foot}</div>`); }
+function q331Opt(tid, qid){ const t = TASKS.find(x => x.id === tid), g = k => q331Str((document.getElementById(k) || {}).value, k === 'q331on' ? 100 : 120), n = g('q331on'); if (!t || !n) return;
+  if (q331Push(t, { k: 'o', q: qid, n, p: g('q331op'), m: g('q331om') })) { log('할 일', '정할 것 후보', `${t.title} — ${n}`); q331Re(tid, qid); } }
+function q331Cm(tid, qid){ const t = TASKS.find(x => x.id === tid), v = q331Str((document.getElementById('q331c') || {}).value, 200); if (!t || !v) return;
+  if (q331Push(t, { k: 'c', q: qid, t: v })) q331Re(tid, qid); }
+function q331Del(tid, qid, kid){ const t = TASKS.find(x => x.id === tid); if (!t) return; if (q331Push(t, { k: 'x', id: kid })) q331Re(tid, kid === qid ? null : qid); if (kid === qid) closeModal(); }
+function q331St(tid, qid, s){ const t = TASKS.find(x => x.id === tid); if (!t || !q331CanDec(t)) { noPerm('이 줄 담당 · 사역 주담당 · 회장 · 총무'); return; }
+  if (q331Push(t, { k: 's', q: qid, s })) { log('할 일', '정할 것 ' + (s === '미룸' ? '미룸' : '다시 열기'), t.title); q331Re(tid, qid); } }
+/* 안건으로 — 생각 모음에 '안건'으로 한 줄(다음 정기 임원회 '결정 필요'), 회의에서 결정하면 이 물음이 '정함'으로 */
+function q331Agenda(tid, qid){ const t = TASKS.find(x => x.id === tid), q = t && q331Fold(t).find(x => x.id === qid); if (!q) return; if (!q331Can()) { noPerm('임원 · 목사 · 부장'); return; }
+  const ag = q331Str(`[${nm299(t.ev || '그 밖')} › ${t.title}] ${q.t}`, 200) + (q.opts.length ? ` — 후보: ${q.opts.map(o => o.n).join(' / ')}` : '');
+  const tx = ag.slice(0, 250); DOCREC.push({ id: DOCSEQ++, kind: '생각', title: tx.slice(0, 60), date: TODAYISO, by: S.role, okBy: '없음', f: { talks: [['고민', tx, '안건']] } });
+  if (!q331Push(t, { k: 's', q: qid, s: '안건', ag: tx })) return; log('임원회', '정할 것 → 안건', tx); toast('다음 정기 임원회 안건(결정 필요)으로 올렸습니다'); q331Re(tid, qid); }
+/* ---------- 정했어요 — 결정 한 줄 + 이어지는 일 ---------- */
+function q331Dec(tid, qid){ const t = TASKS.find(x => x.id === tid), q = t && q331Fold(t).find(x => x.id === qid); if (!q) return; if (!q331CanDec(t)) { noPerm('이 줄 담당 · 사역 주담당 · 회장 · 총무'); return; }
+  const who = [...OFFICERS, '지도목사', '부장'].map(o => `<option${o === (isMine(t) ? S.role : typeof okey231 === 'function' ? okey231(t) : t.owner) ? ' selected' : ''}>${esc(o)}</option>`).join('');
+  const due = t.due && days(t.due) >= 0 ? t.due : shift(TODAYISO, 7);
+  modal(`<div class="head"><div><small>정했어요 · ${esc(q.t)}</small><h3>무엇으로 정했나요?</h3></div><button class="x" onclick="closeModal()" aria-label="닫기">×</button></div><div class="cont">
+    <form class="form q331f" id="q331d" onsubmit="event.preventDefault();q331DecSave(${tid},'${esc(qid)}')">
+    ${q.opts.length ? `<div class="qch331"><small class="mu">후보를 누르면 채워집니다</small><span class="chips">${q.opts.map(o => `<button type="button" onclick="const a=document.getElementById('q331dt');a.value=this.dataset.v;a.focus()" data-v="${attr272(o.n)}">${esc(o.n)}</button>`).join('')}</span></div>` : ''}
+    <label>결정 <textarea id="q331dt" rows="2" maxlength="200" required placeholder="예) 코스트코 냉동 호빵 7봉(70개) — 문화국장이 12/24 사 오기"></textarea></label>
+    <div class="row2 q331r2"><label>이유 (선택) <input id="q331dy" maxlength="200" placeholder="예) 예산 안 · 찜기로 바로"></label><label>예상 금액 (선택) <input id="q331da" type="number" min="0" step="1000" inputmode="numeric" placeholder="원"></label></div>
+    <div class="qnx331"><b>이어지는 일</b> <small class="mu">고른 것만 생깁니다</small>
+      <label class="opt"><input type="checkbox" id="q331dk" onchange="document.getElementById('q331dw').hidden=!this.checked"> 할 일 만들기</label>
+      <div class="q331w" id="q331dw" hidden><input id="q331dn" maxlength="120" placeholder="할 일 이름 — 비우면 결정 글 그대로"><div class="row2"><label>담당 <select id="q331do">${who}</select></label><label>날짜 <input type="date" id="q331dd" value="${due}"></label></div><small class="mu">${esc(nm299(t.ev || '그 밖'))}${t.step !== undefined && STEPS[t.step] ? ' › ' + STEPS[t.step] + ' 단계' : ''}에 들어갑니다 · 예상 금액을 적으면 '영수증 받아 청구'가 붙습니다</small></div>
+      <label class="opt"><input type="checkbox" id="q331dp"> 앞으로도 지킬 운영 원칙으로 남기기 <small class="mu">— 운영 탭 '운영 원칙'</small></label>
+      <label class="opt"><input type="checkbox" id="q331dc" checked> 단톡용 한 줄 복사</label></div>
+    <div class="q331bt"><button type="button" class="btn" onclick="q331Show(${tid},'${esc(qid)}')">취소</button><button class="btn p" id="q331ds">결정 저장</button></div></form></div>`);
+  setTimeout(() => { const a = document.getElementById('q331dt'); if (a) a.focus(); }, 60); }
+function q331DecSave(tid, qid){ const t = TASKS.find(x => x.id === tid), q = t && q331Fold(t).find(x => x.id === qid); if (!q) return;
+  const g = k => (document.getElementById(k) || {}), w = q331Str(g('q331dt').value, 200); if (!w) { toast('결정을 한 줄 적어 주세요'); return; }
+  const why = q331Str(g('q331dy').value, 200), amt = Math.max(0, Math.round(+g('q331da').value || 0));
+  if (!q331Push(t, { k: 's', q: qid, s: '정함', t: w, why, amt })) return; const done = ['결정'];
+  if (g('q331dk').checked) { const owner = g('q331do').value || t.owner, title = q331Str(g('q331dn').value, 120) || w.slice(0, 120), due = g('q331dd').value || shift(TODAYISO, 7);
+    const nt = { id: mnNewId(), title, ev: t.ev || '', owner, by: '정할 것', due, status: '예정', fresh: TODAYISO, desc: `정할 것 '${q.t}'에서 — ${w}${amt ? ` · 예상 ${won(amt)}원 · 영수증 받아 청구` : ''}` };
+    if (t.step !== undefined) nt.step = t.step; TASKS.push(nt); done.push(`${owner} 할 일`); }
+  if (g('q331dp').checked) { const tx = q331Str(`[${nm299(t.ev || '그 밖')}] ${q.t}`, 200), id = DOCSEQ++;
+    DOCREC.push({ id, kind: '생각', title: tx.slice(0, 60), date: TODAYISO, by: S.role, okBy: '없음', f: { talks: [['고민', tx, '결정']], dec257: [{ src: id, t: tx, w, pr: 1, why, at: TODAYISO, r: '하기로' }] } }); done.push('운영 원칙'); }
+  log('할 일', '정할 것 → 정함', `${t.title} — ${q.t}: ${w}`);
+  const cp = g('q331dc').checked ? `[${nm299(t.ev || '그 밖')}] ${q.t} → ${w}${amt ? ` (예상 ${won(amt)}원)` : ''} — ${S.role} ${mdS(TODAYISO)}` : '';
+  closeModal(); q331Re(tid); if (cp) copy(cp, `정했습니다 · ${done.join(' · ')} — 단톡용 한 줄을 복사했습니다`); else toast(`정했습니다 · ${done.join(' · ')}`); }
+/* ---------- 완료할 때 — 정할 것이 남았으면 한 번 묻기 ---------- */
+let Q331PASS = 0;
+{ const _dt331 = doneTask; doneTask = function(id){ const t = TASKS.find(x => x.id === id);
+    if (!Q331PASS && t && t.type !== '청구' && st(t) !== '완료' && q331Can()) { const L = q331Fold(t).filter(q331Open); if (L.length) {
+      modal(`<div class="head"><div><small>완료 · ${esc(t.title)}</small><h3>정할 것 ${L.length}개가 남았습니다</h3></div><button class="x" onclick="closeModal()" aria-label="닫기">×</button></div><div class="cont">
+        <ul class="ql331">${L.map(q => `<li>${esc(q.t)}${q.st === '안건' ? ' <small class="mu">— 안건으로 올림</small>' : ''}</li>`).join('')}</ul><p class="note">미루고 끝내면 '미룸'으로 남습니다. 나중에 다시 열 수 있습니다</p>
+        <div class="q331bt"><button type="button" class="btn" onclick="closeModal();taskSheet318(${id})">돌아가서 정하기</button><button type="button" class="btn p" id="q331fin" onclick="q331Fin(${id})">미루고 끝내기</button></div></div>`); return; } }
+    return _dt331.apply(this, arguments); }; }
+function q331Fin(id){ const t = TASKS.find(x => x.id === id); if (!t) return; q331Fold(t).filter(q331Open).forEach(q => { const me = srvMyKey(); t.q331 = t.q331 || {}; (t.q331[me] = t.q331[me] || []).push({ k: 's', id: q331Id(), q: q.id, s: '미룸', at: q331Now() }); });
+  closeModal(); Q331PASS = 1; try { doneTask(id); } finally { Q331PASS = 0; } }
+/* ---------- 체크리스트 줄 '? n' ---------- */
+{ const _cr331 = ckRow309; ckRow309 = function(t){ const h = _cr331.apply(this, arguments); try { const n = q331Left(t); if (!n || typeof h !== 'string') return h; const m = h.match(/<b[^>]*>/); if (!m) return h;
+    const i = h.indexOf(m[0]) + m[0].length, j = h.indexOf('</b>', i); if (j < 0) return h; return h.slice(0, j) + ` <span class="qc331" title="정할 것 ${n}개 남음">? ${n}</span>` + h.slice(j); } catch (e) { return h; } }; }
+/* ---------- 사역 보드 '이 사역의 것 › 정할 것' ---------- */
+function q331EvList(e){ const out = []; TASKS.filter(t => t.ev === e.name && t.type !== '청구').forEach(t => q331Fold(t).forEach(q => out.push({ t, q }))); return out; }
+{ const _bd331 = bd313; bd313 = function(){ const r = _bd331.apply(this, arguments); try { const R = parseRoute(); if (!R.ev) return r; const e = EVENTS.find(x => String(x.id) === String(R.ev)), og = document.querySelector('#page .ogr318'), sd = document.querySelector('#page .bds313');
+    if (!e || !og || !sd || og.querySelector('[data-k="q331"]')) return r; const L = q331EvList(e), left = L.filter(x => q331Open(x.q)), dn = L.filter(x => x.q.st === '정함');
+    if (!L.length && !q331Can()) return r;
+    og.insertAdjacentHTML('beforeend', `<button type="button" class="og318 og331${V2.bd318k === 'q331' ? ' on' : ''}" data-k="q331" onclick="bdOwn318('q331')"><i>?</i><b>정할 것</b><small>${L.length ? `${left.length ? '남음 ' + left.length : '모두 정함'} · 정함 ${dn.length}` : '아직 없음 — 할 일 줄에서'}</small></button>`);
+    const ln = x => `<button type="button" class="qe331" onclick="taskSheet318(${x.t.id});q331Show(${x.t.id},'${esc(x.q.id)}')"><i class="qi331 ${x.q.st === '정함' ? 'zd' : x.q.st === '미룸' ? 'zp' : x.q.st === '안건' ? 'za' : 'zo'}">${x.q.st === '정함' ? '✓' : x.q.st === '미룸' ? '–' : x.q.st === '안건' ? '안' : '?'}</i><span><b>${esc(x.q.t)}</b><small>${esc(x.t.title)}${x.q.st === '정함' ? ` → ${esc(x.q.dec)}` : ''}</small></span></button>`;
+    const p = document.createElement('div'); p.className = 'op318 card q331p'; p.dataset.k = 'q331'; p.hidden = V2.bd318k !== 'q331';
+    p.innerHTML = L.length ? `${left.length ? `<h4>남은 것 ${left.length}</h4>${left.map(ln).join('')}` : ''}${dn.length ? `<h4>정한 것 ${dn.length}</h4>${dn.map(ln).join('')}` : ''}${L.filter(x => x.q.st === '미룸').length ? `<h4>미룬 것</h4>${L.filter(x => x.q.st === '미룸').map(ln).join('')}` : ''}`
+      : '<p class="note">준비하면서 정할 것(예: 간식 70인분을 어디서 · 어떻게)은 할 일 줄을 눌러 \'+ 정할 것\'으로 남깁니다. 후보 · 의견을 모으고 정하면 여기 모입니다.</p>';
+    sd.appendChild(p); } catch (err) { console.error('v331 보드 정할 것', err); } return r; }; }
+/* ---------- 내 화면 불난 곳 — 마감 3일 안인데 정할 것이 남은 줄 ---------- */
+const Q331F = new Set();
+{ const _hf331 = hnFire309; hnFire309 = function(){ const F = _hf331.apply(this, arguments); Q331F.clear(); try { const evs = hnBoss309() ? null : new Set(EVENTS.filter(e => e.owner === S.role).map(e => e.name)), have = new Set(F.map(t => t.id));
+    TASKS.filter(t => t.type !== '청구' && st(t) !== '완료' && t.due && days(t.due) <= 3 && !have.has(t.id) && (!evs || evs.has(t.ev) || isMine(t)) && q331Left(t)).forEach(t => { Q331F.add(t.id); F.push(t); }); } catch (e) { console.error('v331 불난 곳', e); } return F; }; }
+{ const _hn331 = hn309; hn309 = function(){ let h = _hn331.apply(this, arguments); try { if (Q331F.size && typeof h === 'string') Q331F.forEach(id => { const t = TASKS.find(x => x.id === id); if (!t) return;
+      h = h.replace(new RegExp(`(<button type="button" class="hnfr309" data-tid="${id}"[^>]*>[\\s\\S]*?)<em>[^<]*</em>`), `$1<em class="q331e">정할 것 ${q331Left(t)} · ${days(t.due) < 0 ? -days(t.due) + '일 늦음' : dday(t.due)}</em>`); }); } catch (e) {} return h; }; }
+/* ---------- 정기 임원회 할 일 한 바퀴 — 머리에 '고민 중' 한 줄 ---------- */
+{ const _hl331 = hlLive257; hlLive257 = function(){ const h = _hl331.apply(this, arguments); try { const L = TASKS.filter(t => t.type !== '청구' && st(t) !== '완료' && q331Left(t)); if (!L.length) return h;
+    return `<div class="hl331"><b>고민 중 ${L.reduce((a, t) => a + q331Left(t), 0)}</b> <small>정할 것이 남은 줄 — ${L.slice(0, 4).map(t => `<a href="javascript:void 0" onclick="closeModal();taskSheet318(${t.id})">${esc(t.title)}</a>`).join(' · ')}${L.length > 4 ? ` 외 ${L.length - 4}` : ''}</small></div>` + h; } catch (e) { return h; } }; }
+/* ---------- 종 — 내 줄이나 내가 물은 것에 남이 단 의견 · 후보 · 결정 ---------- */
+{ const _fd331 = feed314raw; feed314raw = function(){ const out = _fd331.apply(this, arguments); try { if (!q331Can()) return out; const me = srvMyKey(), D30 = shift(TODAYISO, -30);
+    TASKS.filter(t => t.q331 && t.type !== '청구').forEach(t => { const Q = q331Fold(t), mineT = isMine(t);
+      Q.forEach(q => { if (!(mineT || q.by === me)) return; const ev = [...q.opts.map(o => ['후보', o.n, o.by, o.at, o.id]), ...q.cms.map(c => ['의견', c.t, c.by, c.at, c.id]), ...(q.st === '정함' && q.decBy !== me ? [['정함', q.dec, q.decBy, q.decAt, 'd' + q.decAt]] : [])];
+        if (q.by !== me && mineT) ev.push(['물음', q.t, q.by, q.at, q.id]);
+        ev.filter(x => x[2] !== me && String(x[3]).slice(0, 10) >= D30).forEach(x => out.push({ k: 'q331:' + t.id + ':' + x[4], g: '할 일', t: `정할 것 · ${x[0] === '물음' ? q.t : q.t + ' — ' + x[0] + ' ' + x[1]}`, who: q331Who(x[2]), d: String(x[3]).slice(0, 10), go: `taskSheet318(${t.id});q331Show(${t.id},'${q.id}')` })); }); }); } catch (e) { console.error('v331 종', e); } return out; }; }
+{ const st331 = document.createElement('style'); st331.id = 'v331css'; st331.textContent = `
+.q331{background:var(--tonal,#F7F5F2);border-radius:14px;padding:12px 14px;margin:12px 0 4px}
+.q331.empty{background:none;padding:0;margin:10px 0 2px}
+.qh331{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.qh331 b{font-size:14.5px}.qh331 small{font-size:12.5px;color:#1E7A4E;font-weight:600}.qh331 small.lf{color:#B4501A}
+.qr331{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line2,#ECE8E3);padding:9px 0;font:inherit;color:inherit;cursor:pointer;min-height:0}
+.qr331:first-of-type{border-top:0}.qr331 span{min-width:0;display:grid;gap:2px}.qr331 b{font-size:14px;line-height:1.35}.qr331 small{font-size:12px;color:var(--muted)}
+.qi331{width:22px;height:22px;border-radius:50%;flex:none;display:inline-grid;place-items:center;font-size:11.5px;font-weight:800;font-style:normal;margin-top:1px;background:#FFF0C2;color:#8A6A12}
+.qi331.zd{background:#1E7A4E;color:#fff}.qi331.zp{background:#ECE8E3;color:#8b847d}.qi331.za{background:#E6EFF7;color:#3E6F96;font-size:10px}
+.dec331{font-size:12.5px;color:#1E5E3E;background:#E3F3EA;border-radius:8px;padding:4px 8px;line-height:1.45}.dec331 i{font-style:normal;color:#5d7f6b;font-size:11.5px}
+.qadd331{background:none;border:1px dashed #E2C9B3;border-radius:12px;color:#B4501A;font:inherit;font-weight:700;font-size:13px;padding:8px 12px;cursor:pointer;min-height:0;width:100%;text-align:left}
+.qadd331 small{font-weight:400;color:var(--muted);margin-left:4px}.qadd331.in{border:0;padding:6px 0 0;width:auto}
+.qold331{font-size:11.5px;margin:6px 0 0}
+.qc331{display:inline-block;font-size:11px;font-weight:700;color:#8A6A12;background:#FFF0C2;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.q331s{display:grid;gap:8px}.qsec331{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.qsec331 b{font-size:13px;color:var(--muted)}
+.qo331{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line2,#E5E0DA);border-radius:12px;padding:9px 11px}.qo331 > div{flex:1;min-width:0;display:grid;gap:1px;font-size:13px}
+.qo331.on{border:2px solid #FF8A3D;background:#FFF7F0}.qo331 .pp{color:#1E7A4E}.qo331 .mm{color:#C8372D}.qo331 small{color:var(--muted);font-size:11px}
+.qm331{display:flex;gap:8px;font-size:13px}
+.qm331 .av{width:26px;height:26px;border-radius:50%;background:#F3D9C4;flex:none;display:grid;place-items:center;font-size:10px;font-weight:700;color:#8a4a1a}
+.qm331 > div{flex:1;min-width:0}.qm331 p{margin:1px 0 0;line-height:1.45}.qm331 small{color:var(--muted);font-size:11px}
+.qx331{background:none;border:0;color:var(--muted);font-size:13px;padding:2px 4px;min-height:0!important;cursor:pointer}
+.qof331{display:grid;gap:6px}.qcf331{display:flex;gap:6px}.qcf331 input{flex:1;min-width:0}
+.qd331{background:#E3F3EA;color:#1E5E3E;border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.5}.qd331.ag{background:#E6EFF7;color:#2f5878}.qd331.pp{background:#F2F0ED;color:#5C544C}.qd331 small{color:inherit;opacity:.8}
+.qft331{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}.qft331 .btn.p{flex:1;max-width:220px}
+.q331f{display:grid;gap:10px}.q331bt{display:flex;gap:8px}.q331bt .btn.p{flex:1}
+.qch331{display:grid;gap:4px}.q331r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qnx331{display:grid;gap:6px;border-top:1px solid var(--line2,#ECE8E3);padding-top:10px}.qnx331 .opt{justify-self:start}
+.q331w{display:grid;gap:6px;margin:0 0 4px 24px;border:1px dashed #E2C9B3;background:#FFFBF7;border-radius:10px;padding:8px 10px}.q331w[hidden]{display:none}
+.ql331{margin:0 0 8px 18px;padding:0;line-height:1.6}
+.q331p h4{font-size:12.5px;color:var(--muted);margin:6px 0 2px}
+.qe331{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line2,#ECE8E3);padding:8px 0;font:inherit;color:inherit;cursor:pointer;min-height:0}
+.qe331 span{display:grid;gap:1px;min-width:0}.qe331 b{font-size:13.5px}.qe331 small{font-size:12px;color:var(--muted)}
+.og331 i{font-style:normal}
+.hl331{background:#FFF8E6;border:1px solid #EED9A0;border-radius:10px;padding:7px 10px;margin:0 0 8px;font-size:13px}.hl331 b{color:#8A6A12}.hl331 a{color:inherit}
+.q331e{color:#8A6A12!important}
+@media (max-width:700px){.q331r2{grid-template-columns:1fr}}`; document.head.appendChild(st331); }
+CHANGELOG.unshift(['2026-12-16', '', '정할 것 — 체크리스트 줄에 고민 · 결정', [
+  "할 일 줄을 누르면 '정할 것' 칸이 있습니다 — 준비하며 고민할 것(예: 간식 70인분을 어디서 한 번에?)을 한 줄로 적고, 후보(좋은 점 · 걸리는 점)와 한 줄 의견을 모읍니다. 임원 · 목사 · 부장 누구나 적을 수 있습니다",
+  "정하기는 그 줄 담당 · 사역 주담당 · 회장 · 총무 — '정했어요'에서 결정 한 줄을 남기고, 이어지는 일(할 일 만들기 · 운영 원칙 · 단톡용 한 줄 복사)을 골라 바로 만듭니다. 혼자 못 정하면 '안건으로'(임원회에서 정하면 이 줄로 돌아옴) · '미루기'",
+  "정할 것이 남은 줄에는 '? 2'가 붙고, 사역 보드 '이 사역의 것'에 정할 것 칸이 생깁니다. 마감 3일 안인데 남았으면 내 화면 불난 곳에, 정기 임원회 할 일 한 바퀴 머리에 보입니다. 남이 단 의견은 종으로",
+  "정할 것이 남은 채로 완료를 누르면 '미루고 끝낼까요?'를 한 번 묻습니다"]]);
 
 autoBdayNotice();
 render();
