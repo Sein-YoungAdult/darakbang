@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v330';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v332';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -19951,6 +19951,45 @@ CHANGELOG.unshift(['2026-12-15', '', '완료 창 📎 파일 붙이기', [
   "할 일을 끝낼 때 메모 칸 오른쪽 아래 📎를 누르면 파일을 하나 붙일 수 있습니다(선택). 붙이지 않으면 예전과 같습니다",
   "드라이브 저장: 사역 일은 4_사역 › 사역 폴더 › 단계 폴더, 운영 일은 1_운영(재정은 3_회계) › 자료 — 이름은 마감날짜_할일이름",
   "할 일 시트에 붙인 파일 링크와 '파일 바꾸기'가 나옵니다"]]);
+
+/* ==================== v332 — 셀 이름 바꾸기 (12-16 회장 '가안 → 정해진 이름, 관리자 화면에서 · 모든 곳에 연동') ==================== */
+var SRVCR332 = '2026-12-16b';
+const crFix332 = v => { let t = String(v || '').replace(/\s+/g, '').trim(); if (t && !/셀$/.test(t)) t += '셀'; return t; };
+const crBad332 = (from, to) => !to ? '새 이름을 적어 주세요' : !/^[가-힣A-Za-z0-9]{1,15}셀$/.test(to) ? "한글 · 영문 · 숫자로 16자까지(끝은 '셀', 띄어쓰기 · 기호 없이)" : to === from ? '지금 이름과 같습니다' : CELLS[to] ? '이미 있는 셀 이름입니다' : '';
+function crOpen332(c0){ if (!cbCan()) return; const cells = Object.keys(CELLS); if (!cells.length) { toast('바꿀 셀이 없습니다'); return; }
+  const real = SRV.on && SRV.tok; if (real && !srvAtLeast(SRVCR332)) { toast(`서버 새 판(${SRVCR332})을 먼저 올려 주세요 — GitHub Actions '서버 올리기'`); return; }
+  modal(`<div class="head"><div><small>셀 편성 · ${S.year}</small><h3>셀 이름 바꾸기</h3></div><button class="x" type="button" onclick="cbBack()">×</button></div>
+  <div class="cont"><form class="form" id="crf332" data-rawcell="">
+    <label>바꿀 셀 <select id="cr_from">${cells.map(c => `<option value="${esc(c)}"${c === c0 ? ' selected' : ''}>${esc(c)}${cellLeader(c) ? ' — ' + esc(cellLeader(c)) + ' 셀리더' : ''}</option>`).join('')}</select></label>
+    <label>새 이름 <input id="cr_to" placeholder="예: 푸른숲셀" autocomplete="off" maxlength="16"></label>
+    <p class="note" style="margin:0">교적부 · 주간 출석 · 기도제목 · 목양 노트 · 심방일지 · 할 일 담당('○○셀 셀리더') · 셀리더 로그인 자리 · 셀원 링크(QR)까지 모두 새 이름으로 바뀝니다. 작업 기록(로그)과 '전년 셀' 칸은 그때 이름 그대로 둡니다.</p>
+    <div id="cr_out" class="note" style="margin:0" aria-live="polite"></div>
+    <div style="display:flex;gap:8px"><button class="btn p" id="cr_go">바꿀 곳 세어 보기</button><button type="button" class="btn" onclick="cbBack()">취소</button></div></form></div>`, () => {
+    const f = document.getElementById('crf332'), sel = document.getElementById('cr_from'), inp = document.getElementById('cr_to'), out = document.getElementById('cr_out'), go = document.getElementById('cr_go'); let dry = null;
+    const reset = () => { dry = null; out.innerHTML = ''; go.textContent = '바꿀 곳 세어 보기'; }; sel.onchange = reset; inp.oninput = reset; inp.focus();
+    f.onsubmit = async e => { e.preventDefault(); const from = sel.value, to = crFix332(inp.value), bad = crBad332(from, to); if (bad) { toast(bad); return; }
+      if (!real) { if (!dry) { dry = to; out.innerHTML = `<b>${esc(from)} → ${esc(to)}</b> — 예시 판이라 화면 안 자료만 바꿉니다.`; go.textContent = '이대로 바꾸기'; return; } crLocal332(from, to); cbBack(); toast(`${from}을 ${to}로 바꿨습니다`); return; }
+      go.disabled = true;
+      try {
+        if (!dry || dry.to !== to || dry.from !== from) { const j = await api('admin.cellrename', {from, to, dry:true}); if (!j.ok) { toast(j.error || '세어 보지 못했습니다'); return; }
+          dry = j; const L = Object.entries(j.tabs || {}).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${esc(t)} ${n}`).join(' · ');
+          out.innerHTML = `<b>${esc(from)} → ${esc(j.to)}</b> — 시트 ${j.n}칸${L ? ` (${L})` : ''}${j.props ? ` · 셀원 링크 · 로그인 ${j.props}개` : ''}.<br>되돌릴 때는 같은 창에서 다시 옛 이름으로 바꾸면 됩니다.`; go.textContent = `이대로 바꾸기 (${j.n}칸)`; return; }
+        if (typeof srvPending === 'function' && srvPending()) { await srvSync(); if (SRV.err) { toast('아직 못 보낸 것이 있어 멈췄습니다 — 잠시 뒤 다시'); return; } }
+        const j = await api('admin.cellrename', {from, to}); if (!j.ok) { toast(j.error || '바꾸지 못했습니다'); return; }
+        if (V2.cbSel) V2.cbSel = null; crLocal332(from, j.to, true); SRV.ready = false; closeModal(); await srvLoad(); render(); toast(`${from}을 ${j.to}로 바꿨습니다 — 시트 ${j.n}칸`);   /* 화면 안 열쇠(셀 · 셀리더 자리)도 같이 — 불러오기는 셀을 더하기만 하므로 옛 셀이 빈 칸으로 남지 않게 */
+      } finally { go.disabled = false; } }; }); }
+function crLocal332(a, b, srv){ const E = Object.entries(CELLS); E.forEach(([k]) => delete CELLS[k]); E.forEach(([k, v]) => { CELLS[k === a ? b : k] = v; });
+  if (CBMADE.has(a)) { CBMADE.delete(a); CBMADE.add(b); }
+  LEADERS.forEach(l => { if (l.group === a) { l.group = b; l.key = b + ' 셀리더'; } }); USERS.forEach(u => { if (u.cell === a) u.cell = b; });
+  PRAY.forEach(p => { if (p.c === a) p.c = b; }); if (S.cell === a) S.cell = b;
+  if (!srv) log(S.role === '마스터' ? '관리' : '조직', '셀 이름 바꿈', a + ' → ' + b); }   /* 실제 판은 서버가 로그에 남김 */
+{ const _va332 = V.admin; V.admin = function(){ let h = _va332.apply(this, arguments);
+  try { if (typeof h === 'string' && cbCan() && h.indexOf('id="cbnew"') >= 0) h = h.replace('+ 새 셀</button>', '+ 새 셀</button><button type="button" class="btn s" id="crn332" onclick="crOpen332()">셀 이름 바꾸기</button>'); } catch (x) { console.error('셀 이름 바꾸기 단추', x); }
+  return h; }; }
+CHANGELOG.unshift(['2026-12-16', '', '셀 이름 바꾸기', [
+  "관리자 › 셀 편성 '+ 새 셀' 옆에 '셀 이름 바꾸기' — 셀을 고르고 새 이름을 적으면, 바꿀 곳을 먼저 세어 보여 준 뒤 바꿉니다",
+  "교적부 · 출석 · 기도제목 · 목양 노트 · 심방일지 · 할 일 담당 · 셀리더 로그인 자리 · 셀원 링크(QR)까지 한 번에 바뀝니다. 셀리더는 다시 로그인하지 않아도 되고, 나눠 준 셀원 링크도 그대로 쓰입니다",
+  "작업 기록과 '전년 셀' 칸은 그때 이름 그대로 둡니다 (서버 2026-12-16b)"]]);
 
 autoBdayNotice();
 render();
