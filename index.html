@@ -11589,7 +11589,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v333';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v334';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -20197,6 +20197,43 @@ CHANGELOG.unshift(['2026-12-16', '', '정할 것 — 체크리스트 줄에 고�
   "정하기는 그 줄 담당 · 사역 주담당 · 회장 · 총무 — '정했어요'에서 결정 한 줄을 남기고, 이어지는 일(할 일 만들기 · 운영 원칙 · 단톡용 한 줄 복사)을 골라 바로 만듭니다. 혼자 못 정하면 '안건으로'(임원회에서 정하면 이 줄로 돌아옴) · '미루기'",
   "정할 것이 남은 줄에는 '? 2'가 붙고, 사역 보드 '이 사역의 것'에 정할 것 칸이 생깁니다. 마감 3일 안인데 남았으면 내 화면 불난 곳에, 정기 임원회 할 일 한 바퀴 머리에 보입니다. 남이 단 의견은 종으로",
   "정할 것이 남은 채로 완료를 누르면 '미루고 끝낼까요?'를 한 번 묻습니다"]]);
+
+/* ==================== v334 — 로그인 창 셀 목록 (12-16 회장 '셀 이름 바꿨는데 로그인 창에서는 그대로') ==================== */
+var SEATS334 = (() => { try { const v = JSON.parse(localStorage.getItem('sein_seats') || 'null'); return Array.isArray(v) && v.length ? v.map(String) : null; } catch (e) { return null; } })();
+async function seats334(){ if (!(SRV && SRV.on)) return; try { const j = await api('seats'); if (!j || !j.ok || !Array.isArray(j.cells) || !j.cells.length) return;
+  const nw = j.cells.map(String), same = JSON.stringify(nw) === JSON.stringify(SEATS334); SEATS334 = nw; try { localStorage.setItem('sein_seats', JSON.stringify(nw)); } catch (e) {}
+  if (!same && document.getElementById('loginf')) loginSub(); } catch (e) {} }
+{ const _ls334 = loginSub; loginSub = function(){ _ls334.apply(this, arguments);
+  try { const r = document.getElementById('lrole'), l = document.getElementById('lsubl'), sub = document.getElementById('lsub');
+    if (!SRV.on || !SEATS334 || !r || !sub || !l || r.value !== '셀리더') return; const cur = sub.value;
+    sub.setAttribute('data-rawcell', ''); sub.innerHTML = SEATS334.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(''); if (SEATS334.includes(cur)) sub.value = cur;
+    l.hidden = SEATS334.length < 2; loginName(); } catch (e) { console.error('로그인 셀 목록', e); } }; }
+{ const _sa334 = srvAfter; srvAfter = function(){ _sa334.apply(this, arguments); if (document.getElementById('loginf')) { if (SEATS334) loginSub(); if (!window._seats334) { window._seats334 = 1; seats334(); } } }; }
+/* 셀 목록 맞추기 — 실제 판은 셀 · 셀리더 자리를 서버(셀편성 · 조직)대로. 전에는 화면 파일에 들어 있던 셀 이름이 남고, 서버 셀은 '더하기'만 돼서
+   셀 이름을 바꾸면 옛 셀(셀리더만 있고 0명)과 새 셀(셀원만 있고 셀리더 미정)이 둘 다 보였다(12-16 회장 '이상하게 섞였어') */
+function cellSync334(T){ const t = T && T['셀편성']; if (!t || t.error || !Array.isArray(t.rows) || !Array.isArray(t.cols)) return;
+  const R = t.rows.map(r => Object.fromEntries(t.cols.map((c, i) => [c, r[i] === undefined || r[i] === null ? '' : r[i]])));
+  const live = R.filter(r => String(r['상태']) !== '폐지' && CV.s(r['셀 이름'])).sort((a, b) => (+a['순서'] || 999) - (+b['순서'] || 999)), L = [...new Set(live.map(r => CV.s(r['셀 이름'])))];
+  if (!L.length) return;
+  const og = {}, o = T['조직']; if (o && Array.isArray(o.rows) && Array.isArray(o.cols)) o.rows.forEach(r => { const x = Object.fromEntries(o.cols.map((c, i) => [c, r[i] === undefined || r[i] === null ? '' : r[i]])); if (x['상태'] === '현' && x['구분'] === '셀리더' && x['사람']) og[CV.s(x['ID']).replace(/ 셀리더$/, '')] = CV.s(x['사람']); });
+  const who = c => og[c] || CV.s((live.find(r => CV.s(r['셀 이름']) === c) || {})['셀리더']) || '', inL = c => L.includes(c), same = (x, n) => !!n && (x.real === n || x.name === n);
+  L.forEach(c => { const n = who(c);
+    let u = USERS.find(x => x.role === '셀리더' && x.cell === c) || USERS.find(x => x.role === '셀리더' && !inL(x.cell) && same(x, n));
+    if (!u) { u = {name:n || '(미정)', real:n || '(미정)', role:'셀리더', cell:c}; USERS.push(u); } u.cell = c; if (n) { u.real = n; u.name = n; }
+    let l = LEADERS.find(x => x.group === c) || LEADERS.find(x => x.group !== '팀장' && !inL(x.group) && same(x, n));
+    if (!l) { l = {key:c + ' 셀리더', name:n, real:n, group:c}; const i = LEADERS.findIndex(x => x.group === '팀장'); LEADERS.splice(i < 0 ? LEADERS.length : i, 0, l); }
+    l.group = c; l.key = c + ' 셀리더'; if (n) { l.name = n; l.real = n; } });
+  for (let i = USERS.length - 1; i >= 0; i--) if (USERS[i].role === '셀리더' && !inL(USERS[i].cell)) USERS.splice(i, 1);
+  for (let i = LEADERS.length - 1; i >= 0; i--) if (LEADERS[i].group !== '팀장' && !inL(LEADERS[i].group)) LEADERS.splice(i, 1);
+  const E = Object.entries(CELLS), keep = E.filter(([k, v]) => inL(k) || v.length); E.forEach(([k]) => delete CELLS[k]);
+  L.forEach(c => { const x = keep.find(([k]) => k === c); CELLS[c] = x ? x[1] : []; }); keep.forEach(([k, v]) => { if (!CELLS[k]) CELLS[k] = v; });
+}
+{ const _ap334 = srvApply; srvApply = function(T){ const r = _ap334.apply(this, arguments);
+  try { if (SRV.on) { cellSync334(T); const me = USERS.find(x => x.role === S.role && (!x.cell || x.cell === S.cell) && (!x.team || x.team === S.team)); if (me && SRV.user && S.role !== '마스터') { me.real = safeTxt(SRV.user.name); me.name = me.real; } } } catch (e) { console.error('셀 목록 맞추기', e); }
+  return r; }; }
+CHANGELOG.unshift(['2026-12-16', '', '로그인 창 셀 목록 · 셀 편성판', [
+  "로그인 창의 셀 고르기가 관리자가 바꾼 셀 이름을 따릅니다(서버 2026-12-16d) — 전에는 화면 파일에 들어 있던 옛 이름이 보였습니다",
+  "셀 이름을 바꾼 뒤 셀 편성판에 옛 셀(셀리더만 · 0명)과 새 셀(셀리더 미정)이 따로 보이던 것을 고쳤습니다 — 셀 · 셀리더는 늘 시트의 셀편성 · 조직대로"]]);
 
 autoBdayNotice();
 render();
