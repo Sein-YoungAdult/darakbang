@@ -11593,7 +11593,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v349';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v350';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -20537,7 +20537,7 @@ const mycMine344 = t => !!t && t.type === '청구' && !!S.role && t.by === S.rol
 const mycOn344 = () => !!S.role && S.role !== '회계' && S.role !== '마스터' && !!myKey();
 const mycLive344 = t => (t.review || '접수') !== '확정' || (!!t.payDue && !t.paidOut);
 const mycList344 = () => TASKS.filter(mycMine344).sort((a, b) => (mycLive344(b) - mycLive344(a)) || b.id - a.id);
-const wdCan344 = t => mycMine344(t) && !S.arch && (t.review || '접수') === '접수' && !t.ledger && (!srvLive() || srvAtLeast(SRV344));
+const wdCan344 = t => mycMine344(t) && !S.arch && (t.review || '접수') === '접수' && !t.ledger && !(typeof wdOld350 === 'function' && wdOld350());   /* v350 */
 function mycRow344(t){ const rv = t.review || '접수', paid = rv === '확정' ? (t.paidOut ? '이체 완료' : t.payDue ? '이체 대기' : '확정') : rv;
   const sub = [esc(t.ev || ''), t.paid ? '지출 ' + mdS(t.paid) : t.due ? '필요 ' + mdS(t.due) : '', rv === '반려' ? '<span style="color:var(--bad)">고쳐서 다시 내기</span>' : rv !== '확정' && !t.receipt ? '<span style="color:var(--bad)">영수증 없음</span>' : ''].filter(Boolean).join(' · ');
   return `<div class="myc344" data-id="${t.id}" role="button" tabindex="0" style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer" onclick="openClaim(${t.id})" onkeydown="if(event.key==='Enter'){event.preventDefault();openClaim(${t.id})}"><span class="pill ${rv === '확정' ? 'ok' : REV[rv] || 'grey'}" style="justify-self:start">${paid}</span><div style="min-width:0;display:grid;gap:2px"><b style="font-size:13.5px;font-weight:600">${esc(t.title)} · ${won(t.amt || 0)}원</b><small class="note">${sub}</small></div><div>${wdCan344(t) ? `<button class="btn s ghost wd344" onclick="event.stopPropagation();wd344(${t.id})">거두기</button>` : '<span class="note" aria-hidden="true">›</span>'}</div></div>`; }
@@ -20774,6 +20774,16 @@ async function satSkip349(d){ if (!skCan349() || skBusy349) return; if (skOf349(
 { const _mo349 = meetOpen170; meetOpen170 = function(k){ const r = _mo349.apply(this, arguments); try { const x = meetFind170(k); if (x && x.t === SK349 && !window.SKOFF349) { const b = document.getElementById('mt_del'), e = document.getElementById('mt_edit'); if (b) { b.textContent = '되돌리기 (모임 있음)'; b.className = 'btn p'; } if (e) e.remove(); const n = document.querySelector('#modal .cont .note'); if (n) n.textContent = `이 토요일 셀리더모임을 뺀 표시입니다${x.by ? ' · ' + x.by : ''}`; } } catch (e) {} return r; }; }
 { const c = document.createElement('style'); c.textContent = '.mi.sk349{opacity:.55;font-style:italic}'; document.head.appendChild(c); }
 CHANGELOG.unshift(['2026-12-17', '', '✕는 한 겹만', ['창 안에서 다른 창으로 들어갔다가 ✕를 누르면 바로 앞 창으로 돌아갑니다(지금 할 것 → 내 할 일 전체 → ✕ = 지금 할 것)', '알림 묶음 안에서 ✕ = 알림 목록, 할 일 줄에서 ✕ = 내 할 일', '달력 토요일 셀리더모임을 누르면 "이번 주 없음"으로 그 주만 뺄 수 있습니다(회장 · 총무 · 목양국장)']]);
+
+/* ==================== v350 — 청구 창 폰 잘림 · 옛 서버에서 거두기 안내 (12-16 회장) ==================== */
+{ const st = document.createElement('style'); st.id = 'css350';
+  st.textContent = '#modal .callout{min-width:0}#modal .callout[style*="display:grid"]{grid-template-columns:minmax(0,1fr)}#modal .callout[style*="display:grid"]>*{min-width:0;max-width:100%}#modal .callout input[type=date]{width:100%;min-width:0;max-width:100%;box-sizing:border-box}#modal .claimw>*,#modal .claim2>*{min-width:0}#modal .claimw .note,#modal .claimw small{overflow-wrap:anywhere}';
+  document.head.appendChild(st); }
+var wdOld350 = () => srvLive() && !srvAtLeast(SRV344);   /* 옛 서버 — 시험이 갈아 끼움 */
+{ const _oc350 = openClaim; openClaim = function(id){ const r = _oc350.apply(this, arguments);
+    try { const t = TASKS.find(x => x.id === id), c = document.querySelector('#modal .cont');
+      if (c && !c.querySelector('.wd344b') && mycMine344(t) && !S.arch && (t.review || '접수') === '접수' && !t.ledger && wdOld350()) c.insertAdjacentHTML('beforeend', `<p class="note wd350" id="wd350" style="margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)">접수 상태라 거둘 수 있는 청구입니다 — 서버를 새 판(${SRV344})으로 올리면 여기에 '이 청구 거두기'가 생깁니다.</p>`); } catch (x) { console.error('v350 거두기 안내', x); }
+    return r; }; }
 
 autoBdayNotice();
 render();
