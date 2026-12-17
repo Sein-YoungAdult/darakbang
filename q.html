@@ -4,6 +4,7 @@
 <!-- v303 셀원 링크(회장 12-13) — 셀리더가 카톡으로 보낸 링크 · QR로 들어와 로그인 없이 자기 이름을 골라 답하는 한 쪽. build_web.py가 web/q.html로 지음(__SRV__ = 서버 주소) -->
 <meta property="og:type" content="website"><meta property="og:site_name" content="세인 1청년부 다락방"><meta property="og:title" content="세인 1청년부 — 셀원 링크"><meta property="og:description" content="링크를 열어 적어 주세요"><meta property="og:image" content="https://sein-youngadult.github.io/darakbang/og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta name="theme-color" content="#F5F4F2"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://t1.kakaocdn.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com ; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://postcode.map.kakao.com">
 <title>조사 답하기 · 세인 1청년부</title>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><link rel="preconnect" href="https://t1.kakaocdn.net">
 <link rel="stylesheet" href="fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
 :root{--bg:#F5F4F2;--paper:#FFFFFF;--fg:#221E1B;--muted:#6B6560;--t3:#8F8984;--line:#ECEAE7;--line-2:#DDD9D4;--tonal:#F1EEEA;--primary:#FF8B3D;--on:#2B1A0E;--pri-text:#B4501A;--hero:#FFF0E5;--ok:#1F7A52;--ok-bg:#E6F5EE;--bad:#B83434;--bad-bg:#FDECEC;
@@ -209,7 +210,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
       + '<div class="card"><label class="chk"><input type="checkbox" id="agree"><span><b>' + (PROXY ? '본인에게 개인정보 수집 · 이용 동의를 받았어요' : '개인정보 수집 · 이용에 동의해요') + '</b> (필수)<small>청년부 목양 · 연락에만 씁니다. 청년부를 떠나면 규정대로 지웁니다. 이미 등록된 값은 이 화면에 보이지 않아요.</small></span></label>'
       + (S0.length ? '<label class="chk" style="margin-top:12px' + (anySac ? '' : ';opacity:.55') + '"><input type="checkbox" id="sagree"' + (anySac ? '' : ' disabled') + '><span><b>성례 기록을 교적부에 남기는 데 동의해요</b> (선택)<small>세례 · 입교 같은 신앙 기록은 민감한 정보라 따로 묻습니다. 성례주일 명단을 만들 때만 씁니다.</small></span></label>' : '')
       + '</div><div id="err"></div><button type="button" class="btn" id="send">보내기</button><p class="foot">' + (Q.nf ? '보낸 정보는 새가족팀 · 목양국장 · 회장 · 목사님만 봅니다. 셀에 가면 셀리더도 봅니다.' : '보낸 정보는 셀리더 · 목양국장 · 회장 · 목사님만 봅니다.') + '</p>';
-    mbWire();
+    mbWire(); if (document.getElementById('find') && !mb.pre371) { mb.pre371 = 1; setTimeout(function () { kakaoReady().catch(function () {}); }, 400); }   // v371 — 주소 찾기 스크립트 미리
   }
   function mbKeep() {   // 다시 그리기 전에 적은 값 잡아 두기
     var g = function (id) { var e = document.getElementById(id); return e ? e.value : null; }, k = {};
