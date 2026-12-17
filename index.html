@@ -11593,7 +11593,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v360';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v361';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -20928,6 +20928,102 @@ function cbKeep360(){ if (window.CBPOFF360) return; const k = cbKey360();
     if (!CBSW354) { try { cbKeep360(); } catch (e) {} if (typeof h === 'string' && !window.CBPOFF360) h = h.replace("마음에 들면 '적용하기'</span>", "이 브라우저에 남겨 둡니다(새로 고쳐도 · 며칠 뒤에도) · 마음에 들면 '적용하기'</span>"); }
     return h; }; }
 ['cbMove', 'cbReset187', 'cbApply354', 'cbDrop354'].forEach(f => { const o = window[f]; if (typeof o !== 'function') return; window[f] = function(){ const r = o.apply(this, arguments); try { if (!CBSW354 && !CBAP354) cbKeep360(); } catch (e) {} return r; }; });
+
+/* v361 — 교적 정보 본인 링크 · QR (회장 12-17: 빈칸 있는 사람에게 본인 QR → 1~2주 뒤 안 낸 사람을 셀리더가 다시 보내거나 대신 적기 · 주소는 주소 찾기) */
+var SRV361 = '2026-12-17b'; SRV_WANT = SRV361;
+const MB361 = {round:null, ppl:{}, at:0, busy:false, err:''}, MBDEMO361 = {};
+const MB_RUN361 = ['목양국장', '회장'], MB_SEE361 = ['지도목사', '부장', '회장', '목양국장'];
+const mbOn361 = () => !SRV.on || srvAtLeast(SRV361);
+const mbId361 = m => m.id || m.n;
+function mbMiss361(m){ const L = [], nb = String(m.note || '');
+  if (!/^\d{4}-\d\d-\d\d$/.test(String(m.bday || ''))) L.push('생년월일'); if (!m.sex) L.push('성별'); if (!m.phone) L.push('휴대폰');
+  if (!m.addr && !nb.includes('주소 미기재')) L.push('주소'); if (!m.job && !nb.includes('학교/직장 미기재')) L.push('학교/직장'); return L; }
+const mbLive361 = m => m && m.n && !/^\(.*\)$/.test(m.n) && !['전출', '졸업', '보관', '취소', '지움'].includes(m.status);
+const mbPpl361 = c => (c ? CELLS[c] || [] : POOL).filter(mbLive361);
+const mbSt361 = m => MB361.ppl[mbId361(m)] || {};
+const mbTgt361 = c => mbPpl361(c).filter(m => mbMiss361(m).length || mbSt361(m).done);
+const mbLate361 = () => !!MB361.round && TODAYISO > MB361.round.due;
+const mbCellOk361 = c => !!c && myCell() === c;
+const mbCanSend361 = c => !S.arch && (MB_RUN361.includes(S.role) || mbCellOk361(c));
+async function mbLoad361(force){
+  if (!SRV.on || !srvAtLeast(SRV361) || MB361.busy || !S.role) return; if (!force && Date.now() - MB361.at < 60000) return;
+  if (!(MB_SEE361.includes(S.role) || myCell())) return;
+  MB361.busy = true; try { const j = await api('mb.list', {}); MB361.at = Date.now(); if (j && j.ok) { const was = JSON.stringify([MB361.round, MB361.ppl]); MB361.round = j.round || null; MB361.ppl = j.ppl || {}; MB361.err = ''; if (JSON.stringify([MB361.round, MB361.ppl]) !== was) render(); } else MB361.err = (j && j.error) || ''; }
+  finally { MB361.busy = false; } }
+const mbDue361 = () => MB361.round ? md(MB361.round.due) : '';
+function mbBar361(c){ const T = mbTgt361(c), d = T.filter(m => mbSt361(m).done).length; return {T, d, left:T.length - d, pct:T.length ? Math.round(100 * d / T.length) : 0}; }
+
+/* 셀리더 — 셀 식구 탭 위 카드 · 칩 · 꼬리표 */
+function mbCard361(c){ if (!MB361.round || !mbOn361()) return ''; const b = mbBar361(c), late = mbLate361(); if (!b.T.length) return '';
+  return `<div class="cd298 mb361c" id="mb361c"><div class="h"><b>교적 정보 받기</b><span class="note">${late ? mbDue361() + ' 마감 지남' : mbDue361() + '까지'}</span><span class="sp"></span><button type="button" class="btn s p" onclick="mbList361('${esc(c)}')">${late && b.left ? '안 낸 사람 보기' : '링크 보내기'}</button></div>
+    <div class="bar"><i style="width:${b.pct}%"></i></div><p class="note">${!b.left ? `빈칸 있던 ${b.T.length}명 모두 냈어요 ✓` : late ? `<b class="bad">아직 안 낸 사람 ${b.left}명</b> — 다시 보내거나, 셀리더가 물어서 대신 적어 주세요` : `빈칸 있는 ${b.T.length}명 중 <b>${b.d}명</b> 냄 · 한 사람씩 개인 링크를 1:1 카톡으로 보내요`}</p></div>`; }
+{ const _cf361 = clFam298; clFam298 = function(cur, ph){
+    const on = !!MB361.round && mbOn361(), want = V2.cf298 === '교적 빈칸'; mbLoad361();
+    if (want) V2.cf298 = '모두'; let h; try { h = _cf361.apply(this, arguments); } finally { if (want) V2.cf298 = '교적 빈칸'; }
+    if (!on || typeof h !== 'string') return h;
+    const L = mbPpl361(cur), miss = new Set(L.filter(m => mbMiss361(m).length && !mbSt361(m).done).map(m => m.n)), f = want && miss.size;
+    try { const t = document.createElement('template'); t.innerHTML = h;
+      const ch = t.content.querySelector('.chs298'); if (ch && miss.size) { if (f) ch.querySelectorAll('.ch298').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
+        ch.insertAdjacentHTML('beforeend', `<button type="button" class="ch298 ${f ? 'on' : ''}" aria-pressed="${!!f}" onclick="V2.cf298='교적 빈칸';render()">${mbLate361() ? '교적 안 냄' : '교적 빈칸'} <small>${miss.size}</small></button>`); }
+      t.content.querySelectorAll('.mr298, tr.mt298').forEach(r => { const n = r.getAttribute('data-n'); if (f && !miss.has(n)) { r.remove(); return; }
+        if (miss.has(n)) { const at = r.querySelector('.t') || r.querySelector('.tgs'); if (at) at.insertAdjacentHTML('beforeend', '<span class="cl298c mb361t">교적 빈칸</span>'); } });
+      h = t.innerHTML; } catch (e) { console.error('v361 셀 식구', e); }
+    return mbCard361(cur) + h; }; }
+
+/* 한 셀(또는 셀 없음) 목록 */
+function mbList361(c){ if (!MB361.round) { toast('교적 정보 받기가 열려 있지 않습니다'); return; } const T = mbTgt361(c), late = mbLate361(), can = mbCanSend361(c) || (!c && MB_RUN361.includes(S.role));
+  const st = m => { const x = mbSt361(m); return x.done ? `<span class="ok361">✓ 냄 ${esc(mdS(String(x.done).slice(0, 10)))}</span>` : x.sent ? `링크 보냄 ${esc(mdS(String(x.sent).slice(0, 10)))}` : '아직 안 보냄'; };
+  const rows = T.slice().sort((a, b) => (!!mbSt361(a).done - !!mbSt361(b).done) || a.n.localeCompare(b.n, 'ko')).map(m => { const d = !!mbSt361(m).done, ms = mbMiss361(m);
+    return `<div class="r361"><div class="b"><b>${esc(m.n)}</b> <span class="note">${st(m)}</span><div class="note">${d && !ms.length ? '빈칸 없음' : '빈칸 · ' + esc(ms.join(' · ') || '없음')}</div></div>${d || !can ? '' : late ? `<button type="button" class="btn s" data-c="${esc(c)}" data-n="${esc(m.n)}" onclick="mbLink361(this.dataset.c,this.dataset.n,0,1)">대신 적기</button><button type="button" class="btn s p" data-c="${esc(c)}" data-n="${esc(m.n)}" onclick="mbLink361(this.dataset.c,this.dataset.n)">다시 보내기</button>` : `<button type="button" class="btn s p" data-c="${esc(c)}" data-n="${esc(m.n)}" onclick="mbLink361(this.dataset.c,this.dataset.n)">링크 · QR</button>`}</div>`; }).join('');
+  const b = mbBar361(c);
+  modal(`<div class="head"><div><small>${c ? esc(cn(c)) : '아직 셀 없는 사람'} · 교적 정보 받기</small><h3>${late && b.left ? `아직 안 낸 사람 ${b.left}명` : `빈칸 있는 ${b.T.length}명 · ${b.d}명 냄`}</h3><small>${late ? mbDue361() + ' 마감 지남' : mbDue361() + '까지'}</small></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont mb361l">${rows || '<p class="note">빈칸 있는 사람이 없어요.</p>'}<p class="note" style="margin:12px 0 0">${late ? '대신 적기는 그 사람 링크를 셀리더 폰에서 엽니다 — 본인에게 물어보고 같은 화면(주소 찾기 포함)으로 적어 주세요.' : '링크는 사람마다 하나 — 그 사람 줄만 채워집니다. 단톡방이 아니라 <b>1:1 카톡</b>으로 보내 주세요. 이미 있는 값은 링크에서 보이지 않습니다.'}</p></div>`);
+  mbLoad361(true); }
+
+/* 한 사람 링크 · QR */
+async function mbLink361(c, n, renew, proxy){ const m = mbPpl361(c).find(x => x.n === n); if (!m) { toast('교적부에서 찾지 못했습니다'); return; }
+  if (!(mbCanSend361(c) || (!c && MB_RUN361.includes(S.role)))) { noPerm('그 셀 셀리더 · 목양국장 · 회장'); return; } const id = mbId361(m); let k;
+  if (SRV.on) { if (!srvAtLeast(SRV361)) { toast('서버 새 판(' + SRV361 + ')을 올린 뒤에 됩니다 — 관리자에게 알려 주세요'); return; }
+    const j = await api('mb.make', { id, renew: renew ? 1 : 0 }); if (!j || !j.ok) { toast((j && j.error) || '링크를 만들지 못했습니다'); return; } k = j.k; MB361.ppl[id] = Object.assign({}, MB361.ppl[id], {sent: j.sent || MB361.ppl[id]?.sent || ''}); }
+  else { if (renew || !MBDEMO361[id]) MBDEMO361[id] = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); k = MBDEMO361[id]; MB361.ppl[id] = Object.assign({}, MB361.ppl[id], {sent: MB361.ppl[id]?.sent || TODAYISO}); }
+  const url = qlUrl303(k);
+  if (proxy) { const w = window.open(url.replace('q.html#', 'q.html?p=1#'), '_blank', 'noopener'); if (!w) location.href = url.replace('q.html#', 'q.html?p=1#'); log('교적부', '교적 정보 대신 적기 열기', n); return; }
+  const first = n.length >= 3 ? n.slice(1) : n, png = qlPng303(url, [n + ' · 교적 정보', `${c ? cellTxt(c) : '세인 1청년부'} · ${mbDue361()}까지`]);
+  const msg = `[청년부 교적 정보] ${first}, ${mbDue361()}까지 교적 정보 좀 적어 줘 🙏\n주소는 '주소 찾기'로 고르면 돼 — 1분이면 끝!\n${url}`;
+  if (renew) log('교적부', '교적 링크 새로', n);
+  modal(`<div class="head"><div><small>${c ? esc(cn(c)) : '셀 없음'} · 교적 정보 링크</small><h3>${esc(n)}</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont" id="mb361m"><div style="text-align:center"><img id="mb361img" src="${png}" alt="교적 정보 QR" style="width:min(220px,58vw);height:auto;border:1px solid var(--line);border-radius:12px"><p class="note" style="margin:4px 0 0">만나서 보여 주거나 그림을 저장해 보내요</p></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn p" type="button" style="grid-column:1/-1" onclick='copy(${AJ(msg)}, "카톡용 글을 복사했습니다 — ${esc(n)}에게 1:1로 보내 주세요")'>카톡용 글 복사 (1:1로 보내기)</button>
+      <button class="btn" type="button" onclick='copy(${AJ(url)}, "링크를 복사했습니다")'>링크만 복사</button><a class="btn" id="mb361dl" href="${png}" download="${esc(n)}_교적정보_QR.png" style="text-align:center;text-decoration:none">QR 그림 저장</a></div>
+    <p class="note" style="margin:10px 0 0">이 링크로는 ${esc(n)}의 교적 줄만 채워지고, 이미 있는 값은 보이지 않습니다. 받기를 마치면 링크도 닫힙니다.</p>
+    <p class="note" style="margin:6px 0 0">다른 사람에게 갔다면 <a href="#" id="mb361r" onclick='event.preventDefault();mbRenew361(${AJ(c)},${AJ(n)})'>새 링크로 바꾸기</a> — 옛 링크는 막힙니다.</p>${SRV.on ? '' : '<p class="note" style="margin:6px 0 0">예시 판이라 링크는 모양만입니다 — 실제로는 서버 판에서.</p>'}</div>`); }
+function mbRenew361(c, n){ const a = document.getElementById('mb361r'); if (!a) return; if (!a.dataset.sure) { a.dataset.sure = '1'; a.textContent = '정말 바꿀까요? 한 번 더 누르면 옛 링크가 막힙니다'; return; } mbLink361(c, n, true); }
+
+/* 목양국장 · 회장 — 교적부 화면 위 */
+function mbAll361(){ return Object.keys(CELLS).map(c => [c, mbBar361(c)]).concat([['', mbBar361('')]]).filter(([, b]) => b.T.length); }
+function mbBoard361(){ if (!MB_SEE361.includes(S.role) || !mbOn361()) return ''; mbLoad361(); const run = MB_RUN361.includes(S.role) && !S.arch;
+  const all = mbAll361(), miss = Object.values(CELLS).flat().concat(POOL).filter(m => mbLive361(m) && mbMiss361(m).length).length;
+  if (!MB361.round) return run && miss ? `<div class="cd298 mb361c" id="mb361b"><div class="h"><b>교적 정보 받기</b><span class="note">빈칸 있는 사람 ${miss}명</span><span class="sp"></span><button type="button" class="btn s p" onclick="mbStart361()">시작하기</button></div><p class="note">마감일을 정하면 셀리더가 셀원마다 개인 링크 · QR을 보내고, 본인이 주소 찾기로 직접 적습니다.</p></div>` : '';
+  const T = all.reduce((a, [, b]) => a + b.T.length, 0), d = all.reduce((a, [, b]) => a + b.d, 0), late = mbLate361();
+  return `<div class="cd298 mb361c" id="mb361b"><div class="h"><b>교적 정보 받기</b><span class="sp"></span>${run ? `<button type="button" class="btn s" onclick="mbStart361(1)">마감 바꾸기</button><button type="button" class="btn s" id="mb361x" onclick="mbStop361()">마치기</button>` : ''}</div><p class="note" style="margin:4px 0 0">${late ? `<b class="bad">${mbDue361()} 마감 지남</b>` : mbDue361() + '까지'} · ${d}/${T}명 냄 — 셀을 누르면 사람별로</p>
+    <div class="bar"><i style="width:${T ? Math.round(100 * d / T) : 0}%"></i></div><div class="cl361">${all.map(([c, b]) => `<button type="button" class="${b.left ? (late ? 'late' : '') : 'done'}" onclick='mbList361(${AJ(c)})'>${c ? esc(cnS(c)) : '셀 없음'} <small>${b.d}/${b.T.length}</small></button>`).join('')}</div></div>`; }
+{ const _r361 = roster277; roster277 = function(){ const h = _r361.apply(this, arguments); try { const b = mbBoard361(); return b ? h.replace('<div class="rbd277">', b + '<div class="rbd277">') : h; } catch (e) { console.error('v361 교적부', e); return h; } }; }
+function mbStart361(edit){ if (!MB_RUN361.includes(S.role) || S.arch) { noPerm('목양국장 · 회장'); return; } const d0 = edit && MB361.round ? MB361.round.due : shift(TODAYISO, 14);
+  modal(`<div class="head"><div><small>교적부 · 교적 정보 받기</small><h3>${edit ? '마감일 바꾸기' : '교적 정보 받기 시작'}</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><form class="form" id="mb361f"><label>마감일 <input id="mb361d" type="date" min="${TODAYISO}" value="${d0}"></label>
+    <p class="note" style="margin:4px 0 10px">${edit ? '마감이 지나도 링크는 받기를 마칠 때까지 열려 있습니다 — 마감은 셀리더 화면에 \'안 낸 사람\'이 뜨는 날입니다.' : '시작하면 셀리더 셀 식구 탭에 카드가 뜨고, 빈칸 있는 셀원마다 링크 · QR을 보낼 수 있습니다. 마감이 지나면 \'아직 안 낸 사람\'으로 바뀌어 다시 보내거나 대신 적습니다. 셀 없는 사람은 여기 \'셀 없음\'에서 보냅니다.'}</p>
+    <div style="display:flex;gap:8px"><button class="btn p">${edit ? '바꾸기' : '시작하기'}</button><button type="button" class="btn" onclick="closeModal()">닫기</button></div></form></div>`, () => {
+    document.getElementById('mb361f').onsubmit = async e => { e.preventDefault(); const due = document.getElementById('mb361d').value; if (!due || due < TODAYISO) { toast('마감일을 오늘이나 그 뒤로 골라 주세요'); return; }
+      if (SRV.on) { if (!srvAtLeast(SRV361)) { toast('서버 새 판(' + SRV361 + ')을 올린 뒤에 됩니다'); return; } const j = await api('mb.round', { due }); if (!j || !j.ok) { toast((j && j.error) || '저장하지 못했습니다'); return; } MB361.round = j.round; }
+      else MB361.round = {due, by:S.role, t:TODAYISO};
+      log('교적부', edit ? '교적 정보 받기 마감 바꿈' : '교적 정보 받기 시작', due); closeModal(); toast(edit ? '마감을 바꿨습니다' : '시작했습니다 — 셀리더 화면에 카드가 뜹니다'); render(); }; }); }
+async function mbStop361(){ const a = document.getElementById('mb361x'); if (!a) return; if (!a.dataset.sure) { a.dataset.sure = '1'; a.textContent = '한 번 더 누르면 마침(링크 닫힘)'; return; }
+  if (SRV.on) { const j = await api('mb.round', { stop: 1 }); if (!j || !j.ok) { toast((j && j.error) || '마치지 못했습니다'); return; } }
+  MB361.round = null; MB361.ppl = {}; log('교적부', '교적 정보 받기 마침', ''); toast('교적 정보 받기를 마쳤습니다 — 링크가 모두 닫혔습니다'); render(); }
+document.head.insertAdjacentHTML('beforeend', `<style id="v361css">.mb361c{padding:14px 16px;margin:0 0 12px}.mb361c .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mb361c .h b{font-size:15px}.mb361c .h .note{margin:0}.mb361c .h .sp{flex:1}
+.mb361c .bar{height:6px;border-radius:99px;background:var(--line);margin:10px 0 6px;overflow:hidden}.mb361c .bar i{display:block;height:100%;background:var(--ok,#1F7A52)}.mb361c>p.note{margin:0}.mb361c b.bad{color:var(--bad,#B83434)}
+.mb361t{background:#FDECEC!important;color:#B83434!important}.mb361l .r361{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.mb361l .r361 .b{flex:1;min-width:0}.mb361l .r361 .note{margin:0}.mb361l .ok361{color:var(--ok,#1F7A52);font-weight:600}
+.cl361{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cl361 button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 11px;font-size:13px}.cl361 button.done{color:var(--ok,#1F7A52)}.cl361 button.late{border-color:#E8B4B4;color:#B83434}</style>`);
 
 autoBdayNotice();
 render();
