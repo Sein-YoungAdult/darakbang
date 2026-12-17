@@ -1,0 +1,169 @@
+<!DOCTYPE html><!-- © 2026 황서림. All rights reserved. 세인교회 제1청년부를 위해 만든 다락방입니다. 저작권자의 서면 허락 없이 이 코드와 화면의 전부 또는 일부를 복제 · 수정 · 배포 · 사용할 수 없습니다. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<!-- v303 셀원 링크(회장 12-13) — 셀리더가 카톡으로 보낸 링크 · QR로 들어와 로그인 없이 자기 이름을 골라 답하는 한 쪽. build_web.py가 web/q.html로 지음(__SRV__ = 서버 주소) -->
+<meta property="og:type" content="website"><meta property="og:site_name" content="세인 1청년부 다락방"><meta property="og:title" content="세인 1청년부 — 조사 답하기"><meta property="og:description" content="내 이름을 고르고 답해 주세요"><meta property="og:image" content="https://sein-youngadult.github.io/darakbang/og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta name="theme-color" content="#F5F4F2"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://srv.test/exec; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<title>조사 답하기 · 세인 1청년부</title>
+<link rel="stylesheet" href="fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+:root{--bg:#F5F4F2;--paper:#FFFFFF;--fg:#221E1B;--muted:#6B6560;--t3:#8F8984;--line:#ECEAE7;--line-2:#DDD9D4;--tonal:#F1EEEA;--primary:#FF8B3D;--on:#2B1A0E;--pri-text:#B4501A;--hero:#FFF0E5;--ok:#1F7A52;--ok-bg:#E6F5EE;--bad:#B83434;--bad-bg:#FDECEC;
+ --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.5;letter-spacing:-.1px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+.eyebrow{font-size:13px;color:var(--muted);font-weight:600;margin:4px 2px 6px}
+h1{font-size:22px;line-height:1.35;margin:0 2px 4px;font-weight:700;letter-spacing:-.4px}
+.sub{font-size:14px;color:var(--muted);margin:0 2px 16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 12px;font-weight:700}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.nm{appearance:none;border:1px solid var(--line-2);background:var(--paper);border-radius:12px;min-height:52px;padding:8px 6px;font:inherit;font-size:16px;font-weight:600;color:var(--fg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.nm small{font-size:12px;font-weight:500;color:var(--ok)}
+.nm.done{background:var(--tonal)}
+.nm:active{transform:scale(.98)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{appearance:none;border:1px solid var(--line-2);background:var(--paper);border-radius:12px;min-height:52px;padding:10px 12px;font:inherit;font-size:16px;font-weight:600;color:var(--fg);cursor:pointer;text-align:center}
+.opt[aria-pressed="true"]{background:var(--hero);border-color:var(--primary);color:var(--pri-text)}
+.list{display:grid;gap:8px}
+.list .opt{text-align:left;display:flex;align-items:center;gap:10px}
+.list .opt::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line-2);background:var(--paper)}
+.list.multi .opt::before{border-radius:6px}
+.list .opt[aria-pressed="true"]::before{border-color:var(--primary);background:var(--primary);box-shadow:inset 0 0 0 3px var(--paper)}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+select,input{font:inherit;font-size:16px;width:100%;min-height:48px;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;background:var(--paper);color:var(--fg);-webkit-appearance:none;appearance:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{appearance:none;border:0;border-radius:14px;min-height:54px;width:100%;font:inherit;font-size:17px;font-weight:700;cursor:pointer;background:var(--primary);color:var(--on);margin-top:4px}
+.btn.ghost{background:var(--tonal);color:var(--fg);font-weight:600;font-size:15px;min-height:48px}
+.btn:disabled{opacity:.55}
+.who{display:flex;align-items:center;gap:8px;margin:0 2px 12px;font-size:15px}
+.who b{font-size:18px}
+.who button{margin-left:auto;appearance:none;border:0;background:none;color:var(--pri-text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:8px 4px}
+.note{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.msg{border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg.info{background:var(--tonal);color:var(--fg)}
+.done-big{text-align:center;padding:28px 16px}
+.done-big .ck{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);font-size:34px;line-height:64px;margin:0 auto 12px;font-weight:700}
+.done-big h2{font-size:20px;margin:0 0 6px}
+.stp{display:flex;align-items:center;gap:8px;margin:0 0 10px}.stp span{flex:0 0 44px;font-weight:600}.stp small{color:var(--muted);font-size:14px}
+.stp button{appearance:none;width:48px;height:48px;border-radius:12px;border:1px solid var(--line-2);background:var(--tonal);font:inherit;font-size:22px;font-weight:700;color:var(--fg);cursor:pointer}
+.stp input{width:72px;text-align:center;font-weight:700}
+.pn{display:flex;align-items:center;gap:8px;margin:0 0 8px}.pn b{flex:0 0 18px;color:var(--muted)}.pn input{flex:1;min-width:0}
+.pnadd{appearance:none;border:1px dashed var(--line-2);background:none;border-radius:12px;width:100%;min-height:44px;font:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}.pnadd[hidden]{display:none}
+textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;background:var(--paper);color:var(--fg);resize:vertical}
+.foot{font-size:12px;color:var(--t3);text-align:center;margin-top:20px}
+[hidden]{display:none!important}
+</style></head><body>
+<main class="wrap" id="app"><p class="sub" style="margin-top:40px;text-align:center">불러오는 중…</p></main>
+<script>
+(function () {
+  'use strict';
+  var URL0 = 'https://srv.test/exec', K = (location.hash || '').replace(/^#/, '').trim(), app = document.getElementById('app'), Q = null, me = null, val = {};
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var DOW = '일월화수목금토';
+  var md = function (d) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); if (!m) return ''; var t = new Date(+m[1], +m[2] - 1, +m[3]); return (+m[2]) + '/' + (+m[3]) + '(' + DOW[t.getDay()] + ')'; };
+  function api(a, p) {
+    var body = JSON.stringify(Object.assign({ a: a, k: K }, p || {}));
+    return fetch(URL0, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, cache: 'no-store', redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, error: '서버에 닿지 않습니다 — 인터넷 연결을 확인하고 다시 눌러 주세요', code: 'net' }; });
+  }
+  function head() { return '<div class="eyebrow">세인 1청년부 · ' + esc(Q.cell || '') + '</div><h1>' + esc(Q.title) + '</h1>'; }
+  function fail(msg) { app.innerHTML = '<div class="card" style="margin-top:24px"><h2>링크를 열 수 없어요</h2><p style="margin:0;font-size:15px">' + esc(msg) + '</p></div><p class="foot">세인교회 1청년부 다락방</p>'; }
+  function names() {
+    me = null; val = {};
+    var done = Q.names.filter(function (x) { return x.done; }).length;
+    app.innerHTML = head() + '<p class="sub">' + (Q.dv ? md(Q.week) + ' 주일 · ' : Q.deadline ? md(Q.deadline) + '까지 · ' : '') + '우리 셀 ' + Q.names.length + '명 중 ' + done + '명 ' + (Q.dv ? '냈음' : '답함') + '</p>'
+      + '<div class="card"><h2>내 이름을 눌러 주세요</h2><div class="names">'
+      + Q.names.map(function (x, i) { return '<button type="button" class="nm' + (x.done ? ' done' : '') + '" data-i="' + i + '">' + esc(x.n) + (x.done ? '<small>' + (Q.dv ? '냈음' : '답함') + ' ✓</small>' : '') + '</button>'; }).join('')
+      + '</div>' + (Q.names.length ? '' : '<p class="note">셀 명단이 비어 있어요 — 셀리더에게 알려 주세요.</p>') + '</div>'
+      + '<p class="foot">' + (Q.dv ? '기록은 우리 셀 셀리더가 확인하고 저장합니다.' : '답은 청년부 리더들만 봅니다. 셀리더가 대신 고칠 수도 있어요.') + '</p>';
+    [].forEach.call(app.querySelectorAll('.nm'), function (b) { b.onclick = function () { form(Q.names[+b.getAttribute('data-i')]); }; });
+  }
+  function seg(key, opts, cur, cls) {
+    return '<div class="' + (cls || 'seg') + '" data-k="' + key + '">' + opts.map(function (o) { var v = o[0]; return '<button type="button" class="opt" data-v="' + esc(v) + '" aria-pressed="' + (cur.indexOf(v) >= 0) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>';
+  }
+  var PN_MAX = 5;
+  function form(x) {
+    me = x; window.scrollTo(0, 0);
+    var body = '';
+    var stp = function (id, label, max, unit) { return '<div class="stp"><span>' + label + '</span><button type="button" data-s="' + id + '" data-d="-1" aria-label="' + label + ' 하나 줄이기">−</button><input id="' + id + '" type="number" inputmode="numeric" min="0" max="' + max + '" value="0"><button type="button" data-s="' + id + '" data-d="1" aria-label="' + label + ' 하나 늘리기">+</button><small>' + unit + '</small></div>'; };
+    if (Q.dv) {
+      body = '<h2>' + md(Q.week) + ' 주일까지 한 주</h2>' + stp('dw', '말씀', 999, '장') + stp('dq', '큐티', 99, '회') + stp('de', '전도', 99, '회')   // 12-15 회장: 일수가 아니라 장 수 · 횟수
+        + '<label class="f" for="dp1">이번 주 기도제목을 적어 주세요</label>' + [1, 2, 3].map(function (i) { return '<div class="pn"><b>' + i + '.</b><input id="dp' + i + '" type="text" maxlength="150" aria-label="기도제목 ' + i + '"></div>'; }).join('') + '<button type="button" class="pnadd" id="dpadd">+ 기도제목 더</button>';   // 12-15 회장: 셋보다 많을 수 있음 — 다섯까지(서버도 다섯 줄)
+    } else if (Q.kind === '참석') {
+      body = '<h2>참석하나요?</h2>' + seg('a', [['참석', '참석'], ['부분 참석', '부분 참석'], ['불참', '불참'], ['미정', '아직 몰라요']], [val.a || ''])
+        + '<div id="part" hidden><div class="row2"><div><label class="f" for="pf">언제부터</label><input id="pf" type="datetime-local"></div><div><label class="f" for="pt">언제까지</label><input id="pt" type="datetime-local"></div></div></div>'
+        + (Q.car ? '<div id="carw" hidden><label class="f" for="car">차량</label><select id="car"><option value="없음">해당 없음</option><option value="제공">태울 수 있어요</option><option value="필요">태워 주세요</option></select>'
+          + '<div id="seatw" hidden><label class="f" for="seats">몇 명 태울 수 있나요</label><input id="seats" type="number" inputmode="numeric" min="1" max="8" value="3"></div></div>' : '');
+    } else if (Q.kind === '투표') {
+      body = '<h2>되는 날을 모두 골라 주세요</h2>' + seg('pick', Q.options.map(function (o) { return [o, o]; }), [], 'list multi');
+    } else {
+      body = '<h2>하나 골라 주세요</h2>' + seg('pick', Q.options.map(function (o) { return [o, o]; }), [], 'list');
+    }
+    app.innerHTML = head() + '<div class="who"><span>이름</span><b>' + esc(x.n) + '</b><button type="button" id="back">이름 바꾸기</button></div>'
+      + (x.done ? '<div class="msg info">이미 ' + (Q.dv ? '냈어요' : '답했어요') + ' — 다시 보내면 새 ' + (Q.dv ? '기록' : '답') + '으로 바뀌어요.</div>' : '')
+      + '<div class="card">' + body + '</div><div id="err"></div><button type="button" class="btn" id="send">보내기</button>'
+      + '<p class="foot">' + (Q.dv ? '기록은 우리 셀 셀리더가 확인하고 저장합니다.' : (Q.deadline ? md(Q.deadline) + '까지 · ' : '') + '답은 청년부 리더들만 봅니다.') + '</p>';
+    document.getElementById('back').onclick = names;
+    [].forEach.call(app.querySelectorAll('[data-k]'), function (g) {
+      var k = g.getAttribute('data-k'), multi = / multi/.test(g.className);
+      [].forEach.call(g.querySelectorAll('.opt'), function (b) {
+        b.onclick = function () {
+          var on = b.getAttribute('aria-pressed') !== 'true', er = document.getElementById('err'); if (er) er.innerHTML = '';
+          if (!multi) [].forEach.call(g.querySelectorAll('.opt'), function (z) { z.setAttribute('aria-pressed', 'false'); });
+          b.setAttribute('aria-pressed', String(multi ? on : true));
+          if (k === 'a') { val.a = b.getAttribute('data-v'); sync(); }
+        };
+      });
+    });
+    var car = document.getElementById('car'); if (car) car.onchange = sync;
+    [].forEach.call(app.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { var el = document.getElementById(b.getAttribute('data-s')), mx = +el.max; el.value = Math.max(0, Math.min(mx, (Math.floor(+el.value) || 0) + (+b.getAttribute('data-d')))); }; });
+    var pa = document.getElementById('dpadd'); if (pa) pa.onclick = function () { var n = app.querySelectorAll('.pn').length + 1; if (n > PN_MAX) return; pa.insertAdjacentHTML('beforebegin', '<div class="pn"><b>' + n + '.</b><input id="dp' + n + '" type="text" maxlength="150" aria-label="기도제목 ' + n + '"></div>'); document.getElementById('dp' + n).focus(); pa.hidden = n >= PN_MAX; };
+    document.getElementById('send').onclick = send;
+    sync();
+  }
+  function sync() {
+    var a = val.a, p = document.getElementById('part'), cw = document.getElementById('carw'), car = document.getElementById('car'), sw = document.getElementById('seatw');
+    if (p) p.hidden = a !== '부분 참석';
+    if (cw) cw.hidden = !(a === '참석' || a === '부분 참석');
+    if (sw) sw.hidden = !(car && car.value === '제공') || (cw && cw.hidden);
+  }
+  function send() {
+    var err = document.getElementById('err'), v = {};
+    var picked = function (k) { return [].map.call(app.querySelectorAll('[data-k="' + k + '"] .opt[aria-pressed="true"]'), function (b) { return b.getAttribute('data-v'); }); };
+    if (Q.dv) {
+      var num = function (id) { var el = document.getElementById(id), n = Math.floor(+el.value); return isFinite(n) && n >= 0 && n <= +el.max && el.value !== '' ? n : null; };
+      v = { w: num('dw'), q: num('dq'), e: num('de'), p: [].map.call(app.querySelectorAll('.pn input'), function (el) { return el.value.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n') };
+      if (v.w === null || v.q === null || v.e === null) { err.innerHTML = '<div class="msg bad">말씀 · 큐티 · 전도 숫자를 다시 확인해 주세요.</div>'; return; }
+    } else if (Q.kind === '참석') {
+      v.a = picked('a')[0];
+      if (!v.a) { err.innerHTML = '<div class="msg bad">참석 여부를 골라 주세요.</div>'; return; }
+      if (v.a === '부분 참석') { v.from = document.getElementById('pf').value; v.to = document.getElementById('pt').value; if (!v.from || !v.to || v.from >= v.to) { err.innerHTML = '<div class="msg bad">언제부터 · 언제까지를 적어 주세요.</div>'; return; } }
+      var car = document.getElementById('car');
+      if (car && (v.a === '참석' || v.a === '부분 참석')) { v.car = car.value; if (v.car === '제공') v.seats = Math.min(8, Math.max(1, Math.floor(+document.getElementById('seats').value) || 3)); }
+    } else {
+      v.pick = picked('pick');
+      if (!v.pick.length) { err.innerHTML = '<div class="msg bad">하나 이상 골라 주세요.</div>'; return; }
+    }
+    var b = document.getElementById('send'); b.disabled = true; b.textContent = '보내는 중…'; err.innerHTML = '';
+    api('q.ans', { name: me.n, value: v }).then(function (j) {
+      if (!j || !j.ok) { b.disabled = false; b.textContent = '보내기'; err.innerHTML = '<div class="msg bad">' + esc((j && j.error) || '보내지 못했어요 — 다시 눌러 주세요') + '</div>'; return; }
+      me.done = true;
+      var said = Q.dv ? '말씀 ' + v.w + '장 · 큐티 ' + v.q + '회 · 전도 ' + v.e + '회' + (v.p ? ' · 기도제목 ' + v.p.split('\n').length : '') : Q.kind === '참석' ? (v.a === '미정' ? '아직 몰라요' : v.a) + (v.car === '제공' ? ' · 차량 ' + v.seats + '명 태움' : v.car === '필요' ? ' · 차량 필요' : '') : v.pick.join(', ');
+      app.innerHTML = head() + '<div class="card done-big"><div class="ck">✓</div><h2>' + esc(me.n) + '님 ' + (Q.dv ? '기록이' : '답이') + ' 들어갔어요</h2><p style="margin:0;color:var(--muted);font-size:15px">' + esc(said) + '</p></div>'
+        + '<button type="button" class="btn ghost" id="again">' + (Q.dv ? '다른 사람 적기' : '다른 사람 답하기') + '</button><p class="foot">바꾸고 싶으면 이 링크로 다시 들어와 보내면 됩니다.</p>';
+      document.getElementById('again').onclick = names;
+    });
+  }
+  if (!/^[0-9a-f]{32}$/.test(K)) { fail('링크가 잘렸어요 — 카톡에서 링크 전체를 다시 눌러 주세요.'); return; }
+  api('q.get').then(function (j) {
+    if (!j || !j.ok) { fail((j && j.error) || '링크가 맞지 않습니다'); return; }
+    Q = j; document.title = j.title + ' · 세인 1청년부';
+    if (j.closed) { app.innerHTML = head() + '<div class="card"><h2>마감된 조사예요</h2><p style="margin:0;font-size:15px">더 답하려면 셀리더에게 말해 주세요.</p></div>'; return; }
+    Q.options = Q.options || []; Q.names = Q.names || []; names();
+  });
+})();
+</script>
+</body></html>
