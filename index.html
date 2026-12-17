@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v368';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v369';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -21158,7 +21158,7 @@ function nfGot366(R){ if (!R) return ''; const L = []; if (R.bday) L.push('생�
   const sc = Object.keys(R.sac || {}).length; if (sc) L.push('성례 ' + sc); (R.skip || []).forEach(c => L.push(c + ' 안 적음(본인 뜻)')); return L.join(' · '); }
 
 /* 명부 줄 — 이름 아래 상태 · 단추 '교적 QR' */
-function nfDeco366(){ if (location.hash !== '#newfam' || !nfOn366() || !nfSee366()) return; nfLoad366();
+function nfDeco366(){ if (location.hash !== '#newfam' || !nfSee366()) return; nfLoad366();   /* v369 — 서버 판을 모를 때도 단추는 보임(누를 때 확인) */
   const one = (el, f, nm, act) => { if (!el || !f || el.querySelector('.nf366, .nfq366') || !NF_ST366.includes(f.stage)) return; const st = nfSt366(f);
     const note = st.done ? `<span class="nf366 ok">✓ 교적 정보 받음 ${esc(mdS(String(st.done).slice(0, 10)))}</span>` : st.sent ? `<span class="nf366">교적 링크 보냄 ${esc(mdS(String(st.sent).slice(0, 10)))} · 아직 안 냄</span>` : '';
     if (note && nm) nm.insertAdjacentHTML('beforeend', `<small class="note" style="display:block">${note}</small>`);
@@ -21175,7 +21175,7 @@ function nfDeco366(){ if (location.hash !== '#newfam' || !nfOn366() || !nfSee366
 /* 한 사람 링크 · QR */
 async function nfLink366(n, renew){ const f = NEWFAM.find(x => x.n === n); if (!f || !NF_ST366.includes(f.stage)) { toast('새가족 명부(방문 ~ 교육)에서 찾지 못했습니다'); return; }
   if (!nfCan366()) { noPerm('목양국장 · 새가족팀장'); return; } const id = nfId366(f); let k;
-  if (SRV.on) { if (!srvAtLeast(SRV366)) { toast('서버 새 판(' + SRV366 + ')을 올린 뒤에 됩니다 — 관리자에게 알려 주세요'); return; }
+  if (SRV.on) { if (SRV.sv0 && !srvAtLeast(SRV366)) { toast('서버 새 판(' + SRV366 + ')을 올린 뒤에 됩니다 — 관리자에게 알려 주세요'); return; }
     if (!f.id) { toast('방금 넣은 사람이라 아직 저장 중입니다 — 잠시 뒤 다시 눌러 주세요'); return; }
     const j = await api('nf.make', {no:f.id, renew:renew ? 1 : 0}); if (!j || !j.ok) { toast((j && j.error) || '링크를 만들지 못했습니다'); return; } k = j.k; NF366.ppl[id] = Object.assign({}, NF366.ppl[id], {sent:j.sent || ''}); }
   else { if (renew || !NFDEMO366[id]) NFDEMO366[id] = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); k = NFDEMO366[id]; NF366.ppl[id] = Object.assign({}, NF366.ppl[id], {sent:NF366.ppl[id]?.sent || TODAYISO}); }

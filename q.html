@@ -219,14 +219,18 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
     [].forEach.call(app.querySelectorAll('[data-sy]'), function (e) { var c = e.getAttribute('data-sy'); mb.sac[c] = e.value || '받음'; });
     return k;
   }
-  function mbRe() { var k = mbKeep(); mbForm(); Object.keys(k).forEach(function (id) { var e = document.getElementById(id); if (!e) return; if (e.type === 'checkbox') { if (!e.disabled) e.checked = k[id]; } else e.value = k[id]; });
+  function mbRe(el) { var k = mbKeep(), y = window.scrollY, at = null, top = 0;   // v369 — 다시 그려도 누른 칸 자리 그대로
+    if (el) { var box = el.closest('[data-sac]') || el.closest('.fld'); if (box) { at = box.getAttribute('data-sac') ? '[data-sac="' + box.getAttribute('data-sac') + '"]' : null; if (!at) { var all = [].slice.call(app.querySelectorAll('.fld')); at = all.indexOf(box); } top = box.getBoundingClientRect().top; } }
+    mbForm(); mbBack(at, top, y); Object.keys(k).forEach(function (id) { var e = document.getElementById(id); if (!e) return; if (e.type === 'checkbox') { if (!e.disabled) e.checked = k[id]; } else e.value = k[id]; });
     if (k.sex) { var b = app.querySelector('[data-k="sex"] .opt[data-v="' + k.sex + '"]'); if (b) b.setAttribute('aria-pressed', 'true'); } }
+  function mbBack(at, top, y) { var box = typeof at === 'string' ? app.querySelector(at) : typeof at === 'number' && at >= 0 ? app.querySelectorAll('.fld')[at] : null;
+    if (box) window.scrollBy(0, box.getBoundingClientRect().top - top); else window.scrollTo(0, y); }
   function mbWire() {
-    [].forEach.call(app.querySelectorAll('[data-open]'), function (b) { b.onclick = function () { mb.open[b.getAttribute('data-open')] = 1; mbRe(); }; });
-    [].forEach.call(app.querySelectorAll('[data-skip]'), function (b) { b.onclick = function () { mb.skip[b.getAttribute('data-skip')] = 1; if (b.getAttribute('data-skip') === '주소') mb.addr = null; mbRe(); }; });
-    [].forEach.call(app.querySelectorAll('[data-unskip]'), function (b) { b.onclick = function () { delete mb.skip[b.getAttribute('data-unskip')]; mbRe(); }; });
+    [].forEach.call(app.querySelectorAll('[data-open]'), function (b) { b.onclick = function () { mb.open[b.getAttribute('data-open')] = 1; mbRe(b); }; });
+    [].forEach.call(app.querySelectorAll('[data-skip]'), function (b) { b.onclick = function () { mb.skip[b.getAttribute('data-skip')] = 1; if (b.getAttribute('data-skip') === '주소') mb.addr = null; mbRe(b); }; });
+    [].forEach.call(app.querySelectorAll('[data-unskip]'), function (b) { b.onclick = function () { delete mb.skip[b.getAttribute('data-unskip')]; mbRe(b); }; });
     [].forEach.call(app.querySelectorAll('[data-k="sex"] .opt'), function (b) { b.onclick = function () { [].forEach.call(b.parentNode.children, function (z) { z.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); }; });
-    [].forEach.call(app.querySelectorAll('[data-sac] .opt'), function (b) { b.onclick = function () { var c = b.closest('[data-sac]').getAttribute('data-sac'), v = b.getAttribute('data-sv'); mb.sac[c] = mb.sac[c] === v ? '' : v; mbRe(); }; });
+    [].forEach.call(app.querySelectorAll('[data-sac] .opt'), function (b) { b.onclick = function () { var c = b.closest('[data-sac]').getAttribute('data-sac'), v = b.getAttribute('data-sv'); mb.sac[c] = mb.sac[c] === v ? '' : v; mbRe(b); }; });
     var ph = document.getElementById('ph'); if (ph) ph.oninput = function () { var d = ph.value.replace(/\D/g, '').slice(0, 11); ph.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4); };
     var f = document.getElementById('find'); if (f) f.onclick = mbFind;
     var nd = document.getElementById('nodet'); if (nd) nd.onchange = function () { var d = document.getElementById('det'); d.disabled = nd.checked; if (nd.checked) d.value = ''; };
