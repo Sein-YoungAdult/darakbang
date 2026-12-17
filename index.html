@@ -20834,6 +20834,44 @@ CHANGELOG.unshift(['2026-12-17', '', '새가족 — 셀 없이 교적부로', [
   "파송하지 않고도 새가족을 교적부에 넣을 수 있습니다 — 수정 창의 '셀 없이 교적부로'(목양국장 · 등록 · 교육 단계)",
   "교적부 '아직 셀이 없는 사람'에 들어가 셀 편성 때 셀을 정합니다. 새가족 기록(교육 횟수 · 날짜 등)은 '지난 새가족 · 정착'으로 그대로 남습니다"]]);
 
+/* v354 — 셀 편성 가안 → 적용하기 (회장 12-17: 얼마든지 가안으로 꾸며 보고 적용하기를 눌렀을 때 저장) */
+document.head.insertAdjacentHTML('beforeend', `<style id="v354css">
+.cbd354{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#FFF4E5;border:1px solid #F7C58B;font-size:13px}
+.cbd354 b{color:#A84300}.cbd354 .note{flex:1 1 220px;min-width:0}
+#cboard .cbc[data-mv354]{background:#FFE8CC!important;border-color:#F0A04B!important}
+</style>`);
+let CBSW354 = 0, CBAP354 = 0;
+const cbOn354 = () => !window.CBDOFF354 && !CBAP354 && cbCan() && !S.arch;
+function cbReal354(){ const o = {}; Object.entries(CELLS).forEach(([c, ms]) => ms.forEach(m => { o[m.n] = c; })); POOL.forEach(m => { o[m.n] = ''; }); return o; }
+function cbDiff354(){ const D = V2.cbDraft353, R = cbReal354(); if (!D) return []; return Object.keys(D).filter(n => n in R && D[n] !== R[n] && (D[n] === '' || D[n] in CELLS)); }
+/* 가안 자리로 CELLS · POOL을 잠깐 바꿔 fn을 돌리고, 끝난 모습을 가안으로 적은 뒤 실제로 되돌림 */
+function cbSwap354(fn, keep){ if (CBSW354) return fn();
+  if (!V2.cbDraft353) V2.cbDraft353 = {};
+  const D = V2.cbDraft353, R = cbReal354(), real = {}, pool0 = POOL.slice(), pc = PRAY.map(p => p.c), log0 = log, lg = LOG.length;
+  const all = [...Object.values(CELLS).flat(), ...POOL], nc = {}, np = [];
+  Object.keys(CELLS).forEach(c => { real[c] = CELLS[c]; nc[c] = []; });
+  all.forEach(m => { const t = (m.n in D) && (D[m.n] === '' || D[m.n] in CELLS) ? D[m.n] : R[m.n]; (t ? nc[t] : np).push(m); });
+  Object.keys(nc).forEach(c => { CELLS[c] = nc[c]; }); POOL.splice(0, POOL.length, ...np);
+  CBSW354 = 1; if (!keep) log = function(){};
+  try { return fn(); }
+  finally { const A = cbReal354(); Object.keys(real).forEach(c => { if (c in CELLS) CELLS[c] = real[c]; }); POOL.splice(0, POOL.length, ...pool0);
+    PRAY.forEach((p, i) => { if (i < pc.length) p.c = pc[i]; }); log = log0; if (LOG.length > lg && !keep) LOG.splice(0, LOG.length - lg);
+    CBSW354 = 0; const N = {}; Object.keys(A).forEach(n => { if (n in R && A[n] !== R[n]) N[n] = A[n]; }); V2.cbDraft353 = N; } }
+{ const _cm354 = cbMove; cbMove = function(n, to){ if (!cbOn354()) return _cm354.apply(this, arguments); const a = arguments, r = cbSwap354(() => _cm354.apply(this, a)); cbDraw(); return r; }; }
+{ const _cr354 = cbReset187; cbReset187 = function(step){ if (!cbOn354() || (step !== 'go' && step !== 'undo')) return _cr354.apply(this, arguments); const a = arguments, r = cbSwap354(() => _cr354.apply(this, a)); cbDraw(); return r; }; }
+{ const _ch354 = cellBoardHtml; cellBoardHtml = function(){ if (CBSW354 || !cbOn354()) return _ch354.apply(this, arguments);
+    const mv = cbDiff354(); if (!mv.length) { V2.cbDraft353 = null; return _ch354.apply(this, arguments); }
+    const a = arguments; let h = cbSwap354(() => _ch354.apply(this, a)); if (typeof h !== 'string') return h;
+    mv.forEach(n => { h = h.split(`data-n="${esc(n)}"`).join(`data-n="${esc(n)}" data-mv354="1"`); });
+    const bar = `<div class="cbd354" id="cbd354" role="status"><b>가안 · ${mv.length}명 옮김</b><span class="note">아직 저장되지 않았습니다 — 다른 화면 · 서버는 그대로입니다. 마음에 들면 '적용하기'</span><button type="button" class="btn s p" onclick="cbApply354()">적용하기</button><button type="button" class="btn s ghost" onclick="cbDrop354()">가안 버리기</button></div>`;
+    return bar + h; }; }
+function cbApply354(){ const D = V2.cbDraft353 || {}, mv = cbDiff354(); if (!mv.length) { V2.cbDraft353 = null; cbDraw(); return; }
+  const R = cbReal354(); V2.cbDraft353 = null; V2.cbUndo187 = null; CBAP354 = 1; let n = 0;
+  try { mv.forEach(k => { cbMove(k, D[k] || null); if ((cbReal354()[k] || '') === (D[k] || '')) n++; }); } finally { CBAP354 = 0; }
+  log(S.role === '마스터' ? '관리' : '조직', '셀 편성', `가안 적용 · ${n}명`); V2.cbSel = null;
+  toast(n === mv.length ? `적용했습니다 — ${n}명 옮김` : `적용했습니다 — ${n}명 옮김 · ${mv.length - n}명은 옮기지 못함`); cbDraw(); }
+function cbDrop354(){ V2.cbDraft353 = null; V2.cbUndo187 = null; V2.cbSel = null; toast('가안을 버렸습니다 — 저장된 편성 그대로'); cbDraw(); }
+
 /* v353 — 계획 단계 새 틀(체크리스트 판 154 · 회장 12-17) */
 const CK353 = {up:[[956, {"due": ["2026-12-06", "2026-12-20"], "title": ["2027 비전 · 표어", "2027 비전 · 표어 결정"], "desc": ["지도목사님 · 부장님과 — 국별 사역계획의 기준 · 12월 3째 주까지 비전 · 계획 · 예산", "청년부 한 해 비전 · 표어 — 회장의 한 해 방향 · 국별 비전의 바탕 · 정하면 파일로 올림"], "owner": ["회장", "지도목사"]}], [958, {"due": ["2026-12-13", "2026-12-19"], "desc": ["비전에 맞춰 · 회장에게", "회장의 한 해 방향에 맞춰 · 예산안 검토 전까지 회장에게"]}], [959, {"due": ["2026-12-13", "2026-12-19"], "desc": ["비전에 맞춰 · 회장에게", "회장의 한 해 방향에 맞춰 · 예산안 검토 전까지 회장에게"]}], [960, {"due": ["2026-12-13", "2026-12-19"], "desc": ["비전에 맞춰 · 회장에게", "회장의 한 해 방향에 맞춰 · 예산안 검토 전까지 회장에게"]}], [961, {"due": ["2026-12-13", "2026-12-19"], "desc": ["비전에 맞춰 · 회장에게", "회장의 한 해 방향에 맞춰 · 예산안 검토 전까지 회장에게"]}], [1024, {"due": ["2026-12-20", "2026-12-20"], "title": ["2027 연간 계획 · 예산안 확정 — 지도교역자 · 부장 · 임원회 협의", "2027 예산안 검토 — 지도교역자 · 부장 · 임원회 협의"], "desc": ["→ 교회지원금 1년 총액 신청 · 운영비 항목표 잠금 (사역 운영 규정 4장)", "12월 셋째 주 · 국별 사역계획 · 예산안을 모아 검토 → 마지막 주 교회 신청 · 운영비 항목표 잠금 (사역 운영 규정 4장)"]}], [962, {"due": ["2026-12-20", "2026-12-27"], "desc": ["12월 3째 주 마감 · 회장 확인 · 겨울 숙소 계약금 · 밤샘은 2026 예산", "12월 마지막 주 교회 신청 · 예산안 검토 뒤 · 회장 확인 · 겨울 숙소 계약금 · 밤샘은 2026 예산"]}], [963, {"due": ["2026-12-20", "2026-12-31"], "desc": ["관리자와 · 규정 ⓡ66", "관리자와 · 교회 신청 뒤 · 규정 ⓡ66"]}], [964, {"due": ["2026-12-27", "2026-12-31"]}], [965, {"due": ["2026-12-27", "2026-12-31"]}], [966, {"due": ["2026-12-27", "2026-12-31"]}], [967, {"due": ["2026-12-27", "2026-12-31"]}], [1004, {"due": ["2027-12-05", "2027-12-05"], "title": ["2028 비전 · 표어", "2028 비전 · 표어 결정"], "desc": ["지도목사님 · 부장님과", "청년부 한 해 비전 · 표어 — 회장의 한 해 방향 · 국별 비전의 바탕 · 정하면 파일로 올림"], "owner": ["회장", "지도목사"]}], [1007, {"due": ["2027-12-12", "2027-12-18"], "desc": ["비전에 맞춰 · 회장에게", "회장의 한 해 방향에 맞춰 · 예산안 검토 전까지 회장에게"]}], [1008, {"due": ["2027-12-12", "2027-12-18"], "desc": ["비전에 맞춰 · 회장에게", "회장의 한 해 방향에 맞춰 · 예산안 검토 전까지 회장에게"]}], [1009, {"due": ["2027-12-12", "2027-12-18"], "desc": ["비전에 맞춰 · 회장에게", "회장의 한 해 방향에 맞춰 · 예산안 검토 전까지 회장에게"]}], [1010, {"due": ["2027-12-12", "2027-12-18"], "desc": ["비전에 맞춰 · 회장에게", "회장의 한 해 방향에 맞춰 · 예산안 검토 전까지 회장에게"]}], [1025, {"due": ["2027-12-19", "2027-12-19"], "title": ["2028 연간 계획 · 예산안 확정 — 지도교역자 · 부장 · 임원회 협의", "2028 예산안 검토 — 지도교역자 · 부장 · 임원회 협의"], "desc": ["→ 교회지원금 1년 총액 신청 · 운영비 항목표 잠금 (사역 운영 규정 4장)", "12월 셋째 주 · 국별 사역계획 · 예산안을 모아 검토 → 마지막 주 교회 신청 · 운영비 항목표 잠금 (사역 운영 규정 4장)"]}], [1011, {"due": ["2027-12-19", "2027-12-26"], "desc": ["12월 3째 주 마감 · 2028 겨울 숙소 계약금 · 밤샘은 2027 예산", "12월 마지막 주 교회 신청 · 예산안 검토 뒤 · 2028 겨울 숙소 계약금 · 밤샘은 2027 예산"]}], [1026, {"due": ["2027-12-19", "2027-12-31"], "desc": ["관리자와 · 연간 계획 · 예산안 확정 뒤 (재정 운영 규정 8.1)", "관리자와 · 교회 신청 뒤 · 규정 ⓡ66"]}], [1012, {"due": ["2027-12-26", "2027-12-31"]}], [1013, {"due": ["2027-12-26", "2027-12-31"]}], [1014, {"due": ["2027-12-26", "2027-12-31"]}], [1015, {"due": ["2027-12-26", "2027-12-31"]}]], add:[1036, 1037, 1038, 1039, 1040, 1041, 1042, 1043, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051, 1052, 1053, 1054, 1055, 1056, 1057, 1058, 1059, 1060, 1061, 1062, 1063], sets:[[956, [1036, 1037, 1038, 1039, 1040, 1041, 1042, 1043, 1044, 1045, 1046, 1047, 1048, 1049]], [1004, [1050, 1051, 1052, 1053, 1054, 1055, 1056, 1057, 1058, 1059, 1060, 1061, 1062, 1063]]]};
 function ck27Mig353(){ if (window.PLOFF353 || !ck27On() || ckSh() || !TASKS.some(t => t.ckr !== undefined)) return 0; let n = 0, a = 0;
