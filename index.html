@@ -2741,7 +2741,7 @@ function allowed(k){
   if (DOORS.includes(k)) return myDoors().includes(k);
   if (['tasks','ask','surveys','kit'].includes(k)) return !!S.role;
   if (k === 'cell') return canCell() || !!myCell();   // v270 — 우리 셀(셀 노트)은 셀을 맡은 사람(겸임 포함)
-  if (k === 'roster') return isOfficerUp();   // v270 — 교적부(전체 명단 표)는 임원 · 목사 · 부장 (11-17: 임원 전체)
+  if (k === 'roster') return !!S.role;   /* v362 — 교적부는 모든 자리(전체 정보는 목사 · 부장 · 회장 · 목양국장, 그 밖은 이름 · 생년월일 — 회장 12-17) */   // v270 — 교적부(전체 명단 표)는 임원 · 목사 · 부장 (11-17: 임원 전체)
   if (k === 'admin') return isAdmin();
   if (k === 'org') return !!S.role;
   if (k === 'newfam') return ['지도목사','부장','회장','목양국장'].includes(S.role) || myKey() === '새가족팀장' || isCareLead();   // 11-17: 한가족팀장은 보기만   // 팀장 중 새가족팀장만 (목양 규정 2장)
@@ -3740,7 +3740,7 @@ const CHANGELOG = [
 /* ================================================================ 라우팅 · 틀 */
 const ROUTES = {admin:'관리자', org:'조직', newfam:'새가족', home:'시작', pastor:'내 화면 · 목사 · 부장', officer:'내 화면 · 임원', leader:'내 화면 · 셀리더 · 팀장', schedule:'일정', tasks:'체크리스트', ask:'작성하기', surveys:'조사', cell:'우리 셀',
   finance:'재정', visit:'심방일지', mine:'내 화면', care:'목양', library:'자료', qna:'리더 Q&A', edu:'교육 이력', work:'사역', plan:'일정', week:'주일 준비', events:'사역', calendar:'연간 달력', yearly:'연간 요약', docs:'문서함', roster:'교적부', kit:'자료집 · 템플릿', roles:'내 역할', changelog:'변경 이력', login:'로그인', search:'검색'};
-const NEED = {roster:'임원 · 목사 · 부장', finance:'임원 · 목사 · 부장', pastor:'목사 · 부장', officer:'임원', leader:'셀리더 · 팀장', tasks:'로그인한 임리더', ask:'로그인한 임리더', surveys:'로그인한 임리더', kit:'로그인한 임리더', cell:'셀리더 · 목양국장 · 회장 · 목사 · 부장', newfam:'목양국장 · 새가족팀장 · 회장 · 목사 · 부장', admin:'관리자 (별도 직책 · 화면 아래 \'관리자\' · 비밀번호)', org:'로그인한 임리더', visit:'지도목사 · 부장 · 회장 · 목양국장 (심방 비밀번호 한 번 더)'};
+const NEED = {roster:'로그인한 임리더', finance:'임원 · 목사 · 부장', pastor:'목사 · 부장', officer:'임원', leader:'셀리더 · 팀장', tasks:'로그인한 임리더', ask:'로그인한 임리더', surveys:'로그인한 임리더', kit:'로그인한 임리더', cell:'셀리더 · 목양국장 · 회장 · 목사 · 부장', newfam:'목양국장 · 새가족팀장 · 회장 · 목사 · 부장', admin:'관리자 (별도 직책 · 화면 아래 \'관리자\' · 비밀번호)', org:'로그인한 임리더', visit:'지도목사 · 부장 · 회장 · 목양국장 (심방 비밀번호 한 번 더)'};
 /* 메뉴 — 묶음 9개 (11-05 C안). 묶음 안의 화면은 위쪽 탭으로 오감. 관리는 메뉴에 없고 화면 왼쪽 아래 '관리자'로만 */
 const NAV = [   // v270 — 새 메뉴(03_메뉴구조 · 회장 12-11): 묶음 안에 숨던 화면을 다 꺼냄. 권한 없는 화면은 안 보임
   ['', [['home','⌂','이번 달'],['mine','◎','내 화면'],['ask','✎','작성하기']]],
@@ -9878,7 +9878,7 @@ function dam123(k, m){ const w = m && m.newc ? nfCare123(m.n) : '', nf = m && m.
 /* ---------- ③ 외부 제출용 명단 — 새로 받지 않고 교적부에서(사역 8.3 ⑥) ---------- */
 const EXT123 = {sel:new Set(), cols:{b:1, s:1, a:1}, to:'', d:'', miss:[]};   // 저장하지 않음 — 창을 닫으면 남지 않음
 const EXTCOL123 = [['b', '생년월일', m => m.bday || ''], ['s', '성별', m => m.sex || ''], ['a', '주소', m => m.addr || '']];
-function extCan123(){ return !S.arch && (OFFICERS.includes(S.role) || ['지도목사', '부장'].includes(S.role)); }   // 교적부 전부를 보는 자리(목양 규정 3장)
+function extCan123(){ return !S.arch && ['지도목사', '부장', '회장', '목양국장'].includes(S.role); }   /* v362 — 전체 정보를 보는 네 자리만 */   // 교적부 전부를 보는 자리(목양 규정 3장)
 function extPeople123(){ return Object.entries(CELLS).flatMap(([c, ms]) => ms.filter(m => m && m.n).map(m => ({c, m, k:c + '|' + m.n}))); }
 function extRows123(){ const P = extPeople123().filter(x => EXT123.sel.has(x.k)), C = EXTCOL123.filter(([k]) => EXT123.cols[k]);
   return [['순번', '이름', ...C.map(x => x[1])], ...P.map((x, i) => [i + 1, x.m.n, ...C.map(y => y[2](x.m))])]; }
@@ -11593,7 +11593,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v361';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v362';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -21024,6 +21024,38 @@ document.head.insertAdjacentHTML('beforeend', `<style id="v361css">.mb361c{paddi
 .mb361c .bar{height:6px;border-radius:99px;background:var(--line);margin:10px 0 6px;overflow:hidden}.mb361c .bar i{display:block;height:100%;background:var(--ok,#1F7A52)}.mb361c>p.note{margin:0}.mb361c b.bad{color:var(--bad,#B83434)}
 .mb361t{background:#FDECEC!important;color:#B83434!important}.mb361l .r361{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.mb361l .r361 .b{flex:1;min-width:0}.mb361l .r361 .note{margin:0}.mb361l .ok361{color:var(--ok,#1F7A52);font-weight:600}
 .cl361{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cl361 button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 11px;font-size:13px}.cl361 button.done{color:var(--ok,#1F7A52)}.cl361 button.late{border-color:#E8B4B4;color:#B83434}</style>`);
+
+/* v362 — 교적부를 모든 자리에 (회장 12-17: 전체 정보는 목사 · 부장 · 회장 · 목양국장만, 나머지는 모두 이름과 생년월일만) */
+var SRV362 = '2026-12-17c'; SRV_WANT = SRV362;
+const ROSFULL362 = ['지도목사', '부장', '회장', '목양국장'];
+const rosFull362 = () => ROSFULL362.includes(S.role);
+const rosPpl362 = () => [...Object.values(CELLS).flat(), ...POOL].filter(m => m && m.n && !/^\(.*\)$/.test(m.n) && !['전출', '졸업', '보관', '취소', '지움'].includes(m.status));
+function rosBd362(m){ const b = String(m.bday || m.by || ''); let x;
+  if ((x = b.match(/^(\d{4})-(\d\d)-(\d\d)/))) return `${x[1]}. ${+x[2]}. ${+x[3]}.`;
+  if ((x = b.match(/^(\d{4})$/))) return `${x[1]}년생`;
+  if ((x = b.match(/^(\d\d)-(\d\d)$/))) return `${+x[1]}월 ${+x[2]}일`;
+  return '—'; }
+function rosterLite362(){ const q = String(V2.rq362 || '').trim(), A = rosPpl362(), seen = {};
+  const L = A.filter(m => !q || m.n.includes(q)).filter(m => { const k = m.id || m.n; if (seen[k]) return false; return (seen[k] = 1); }).sort((a, b) => a.n.localeCompare(b.n, 'ko'));
+  const go1 = myKey() === '새가족팀장' && allowed('newfam') ? ['새가족 명부 ›', "go('newfam')"] : allowed('cell') && myCell() ? ['우리 셀 식구 자세히 ›', "V2.cellv=myCell();go('cell')"] : null;
+  const rows = L.map(m => `<li class="r362"><b>${esc(m.n)}</b><span>${esc(rosBd362(m))}</span></li>`).join('');
+  /* 선교국장 — 자기 몫(군복무 · 해외 선교) 특별관리 보기 · 안부는 그대로(v163) */
+  const spN = S.role === '선교국장' && typeof spAll161 === 'function' ? spAll161().length : 0, sp = spN && V2.mview161 === '특별관리';
+  const tab = (k, t, n, oc) => `<button type="button" role="tab" class="${(sp ? '특별관리' : '') === k ? 'on' : ''}" onclick="${oc}">${t}${n !== '' ? ` <small>${n}</small>` : ''}</button>`;
+  const tabs = spN ? `<div class="ut277 mv161" id="mv161" role="tablist">${tab('', '이름 · 생년월일', A.length, "V2.mview161='';render()")}${tab('특별관리', '특별관리', spN, "V2.mview161='특별관리';render()")}</div>` : '';
+  const head = `<div class="rh277"><h2>교적부</h2><span class="sp"></span>${go1 ? `<button type="button" class="lk277" id="rgo362" onclick="${go1[1]}">${go1[0]}</button>` : ''}</div>${tabs}`;
+  if (sp) return `<div id="ros277" class="lite362 sub">${head}<div class="rbd277">${spTbl161()}</div></div>`;
+  return `<div id="ros277" class="lite362">${head}
+    <div class="card rc362"><div class="rt362"><label class="rq362"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="rq362" placeholder="이름 찾기" value="${esc(V2.rq362 || '')}" oninput="V2.rq362=this.value;clearTimeout(window._rq362);window._rq362=setTimeout(()=>{render();const k=document.getElementById('rq362');if(k){k.focus();k.setSelectionRange(k.value.length,k.value.length)}},250)"></label><small id="rn362">${q ? `찾은 사람 ${L.length} / ` : ''}${A.length}명</small></div>
+    <p class="hint362" id="rnt362">이름 · 생년월일만 보여요 · 연락처 · 주소 등 전체 정보는 목사 · 부장 · 회장 · 목양국장이 봐요</p>
+    ${L.length ? `<ul class="rl362">${rows}</ul>` : `<p class="note" style="margin:14px 2px">${A.length ? '찾은 사람이 없습니다.' : '아직 교적부에 사람이 없습니다.'}</p>`}</div></div>`; }
+{ const _vr362 = V.roster; V.roster = function(){ if (S.role && !rosFull362()) { if (['전체 표', '보관함'].includes(V2.cellv)) { V2.rost270 = V2.cellv; V2.cellv = null; } try { return rosterLite362(); } catch (e) { console.error('교적부 v362', e); } } return _vr362.apply(this, arguments); }; }
+document.head.insertAdjacentHTML('beforeend', `<style id="v362css">#ros277.lite362 .rc362{padding:14px 16px}
+.rt362{display:flex;align-items:center;gap:10px}.rq362{flex:1;min-width:0;margin:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper,#fff)}.rq362 input{border:0;outline:0;flex:1;min-width:0;width:100%;padding:0;margin:0;box-shadow:none;font:inherit;background:transparent}.rt362 small{color:var(--muted,#8F8984);white-space:nowrap}
+.hint362{margin:8px 2px 4px;font-size:12.5px;color:var(--muted,#8F8984)}
+.rl362{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:24px}
+.rl362 .r362{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}.rl362 .r362 b{font-weight:600}.rl362 .r362 span{color:var(--muted,#6B6560);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:700px){.rl362{grid-template-columns:1fr}}</style>`);
 
 autoBdayNotice();
 render();
