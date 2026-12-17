@@ -11535,7 +11535,7 @@ cbSorted = function(L){ const gi = m => { if (isSp161(m)) return 10; const k = G
 function cbPoolBody161(NC){ const L = cbSorted(NC); if (V2.cbSort !== 'grade') return L.map(cbChip).join('');
   let last = null; return L.map(m => { const k = gradeKey161(m), h = k !== last ? `<span class="cbgh161">${k} <small>${NC.filter(x => gradeKey161(x) === k).length}</small></span>` : ''; last = k; return h + cbChip(m); }).join(''); }
 cellBoardHtml = function(){ const cells = Object.keys(CELLS), tot = rollN122(Object.values(CELLS).flat()), sort = ['age', 'grade'].includes(V2.cbSort) ? V2.cbSort : 'name', can = cbCan(), NC = noCell161().filter(m => !OUT343.includes(m.status)), SP = spPool161(), spN = spAll161().length;
-  const mf = L => { const a = L.filter(m => m.sex === '남').length, b = L.filter(m => m.sex === '여').length; return a || b ? ` · 남 ${a} · 여 ${b}` : ''; };
+  const mf = L => { const a = L.filter(m => m.sex === '남').length, b = L.filter(m => m.sex === '여').length, u = L.length - a - b; return a || b ? ` · 남 ${a} · 여 ${b}${u ? ` · <b style="color:var(--bad)">성별 모름 ${u}</b>` : ''}` : ''; };
   return `<div class="cbtop"><span class="tabs" id="cbsort"><button type="button" class="${sort === 'name' ? 'on' : ''}" onclick="V2.cbSort='name';cbDraw()">가나다순</button><button type="button" class="${sort === 'age' ? 'on' : ''}" onclick="V2.cbSort='age';cbDraw()">나이순</button><button type="button" class="${sort === 'grade' ? 'on' : ''}" onclick="V2.cbSort='grade';cbDraw()">분류순</button></span>
     <span class="cbleg" aria-label="색 설명"><span>아래 줄</span><i class="cbsx sx-m"></i>남 <i class="cbsx sx-f"></i>여<span>분류</span>${cbLegend()}<span><em class="cbs">★</em> 임리더</span></span>
     <span class="note" id="cbsum" style="margin:0 0 0 auto">셀 ${cells.length} · 배정 ${tot}명 · 미배정 ${NC.length}명${spN ? ` · 특별관리 ${spN}명` : ''}</span></div>
@@ -11593,7 +11593,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v356';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v357';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -11601,6 +11601,8 @@ const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 .cbsx162{padding:10px 12px 12px;min-width:0}
 .cbsplit162 .cbsx162+.cbsx162{border-left:1px solid var(--line)}
 .cbsplit162+.cbsx162{border-top:1px solid var(--line)}
+.cbsx162+.cbsplit162.cbu357{border-top:1px solid var(--line)}
+.cbsxn357{margin:0 0 6px;font-size:12px}
 .cbsxh162{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:12.5px;font-weight:700}
 .cbsxh162 small{font-weight:500;color:var(--muted)}
 .cbsxz162{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;align-content:start}
@@ -11616,7 +11618,7 @@ const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 /* ---------- ① '아직 셀이 없는 사람' — 남 · 여 좌우(차례 · 분류 묶음은 쪽마다) ---------- */
 function cbPoolBody162(NC){ const side = (k, L) => `<div class="cbsx162" data-sx="${k}"><div class="cbsxh162"><i class="cbsx sx-${k === '남' ? 'm' : k === '여' ? 'f' : 'u'}"></i>${k} <small>${L.length}</small></div><div class="cbsxz162">${L.length ? cbPoolBody161(L) : '<span class="cbe">없음</span>'}</div></div>`;
   const M = NC.filter(m => m.sex === '남'), F = NC.filter(m => m.sex === '여'), U = NC.filter(m => m.sex !== '남' && m.sex !== '여');
-  return `<div class="cbsplit162">${side('남', M)}${side('여', F)}</div>${U.length ? side('성별 모름', U) : ''}`; }
+  return `${U.length ? side('성별 모름', U).replace('<div class="cbsxz162">', '<p class="note cbsxn357">교적부 수정에서 성별을 적으면 남 · 여 쪽으로 갑니다</p><div class="cbsxz162">') : ''}<div class="cbsplit162${U.length ? ' cbu357' : ''}">${side('남', M)}${side('여', F)}</div>`; }   /* v357 — 성별 모름 위로 */
 
 /* ---------- ② 특별관리 — 셀에 넣지 않음 · 사유 넷 · 맡는 곳 ---------- */
 if (!SPWHY120.includes('해외 선교')) SPWHY120.push('해외 선교');   /* 끝에 더함 — SPWHY120[2](지도교역자가 인정한 사유)를 기본값으로 쓰는 곳이 있음 */
@@ -20811,19 +20813,20 @@ function cbFit352(){ if (window.CBWOFF352) return; const B = document.getElement
 { const _c352 = cbDraw; cbDraw = function(){ const r = _c352.apply(this, arguments); try { cbFit352(); } catch (e) {} return r; }; }
 window.addEventListener('resize', () => { try { cbFit352(); } catch (e) {} });
 
+/* v357 — 성별 모름: 셀 편성판 위로 · v355 창 성별 */
 /* v355 — 셀 없이 교적부로 (회장 12-17: 12월이라 파송은 안 하지만 내년 셀 편성 대상) */
 const nfRollCan355 = f => !S.arch && S.role === '목양국장' && !!f && ['등록', '교육'].includes(f.stage);
 function nfRoll355(i){ const f = NEWFAM[i]; if (!f) return; if (!nfRollCan355(f)) { noPerm('목양국장'); return; }
   const n4 = nfEduN337(f);
   modal(`<div class="head"><div><small>새가족 · 파송 없이 교적부로 · 목양국장</small><h3>${esc(f.n)} — 셀 없이 교적부로</h3><small>교적부 '아직 셀이 없는 사람'에 들어가 내년 셀 편성 때 셀을 정합니다. 새가족 기록(교육 ${n4}회${(f.eduD || []).length ? ' · ' + f.eduD.map(mdS).join(' · ') : ''} 등)은 지우지 않고 '지난 새가족 · 정착'으로 그대로 남습니다. 파송 · 정착 관찰 12주 · 한가족 돌봄은 하지 않습니다.</small></div><button class="x" onclick="closeModal()">×</button></div>
-  <div class="cont"><form class="form" id="nfrf355"><label>주소 <input id="nfr_a" list="addr160" maxlength="80" value="${esc(f.addr || '')}" placeholder="동까지만 — 모르면 비워 두세요(할 일로 남음)"></label><label>생일 (알면) <input id="nfr_b" type="date"></label>
+  <div class="cont"><form class="form" id="nfrf355"><label>주소 <input id="nfr_a" list="addr160" maxlength="80" value="${esc(f.addr || '')}" placeholder="동까지만 — 모르면 비워 두세요(할 일로 남음)"></label><label>생일 (알면) <input id="nfr_b" type="date"></label><label>성별 <select id="nfr_s"><option value="">모름</option>${['남', '여'].map(x => `<option ${f.sex === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
   <label class="opt" style="justify-self:start"><input type="checkbox" id="nfr_ok" required> 지도목사 확인함 (통화 · 대면)</label>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="nfrgo355">교적부에 넣기</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form></div>`, () => {
     document.getElementById('nfrf355').onsubmit = e => { e.preventDefault(); const g = k => document.getElementById(k).value.trim(), addr = addrTidy160(g('nfr_a'));
       if ([...Object.values(CELLS).flat(), ...POOL].some(m => m.n === f.n)) { toast(`${f.n} — 같은 이름이 이미 교적부에 있습니다. 명부 이름에 구분을 붙여 주세요`); return; }
       const reg = f.reg || f.since || TODAYISO;
-      POOL.push({n:f.n, att:[], word:0, qt:0, ev:0, resp:true, pray:'', cellAtt:0, bday:g('nfr_b') || undefined, phone:f.phone, addr, sex:f.sex, age:f.age, status:'출석', statusAt:TODAYISO, reg, newc:1, lead:f.lead, note:`${f.kind || '기신자'} · ${f.job || ''} · 인도 ${f.lead || '—'} · 새가족 교육 ${n4}회 · 파송 없이 교적부(내년 셀 편성)`});
-      NEWFAM.splice(NEWFAM.indexOf(f), 1); f.stage = '정착'; f.cell = '—'; delete f.wk; if (addr) f.addr = addr; f.last = TODAYISO; NFPAST337.push(f);
+      POOL.push({n:f.n, att:[], word:0, qt:0, ev:0, resp:true, pray:'', cellAtt:0, bday:g('nfr_b') || undefined, phone:f.phone, addr, sex:g('nfr_s') || f.sex || undefined, age:f.age, status:'출석', statusAt:TODAYISO, reg, newc:1, lead:f.lead, note:`${f.kind || '기신자'} · ${f.job || ''} · 인도 ${f.lead || '—'} · 새가족 교육 ${n4}회 · 파송 없이 교적부(내년 셀 편성)`});
+      NEWFAM.splice(NEWFAM.indexOf(f), 1); f.stage = '정착'; f.cell = '—'; if (g('nfr_s')) f.sex = g('nfr_s'); delete f.wk; if (addr) f.addr = addr; f.last = TODAYISO; NFPAST337.push(f);
       if (!addr) TASKS.push({id:Math.max(0, ...TASKS.map(t => t.id)) + 1, title:`${f.n} 주소 확인 — 교적부에 적기`, ev:'새가족', owner:'팀장', team:'새가족팀장', by:'목양국장', due:shift(TODAYISO, 14), status:'예정'});
       log('새가족', '셀 없이 교적부로', f.n); closeModal(); render(); toast(`${f.n} — 교적부 '아직 셀이 없는 사람'에 넣었습니다 · 새가족 기록은 지난 새가족(정착)에`); }; }); }
 { const _nf355 = newfamForm; newfamForm = function(i){ const r = _nf355.apply(this, arguments);
