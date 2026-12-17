@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v373';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v374';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -18597,7 +18597,8 @@ function qlCell303(sv){   // 이 조사에서 내가 셀원 링크를 만들 수
   if (sv.audience === '전체 청년') return c;
   if (sv.audience === '우리 셀' && sv.cell === c && sv.by === c + ' 셀리더') return c;
   return ''; }
-const qlUrl303 = k => { let b = location.href.split('#')[0].split('?')[0]; b = b.slice(0, b.lastIndexOf('/') + 1); return b + 'q.html#' + k; };
+const QBASE = '';   // 12-17 Cloudflare로 옮김 — 셀원 링크는 로그인 문(Access) 밖 따로 사이트에. build_web.py가 DARAKBANG_QSITE로 채움(비면 같은 곳)
+const qlUrl303 = k => { let b = QBASE; if (!b) { b = location.href.split('#')[0].split('?')[0]; b = b.slice(0, b.lastIndexOf('/') + 1); } return b + 'q.html#' + k; };
 function qlCard303(sv){ const c = qlCell303(sv); if (!c) return '';
   const T = tgt(sv).filter(x => x.group === c), me = T.filter(x => sv.resp[x.key] && sv.resp[x.key].by === '본인').length;
   return `<div class="card" id="ql303"><div class="sechead" style="margin-bottom:6px"><h2 style="font-size:15px">셀원이 직접 답하기</h2><button class="btn s p" style="margin-left:auto" type="button" onclick="qlOpen303(${sv.id})">링크 · QR</button></div>
@@ -19868,7 +19869,7 @@ function opsView323(){ const L = opsL323(), O = L.filter(opn313).sort(byDue313),
   const rp = mT.filter(t => /보고 —/.test(t.title)).map(t => t.due).sort()[0];
   const head = `<div class="mh323">${ring318(late.length ? 'r' : mT.some(t => opn313(t) && days(t.due) <= 7) ? 'y' : 'g', mT.length ? Math.round(100 * mD / mT.length) : 0, null, 84, +cm + '월', mD + ' / ' + mT.length)}<div class="t"><b>이번 달 운영</b><small>남은 일 ${mT.length - mD}${rp ? ' · 이번 달 보고 ' + mdS(rp) : ''}</small><div class="rps323">${opsReps323(L, cm)}</div></div></div>`;
   const nums = `<div class="sum318"><div class="r"><b>${late.length}</b><small>늦음 · 막힘</small></div><div class="y"><b>${O.filter(t => days(t.due) <= 7).length}</b><small>이번 주</small></div><div class="m"><b>${O.filter(isMine).length}</b><small>내 몫</small></div></div>`;
-  const list = fs323('near', `앞으로 4주 · 늦은 것 <small class="mu">날짜순 · 색 꼬리표 = 분야</small>`, `${near.length ? `<div class="tlist ol323">${near.map(t => ckRow309(t)).join('')}</div>` : '<p class="note">4주 안에 남은 운영 일이 없습니다 ✓</p>'}`, `${near.length}개`);
+  const list = fs323('near', `앞으로 4주 · 늦은 것 <small class="mu">날짜순 · 색 꼬리표 = 분야</small>`, `${near.length ? `<div class="tlist ol323">${near.map(t => ckRow309(t)).join('')}</div>` : '<p class="note">4주 안에 남은 운영 일이 없습니다 ✓</p>'}${opsDone374(L)}`, `${near.length}개`);
   const strip = fs323('year', `1년 리듬 <small class="mu">${y} · 칸 = 그 달 운영 일, 채움 = 끝낸 만큼 · 누르면 그 달</small>`, `${opsStrip323(L)}${far.length ? `<p class="note mtn323">4주 뒤 남은 일 ${far.length}개 — 달 칸을 누르면 봅니다</p>` : ''}`, `${L.length - O.length} / ${L.length} 끝`);
   const who = ROLE318.filter(r => L.some(t => t.owner === r)).map(r => { const x = L.filter(t => t.owner === r), o = x.filter(opn313).sort(byDue313), p = x.length ? Math.round(100 * (x.length - o.length) / x.length) : 0, bad = o.some(t => ['지연', '막힘'].includes(st(t)));
     return `<button type="button" class="rw323" data-r="${r}" onclick="opsWho323('${r}')"><span class="rh323"><b>${esc(roleLab318(r))}</b><span class="bar323"><i style="width:${p}%;background:${bad ? '#D9443A' : '#2E9D62'}"></i></span><small>${o.length ? o.length + ' 남음' : '다 끝 ✓'}</small></span>${o.length ? `<span class="rn323">${o.slice(0, 2).map(t => `<span>${mdS(t.due)} ${opsChip323(t)} ${esc(t.title)}</span>`).join('')}${o.length > 2 ? `<span class="mu">외 ${o.length - 2} ›</span>` : ''}</span>` : ''}</button>`; }).join('');
@@ -21592,6 +21593,23 @@ CHANGELOG.unshift(['2026-12-17', '', "수련회처럼 여러 날 — 큐시트 �
   "여러 날이면 먹는 끼니 · 자는 밤을 저마다 고르고(오는 시간에 맞춰 미리 골라 둠), 못 먹는 음식 · 알레르기 · 리더가 알아 둘 것도 받습니다 — 끼니는 만들 때 큐시트 식사 줄로 채움",
   "결과: 날마다 오는 사람 · 끼니 · 밤 인원 · 알아 둘 것과 편마다 배차표",
   "차량 배정 제안이 부분 참석의 시간을 보지 않던 것 — 부분 참석은 따로 보입니다"]]);
+
+/* ==================== v374 — 할 일 파일 올리기 · 끝낸 할 일 보기 (회장 12-17) ==================== */
+/* ① 파일 올리기 창에는 옛 '아직 드라이브에 올라가지 않습니다' 안내를 붙이지 않음 — 창 안 설명이 저장 곳을 말함 */
+{ const _rn374 = rcNote134; rcNote134 = function(f){ if (f && f.id === 'fu293f') return ''; return _rn374.apply(this, arguments); }; }
+/* ② 올리는 동안 단계 글 */
+function fuStage374(txt){ const t = document.querySelector('#modal .fu293t'), b = document.querySelector('#modal .fu293p'), inp = document.getElementById('fu293f'), f = inp && inp.files && inp.files[0];
+  if (!t || !b) return; b.hidden = false; b.classList.add('run374'); t.textContent = (f ? f.name + ' — ' : '') + txt; }
+{ const _api374 = api; api = function(a){ try { if (a === 'fu.start') fuStage374('드라이브에 자리 만드는 중…'); else if (a === 'fu.chunk') fuStage374('보내는 중… 잠시 기다려 주세요'); } catch (e) {} return _api374.apply(this, arguments); }; }
+{ const _sp374 = fuSetProg293; fuSetProg293 = function(txt, f){ const b = document.querySelector('#modal .fu293p'); if (b && (f === null || f >= 1)) b.classList.remove('run374'); return _sp374.apply(this, arguments); }; }
+/* ③ 최근 끝낸 것 — 끝낸 날(없으면 기한)이 앞뒤 4주 안 */
+const dnAt374 = t => t.doneAt || t.due || '';
+function opsDone374(L){ const D = L.filter(t => !opn313(t) && dnAt374(t) && days(dnAt374(t)) >= -28 && days(dnAt374(t)) <= 28).sort((a, b) => String(dnAt374(b)).localeCompare(String(dnAt374(a))));
+  return D.length ? `<details class="dn318 dn374"><summary>최근 끝낸 것 ${D.length}</summary><div class="tlist">${D.map(t => ckRow309(t)).join('')}</div></details>` : ''; }
+{ const st374 = document.createElement('style'); st374.id = 'v374css'; st374.textContent = `
+.fu293p.run374 i{min-width:18%;animation:fu374 1.2s ease-in-out infinite alternate}
+@keyframes fu374{from{margin-left:0}to{margin-left:82%}}
+.fu293p.run374 i[style*="width: 100%"]{animation:none;margin-left:0}`; document.head.appendChild(st374); }
 
 autoBdayNotice();
 render();
