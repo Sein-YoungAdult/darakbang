@@ -202,13 +202,13 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
     var sac = S0.length ? '<div class="card"><h2>성례 기록 <span style="font-weight:500;color:var(--muted);font-size:13px">(선택 · 아는 만큼만)</span></h2>' + S0.map(function (c) { var v = mb.sac[c] || ''; return '<div class="sac" data-sac="' + c + '"><b>' + c + '</b><div class="seg3">' + [['받음', '받음'], ['안 받음', '안 받음'], ['모름', '모름']].map(function (o) { return '<button type="button" class="opt" data-sv="' + o[0] + '" aria-pressed="' + (v === o[0] || (o[0] === '받음' && /^\d{4}$/.test(v))) + '">' + o[1] + '</button>'; }).join('') + '</div>'
       + (v === '받음' || /^\d{4}$/.test(v) ? '<select data-sy="' + c + '" aria-label="' + c + ' 받은 해"><option value="">받은 해 모름</option>' + (function () { var o = ''; for (var i = y; i >= 1950; i--) o += '<option value="' + i + '"' + (String(i) === v ? ' selected' : '') + '>' + i + '년</option>'; return o; })() + '</select>' : '') + '</div>'; }).join('') + '</div>' : '';
     var anySac = SACS.some(function (c) { return mb.sac[c] === '받음' || /^\d{4}$/.test(mb.sac[c] || ''); });
-    app.innerHTML = mbHead() + (PROXY ? '<div class="proxy">셀리더가 대신 적는 중 — 본인에게 물어보고 적어 주세요</div>' : '')
+    app.innerHTML = mbHead() + (PROXY ? '<div class="proxy">' + (Q.nf ? '새가족팀이' : '셀리더가') + ' 대신 적는 중 — 본인에게 물어보고 적어 주세요</div>' : '')
       + '<div class="who"><span>이름</span><b>' + esc(Q.name) + '</b>' + (PROXY ? '' : '<span style="margin-left:auto;font-size:13px;color:var(--muted)">본인이 아니면 닫아 주세요</span>') + '</div>'
       + (Q.done ? '<div class="msg info">이미 냈어요(' + esc(md(String(Q.done).slice(0, 10))) + ') — 다시 보내면 적은 칸만 바뀌어요.</div>' : '')
       + '<div class="card"><h2>' + (MBF.every(function (c) { return H[c]; }) ? '내 교적 정보' : '꼭 적을 것') + '</h2>' + fields + '</div>' + sac
       + '<div class="card"><label class="chk"><input type="checkbox" id="agree"><span><b>' + (PROXY ? '본인에게 개인정보 수집 · 이용 동의를 받았어요' : '개인정보 수집 · 이용에 동의해요') + '</b> (필수)<small>청년부 목양 · 연락에만 씁니다. 청년부를 떠나면 규정대로 지웁니다. 이미 등록된 값은 이 화면에 보이지 않아요.</small></span></label>'
       + (S0.length ? '<label class="chk" style="margin-top:12px' + (anySac ? '' : ';opacity:.55') + '"><input type="checkbox" id="sagree"' + (anySac ? '' : ' disabled') + '><span><b>성례 기록을 교적부에 남기는 데 동의해요</b> (선택)<small>세례 · 입교 같은 신앙 기록은 민감한 정보라 따로 묻습니다. 성례주일 명단을 만들 때만 씁니다.</small></span></label>' : '')
-      + '</div><div id="err"></div><button type="button" class="btn" id="send">보내기</button><p class="foot">보낸 정보는 셀리더 · 목양국장 · 회장 · 목사님만 봅니다.</p>';
+      + '</div><div id="err"></div><button type="button" class="btn" id="send">보내기</button><p class="foot">' + (Q.nf ? '보낸 정보는 새가족팀 · 목양국장 · 회장 · 목사님만 봅니다. 셀에 가면 셀리더도 봅니다.' : '보낸 정보는 셀리더 · 목양국장 · 회장 · 목사님만 봅니다.') + '</p>';
     mbWire();
   }
   function mbKeep() {   // 다시 그리기 전에 적은 값 잡아 두기
