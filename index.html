@@ -11593,7 +11593,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v357';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v358';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -20897,6 +20897,11 @@ CHANGELOG.unshift(['2026-12-17', '', '연간 운영 — 계획 단계 새 틀', 
 /* v356 — 탭 바꾸면 시트 닫기 (회장 12-17) */
 let tb356 = V2.evl313g || null;
 { const _r356 = render; render = function(){ try { const g = V2.evl313g || null; if (!window.TBOFF356 && g !== tb356 && V2.sh318 && document.getElementById('sh318')) { sheetClose318(); V2.sh342b = null; V2.par349 = null; } tb356 = g; } catch (e) {} return _r356.apply(this, arguments); }; }
+
+/* v358 — 적용하기 줄 늘 보이게 (회장 12-17 '적용하기 없어') */
+document.head.insertAdjacentHTML('beforeend', `<style id="v358css">.cbd354.idle358{background:#F7F4EF;border-color:var(--line,#E5DED4)}.cbd354.idle358 b{color:#6B635B}.cbd354 .btn[disabled]{opacity:.45;cursor:not-allowed}</style>`);
+{ const _ch358 = cellBoardHtml; cellBoardHtml = function(){ const h = _ch358.apply(this, arguments); if (typeof h !== 'string' || CBSW354 || !cbOn354() || h.includes('id="cbd354"')) return h;
+    return `<div class="cbd354 idle358" id="cbd354" role="status"><b>가안 없음</b><span class="note">이름표를 옮기면 가안으로 모입니다 — '적용하기'를 눌러야 저장됩니다</span><button type="button" class="btn s p" disabled>적용하기</button></div>` + h; }; }
 
 autoBdayNotice();
 render();
