@@ -34,6 +34,8 @@ h1{font-size:22px;line-height:1.35;margin:0 2px 4px;font-weight:700;letter-spaci
 label.f{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:14px 0 6px}
 select,input{font:inherit;font-size:16px;width:100%;min-height:48px;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;background:var(--paper);color:var(--fg);-webkit-appearance:none;appearance:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mdd{border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;margin:0 0 8px}.mdd .dh{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;margin:0}.mdd .dh input{width:22px;min-height:22px;height:22px;flex:none;-webkit-appearance:auto;appearance:auto}.mdd .row2{margin-top:8px}.mdd .row2[hidden]{display:none}.mdd small{color:var(--muted);font-size:13px;font-weight:500}   /* v373 */
+.er{border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;margin:0 0 8px}.er b{display:block;font-size:15px;margin-bottom:6px}.er span{display:flex;flex-wrap:wrap;gap:8px 16px}.ek{display:inline-flex;align-items:center;gap:8px;font-size:16px;margin:0}.ek input{width:22px;min-height:22px;height:22px;flex:none;-webkit-appearance:auto;appearance:auto}.ek small{color:var(--muted);font-size:13px}#eatw small{color:var(--muted);font-weight:500}
 .btn{appearance:none;border:0;border-radius:14px;min-height:54px;width:100%;font:inherit;font-size:17px;font-weight:700;cursor:pointer;background:var(--primary);color:var(--on);margin-top:4px}
 .btn.ghost{background:var(--tonal);color:var(--fg);font-weight:600;font-size:15px;min-height:48px}
 .btn:disabled{opacity:.55}
@@ -88,6 +90,27 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
       .then(function (r) { return r.json(); })
       .catch(function () { return { ok: false, error: '서버에 닿지 않습니다 — 인터넷 연결을 확인하고 다시 눌러 주세요', code: 'net' }; });
   }
+  /* v373 — 선택지 칸: '날|YYYY-MM-DD' · '가|YYYY-MM-DDTHH:MM|곳' · '오|…' */
+  var MD = { days: [], go: [], back: [], meals: [] };
+  function mdParse() { MD = { days: [], go: [], back: [], meals: [] }; if (!Q || Q.kind !== '참석') return; (Q.options || []).forEach(function (o) { var p = String(o).split('|'); if (p[0] === '날' && /^\d{4}-\d\d-\d\d$/.test(p[1] || '') && MD.days.indexOf(p[1]) < 0) MD.days.push(p[1]); else if (p[0] === '끼' && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(p[1] || '')) MD.meals.push({ at: p[1], name: (p[2] || '').trim() || '식사' }); else if ((p[0] === '가' || p[0] === '오') && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(p[1] || '')) MD[p[0] === '가' ? 'go' : 'back'].push({ at: p[1], where: (p[2] || '').trim() }); });
+    MD.days.sort(); var by = function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; }; MD.go.sort(by); MD.back.sort(by); MD.meals.sort(by); if (!Q.car) { MD.go = []; MD.back = []; } }
+  function legLbl(at) { var l = MD.go.concat(MD.back).filter(function (x) { return x.at === at; })[0]; return md(at.slice(0, 10)) + ' ' + at.slice(11) + (l && l.where ? ' ' + l.where : ''); }
+  function legBox(car) { var need = car !== '제공', sel = function (k, L) { if (!L.length) return ''; var o = [['', '— 골라 주세요']].concat(L.map(function (l) { return [l.at, legLbl(l.at)]; })); if (need) o.push(['x', '맞는 편이 없어요']); o.push(['n', need ? (k === 'go' ? '가는 길은 따로 가요' : '오는 길은 따로 와요') : '이 길은 못 태워요']);
+      return '<label class="f" for="l' + k + '">' + (k === 'go' ? '가는 편' : '오는 편') + '</label><select id="l' + k + '" data-k="' + k + '">' + o.map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + '</option>'; }).join('') + '</select>'; };
+    return '<p class="note" style="margin:10px 2px 0">' + (need ? '정해진 차량 편 가운데 탈 편을 골라 주세요' : '태울 수 있는 편을 골라 주세요') + '</p>' + sel('go', MD.go) + sel('back', MD.back) + '<div id="lcnw" hidden><label class="f" for="lcn">원하는 때</label><input id="lcn" maxlength="60" placeholder="예: 금요일 20시쯤 교회에서"></div>'; }
+  function legPick(s) { var w = document.getElementById('lcnw'); if (w) w.hidden = [].every.call(document.querySelectorAll('#legw select'), function (x) { return x.value !== 'x'; });
+    var at = s.value; if (at.length < 10 || MD.days.length < 2 || val.a !== '부분 참석') return; var el = app.querySelector('.mdd[data-d="' + at.slice(0, 10) + '"]'); if (!el) return; var c = el.querySelector('.mdc'); if (!c.checked) { c.checked = true; c.onchange(); } var t = el.querySelector(s.getAttribute('data-k') === 'go' ? '.mf' : '.mt'); if (t && !t.value) t.value = at.slice(11); eatSync(); }
+  function nights() { return MD.days.filter(function (d, j) { var n = MD.days[j + 1]; if (!n) return false; var t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + 1); return n === t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }); }
+  function eatBox() { var N = nights(), ck = function (cls, attrs, lbl) { return '<label class="ek"><input type="checkbox" class="' + cls + '" ' + attrs + '> ' + lbl + '</label>'; };
+    return '<div id="eatw" hidden><label class="f">먹는 끼니 · 자는 밤</label><p class="note" style="margin:0 2px 8px">오는 시간에 맞춰 미리 골라 두었어요. 다르면 고쳐 주세요</p>'
+      + MD.days.map(function (d) { var M = MD.meals.filter(function (m) { return m.at.slice(0, 10) === d; }); return M.length ? '<div class="er"><b>' + md(d) + '</b><span>' + M.map(function (m) { return ck('em', 'data-d="' + d + '" data-at="' + m.at + '"', esc(m.name) + ' <small>' + m.at.slice(11) + '</small>'); }).join('') + '</span></div>' : ''; }).join('')
+      + (N.length ? '<div class="er"><b>잠</b><span>' + N.map(function (d) { return ck('en', 'data-d="' + d + '"', md(d) + ' 밤'); }).join('') + '</span></div>' : '')
+      + '<label class="f" for="eal">못 먹는 음식 · 알레르기 <small>(없으면 비움)</small></label><input id="eal" maxlength="60">'
+      + '<label class="f" for="enb">리더가 알아 둘 것 <small>(선택)</small></label><input id="enb" maxlength="100" placeholder="예: 복용하는 약 · 몸이 불편한 곳 · 늦게 도착"></div>'; }
+  function dayOf(d) { if (val.a === '참석') return '~'; var el = app.querySelector('.mdd[data-d="' + d + '"]'); return el && el.querySelector('.mdc').checked ? el.querySelector('.mf').value + '~' + el.querySelector('.mt').value : null; }
+  function eatSync() { var w = document.getElementById('eatw'); if (!w) return; w.hidden = !(val.a === '참석' || val.a === '부분 참석'); if (w.hidden) return;
+    [].forEach.call(w.querySelectorAll('.em:not([data-u])'), function (c) { var v = dayOf(c.getAttribute('data-d')), t = c.getAttribute('data-at').slice(11); if (v === null) { c.checked = false; return; } var p = v.split('~'); c.checked = (!p[0] || p[0] <= t) && (!p[1] || t < p[1]); });
+    [].forEach.call(w.querySelectorAll('.en:not([data-u])'), function (c) { var d = c.getAttribute('data-d'), a = dayOf(d), b = dayOf(MD.days[MD.days.indexOf(d) + 1]); c.checked = a !== null && b !== null && !a.split('~')[1] && !b.split('~')[0]; }); }
   function head() { return '<div class="eyebrow">세인 1청년부 · ' + esc(Q.cell || '') + '</div><h1>' + esc(Q.title) + '</h1>'; }
   function fail(msg) { app.innerHTML = '<div class="card" style="margin-top:24px"><h2>링크를 열 수 없어요</h2><p style="margin:0;font-size:15px">' + esc(msg) + '</p></div><p class="foot">세인교회 1청년부 다락방</p>'; }
   function names() {
@@ -113,9 +136,11 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
         + '<label class="f" for="dp1">이번 주 기도제목을 적어 주세요</label>' + [1, 2, 3].map(function (i) { return '<div class="pn"><b>' + i + '.</b><input id="dp' + i + '" type="text" maxlength="150" aria-label="기도제목 ' + i + '"></div>'; }).join('') + '<button type="button" class="pnadd" id="dpadd">+ 기도제목 더</button>';   // 12-15 회장: 셋보다 많을 수 있음 — 다섯까지(서버도 다섯 줄)
     } else if (Q.kind === '참석') {
       body = '<h2>참석하나요?</h2>' + seg('a', [['참석', '참석'], ['부분 참석', '부분 참석'], ['불참', '불참'], ['미정', '아직 몰라요']], [val.a || ''])
-        + '<div id="part" hidden><div class="row2"><div><label class="f" for="pf">언제부터</label><input id="pf" type="datetime-local"></div><div><label class="f" for="pt">언제까지</label><input id="pt" type="datetime-local"></div></div></div>'
+        + (MD.days.length >= 2 ? '<div id="part" hidden><label class="f">오는 날 · 시간</label><p class="note" style="margin:0 2px 8px">오는 날을 고르고 아는 시간만 적어 주세요 — 빈 칸은 그날 처음부터 · 끝까지</p>' + MD.days.map(function (d, j) { return '<div class="mdd" data-d="' + d + '"><label class="dh"><input type="checkbox" class="mdc"> ' + md(d) + '</label><div class="row2" hidden><div><label class="f" for="mf' + j + '">언제부터 <small>(선택)</small></label><input id="mf' + j + '" class="mf" type="time"></div><div><label class="f" for="mt' + j + '">언제까지 <small>(선택)</small></label><input id="mt' + j + '" class="mt" type="time"></div></div></div>'; }).join('') + '</div>'   /* v373 — 여러 날 */
+          : '<div id="part" hidden><div class="row2"><div><label class="f" for="pf">언제부터</label><input id="pf" type="datetime-local"></div><div><label class="f" for="pt">언제까지</label><input id="pt" type="datetime-local"></div></div></div>')
+        + (MD.days.length >= 2 ? eatBox() : '')
         + (Q.car ? '<div id="carw" hidden><label class="f" for="car">차량</label><select id="car"><option value="없음">해당 없음</option><option value="제공">태울 수 있어요</option><option value="필요">태워 주세요</option></select>'
-          + '<div id="seatw" hidden><label class="f" for="seats">몇 명 태울 수 있나요</label><input id="seats" type="number" inputmode="numeric" min="1" max="8" value="3"></div></div>' : '');
+          + '<div id="seatw" hidden><label class="f" for="seats">몇 명 태울 수 있나요</label><input id="seats" type="number" inputmode="numeric" min="1" max="8" value="3"></div>' + (MD.go.length + MD.back.length ? '<div id="legw" hidden></div>' : '') + '</div>' : '');
     } else if (Q.kind === '투표') {
       body = '<h2>되는 날을 모두 골라 주세요</h2>' + seg('pick', Q.options.map(function (o) { return [o, o]; }), [], 'list multi');
     } else {
@@ -138,6 +163,8 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
       });
     });
     var car = document.getElementById('car'); if (car) car.onchange = sync;
+    [].forEach.call(app.querySelectorAll('.mdc'), function (c) { c.onchange = function () { var r = c.closest('.mdd').querySelector('.row2'); r.hidden = !c.checked; if (!c.checked) [].forEach.call(r.querySelectorAll('input'), function (x) { x.value = ''; }); eatSync(); }; });   /* v373 */
+    [].forEach.call(app.querySelectorAll('.mdd input[type=time]'), function (x) { x.onchange = eatSync; }); [].forEach.call(app.querySelectorAll('.em, .en'), function (c) { c.onchange = function () { c.setAttribute('data-u', '1'); }; });
     [].forEach.call(app.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { var el = document.getElementById(b.getAttribute('data-s')), mx = +el.max; el.value = Math.max(0, Math.min(mx, (Math.floor(+el.value) || 0) + (+b.getAttribute('data-d')))); }; });
     var pa = document.getElementById('dpadd'); if (pa) pa.onclick = function () { var n = app.querySelectorAll('.pn').length + 1; if (n > PN_MAX) return; pa.insertAdjacentHTML('beforebegin', '<div class="pn"><b>' + n + '.</b><input id="dp' + n + '" type="text" maxlength="150" aria-label="기도제목 ' + n + '"></div>'); document.getElementById('dp' + n).focus(); pa.hidden = n >= PN_MAX; };
     document.getElementById('send').onclick = send;
@@ -146,8 +173,10 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
   function sync() {
     var a = val.a, p = document.getElementById('part'), cw = document.getElementById('carw'), car = document.getElementById('car'), sw = document.getElementById('seatw');
     if (p) p.hidden = a !== '부분 참석';
+    eatSync();
     if (cw) cw.hidden = !(a === '참석' || a === '부분 참석');
     if (sw) sw.hidden = !(car && car.value === '제공') || (cw && cw.hidden);
+    var lw = document.getElementById('legw'); if (lw) { var on = car && (car.value === '필요' || car.value === '제공') && !(cw && cw.hidden); if (on && lw.getAttribute('data-car') !== car.value) { lw.innerHTML = legBox(car.value); lw.setAttribute('data-car', car.value); [].forEach.call(lw.querySelectorAll('select'), function (s) { s.onchange = function () { legPick(s); }; }); } lw.hidden = !on; }
   }
   function send() {
     var err = document.getElementById('err'), v = {};
@@ -159,9 +188,15 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
     } else if (Q.kind === '참석') {
       v.a = picked('a')[0];
       if (!v.a) { err.innerHTML = '<div class="msg bad">참석 여부를 골라 주세요.</div>'; return; }
-      if (v.a === '부분 참석') { v.from = document.getElementById('pf').value; v.to = document.getElementById('pt').value; if (!v.from || !v.to || v.from >= v.to) { err.innerHTML = '<div class="msg bad">언제부터 · 언제까지를 적어 주세요.</div>'; return; } }
+      if (v.a === '부분 참석' && MD.days.length >= 2) { v.d = {}; var bad = ''; [].forEach.call(app.querySelectorAll('.mdd'), function (el) { if (!el.querySelector('.mdc').checked) return; var a = el.querySelector('.mf').value, b = el.querySelector('.mt').value; if (a && b && a >= b) bad = md(el.getAttribute('data-d')); v.d[el.getAttribute('data-d')] = a + '~' + b; });
+        if (bad) { err.innerHTML = '<div class="msg bad">' + esc(bad) + ' — 언제까지가 언제부터보다 뒤여야 해요.</div>'; return; } if (!Object.keys(v.d).length) { err.innerHTML = '<div class="msg bad">오는 날을 하나 이상 골라 주세요.</div>'; return; } }   /* v373 */
+      else if (v.a === '부분 참석') { v.from = document.getElementById('pf').value; v.to = document.getElementById('pt').value; if (!v.from || !v.to || v.from >= v.to) { err.innerHTML = '<div class="msg bad">언제부터 · 언제까지를 적어 주세요.</div>'; return; } }
       var car = document.getElementById('car');
       if (car && (v.a === '참석' || v.a === '부분 참석')) { v.car = car.value; if (v.car === '제공') v.seats = Math.min(8, Math.max(1, Math.floor(+document.getElementById('seats').value) || 3)); }
+      var lw = document.getElementById('legw'); if (lw && !lw.hidden) { var miss = ''; [].forEach.call(lw.querySelectorAll('select'), function (s) { if (!s.value) miss = s.getAttribute('data-k') === 'go' ? '가는 편' : '오는 편'; else v[s.getAttribute('data-k')] = s.value; });
+        if (miss) { err.innerHTML = '<div class="msg bad">' + miss + '을 골라 주세요.</div>'; return; } var cn = document.getElementById('lcn'); if (cn && cn.value.trim() && (v.go === 'x' || v.back === 'x')) v.cn = cn.value.trim().slice(0, 60); }   /* v373 — 차량 편 */
+      var ew = document.getElementById('eatw'); if (ew && !ew.hidden) { if (ew.querySelector('.em')) v.ml = [].filter.call(ew.querySelectorAll('.em'), function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-at'); }); if (ew.querySelector('.en')) v.nt = [].filter.call(ew.querySelectorAll('.en'), function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-d'); });
+        var al = document.getElementById('eal').value.replace(/\s+/g, ' ').trim(), nb = document.getElementById('enb').value.replace(/\s+/g, ' ').trim(); if (al) v.al = al.slice(0, 60); if (nb) v.nb = nb.slice(0, 100); }   /* v373 — 끼니 · 잠 · 알아 둘 것 */
     } else {
       v.pick = picked('pick');
       if (!v.pick.length) { err.innerHTML = '<div class="msg bad">하나 이상 골라 주세요.</div>'; return; }
@@ -170,7 +205,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
     api('q.ans', { name: me.n, value: v }).then(function (j) {
       if (!j || !j.ok) { b.disabled = false; b.textContent = '보내기'; err.innerHTML = '<div class="msg bad">' + esc((j && j.error) || '보내지 못했어요 — 다시 눌러 주세요') + '</div>'; return; }
       me.done = true;
-      var said = Q.dv ? '말씀 ' + v.w + '장 · 큐티 ' + v.q + '회 · 전도 ' + v.e + '회' + (v.p ? ' · 기도제목 ' + v.p.split('\n').length : '') : Q.kind === '참석' ? (v.a === '미정' ? '아직 몰라요' : v.a) + (v.car === '제공' ? ' · 차량 ' + v.seats + '명 태움' : v.car === '필요' ? ' · 차량 필요' : '') : v.pick.join(', ');
+      var said = Q.dv ? '말씀 ' + v.w + '장 · 큐티 ' + v.q + '회 · 전도 ' + v.e + '회' + (v.p ? ' · 기도제목 ' + v.p.split('\n').length : '') : Q.kind === '참석' ? (v.a === '미정' ? '아직 몰라요' : v.a) + (v.d ? ' · ' + Object.keys(v.d).length + '일' : '') + (v.ml ? ' · 끼니 ' + v.ml.length : '') + (v.nt ? ' · ' + v.nt.length + '박' : '') + (v.car === '제공' ? ' · 차량 ' + v.seats + '명 태움' : v.car === '필요' ? ' · 차량 필요' : '') + (v.go && v.go.length > 2 ? ' · 가는 편 ' + legLbl(v.go) : '') + (v.back && v.back.length > 2 ? ' · 오는 편 ' + legLbl(v.back) : '') : v.pick.join(', ');
       app.innerHTML = head() + '<div class="card done-big"><div class="ck">✓</div><h2>' + esc(me.n) + '님 ' + (Q.dv ? '기록이' : '답이') + ' 들어갔어요</h2><p style="margin:0;color:var(--muted);font-size:15px">' + esc(said) + '</p></div>'
         + '<button type="button" class="btn ghost" id="again">' + (Q.dv ? '다른 사람 적기' : '다른 사람 답하기') + '</button><p class="foot">바꾸고 싶으면 이 링크로 다시 들어와 보내면 됩니다.</p>';
       document.getElementById('again').onclick = names;
@@ -298,7 +333,7 @@ textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line-2);b
     Q = j; document.title = j.title + ' · 세인 1청년부';
     if (j.mb) { Q.have = Q.have || {}; Q.sac = Q.sac || {}; mbForm(); return; }   // v361 교적 정보 본인 링크
     if (j.closed) { app.innerHTML = head() + '<div class="card"><h2>마감된 조사예요</h2><p style="margin:0;font-size:15px">더 답하려면 셀리더에게 말해 주세요.</p></div>'; return; }
-    Q.options = Q.options || []; Q.names = Q.names || []; names();
+    Q.options = Q.options || []; Q.names = Q.names || []; mdParse(); names();
   });
 })();
 </script>
