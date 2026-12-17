@@ -9479,7 +9479,7 @@ function mcRows114(){ if (on114() && !mcCan114()) return keep114('월마감', MC
   return Object.entries(MC114).filter(([m, R]) => R && (R.at || R.bal !== '' || (R.chk || []).length)).map(([m, R]) => { const f = R.f || [0, 0, 0], sum = f[0] + f[1] + f[2] + (f[3] || 0);
     return [mcYm114(+m), R.at || '', f[0], f[1], f[2], R.bal === '' ? '' : +R.bal, R.bal === '' ? '' : +R.bal - sum, R.why || '', '', '', R.by || '', '', JSON.stringify(R.chk || []), ...(srvAtLeast(SRV26G) ? [f[3] || 0] : [])]; }); }
 CODEC.월마감 = {key:['월'], skip:['마감자'], dec:R => { if (!srvAtLeast(SRV26C)) return; sync114('월마감'); Object.keys(MC114).forEach(k => delete MC114[k]); CLOSED.clear(); const Y = String(YNOW());
-  R.forEach(r => { const ym = CV.s(r['월']), m = +ym.slice(5, 7), b = r['잔액(통장)']; if ((ym.slice(0, 4) !== Y && !(typeof pdMc368 === 'function' && pdMc368(ym))) || !(m >= 1 && m <= 12)) return;
+  R.forEach(r => { const ym = CV.s(r['월']), m = +ym.slice(5, 7), b = r['잔액(통장)']; if ((ym.slice(0, 4) !== Y && !(typeof pdMc368 === 'function' && pdMc368(ym))) || !(m >= 1 && m <= 12)) return; if (CV.s(r['마감일']) && CV.s(r['마감일']) < ym + '-01') return;   /* v372 — 해 시작 전에 잘못 적힌 마감 */
     MC114[m] = {chk:(CV.ja(r['체크(JSON)']) || []).filter(k => MCK114.includes(k)), bal:b === '' || b === undefined || b === null ? '' : String(CV.n0(b)), at:CV.s(r['마감일']), by:CV.s(r['마감자']), f:[CV.n0(r['잔액 교회지원금']), CV.n0(r['잔액 수련회비']), CV.n0(r['잔액 회비']), CV.n0(r['잔액 목적금'])], why:CV.s(r['사유'])};
     if (MC114[m].at) CLOSED.add(m); });
   const P = MC114[prevMonth()]; CLOSE.clear(); (P ? P.chk : []).forEach(k => CLOSE.add(k)); CLOSE_BAL = P ? P.bal : ''; }};
@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v371';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v372';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -21319,6 +21319,10 @@ function live371(kind, id, n, d0){ Object.assign(LIVE371, {kind, id:String(id), 
 { const st = document.createElement('style'); st.textContent = `.ld371{display:flex;align-items:center;justify-content:center;gap:10px;min-height:220px;color:var(--muted,#8a8178);font-size:15px}
 .sp371{width:22px;height:22px;border-radius:50%;border:3px solid #eadfd3;border-top-color:var(--primary,#f08a3c);animation:sp371 .8s linear infinite}@keyframes sp371{to{transform:rotate(360deg)}}
 .got371{background:#e8f6ec;color:#1f7a3d;border-radius:12px;padding:10px 14px;font-weight:700;margin-bottom:12px;text-align:center}.got371 small{font-weight:500;margin-left:4px}`; document.head.appendChild(st); }
+
+/* v372 — 해가 시작되기 전 '전월 정리'가 다음 해 달로 적히던 결함 (전체 점검 12-17) */
+function mcPre372(){ const Y = YNOW(), m = prevMonth(); return yearMode() === 'empty' && !S.arch && TODAYISO < `${Y}-01-01` && m !== 12; }
+{ const _mc372 = monthClose; monthClose = function(){ if (mcPre372()) { toast(`${YNOW() - 1}년 ${prevMonth()}월은 엑셀 장부에서 정리합니다 — 다락방 전월 정리는 ${YNOW()}년 1월부터`); return; } return _mc372.apply(this, arguments); }; }
 
 autoBdayNotice();
 render();
