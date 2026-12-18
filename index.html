@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v383';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v384';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -22166,6 +22166,24 @@ document.head.insertAdjacentHTML('beforeend', `<style id="v383css">
 .svpr383 .t{display:flex;flex-direction:column;gap:2px;min-width:0}.svpr383 .nm{display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap}.svpr383 .nm small{color:var(--muted);font-size:12px;white-space:nowrap}.svpr383 .why{display:flex;gap:2px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}.svpr383 .why .had{text-decoration:line-through;opacity:.6}
 .svpr383.ask b{color:#B4501A}
 .svw383{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55}.svw383.w{color:#B4501A}.svw383 b{color:var(--fg)}
+</style>`);
+
+/* ==================== v384 (2026-12-18 회장) — 맡은 자리 화면: 소속 묶음 접기 ====================
+   회장: (폰에서 소속 26줄이 길게 이어진 화면을 보고) '접힘 가능하면 좋겠어'
+   · 묶음마다 접는 줄(곳 수 · 사람 수) — 예배 섬김은 예배마다(1부 · 2부 · 3부 · 저녁예배 · 수요예배 · 금요예배 · 새벽예배 · 그 밖) 나눔
+   · 처음엔 접혀 있고, 편 묶음은 기억(V2.svOp384) — 소속을 고치거나 사람을 넣고 돌아와도 그대로 */
+function svFold384(){ const sec = document.querySelector('#svp382 section.dtc382'); if (!sec || sec.dataset.f384) return; sec.dataset.f384 = 1; const op = V2.svOp384 || (V2.svOp384 = {}), G = new Map(); let g = '';
+  [...sec.children].forEach(el => { if (el.classList.contains('svg379')) { g = el.textContent.trim(); el.remove(); return; } if (!el.classList.contains('svl379')) return;
+    let k = g; if (g === '예배 섬김') { const m = /^(\d부|저녁예배|수요예배|금요예배|새벽예배)/.exec(el.querySelector('.a b').textContent.trim()); k = m ? `예배 섬김 · ${m[1]}` : '예배 섬김 · 그 밖'; } if (!G.has(k)) G.set(k, []); G.get(k).push(el); });
+  G.forEach((L, k) => { const d = document.createElement('details'); d.className = 'svf384'; d.dataset.k = k; d.open = !!op[k]; const n = L.reduce((a, el) => a + (+((/사람 (\d+)명/.exec(el.textContent) || [])[1] || 0)), 0);
+    const s = document.createElement('summary'); s.innerHTML = `<span class="nb379"><b></b></span> <small><span class="nb379">${L.length}곳 ·</span> <span class="nb379">사람 ${n}명</span></small>`; s.querySelector('b').textContent = k; d.appendChild(s); L.forEach(el => d.appendChild(el));
+    d.addEventListener('toggle', () => { op[k] = d.open; }); sec.appendChild(d); }); }
+{ const _r384 = render; render = function(){ const r = _r384.apply(this, arguments); try { svFold384(); } catch (e) { console.error('v384 소속 접기', e); } return r; }; }
+document.head.insertAdjacentHTML('beforeend', `<style id="v384css">
+.svf384{border-top:1px solid var(--line2)}.svt379 + .svf384{border-top:0;margin-top:4px}
+.svf384 > summary{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;cursor:pointer;padding:12px 2px;font-size:15px;list-style:none}.svf384 > summary::-webkit-details-marker{display:none}
+.svf384 > summary::before{content:'›';display:inline-block;width:14px;color:var(--muted);font-weight:700;transition:transform .15s}.svf384[open] > summary::before{transform:rotate(90deg)}
+.svf384 > summary small{color:var(--muted);font-size:12.5px;margin-left:auto}.svf384 > summary + .svl379{border-top:0}.svf384[open]{padding-bottom:6px}
 </style>`);
 
 autoBdayNotice();
