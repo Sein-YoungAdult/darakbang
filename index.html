@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v380';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v381';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -21887,6 +21887,17 @@ document.head.insertAdjacentHTML('beforeend', `<style id="v379css">
 .svq379 label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;font-size:13.5px!important;color:var(--fg)!important;padding:5px 0;white-space:nowrap}.svq379 label[hidden]{display:none!important}.svq379 small{color:var(--muted);font-size:11.5px}.svq379 input{width:auto;margin:0}
 .warn379{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:6px 10px}
 </style>`);
+
+/* ===== v381 (2026-12-18 회장) — 메뉴 '사람'에 '맡은 자리' 칸 =====
+   회장: (서버 올린 뒤 메뉴 화면을 보고) '안 보인다' → 메뉴에 칸을 더하기로('응 그렇게 하자').
+   · 메뉴 '사람' 묶음, 교적부 바로 뒤에 '맡은 자리' — 누르면 교적부로 가서 '맡은 자리 · 소속' 창(svMgr379)이 바로 열림
+   · 보이는 자리 = 그 창을 쓰는 자리(회장 · 목양국장). 교적부 머리의 단추는 그대로
+   · '당번' 메뉴(가능한 사람 찾기 · 로테이션)는 그 기능이 생길 때 */
+NAVICO.svc = "<circle cx='12' cy='7.6' r='3'/><path d='M6 18.8c.6-3.2 3-4.9 6-4.9s5.4 1.7 6 4.9'/><path d='m15.6 6.2 1.5 1.5 2.9-3.1'/>";
+{ const g = NAV.find(x => x[0] === '사람'); if (g && !g[1].some(x => x[0] === 'svc')) { const i = g[1].findIndex(x => x[0] === 'roster'); g[1].splice(i + 1, 0, ['svc', '◈', '맡은 자리']); } }
+{ const _a381 = allowed; allowed = function(k){ if (k === 'svc') return !!S.role && S.role !== '마스터' && svAll379(); return _a381.apply(this, arguments); }; }
+{ const _p381 = parseRoute; parseRoute = function(){ if (location.hash === '#svc') { try { history.replaceState(null, '', '#roster'); } catch (e) { location.hash = '#roster'; } if (allowed('svc')) V2.svOpen381 = true; } return _p381.apply(this, arguments); }; }
+{ const _r381 = render; render = function(){ const r = _r381.apply(this, arguments); if (V2.svOpen381) { V2.svOpen381 = false; try { svMgr379(); } catch (e) { console.error('v381 맡은 자리 메뉴', e); } } return r; }; }
 
 autoBdayNotice();
 render();
