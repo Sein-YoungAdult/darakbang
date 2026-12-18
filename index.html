@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v392';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v393';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -22325,6 +22325,29 @@ dtWorship388 = function(id, d, s, e, date){ if (d !== '일') return null; const 
   if (sun.some(x => /다문화|다민족/.test(x.o) || /참석/.test(x.p || '')) || sun.some(x => /^[123]부 /.test(x.o))) return null;   // 그 예배를 드림 — 그 자리 시간은 전처럼 겹침으로 따짐
   const hit = (w, a, b) => (a || '00:00') < w.e && (b || '23:59') > w.s, mine = W.filter(w => !sun.some(x => (x.s || x.e) && (x.c || '매주') === '매주' && hit(w, x.s, x.e))), left = mine.filter(w => !hit(w, s, e));
   return {mine, left}; };
+
+/* ==================== v393 (2026-12-18 회장 '누구는 교사 누구는 참석인데 하나로밖에 안 돼') — 맡은 자리 '사람 넣기': 체크한 사람마다 직책 고르기(이미 든 사람 직책도 바꿈) · 위 칸은 새로 체크할 때의 처음 값 ==================== */
+svPeople379 = function(i, y){ if (!svAll379()) return; const it = svList379()[i]; if (!it) return; const cur0 = m => { const r = svRow379(svId379(m), y); return (r && r.svc.find(x => x.o === it.n)) || null; };
+  const mem = cvMem().filter(([c, m]) => m.n && svId379(m)); mem.sort((a, b) => (!!cur0(b[1]) - !!cur0(a[1])) || a[1].n.localeCompare(b[1].n, 'ko'));   /* 이미 든 사람이 위에 */
+  const P0 = svPos392(it), opts = sel => { const L = P0.slice(); if (sel && !L.includes(sel)) L.unshift(sel); if (!L.includes('')) L.push(''); return L.map(p => `<option value="${esc(p)}" ${p === (sel || '') ? 'selected' : ''}>${esc(p || '(없음)')}</option>`).join(''); };
+  modal(`<div class="head"><div><small>${esc(it.n)} · ${y}년 · ${esc(svTime379(it))}</small><h3>사람 넣기</h3></div><button class="x" onclick="svMgr379()">×</button></div>
+  <div class="cont sv379m"><form class="form" id="svq379"><div class="row"><label>이름 찾기 <input id="sq_q" placeholder="이름 · 셀" autocomplete="off"></label><label>새로 체크할 때 직책 <select id="sq_p">${(P0.length ? P0 : ['']).map(p => `<option value="${esc(p)}">${esc(p || '(없음)')}</option>`).join('')}</select></label></div>
+    <div class="svw383" id="sq_n" style="margin:0"></div>
+    <div class="svq379 q393" id="sq_l">${mem.map(([c, m]) => { const x = cur0(m); return `<div class="l393" data-k="${esc(m.n + ' ' + (c ? cnS(c) : ''))}"><label><input type="checkbox" value="${esc(svId379(m))}" ${x ? `checked data-had="1" data-p="${esc(x.p || '')}"` : ''}> <b>${esc(m.n)}</b> <small>${esc(c ? cn(c) : '셀 없음')}</small></label><select class="sp393" aria-label="${esc(m.n)} 직책" ${x ? '' : 'hidden'}>${opts(x ? x.p || '' : '')}</select></div>`; }).join('')}</div>
+    <div class="act379"><button class="btn p">저장</button><button type="button" class="btn ghost" onclick="svMgr379()">취소</button></div></form></div>`, () => { const g = k => document.getElementById(k), B = () => [...document.querySelectorAll('#sq_l input')], S393 = b => b.closest('.l393').querySelector('select');
+    const cnt = () => { g('sq_n').innerHTML = svNb379(`체크한 사람 ${B().filter(x => x.checked).length}명 · 이름 옆에서 직책을 골라요 · 체크를 풀면 빠져요`); }; cnt();
+    g('sq_l').onchange = e => { const b = e.target; if (b.type === 'checkbox') { const s = S393(b); s.hidden = !b.checked; if (b.checked && b.dataset.had !== '1') { const v = g('sq_p').value; if (![...s.options].some(o2 => o2.value === v)) s.add(new Option(v || '(없음)', v)); s.value = v; } } cnt(); };
+    g('sq_q').oninput = () => { const q = g('sq_q').value.trim(); document.querySelectorAll('#sq_l .l393').forEach(l => { l.hidden = !!q && !l.dataset.k.includes(q); }); };
+    g('svq379').onsubmit = async e => { e.preventDefault(); const f = e.target; if (f.dataset.busy) return; const ch = [];
+      B().forEach(b => { const had = b.dataset.had === '1', p = b.checked ? S393(b).value : '', hid = S393(b).hidden; const pv = b.checked && hid ? g('sq_p').value : p;   /* 숨은 채 체크됨(코드로 체크) — 위 칸 값 */
+        if (b.checked === had && (!had || pv === (b.dataset.p || ''))) return; const cur = ((svRow379(b.value, y) || {}).svc || []).map(x => Object.assign({}, x));
+        ch.push({id:b.value, y, svc:!b.checked ? cur.filter(x => x.o !== it.n) : had ? cur.map(x => x.o === it.n ? Object.assign(x, {p:pv}) : x) : cur.concat([{o:it.n, p:pv, d:it.d, s:it.s, e:it.e, c:'매주'}]).slice(0, 12)}); });
+      if (!ch.length) { svMgr379(); return; } f.dataset.busy = 1; const j = await svPut379(ch); delete f.dataset.busy; if (!j.ok) { toast('저장하지 못했습니다 — ' + (j.error || '다시 해 주세요')); return; }
+      log('목양', '맡은 자리', `${it.n} · ${y} · ${ch.length}명 바꿈`); svMgr379(); toast(`${it.n} — ${ch.length}명을 바꿨습니다`); }; }); };
+document.head.insertAdjacentHTML('beforeend', `<style id="v393css">
+.svq379.q393{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.l393{display:flex;align-items:center;gap:6px;min-width:0}.l393[hidden]{display:none}.l393 label{flex:1;min-width:0;overflow:hidden}
+.l393 select.sp393{flex:none;width:auto;max-width:112px;min-height:30px!important;height:30px;padding:0 6px;font-size:12.5px;border-radius:8px!important;margin:0}.l393 select[hidden]{display:none}
+</style>`);
 
 autoBdayNotice();
 render();
