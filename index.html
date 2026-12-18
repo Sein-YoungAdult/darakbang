@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v387';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v388';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -21992,10 +21992,10 @@ function dtFind382(){ const F = dtF382(), R = dtFindL382(), bad = !(svHM379(F.s)
   const row = x => `<div class="dtr382"><span class="nm"><b>${esc(x.n)}</b> <small>${esc(x.c ? cn(x.c) : '셀 없음')}</small>${tag(x)}</span>${x.b.why.length ? `<span class="why">${x.b.why.map(w => `<span class="nb379">${esc(w)}</span>`).join(' ')}</span>` : ''}</div>`;
   const list = L => { if (F.cell === '분류') return dtGrp387(L, row); if (!F.cell) return L.map(row).join(''); const G = new Map(); L.forEach(x => { const k = x.c || ''; if (!G.has(k)) G.set(k, []); G.get(k).push(x); }); const mine = myCell(); return [...G.keys()].sort((a, b) => (a === mine ? -1 : b === mine ? 1 : 0) || (a ? cn(a) : '힣').localeCompare(b ? cn(b) : '힣', 'ko')).map(k => `<h5 class="dtg382">${esc(k ? cn(k) : '셀 없음')} <small>${G.get(k).length}명</small></h5>${G.get(k).map(row).join('')}`).join(''); };
   const sec = (k, t, sub, L) => `<section class="card dtc382 ${k}" id="dtf_${k}"><div class="dts-h382"><b>${t} <em>${L.length}</em></b><span class="note">${sub}</span>${k === 'free' && L.length ? `<button type="button" class="btn s" onclick="dtCopyF382()">이름 복사</button>` : ''}</div>${L.length ? list(L) : '<p class="note" style="margin:6px 0 0">없어요.</p>'}</section>`;
-  return `<section class="card dtc382" id="dtq382"><div class="dtq382"><label>요일 <select onchange="dtSet382('d',this.value)">${SVDAY379.map(d => `<option value="${d}" ${F.d === d ? 'selected' : ''}>${svDayL379(d)}</option>`).join('')}</select></label><label>시작 <input type="time" value="${esc(F.s)}" onchange="dtSet382('s',this.value)"></label><label>끝 <input type="time" value="${esc(F.e)}" onchange="dtSet382('e',this.value)"></label><label class="dt">날짜 <span class="note">정하면 격주까지</span> <input type="date" value="${esc(F.date)}" onchange="dtSet382('date',this.value)"></label></div>
+  return `<section class="card dtc382" id="dtq382">${dtQ388(F)}
     <div class="svp379" style="margin-top:8px">${PRE.slice(0, 6).map(p => `<button type="button" class="${F.d === p[1] && F.s === p[2] && F.e === p[3] ? 'on' : ''}" onclick="dtPre382('${p[1]}','${p[2]}','${p[3]}')">${esc(p[0])}</button>`).join('')}</div>
     ${dtOpt387(F)}
-    ${bad ? '<p class="note warn379" style="margin:8px 0 0">끝 시간이 시작보다 늦어야 해요.</p>' : `<p class="note" style="margin:8px 0 0">${svNb379(`${yU}년 맡은 자리 기준 · 맡은 자리가 적힌 사람 ${R.rec} / ${R.all}명 · 안 적힌 사람은 가능으로 나와요`)}${yU !== yW ? ` <span class="nb379">(${yW}년 것이 아직 없어 ${yU}년 것으로 봐요)</span>` : ''}</p>`}</section>
+    ${bad ? '<p class="note warn379" style="margin:8px 0 0">끝 시간이 시작보다 늦어야 해요.</p>' : `<p class="note" style="margin:8px 0 0">${svNb379(`${yU}년 맡은 자리 기준 · 맡은 자리가 적힌 사람 ${R.rec} / ${R.all}명 · 안 적힌 사람은 가능으로 나와요`)}${F.d === '일' && dtWsTxt388() ? ` <span class="nb379">교회 부서 교사는 예배(${dtWsTxt388()}) 중 하나를 드릴 수 있어야 가능으로 봐요.</span>` : ''}${yU !== yW ? ` <span class="nb379">(${yW}년 것이 아직 없어 ${yU}년 것으로 봐요)</span>` : ''}</p>`}</section>
     ${bad ? '' : sec('free', '가능', svNb379('그 시간에 겹치는 자리 없음 · 교회 근처 · 자차 먼저'), R.free) + sec('maybe', '주에 따라 가능', svNb379('격주 · 돌아가며 맡는 자리 · 물어볼 사람'), R.maybe) + sec('busy', '겹침', '그 시간에 맡은 자리가 있음', R.busy)}`; }
 
 /* ② 로테이션 표 */
@@ -22195,7 +22195,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="v384css">
    · 소속 관리: 지금까지의 화면(소속 고치기 · 사람 넣기 · 명단 붙여넣기 · 셀 편성 기록) */
 const svYears385 = () => [...new Set([svNowY379(), S.year])].sort((a, b) => a - b);
 function svYear385(){ const Y = svYears385(); let y = +V2.svY379; if (!Y.includes(y)) { const has = v => [...SV379.m.values()].some(r => r.y === v && r.svc && r.svc.length); y = has(S.year) ? S.year : has(svNowY379()) ? svNowY379() : S.year; if (!Y.includes(y)) y = Y[0]; if (SV379.at || !svLive379()) V2.svY379 = y; } return y; }
-const svRows385 = y => dtMem382().map(([c, m]) => ({n:m.n, c, id:svId379(m), svc:((svRow379(svId379(m), y) || {}).svc || []).map(svFix383)}));
+const svRows385 = y => dtMem382().map(([c, m]) => { const svc = ((svRow379(svId379(m), y) || {}).svc || []).map(svFix383), seat = y === S.year ? String(cbSeat(m) || '').split(' · ').map(x => x.trim()).filter(Boolean) : []; return {n:m.n, c, id:svId379(m), svc, seat, tot:svc.length + seat.length}; });   /* v388 — seat = 다락방 자리 */
 const svFree385 = (r, d, s, e) => !r.svc.some(x => (x.d || '일') === d && ((!x.s && !x.e) || ((x.s || '00:00') < e && (x.e || '23:59') > s)));
 function svBlocks385(rows, d){ const L = svList379(), B = new Map();
   rows.forEach(r => r.svc.forEach(x => { if ((x.d || '일') !== d) return; const it = L.find(i => i.n === x.o), g = it ? it.g : '그 밖', m = g === '예배 섬김' ? /^(\d부|저녁예배|수요예배|금요예배|새벽예배)/.exec(x.o) : null, k = m ? (/부$/.test(m[1]) ? m[1] + ' 예배' : m[1]) : g === '예배 섬김' ? '예배 섬김 · 그 밖' : g;
@@ -22212,15 +22212,15 @@ function svTime385(rows){ const days = SVDAY379.filter(d => d === '일' || rows.
     <div class="m5ax">${[7, 10, 14, 17, 21].map(h => `<span style="left:${(h - 7) / 14 * 100}%">${h}시</span>`).join('')}</div>
     ${BL.map(blk).join('') || `<p class="note" style="margin:10px 0 0">${svDayL379(d)}에 맡은 자리가 적힌 사람이 아직 없어요.</p>`}</section>
     <p class="m5foot">${svNb379('이름을 누르면 그 사람 교적 카드가 열려요 · 당번을 짤 때 이 시간과 겹치는지 봅니다')}</p>`; }
-function svWho385(rows){ const f = V2.svF385 || '전체', has = rows.filter(r => r.svc.length), many = rows.filter(r => r.svc.length >= 3), N = f === '많음' ? [] : rows.filter(r => !r.svc.length).sort((a, b) => a.n.localeCompare(b.n, 'ko')), L = (f === '없음' ? [] : f === '많음' ? many : has).slice().sort((a, b) => b.svc.length - a.svc.length || a.n.localeCompare(b.n, 'ko')), q = v => `'${String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+function svWho385(rows){ const f = V2.svF385 || '전체', has = rows.filter(r => r.tot), many = rows.filter(r => r.tot >= 3), N = f === '많음' ? [] : rows.filter(r => !r.tot).sort((a, b) => a.n.localeCompare(b.n, 'ko')), L = (f === '없음' ? [] : f === '많음' ? many : has).slice().sort((a, b) => b.tot - a.tot || a.n.localeCompare(b.n, 'ko')), q = v => `'${String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
   const chip = (k, l, n) => `<button type="button" class="${f === k ? 'on' : ''}" onclick="V2.svF385='${k}';render()">${l} ${n}</button>`;
   return `<section class="card dtc385" id="svw385"><div class="m5q"><input id="svq385" placeholder="이름 · 셀 · 소속 찾기" autocomplete="off" oninput="svQ385(this.value)"><span class="svyc379">${chip('전체', '전체', rows.length)}${chip('없음', '자리 없음', rows.length - has.length)}${chip('많음', '세 곳 넘게', many.length)}</span></div>
-    ${L.map(r => `<div class="m5p" role="button" tabindex="0" data-k="${esc([r.n, r.c ? cnS(r.c) : '', r.svc.map(x => x.o + ' ' + x.p).join(' ')].join(' '))}" onclick="personCard(${esc(q(r.c || ''))},${esc(q(r.n))})"><div class="a"><b>${esc(r.n)}</b><small>${esc(r.c ? cn(r.c) : '셀 없음')}</small></div><div class="b">${r.svc.map(x => `<span>${esc(x.o)}${x.p || (x.c && x.c !== '매주') ? ` <small>${esc([x.p, x.c && x.c !== '매주' ? x.c : ''].filter(Boolean).join(' · '))}</small>` : ''}</span>`).join('')}</div></div>`).join('')}${!L.length && !N.length ? '<p class="note" style="margin:10px 0 0">해당하는 사람이 없어요.</p>' : ''}${N.length ? `<div class="m5no"><b>맡은 자리 없음 <small>${N.length}명</small></b><div class="m5nm">${N.map(r => `<span role="button" tabindex="0" data-k="${esc(r.n + ' ' + (r.c ? cnS(r.c) : ''))}" onclick="personCard(${esc(q(r.c || ''))},${esc(q(r.n))})">${esc(r.n)}${r.c ? ` <small>${esc(cnS(r.c))}</small>` : ''}</span>`).join('')}</div></div>` : ''}</section>
+    ${L.map(r => `<div class="m5p" role="button" tabindex="0" data-k="${esc([r.n, r.c ? cnS(r.c) : '', r.svc.map(x => x.o + ' ' + x.p).join(' '), r.seat.join(' ')].join(' '))}" onclick="personCard(${esc(q(r.c || ''))},${esc(q(r.n))})"><div class="a"><b>${esc(r.n)}</b><small>${esc(r.c ? cn(r.c) : '셀 없음')}</small></div><div class="b">${r.seat.map(x => `<span class="lk388">청년부 <small>${esc(x)}</small></span>`).join('')}${r.svc.map(x => `<span>${esc(x.o)}${x.p || (x.c && x.c !== '매주') ? ` <small>${esc([x.p, x.c && x.c !== '매주' ? x.c : ''].filter(Boolean).join(' · '))}</small>` : ''}</span>`).join('')}</div></div>`).join('')}${!L.length && !N.length ? '<p class="note" style="margin:10px 0 0">해당하는 사람이 없어요.</p>' : ''}${N.length ? `<div class="m5no"><b>맡은 자리 없음 <small>${N.length}명</small></b><div class="m5nm">${N.map(r => `<span role="button" tabindex="0" data-k="${esc(r.n + ' ' + (r.c ? cnS(r.c) : ''))}" onclick="personCard(${esc(q(r.c || ''))},${esc(q(r.n))})">${esc(r.n)}${r.c ? ` <small>${esc(cnS(r.c))}</small>` : ''}</span>`).join('')}</div></div>` : ''}</section>
     <p class="m5foot">${svNb379('이름을 누르면 그 사람의 맡은 자리를 더하거나 고쳐요')}</p>`; }
 function svQ385(v){ v = String(v || '').trim(); document.querySelectorAll('#svw385 [data-k]').forEach(el => { el.hidden = !!v && !el.dataset.k.includes(v); }); }
 function svGoFind385(){ V2.dtTab382 = '찾기'; Object.assign(dtF382(), {d:'일', s:'09:00', e:'11:00', date:''}); location.hash = '#duty'; }
 { const _v385 = V.svc; V.svc = () => { const old = _v385(); if (!S.role || !svAll379()) return old; const ready = svNeed382(), tab = ['시간', '사람', '관리'].includes(V2.svTab385) ? V2.svTab385 : '시간', Y = svYears385(), y = svYear385(), rows = svRows385(y);
-    const has = rows.filter(r => r.svc.length).length, many = rows.filter(r => r.svc.length >= 3).length, free = rows.filter(r => svFree385(r, '일', '09:00', '11:00')).length;
+    const has = rows.filter(r => r.tot).length, many = rows.filter(r => r.tot >= 3).length, free = rows.filter(r => svFree385(r, '일', '09:00', '11:00')).length;
     const tb = (k, l) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" ${tab === k ? 'aria-selected="true"' : ''} onclick="V2.svTab385='${k}';render()">${l}</button>`;
     const head = `<div class="dth382"><h2>맡은 자리</h2><span class="svyc379" id="svy385">${Y.map(v => `<button type="button" class="${v === y ? 'on' : ''}" onclick="V2.svY379=${v};render()">${v}</button>`).join('')}</span><a class="btn s" href="#duty">당번 ›</a></div>
       <div class="m5st"><div role="button" tabindex="0" onclick="V2.svTab385='사람';V2.svF385='전체';render()"><b>${has}<small> / ${rows.length}명</small></b><span>맡은 자리가 있는 사람</span></div><div class="hot" role="button" tabindex="0" onclick="svGoFind385()"><b>${free}<small>명</small></b><span>주일 9~11시에 비는 사람</span></div><div role="button" tabindex="0" onclick="V2.svTab385='사람';V2.svF385='많음';render()"><b>${many}<small>명</small></b><span>세 곳 넘게 맡은 사람</span></div></div>
@@ -22254,10 +22254,40 @@ function dtOpt387(F){ const N = {}; dtMem382().forEach(([c, m]) => { const k = d
   const ex = (on, k, l, call, tip) => `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" data-k="${k}" title="${tip}" onclick="${call}">${l} <small>${N[l] || 0}</small></button>`;
   const gr = (k, l, v) => `<button type="button" class="${g === k ? 'on' : ''}" data-g="${k}" onclick="dtSet382('cell',${v})">${l}</button>`;
   return `<div class="dto387" id="dtex387"><span class="lb">빼고 보기</span><span class="svyc379">${ex(F.nf, 'nf', '새가족', `dtSet382('nf',${!F.nf})`, '새가족 과정 중인 사람')}${ex(F.sp, 'sp', '특별관리', `dtSet382('sp',${!F.sp})`, '군복무 · 타지역 등')}${ex(la, 'la', '장결자', `dtSet382('la',${!la})`, `연속 ${CARE_RULE.long6}주 넘게 결석`)}</span></div>
-    <div class="dto387" id="dtgr387"><span class="lb">묶어 보기</span><span class="svyc379">${gr('', '이름순', 'false')}${gr('셀', '셀별', 'true')}${gr('분류', '분류별', `'분류'`)}</span></div>`; }
+    <div class="dto387" id="dtgr387"><span class="lb">묶어 보기</span><span class="svyc379">${gr('', '이름순', 'false')}${gr('셀', '셀별', 'true')}${gr('분류', '분류별', `'분류'`)}</span></div>${g === '분류' && Object.keys(N).length <= 1 ? `<div class="one388" id="dtone388">${svNb379(`지금은 모두 '${Object.keys(N)[0] || '출석자'}'라 한 묶음이에요 · 이 해 출석 기록이 쌓이면 결석자 · 장결자로 나뉘어요`)}</div>` : ''}`; }
 document.head.insertAdjacentHTML('beforeend', `<style id="v387css">
 .dto387{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-top:10px}.dto387 .lb{font-size:12.5px;color:var(--muted);white-space:nowrap;min-width:58px}.dto387 .svyc379{flex-wrap:wrap}.dto387 .svyc379 button{font-size:13px;padding:4px 11px;white-space:nowrap}.dto387 .svyc379 button small{font-weight:400}
 #dtex387 .svyc379 button.on{text-decoration:line-through;text-decoration-thickness:1px}
+</style>`);
+
+/* ==================== v388 (2026-12-18 회장 '예배 시간도 고려 — 교사는 1 · 2 · 3부 중 하나를 드려야' · '검색 칸을 다락방에 맞게') ====================
+   · 주일에 교회 부서(교사 등)를 맡고 예배 섬김 자리가 없는 사람은 1 · 2 · 3부 가운데 하나를 드릴 수 있어야 '가능' — 자기 자리 · 찾는 시간과 안 겹치는 예배가 하나도 없으면 '겹침', 남은 예배가 줄면 줄에 '예배는 ○부'
+   · 예배 시간은 소속 목록의 'N부 찬양대 · 찬양팀 · 방송팀' 시간에서(가장 늦게 모이는 때 ~ 끝) — 소속 관리에서 고치면 따라감
+   · 찾기 칸: 요일은 칩, 시작 · 끝 · 날짜는 다락방 입력 칸 모양 */
+function dtWs388(){ const L = svList379(), out = []; ['1부', '2부', '3부'].forEach(n => { const T = L.filter(x => x.g === '예배 섬김' && x.d === '일' && x.n.startsWith(n + ' ') && x.s && x.e); if (!T.length) return; out.push({n, s:T.map(x => x.s).sort().pop(), e:T.map(x => x.e).sort().pop()}); }); return out; }
+const dtWsTxt388 = () => dtWs388().map(w => `${w.n} ${w.s}~${w.e}`).join(' · ');
+function dtWorship388(id, d, s, e, date){ if (d !== '일') return null; const W = dtWs388(); if (!W.length) return null;
+  const y = svY382(date ? +date.slice(0, 4) : dtBaseY386()), r = svRow379(id, y); if (!r || !(r.svc || []).length) return null;
+  const L = svList379(), G = n => (L.find(x => x.n === n) || {}).g || '', sun = r.svc.map(svFix383).filter(x => (x.d || '일') === '일');
+  if (!sun.some(x => G(x.o) === '교회 부서') || sun.some(x => G(x.o) === '예배 섬김' || /^(\d부|저녁예배) /.test(x.o))) return null;   // 예배 섬김 자리가 있으면 그 예배를 드림
+  const hit = (w, a, b) => (a || '00:00') < w.e && (b || '23:59') > w.s, mine = W.filter(w => !sun.some(x => (x.s || x.e) && (x.c || '매주') === '매주' && hit(w, x.s, x.e))), left = mine.filter(w => !hit(w, s, e));
+  return {mine, left}; }
+{ const _b388 = dtBusy382; dtBusy382 = function(id, d, s, e, date){ const out = _b388(id, d, s, e, date); if (out.k === 'busy') return out; const w = dtWorship388(id, d, s, e, date); if (!w) return out;
+    if (!w.left.length) { out.k = 'busy'; out.why.push(w.mine.length ? `드릴 예배가 없음 (${w.mine.map(x => x.n).join(' · ')}와 겹침)` : '드릴 예배가 없음'); }
+    else if (w.left.length < w.mine.length) out.why.push(`예배는 ${w.left.map(x => x.n).join(' · ')}에`);
+    return out; }; }
+function dtQ388(F){ return `<div class="dq388"><div class="r"><span class="lb">요일</span><span class="svyc379" id="dtd388">${SVDAY379.map(d => `<button type="button" class="${F.d === d ? 'on' : ''}" data-d="${d}" onclick="dtSet382('d','${d}')">${d}</button>`).join('')}</span></div>
+    <div class="g"><label>시작<input type="time" value="${esc(F.s)}" onchange="dtSet382('s',this.value)"></label><label>끝<input type="time" value="${esc(F.e)}" onchange="dtSet382('e',this.value)"></label><label class="dt"><span>날짜 <small>정하면 격주까지 따져요</small></span><input type="date" value="${esc(F.date)}" onchange="dtSet382('date',this.value)"></label></div></div>`; }
+document.head.insertAdjacentHTML('beforeend', `<style id="v388css">
+.dq388 .r{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.dq388 .lb{font-size:12.5px;color:var(--muted);white-space:nowrap;min-width:58px}
+.dq388 .svyc379{flex-wrap:wrap}.dq388 .svyc379 button{font-size:13.5px;padding:5px 0;width:36px;text-align:center}
+.dq388 .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.dq388 .g label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}.dq388 .g label small{font-size:11.5px;white-space:nowrap}.dq388 .g .dt{grid-column:1/-1}
+.dq388 .g input{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;height:42px;min-height:42px;line-height:40px;margin:0;padding:0 12px;background:#fff;border:1px solid var(--line-2,#DDD9D4);border-radius:10px;box-shadow:none;font:inherit;font-size:15px;color:var(--fg,#2A2420);text-align:left}
+.dq388 .g input::-webkit-date-and-time-value{text-align:left;margin:0}.dq388 .g input:focus{outline:2px solid var(--primary);outline-offset:1px}
+@media (min-width:701px){.dq388 .g{grid-template-columns:150px 150px 240px;justify-content:start}.dq388 .g .dt{grid-column:auto}}
+.m5p .b span.lk388{background:var(--inset,#F8F5F1);border-color:transparent}
+.one388{margin-top:8px;font-size:12.5px;color:#8A5A12;background:#FFF6E5;border-radius:10px;padding:7px 10px;word-break:keep-all;line-height:1.5}
+@media (max-width:380px){.dq388 .svyc379 button{width:33px}}
 </style>`);
 
 autoBdayNotice();
