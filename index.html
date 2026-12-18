@@ -11596,7 +11596,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v397';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v398';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -19484,7 +19484,7 @@ function wk313(id){ const t = TASKS.find(x => x.id === id); if (!t) return; if (
   t.dfix = { from: std, why: '사역 보드 +1주', by: S.role, at: TODAYISO }; t.due = nw; log('할 일', '마감 바꿈', `${t.title} · ${md(old)} → ${md(nw)}`); render(); }
 /* ---------- 아래 시트 — 자리를 누르면 · 할 일 줄을 누르면 ---------- */
 function sheet318(html){ let d = document.getElementById('sh318'); if (!d) { d = document.createElement('div'); d.id = 'sh318'; (document.getElementById('page') || document.body).appendChild(d); }
-  d.innerHTML = `<div class="dim318" onclick="if (window.SHOFF342) sheetClose318()"></div><div class="sht318" role="dialog" aria-modal="true"><div class="gr318"></div><button type="button" class="x318" aria-label="닫기" onclick="shX349()">×</button>${html}</div>`; document.body.classList.add('sh318on'); }
+  d.innerHTML = `<div class="dim318" onclick="if (window.SHOFF342) sheetClose318()"></div><div class="sht318" role="dialog" aria-modal="true"><div class="xb398"><button type="button" class="x318" aria-label="닫기" onclick="shX349()">×</button></div><div class="gr318"></div>${html}</div>`; document.body.classList.add('sh318on'); }
 function sheetClose318(){ const d = document.getElementById('sh318'); if (d) d.remove(); document.body.classList.remove('sh318on'); V2.sh318 = null; }
 function sheetRe318(){ const w = V2.sh318; if (!w) return; if (w[0] === 'who') bdWho318(w[1], w[2]); else if (w[0] === 'task') taskSheet318(w[1]); }
 function bdWho318(id, r){ const e = EVENTS.find(x => String(x.id) === String(id)); if (!e) return; V2.sh318 = ['who', id, r]; const x = evT313(e).filter(t => t.owner === r), O = x.filter(opn313).sort(byDue313);
@@ -22496,6 +22496,16 @@ document.head.insertAdjacentHTML('beforeend', `<style id="v396css">
    · 서버에서 새로 받은 뒤(20초 · 돌아올 때) · 저장하며 새 줄 번호가 바뀐 뒤 화면을 감싼 render로 그림 — 옛 모습이 깜빡이지 않게 */
 CHANGELOG.unshift(['2026-12-18', '', '사역 보드 옛 화면 깜빡임 고침', [
   "다른 사람이 고친 것을 받아 오거나 새 줄을 저장한 뒤, 사역 보드 · 내 화면 등이 잠깐 옛 모습으로 보이던 것을 고쳤습니다"]]);
+
+/* ==================== v398 (2026-12-18 회장 '이것도 엑스 고정해줘') ====================
+   · 사역 보드 아래 시트(준비 공정 단계 · 자리별 · 할 일)의 ✕가 내려도 위 오른쪽에 그대로 — 높이 0 sticky 줄(.xb398) 안에 */
+{ const st398 = document.createElement('style'); st398.id = 'v398css'; st398.textContent = `
+.sht318 > .xb398{position:sticky;top:0;height:0;z-index:5}
+.sht318 > .xb398 > .x318{position:absolute;right:-8px;top:-2px;width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--paper,#fff);box-shadow:0 1px 6px rgba(34,30,27,.12);line-height:1}
+.sht318 h3{margin-right:44px!important}
+`; document.head.appendChild(st398); }
+CHANGELOG.unshift(['2026-12-18', '', '사역 보드 시트 ✕ 위에 고정', [
+  "사역 보드에서 준비 공정 단계 · 자리 · 할 일을 눌러 여는 아래 창에서, 아래로 내려도 ✕가 오른쪽 위에 그대로 있습니다"]]);
 
 autoBdayNotice();
 render();
