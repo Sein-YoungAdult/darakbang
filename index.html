@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v393';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v394';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -22348,6 +22348,25 @@ document.head.insertAdjacentHTML('beforeend', `<style id="v393css">
 .svq379.q393{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.l393{display:flex;align-items:center;gap:6px;min-width:0}.l393[hidden]{display:none}.l393 label{flex:1;min-width:0;overflow:hidden}
 .l393 select.sp393{flex:none;width:auto;max-width:112px;min-height:30px!important;height:30px;padding:0 6px;font-size:12.5px;border-radius:8px!important;margin:0}.l393 select[hidden]{display:none}
 </style>`);
+
+/* ==================== v394 (2026-12-18 회장 '굿뉴씨가 예배국 — 예배국으로 넣고 내부 이름을 굿뉴씨로(킹덤드림 · 테너처럼)') — 소속 고치기에 '다른 소속으로 옮기기': 그 소속 사람을 모두 고른 소속으로 옮기고 직책 앞에 팀 이름을 붙임 · 옮긴 뒤 빈 소속은 목록에서 지움 ==================== */
+{ const _i394 = svItem379; svItem379 = function(i){ _i394.apply(this, arguments); try { const it = svList379()[i], act = document.querySelector('#svi379 .act379'); if (!it || i < 0 || !act || document.getElementById('si_mv394') || svList379().length < 2) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = 'si_mv394'; b.textContent = '다른 소속으로 옮기기'; b.onclick = () => svMove394(i); act.insertBefore(b, act.querySelector('.ghost')); } catch (e) {} }; }
+function svMove394(i){ if (!svAll379()) return noPerm('회장 · 목양국장'); const L = svList379(), old = L[i]; if (!old) return; const rows = [...SV379.m.values()].filter(r => (r.svc || []).some(x => x.o === old.n)), ppl = new Set(rows.map(r => r.id)).size;
+  modal(`<div class="head"><div><small>맡은 자리 · ${esc(old.n)}</small><h3>다른 소속으로 옮기기</h3></div><button class="x" onclick="svMgr379()">×</button></div>
+  <div class="cont sv379m"><form class="form" id="svmv394"><div class="svw383" style="margin:0">${svNb379(`${old.n}에 적힌 사람 ${ppl}명(${rows.length}줄)을 · 고른 소속으로 옮겨요 · 시간은 옮겨 갈 소속 것으로 바뀌어요`)}</div>
+    <label>옮겨 갈 소속 <select id="mv_t">${L.map((x, k) => k === i ? '' : `<option value="${k}" ${x.n === '청년부 예배국' && old.g === '청년부' ? 'selected' : ''}>${esc(x.n)}${svTime379(x) ? ' · ' + esc(svTime379(x)) : ''}</option>`).join('')}</select></label>
+    <label>직책 앞에 붙일 팀 이름 <span class="note">비우면 안 붙여요</span> <input id="mv_p" maxlength="20" value="${esc(old.n.slice(0, 20))}" placeholder="예: 굿뉴씨" autocomplete="off"></label>
+    <label class="ck394"><input type="checkbox" id="mv_d" checked> 옮긴 뒤 '${esc(old.n)}' 소속은 목록에서 지우기</label>
+    <div class="act379"><button class="btn p">옮기기</button><button type="button" class="btn ghost" onclick="svMgr379()">취소</button></div></form></div>`, () => { const g = k => document.getElementById(k);
+    g('svmv394').onsubmit = async e => { e.preventDefault(); const f = e.target; if (f.dataset.busy) return; const to = svList379()[+g('mv_t').value]; if (!to || to.n === old.n) { toast('옮겨 갈 소속을 골라 주세요'); return; } const pre = svClean379(g('mv_p').value, 20).replace(/[|§]/g, ''), del = g('mv_d').checked;
+      const ch = rows.map(r => { const svc = []; let had = null; (r.svc || []).forEach(x => { const y = Object.assign({}, x); if (y.o === to.n) had = y; svc.push(y); });
+        const out = []; svc.forEach(y => { if (y.o !== old.n) { out.push(y); return; } const p = [pre, y.p].filter(Boolean).join(' · ').slice(0, 40); if (had) { if (p && !String(had.p || '').includes(p)) had.p = [had.p, p].filter(Boolean).join(' · ').slice(0, 40); return; } had = Object.assign(y, {o:to.n, p, d:to.d, s:to.s, e:to.e}); out.push(had); });
+        return {id:r.id, y:r.y, svc:out}; });
+      f.dataset.busy = 1; const j = ch.length ? await svPut379(ch) : {ok:true}; if (!j.ok) { delete f.dataset.busy; toast('옮기지 못했습니다 — ' + (j.error || '다시 해 주세요')); return; }
+      let okL = true; if (del) { const L2 = svList379().map(x => Object.assign({}, x, {pos:x.pos.slice()})).filter(x => x.n !== old.n); okL = await svListSave379(L2); } delete f.dataset.busy;
+      log('목양', '맡은 자리', `${old.n} → ${to.n} · ${ppl}명 옮김${pre ? ' · ' + pre : ''}`); svMgr379(); toast(`${ppl}명을 ${to.n}(으)로 옮겼습니다${del && !okL ? ' · 소속 지우기는 못 했어요' : ''}`); }; }); }
+document.head.insertAdjacentHTML('beforeend', `<style id="v394css">.ck394{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:13.5px!important;color:var(--fg)!important}.ck394 input{width:auto;margin:0}</style>`);
 
 autoBdayNotice();
 render();
