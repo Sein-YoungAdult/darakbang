@@ -9372,7 +9372,7 @@ SENT.누구에게 = [() => DATA.contacts, 'id'];
 function kitContacts113(){ const q = (V2.kq || '').trim(), can = ctCan113(), rows = DATA.contacts.filter(c => !q || (c.cat + c.what + c.who + c.note + c.mine + c.how).includes(q)), cats = [...new Set(rows.map(c => c.cat))]; ctIds113();
   return `<div class="sechead" style="gap:8px;flex-wrap:wrap">${can ? `<button class="btn p s" id="ctnew" onclick="contactForm113()">＋ 등록</button>` : ''}<button class="btn s" id="ctdown" onclick="ctXlsDown113()">엑셀로 받기</button>${can ? `<button class="btn s" id="ctup" onclick="ctXlsPick113()">엑셀 올리기</button>` : typeof SRV !== 'undefined' && SRV.on && !ctLive113() ? '<span class="note">서버를 새 판으로 올리면 등록 · 고치기가 열립니다</span>' : ''}<input class="btn" id="kq" style="margin-left:auto;min-width:200px" placeholder="예: 버스, 현수막, 출입" value="${esc(q)}" oninput="V2.kq=this.value;clearTimeout(window._kq);window._kq=setTimeout(()=>{render();const k=document.getElementById('kq');k.focus();k.setSelectionRange(k.value.length,k.value.length)},250)"></div>
       ${can ? '<p class="note" style="margin:0 0 6px">줄을 누르면 고칩니다. 분류는 줄에 적은 대로 생기고, 그 분류의 줄이 없어지면 사라집니다.</p>' : ''}
-      ${cats.map(c => `<div class="grp">${esc(c) || '분류 없음'}</div><div class="ctable">${rows.filter(r => r.cat === c).map(r => `<div class="crow" ${can ? `role="button" tabindex="0" style="cursor:pointer" onclick="contactForm113(${r.id})" onkeydown="if(event.key==='Enter')contactForm113(${r.id})"` : ''}><div><b>${r.star ? '★ ' : ''}${esc(r.what)}</b></div><div><b>${esc(r.who)}</b><small>우리 쪽 ${esc(r.mine) || '—'} · ${esc(r.how) || '—'}</small></div><div><small>${esc(r.note)}</small></div></div>`).join('')}</div>`).join('') || '<div class="empty">없음</div>'}`; }
+      ${cats.map(c => `<div class="grp">${esc(c) || '분류 없음'}</div><div class="ctable">${rows.filter(r => r.cat === c).map(r => `<div class="crow" ${can ? `role="button" tabindex="0" style="cursor:pointer" onclick="contactForm113(${r.id})" onkeydown="if(event.key==='Enter')contactForm113(${r.id})"` : ''}><div><b>${r.star ? '★ ' : ''}${esc(r.what)}</b></div><div><b>${esc(r.who)}</b><small>우리 쪽 ${esc(r.mine) || '—'} · ${esc(r.how) || '—'}</small>${typeof coTag395 === 'function' ? coTag395(r.who) : ''}</div><div><small>${esc(r.note)}</small></div></div>`).join('')}</div>`).join('') || '<div class="empty">없음</div>'}`; }
 function contactForm113(id){ if (!ctCan113()) { noPerm('임원 · 지도목사 · 부장'); return; } const c = id ? DATA.contacts.find(x => x.id === id) : null, x = c || {cat:'', what:'', who:'', how:'', mine:S.role, note:'', star:false}, cats = [...new Set(DATA.contacts.map(k => k.cat).filter(Boolean))], inp = (l, i, v, ph, list) => `<label>${l} <input id="${i}" value="${esc(v || '')}" placeholder="${ph || ''}" maxlength="120" ${list ? `list="${list}" autocomplete="off"` : ''}></label>`;
   modal(`<div class="head"><div><small>자료집 · 누구에게</small><h3>${c ? '고치기' : '등록'}</h3><small>무엇을 누구에게 묻는지 한 줄. ${c && c.at ? `고친 사람 ${esc(c.by || '')} · ${esc(c.at)}` : ''}</small></div><button class="x" onclick="closeModal()">×</button></div>
   <div class="cont"><datalist id="dl_ctcat">${cats.map(k => `<option value="${esc(k)}">`).join('')}</datalist><datalist id="dl_ctrole">${[...OFFICERS, '지도목사', '부장'].map(k => `<option value="${k}">`).join('')}</datalist><form class="form" id="ctf">
@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v394';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v395';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -22367,6 +22367,98 @@ function svMove394(i){ if (!svAll379()) return noPerm('회장 · 목양국장');
       let okL = true; if (del) { const L2 = svList379().map(x => Object.assign({}, x, {pos:x.pos.slice()})).filter(x => x.n !== old.n); okL = await svListSave379(L2); } delete f.dataset.busy;
       log('목양', '맡은 자리', `${old.n} → ${to.n} · ${ppl}명 옮김${pre ? ' · ' + pre : ''}`); svMgr379(); toast(`${ppl}명을 ${to.n}(으)로 옮겼습니다${del && !okL ? ' · 소속 지우기는 못 했어요' : ''}`); }; }); }
 document.head.insertAdjacentHTML('beforeend', `<style id="v394css">.ck394{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:13.5px!important;color:var(--fg)!important}.ck394 input{width:auto;margin:0}</style>`);
+
+/* ==================== v395 (2026-12-18 회장 '교회 조직 B · 누구에게와 잇기 권장대로') — 조직 화면 '교회 조직' 탭(찾기 목록 · 원본 그림)
+   · 설정 '교회조직.YYYY'(목록) · '교회조직.YYYY.그림'(드라이브 주소) — 쓰기 회장 · 관리자, 읽기 리더 모두(서버 2026-12-18d)
+   · 이름은 서버에만(공개 화면 코드에는 국 · 부서 이름만) · 자료집 › 누구에게 줄마다 올해 담당 · 교회 조직 부서 줄에 '묻는 일 N' ==================== */
+var SRV395 = '2026-12-18d'; SRV_WANT = SRV395;
+const COTAB395 = '교회 조직';
+/* 예시(서버 없을 때) — 2027 교회 조직도의 국 · 부서 이름만. 사람 이름은 서버의 설정 '교회조직.YYYY'에 */
+const CO0_395 = [['예배사역국', '성례부,의전부,방송/미디어,촬영부,강단미화,예배안내'], ['선교사역국', '국내외선교부,실업인선교부,군선교부,학원선교부,다민족부,의료선교부'], ['교육사역국', '장학부,SBS(성경대학),성경다독부,교회학교연합회,새벽묵상,청새,이단 동성애 대책부'], ['교구사역국', '구역연합회,새가족부,주방관리,구제부'],
+  ['기도사역국', '화요중보,교회학교중보,찬양대중보,구역연합회중보,주일중보,기독학교중보,전도사역중보'], ['총무사역국', '시설관리부,차량관리,차량운행,주차관리부,화단관리'], ['365전도사역국', '이슬비전도부,바자회부,행복나눔축제'], ['기독교문화사역국', '디자인부,절기축제,홍보출판,D.P,공연기획,책사랑부'],
+  ['친교사역국', '레포츠부,애경사부,카페,홈페이지'], ['찬양사역국', '찬양대연합회,찬양팀연합회'], ['30주년 준비 위원회', '위원장'], ['기독학교', '총괄 디렉터,교장,교목,교무,교육기획,감사'],
+  ['목회 · 행정', '목회고문,부담임,협동목사,심방장로,설교장로,대외협력실,행정실,관리실,재정부'], ['당회 아래 모임', '장로회 회장,장립집사회 회장,제직회 서기,제직회 감사,권사회 총회장']].map(([g, d]) => '@' + g + '|' + '§' + d.split(',').map(x => x + '|').join('§')).join('§');
+const CO395 = {live:{}, row:{}, pic:{}, picRow:{}, sample:null};
+const coClean395 = (v, n) => String(v === undefined || v === null ? '' : v).replace(/[<>"'`\\|§\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+function coParse395(t){ const G = []; String(t || '').split('§').forEach(x => { const c = x.split('|'); if (c.length !== 2) return; const a = c[0].trim(), b = c[1].trim(); if (/^@/.test(a)) { if (a.slice(1).trim()) G.push({g:a.slice(1).trim(), head:b, rows:[]}); } else if (a) { if (!G.length) G.push({g:'그 밖', head:'', rows:[]}); G[G.length - 1].rows.push({d:a, n:b}); } }); return G; }
+const coStr395 = G => G.map(g => ['@' + coClean395(g.g, 40) + '|' + coClean395(g.head, 40), ...g.rows.map(r => coClean395(r.d, 40) + '|' + coClean395(r.n, 40))].join('§')).join('§');
+/* 붙여넣기 글 — '@국 이름 | 국장' 줄 아래 '부서 | 담당' 줄 */
+function coFromText395(t){ const G = []; String(t || '').split(/\r?\n/).forEach(l => { l = l.trim(); if (!l || /^#/.test(l)) return; const i = l.indexOf('|'), a = coClean395(i < 0 ? l : l.slice(0, i), 41), b = coClean395(i < 0 ? '' : l.slice(i + 1), 40);
+  if (/^@/.test(a)) { const g = a.slice(1).trim(); if (g) G.push({g, head:b, rows:[]}); } else if (a) { if (!G.length) G.push({g:'그 밖', head:'', rows:[]}); G[G.length - 1].rows.push({d:a.slice(0, 40), n:b}); } }); return G; }
+const coText395 = G => G.map(g => ['@' + g.g + (g.head ? ' | ' + g.head : ''), ...g.rows.map(r => r.d + ' | ' + r.n)].join('\n')).join('\n\n');
+const coLive395 = () => typeof SRV !== 'undefined' && SRV.on && SRV.ready && !!SRV.tok;
+const coDefY395 = () => { const d = new Date(), n = d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear(); return Math.max(n, +S.year || 0); };   /* 회장 12-18 '2027년도판은 2027로' */
+const coCan395 = () => ['회장', '마스터'].includes(S.role);
+{ const _sd395 = CODEC['설정'].dec; CODEC['설정'].dec = R => { _sd395(R); try { R.forEach(x => { const k = CV.s(x['키']), m = /^교회조직\.(20\d\d)(\.그림)?$/.exec(k); if (!m) return; if (m[2]) { CO395.picRow[m[1]] = true; CO395.pic[m[1]] = CV.s(x['값']); } else { CO395.row[m[1]] = true; CO395.live[m[1]] = coParse395(CV.s(x['값'])); } }); } catch (e) { console.error('v395 교회 조직', e); } }; }
+/* 보는 해의 것 — 없으면 앞 해 것(해 넘길 때 새 조직도가 나오기 전) */
+function coGet395(){ const y = +S.year || THIS_YEAR;
+  if (coLive395()) { const ys = Object.keys(CO395.live).map(Number).filter(v => v <= y && CO395.live[v] && CO395.live[v].length).sort((a, b) => b - a); const u = ys[0] || Object.keys(CO395.live).map(Number).filter(v => CO395.live[v] && CO395.live[v].length).sort((a, b) => a - b)[0] || null; return {y:u, G:u ? CO395.live[u] : [], own:u === y, pic:CO395.pic[u || y] || ''}; }
+  return {y:coDefY395(), G:CO395.sample || (CO395.sample = coParse395(CO0_395)), own:true, pic:'', sample:!CO395.sample.some(g => g.rows.some(r => r.n))}; }
+/* 누구에게 칸 → 교회 조직 줄. 국 · 부서 이름이 들어 있으면 이음(예전 이름은 몇 가지 바꿔 읽음) */
+const COAL395 = [['교회 선교국', '선교사역국'], ['중보기도사역국', '기도사역국'], ['사무실', '행정실'], ['다문화예배부', '다민족부'], ['바자회', '바자회부']];
+const coMatchable395 = g => /국$/.test(g.g) || g.g === '목회 · 행정';
+function coMatch395(who){ const o = coGet395(); let w = String(who || ''); if (!w.trim() || !o.G.length) return null; COAL395.forEach(([a, b]) => { if (w.includes(a) && !w.includes(b)) w += ' ' + b; });
+  let best = null; o.G.filter(coMatchable395).forEach(g => { g.rows.forEach(r => { if (r.d.length >= 2 && w.includes(r.d) && (!best || r.d.length > best.r.d.length || best.head)) best = {g, r}; }); if (!best && w.includes(g.g)) best = {g, r:{d:'국장', n:g.head}, head:true}; });
+  return best ? {y:o.y, g:best.g.g, d:best.r.d, n:best.r.n, head:!!best.head} : null; }
+function coTag395(who){ const m = coMatch395(who); if (!m) return ''; return `<small class="cotag395"><span class="pill navy">${m.y || ''} 담당</span> <b>${esc(m.n || '—')}</b> <a href="#org" onclick="event.stopPropagation();V2.otab='${COTAB395}';V2.coq='${esc(m.head ? m.g : m.d).replace(/'/g, '')}';go('org');return false">${esc(m.g)} › ${esc(m.d)}</a></small>`; }
+function coAsks395(){ const M = new Map(); if (!isOfficerUp() || !DATA.contacts) return M; DATA.contacts.forEach(c => { const m = coMatch395(c.who); if (!m) return; const k = m.g + '|' + m.d; M.set(k, (M.get(k) || 0) + 1); }); return M; }
+const COCHIP395 = ['주차', '차량', '방송', '카페', '새가족', '행정실', '재정부'];
+function coView395(){ const o = coGet395(), q = (V2.coq || '').trim(), A = coAsks395(), ph = isPhone220(), can = coCan395();
+  const hl = s => { s = esc(s || ''); if (!q) return s; const e = esc(q); return e ? s.split(e).join(`<mark>${e}</mark>`) : s; };
+  const hitG = g => (g.g + ' ' + g.head).includes(q), hitR = r => (r.d + ' ' + r.n).includes(q);
+  const shown = o.G.map(g => ({g, rows:!q || hitG(g) ? g.rows : g.rows.filter(hitR)})).filter(x => !q || hitG(x.g) || x.rows.length);
+  const ask = (g, r) => { const n = A.get(g.g + '|' + r.d); return n ? ` <a class="pill warn coask395" href="#kit" onclick="event.stopPropagation();V2.ktab='누구에게';V2.kq='${esc(r.d).replace(/'/g, '')}';go('kit');return false" title="자료집 › 누구에게에서 이 부서에 묻는 일">묻는 일 ${n}</a>` : ''; };
+  const row = (g, r) => `<div class="corow395"><span>${hl(r.d)}${ask(g, r)}</span><b>${hl(r.n) || '—'}</b></div>`;
+  const card = x => { const g = x.g, cnt = x.rows.length === g.rows.length ? g.rows.length + '곳' : `${x.rows.length} / ${g.rows.length}곳`, hd = `<b class="cog395">${hl(g.g)}</b>${g.head ? `<span class="note cohd395">국장 ${hl(g.head)}</span>` : ''}`;
+    return ph ? `<details class="card cocard395" ${q ? 'open' : ''}><summary>${hd}<span class="note" style="margin-left:auto;white-space:nowrap">${cnt}</span></summary><div>${x.rows.map(r => row(g, r)).join('')}</div></details>`
+      : `<div class="card cocard395"><div class="cohead395">${hd}</div>${x.rows.map(r => row(g, r)).join('')}</div>`; };
+  const tools = `<div class="cobar395"><input class="btn" id="coq395" placeholder="부서 · 이름 찾기" value="${esc(q)}" enterkeyhint="search" oninput="V2.coq=this.value;clearTimeout(window._coq);window._coq=setTimeout(()=>{render();const k=document.getElementById('coq395');if(k){k.focus();k.setSelectionRange(k.value.length,k.value.length)}},250)">${o.pic ? `<a class="btn s" id="copic395" href="${esc(o.pic)}" target="_blank" rel="noopener">원본 그림 보기</a>` : ''}${can ? `<button class="btn s" id="coedit395" onclick="coEdit395()">고치기</button>` : ''}</div>
+    <div class="chips" style="margin:8px 0 0"><span class="note" style="align-self:center;margin-right:4px">자주 찾는 곳</span>${COCHIP395.map(c => `<button class="${q === c ? 'on' : ''}" onclick="V2.coq=V2.coq==='${c}'?'':'${c}';render()">${c}</button>`).join('')}</div>
+    ${q ? `<p class="cosum395">'${esc(q)}' — ${shown.length}곳에서 찾음 <button class="btn ghost s" onclick="V2.coq='';render()">다 보기</button></p>` : ''}
+    ${o.sample && !coLive395() ? `<p class="cosum395">예시 — 국 · 부서 이름만 있어요. 담당 이름은 로그인하면 보여요.</p>` : ''}${coLive395() && !o.y ? `<p class="cosum395">아직 ${S.year} 교회 조직을 넣지 않았어요.${can ? " '고치기'에서 조직도 내용을 붙여 넣어 주세요." : ''}</p>` : coLive395() && !o.own ? `<p class="cosum395">${S.year} 것을 아직 넣지 않아 ${o.y} 교회 조직을 보여 드려요.</p>` : ''}`;
+  return `<div class="card coTop395">${tools}</div><div class="cogrid395">${shown.map(card).join('')}</div>${q && !shown.length ? '<div class="empty">찾는 부서 · 이름이 없어요</div>' : ''}`; }
+function coEdit395(yy){ if (!coCan395()) { noPerm('회장 · 관리자'); return; } const y = +yy || coDefY395(), cur = coLive395() ? (CO395.live[y] || []) : coGet395().G, pic = coLive395() ? (CO395.pic[y] || '') : '';
+  modal(`<div class="head"><div><small>조직 · 교회 조직</small><h3>교회 조직 고치기</h3><small>교회 조직도를 줄로 옮겨 붙여 넣어요. 해마다 새로 넣으면 지난해 것은 그대로 남아요.</small></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><form class="form" id="cof395" onsubmit="event.preventDefault();coSave395()">
+    <label>몇 년도 조직도 <select id="co_y" onchange="coEdit395(this.value)">${[y - 1, y, y + 1].map(v => `<option value="${v}" ${v === y ? 'selected' : ''}>${v}년${coLive395() && CO395.live[v] && CO395.live[v].length ? ' · 넣은 것 있음' : ''}</option>`).join('')}</select></label>
+    <div class="cohelp395">'@국 이름 | 국장'으로 묶음을 열고, 그 아래 '부서 | 담당'을 한 줄에 하나씩 적어요. 두 사람이면 '방성택 · 홍동희'처럼.</div>
+    <label>목록 <textarea id="co_t" rows="14" spellcheck="false" placeholder="@예배사역국 | 최동길&#10;성례부 | 최동길&#10;의전부 | 이정희B">${esc(coText395(cur))}</textarea></label>
+    <label>원본 그림 주소 <input id="co_p" value="${esc(pic)}" placeholder="구글 드라이브에 올린 조직도 그림의 공유 주소"></label>
+    <p class="cohelp395" id="co_cnt"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="co_go">저장</button><button type="button" class="btn" onclick="closeModal()">취소</button></div></form></div>`, () => { const t = document.getElementById('co_t'), n = document.getElementById('co_cnt'), up = () => { const G = coFromText395(t.value); n.textContent = `${G.length}묶음 · ${G.reduce((a, g) => a + g.rows.length, 0)}곳`; }; t.addEventListener('input', up); up(); }); }
+async function coSave395(){ if (!coCan395()) { noPerm('회장 · 관리자'); return; } const y = +(document.getElementById('co_y') || {}).value || coDefY395(), G = coFromText395(document.getElementById('co_t').value), p = document.getElementById('co_p').value.trim(), v = coStr395(G);
+  if (p && !/^https:\/\/(docs|drive)\.google\.com\/[^\s<>"']*$/.test(p)) { toast('그림 주소는 구글 드라이브 주소만 돼요'); return; }
+  if (v.length > 8000 || G.reduce((a, g) => a + 1 + g.rows.length, 0) > 250) { toast('너무 길어요 — 250줄 · 8000자까지예요'); return; }
+  if (coLive395()) { if (!srvAtLeast(SRV395)) { toast('서버 새 판(2026-12-18d)을 올린 뒤에 저장됩니다'); return; }
+    const put = async (k, val, has, desc) => { const row = {키:k, 값:val}, neo = Object.assign({설명:desc}, row); let j = await api('write', {tab:'설정', op:has ? 'update' : 'insert', row:has ? row : neo});
+      if (!j.ok && /이미 있는 줄/.test(j.error || '')) j = await api('write', {tab:'설정', op:'update', row}); if (!j.ok && /찾지 못했/.test(j.error || '')) j = await api('write', {tab:'설정', op:'insert', row:neo}); return j; };
+    let j = await put('교회조직.' + y, v, CO395.row[y], `${y} 교회 조직 — 조직 › 교회 조직`); if (!j.ok) { toast('저장하지 못했습니다 — ' + (j.error || '다시 해 주세요')); return; } CO395.row[y] = true; CO395.live[y] = coParse395(v);
+    if (p !== (CO395.pic[y] || '')) { j = await put('교회조직.' + y + '.그림', p, CO395.picRow[y], `${y} 교회 조직도 그림 주소`); if (!j.ok) { toast('목록은 저장했고 그림 주소는 못 했어요 — ' + (j.error || '')); return; } CO395.picRow[y] = true; CO395.pic[y] = p; } }
+  else CO395.sample = coParse395(v);
+  log('조직', '교회 조직', `${y} · ${G.length}묶음`); closeModal(); render(); toast(`${y}년 교회 조직을 저장했습니다`); }
+/* 조직 화면 탭 — '내 역할' 뒤에 '교회 조직' */
+{ const _org395 = V.org, tb = on => `<button class="${on ? 'on' : ''}" id="otab395" onclick="V2.otab='${COTAB395}';render()">${COTAB395}</button>`;
+  V.org = function(){ if (V2.otab !== COTAB395) { const h = String(_org395.apply(this, arguments)); return h.replace(/(<button[^>]*id="otab166"[^>]*>[^<]*<\/button>)/, m => m + tb(false)); }
+    V2.otab = '조직도 · 셀 편성'; let h = String(_org395.apply(this, arguments)); V2.otab = COTAB395; const i = h.indexOf('</span></div>', h.indexOf('class="tabs"'));
+    const head = h.slice(0, i).replace(/<h2>[^<]*<\/h2>/, `<h2>${COTAB395} ${coGet395().y || S.year}</h2>`).replace(/ class="on"/g, ' class=""').replace(/<div class="eyebrow">[^<]*<\/div>/, '<div class="eyebrow">자료 · 교회 조직</div>');
+    setTimeout(() => { const t = document.querySelector('#otab395.on'); if (t && t.parentElement && t.parentElement.scrollWidth > t.parentElement.clientWidth) t.parentElement.scrollLeft = t.offsetLeft - 8; }, 0);   /* 폰 — 탭 줄이 넘치면 켜진 '교회 조직'이 보이게 */
+    return head + tb(true) + '</span></div>' + coView395(); }; }
+/* 자료집 › 누구에게 등록 창 — '누구에게' 칸에서 교회 조직 부서 고르기 */
+{ const _cf395 = contactForm113; contactForm113 = function(){ const r = _cf395.apply(this, arguments); const o = coGet395(), inp = document.getElementById('ct_o');
+    if (inp && o.G.length) { inp.setAttribute('list', 'dl_co395'); inp.setAttribute('autocomplete', 'off'); inp.insertAdjacentHTML('afterend', `<datalist id="dl_co395">${o.G.filter(coMatchable395).flatMap(g => g.rows.map(x => `<option value="${esc(g.g)} ${esc(x.d)}">${esc(x.n || '')}</option>`)).join('')}</datalist>`);
+      inp.placeholder = '교회 조직에서 부서 고르기 · 개인 이름은 적지 않기'; } return r; }; }
+(function(){ const st = document.createElement('style'); st.textContent = `
+.cotag395{display:block;margin-top:3px;word-break:keep-all}.cotag395 .pill{font-size:var(--fs11,11px)}.cotag395 a{color:var(--muted,#7a6f66);white-space:nowrap;font-size:12px;text-decoration:none}.cotag395 a:hover{text-decoration:underline}
+.coTop395{word-break:keep-all}.cobar395{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cobar395 #coq395{flex:1;min-width:160px;text-align:left}
+.cosum395{margin:8px 0 0;font-size:13px;color:var(--muted,#7a6f66);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cogrid395{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start;margin-top:10px}
+.cocard395{padding:12px 14px;margin:0;box-shadow:none;word-break:keep-all;overflow-wrap:normal}.cocard395 summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.cocard395 summary::-webkit-details-marker{display:none}
+.cohead395{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:4px}.cog395{font-size:14px}.cohd395{white-space:nowrap}
+.corow395{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.corow395>b{white-space:nowrap}.corow395 mark,.cohead395 mark,.cocard395 summary mark{background:#fde68a;border-radius:3px;padding:0 1px}
+.coask395{font-size:var(--fs11,11px);white-space:nowrap;text-decoration:none;margin-left:4px}
+.cohelp395{font-size:13px;color:var(--muted,#7a6f66);margin:0;word-break:keep-all}
+#co_t{font-family:inherit;line-height:1.6}
+@media (max-width:700px){.cogrid395{grid-template-columns:1fr}.cocard395{padding:10px 12px}}`; document.head.appendChild(st); })();
 
 autoBdayNotice();
 render();
