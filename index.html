@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v382';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v383';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -21923,7 +21923,7 @@ V.svc = () => { if (!S.role || !svAll379()) return lockView('svc'); const ready 
   const grp = SVGRP379.filter(g => L.some(x => x.g === g)).concat([...new Set(L.map(x => x.g))].filter(g => !SVGRP379.includes(g))), mem = cvMem().filter(([c, m]) => m.n), cnt = yy => mem.filter(([c, m]) => { const r = svRow379(svId379(m), yy); return r && r.cell; }).length, pv = mem.filter(([c, m]) => m.prevCell).length;
   return `<div id="svp382" class="sv379m dtp382"><div class="dth382"><h2>맡은 자리</h2><a class="btn s" href="#duty">당번 ›</a></div>
     <p class="note" style="margin:0 0 10px">${svNb379('소속마다 섬기는 사람과 시간 · 당번을 짤 때 이 시간과 겹치는지 봐요')}</p>${svNote382(ready)}
-    <section class="card dtc382"><div class="svt379"><span class="note">${svNb379('사람 수 기준 해 · 해마다 따로 적어요')}</span><span class="svyc379">${Y.map(v => `<button type="button" class="${v === y ? 'on' : ''}" onclick="V2.svY379=${v};render()">${v}</button>`).join('')}</span><button type="button" class="btn s" id="svnew379" onclick="svItem379(-1)">+ 소속 더하기</button></div>
+    <section class="card dtc382"><div class="svt379"><span class="note">${svNb379('사람 수 기준 해 · 해마다 따로 적어요')}</span><span class="svyc379">${Y.map(v => `<button type="button" class="${v === y ? 'on' : ''}" onclick="V2.svY379=${v};render()">${v}</button>`).join('')}</span><button type="button" class="btn s" id="svnew379" onclick="svItem379(-1)">+ 소속 더하기</button><button type="button" class="btn s" id="svpaste383" style="margin-left:0" onclick="svPaste383()">명단 붙여넣기</button></div>
     ${grp.map(g => `<b class="svg379">${esc(g)}</b>${L.map((x, i) => x.g !== g ? '' : `<div class="svl379"><div class="a"><b>${esc(x.n)}</b> <small>${esc(svTime379(x))}</small>${x.pos.length ? `<div class="note">${esc(x.pos.join(' · '))}</div>` : ''}</div><div class="r"><button type="button" class="btn s" onclick="svPeople379(${i},${y})">사람 ${svCount379(x.n, y)}명 ›</button><button type="button" class="btn s ghost" onclick="svItem379(${i})">고치기</button></div></div>`).join('')}`).join('') || '<p class="note">아직 소속이 없어요 — 더해 주세요.</p>'}</section>
     <div class="svsnap379"><b>셀 편성 기록</b> <span class="note">${svNb379('해마다 한 번 남겨 두면 · 같은 셀이었던 사람을 셈해요')}</span>
       <div class="r"><button type="button" class="btn s" id="svsn0_379" onclick="svSnap379(${S.year})">${S.year}년 편성 남기기 <small>${cnt(S.year)} / ${mem.length}</small></button><button type="button" class="btn s" id="svsn1_379" onclick="svSnap379(${S.year - 1})"${pv ? '' : ' disabled'}>${S.year - 1}년 남기기 <small>전년 셀 칸 ${pv}명</small></button></div></div></div>`; };
@@ -21969,7 +21969,7 @@ function svY382(y){ const Y = new Set([...SV379.m.values()].filter(r => r.svc &&
 /* k: free 가능 · maybe 주에 따라(격주 · 돌아가며 · 시간 안 적힘) · busy 겹침 */
 function dtBusy382(id, d, s, e, date){ const y = svY382(date ? +date.slice(0, 4) : svNowY379()), r = svRow379(id, y), out = {k:'free', why:[], none:!r || !(r.svc || []).length, how:(r && r.how) || ''}; if (!r) return out;
   const wk = date ? Math.ceil(+date.slice(8, 10) / 7) : 0;
-  (r.svc || []).forEach(x => { if ((x.d || '일') !== d) return; const lab = x.o + (x.s || x.e ? ` ${x.s}~${x.e}` : '');
+  (r.svc || []).map(svFix383).forEach(x => { if ((x.d || '일') !== d) return; const lab = x.o + (x.s || x.e ? ` ${x.s}~${x.e}` : '');
     if (!x.s && !x.e) { out.why.push(lab + ' (시간 안 적힘)'); if (out.k === 'free') out.k = 'maybe'; return; }
     if (!((x.s || '00:00') < e && (x.e || '23:59') > s)) return;
     const c = x.c || '매주', hit = c === '매주' ? 1 : /1·3/.test(c) ? (wk ? ([1, 3].includes(wk) ? 1 : 0) : 2) : /2·4/.test(c) ? (wk ? ([2, 4].includes(wk) ? 1 : 0) : 2) : 2;
@@ -22111,6 +22111,61 @@ document.head.insertAdjacentHTML('beforeend', `<style id="v382css">
 .dtx382{padding:4px 0}.dtx382 + .dtx382{border-top:1px solid var(--line2);margin-top:8px;padding-top:12px}.dtx382 summary{cursor:pointer;font-size:14px;font-weight:700}.dtx382 summary .note{font-weight:400;margin-left:6px}
 .dtq2_382{grid-template-columns:1fr!important}.dtq2_382 label{white-space:normal!important;flex-wrap:wrap}.dtq2_382 label.busy b{color:#B3261E}.dtq2_382 label.soft b{color:var(--muted)}
 .warn379{color:#B4501A}
+</style>`);
+
+/* ==================== v383 (2026-12-18 회장) — 맡은 자리 '명단 붙여넣기' ====================
+   회장: '각급 부서 교사 등 여러 명단에서 지금 교적부에 있는 인원 이름을 뽑아 27년도 맡은 자리로 · 헷갈리는 건 확인받아'
+   · 맡은 자리 화면 › 명단 붙여넣기: 줄마다 '소속 / 직책 / 이름 이름 …' → 교적부 이름과 맞춰 미리 보기(넣을 사람 · 확인할 사람 · 없는 이름) → 체크한 사람만 넣음
+   · 교회에 같은 이름의 다른 분이 있을 수 있어 사람마다 체크를 풀 수 있고, 명단에 A · B가 붙은 이름과 교적부 동명이인은 처음엔 체크가 풀려 있음
+   · 목록에 없는 소속은 같이 더함('@소속 / 구분 / 요일 / 시작 / 끝' 줄이 있으면 그 값으로). 시간을 안 적은 줄은 소속 목록의 지금 시간으로 겹침을 봄(svFix383) */
+const svFix383 = x => { if (x.s || x.e) return x; const it = svList379().find(i => i.n === x.o); return it && (it.s || it.e) ? Object.assign({}, x, {d:it.d || x.d, s:it.s, e:it.e}) : x; };
+const SVP383 = {y:0, P:[], none:[], bad:[], defs:[], neo:[]};
+function svPParse383(txt){ const defs = [], rows = [], bad = [], cl = v => svClean379(v, 40).replace(/,/g, '');
+  String(txt || '').split(/\r?\n/).forEach(line => { line = line.trim(); if (!line || line.charAt(0) === '#') return;
+    if (line.charAt(0) === '@') { const c = line.slice(1).split('/').map(x => x.trim()); if (cl(c[0])) defs.push({n:cl(c[0]), g:SVGRP379.includes(c[1]) ? c[1] : '그 밖', d:svDay379(c[2]) || '일', s:svHM379(c[3]), e:svHM379(c[4])}); return; }
+    const c = line.split('/').map(x => x.trim()); if (c.length !== 3 || !cl(c[0]) || !c[2]) { bad.push(line.slice(0, 40)); return; }
+    c[2].split(/[\s,]+/).filter(Boolean).forEach(nm => rows.push({o:cl(c[0]), p:svClean379(c[1], 20), raw:svClean379(nm, 20)})); });
+  return {defs, rows, bad}; }
+function svPMatch383(txt, y){ const {defs, rows, bad} = svPParse383(txt), by = new Map(); cvMem().forEach(([c, m]) => { if (!m.n || !svId379(m) || ['전출', '졸업'].includes(m.status)) return; if (!by.has(m.n)) by.set(m.n, []); by.get(m.n).push({id:svId379(m), n:m.n, c}); });
+  const P = new Map(), none = new Set(); rows.forEach(r => { if (!r.raw) return; const base = r.raw.replace(/[A-Za-z]$/, ''), C = by.get(r.raw) || by.get(base) || []; if (!C.length) { none.add(r.raw); return; }
+    C.forEach(x => { if (!P.has(x.id)) P.set(x.id, {id:x.id, n:x.n, c:x.c, items:[], ask:''}); const e = P.get(x.id); if (C.length > 1) e.ask = '교적부에 같은 이름이 둘'; else if (r.raw !== x.n && !e.ask) e.ask = `명단에 ${r.raw}로 적힘 — 같은 이름이 또 있음`;
+      const it = e.items.find(i => i.o === r.o); if (it) { if (r.p && !it.p.split(' · ').includes(r.p)) it.p = (it.p ? it.p + ' · ' : '') + r.p; } else e.items.push({o:r.o, p:r.p}); }); });
+  const L = svList379(), names = [...new Set(rows.map(r => r.o))], neo = names.filter(n => !L.some(x => x.n === n)).map(n => defs.find(d => d.n === n) || {n, g:'그 밖', d:'일', s:'', e:''});
+  const out = [...P.values()].map(e => { const cur = ((svRow379(e.id, y) || {}).svc || []); e.items.forEach(i => { i.p = svClean379(i.p, 20); i.had = cur.some(x => x.o === i.o); }); e.neo = e.items.filter(i => !i.had).length; return e; }).sort((a, b) => (!!a.ask - !!b.ask) || a.n.localeCompare(b.n, 'ko'));
+  return {P:out, none:[...none], bad, defs, neo, rows:rows.length}; }
+function svPaste383(keep){ if (!svAll379()) return noPerm('회장 · 목양국장'); const Y = [...new Set([svNowY379(), S.year])].sort((a, b) => a - b); let y = +SVP383.y || S.year; if (!Y.includes(y)) y = Y[Y.length - 1]; SVP383.y = y;
+  modal(`<div class="head"><div><small>맡은 자리</small><h3>명단 붙여넣기</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont sv379m"><form class="form" id="svpf383"><div class="svt379"><span class="note">넣을 해</span><span class="svyc379">${Y.map(v => `<button type="button" class="${v === y ? 'on' : ''}" onclick="SVP383.txt=document.getElementById('svp_t').value;SVP383.y=${v};svPaste383(1)">${v}</button>`).join('')}</span></div>
+    <label>명단 <span class="note">${svNb379('한 줄에 소속 / 직책 / 이름들 · 이름은 띄어쓰기로')}</span><textarea id="svp_t" rows="9" placeholder="글로리아 찬양대 / 소프라노 / 홍길동 김철수&#10;유치부 / 교사 / 이영희 박민수&#10;@글로리아 찬양대 / 예배 섬김 / 일 / 08:00 / 10:20" style="font-size:13px;line-height:1.5">${esc(keep ? SVP383.txt || '' : '')}</textarea></label>
+    <p class="note" style="margin:0">${svNb379('교적부에 있는 이름만 뽑아 미리 보여 드려요 · 저장은 다음 화면에서 확인한 뒤 · @로 시작하는 줄은 새 소속의 구분 · 요일 · 시간')}</p>
+    <div class="act379"><button class="btn p">미리 보기</button><button type="button" class="btn ghost" onclick="closeModal()">취소</button></div></form></div>`, () => {
+    document.getElementById('svpf383').onsubmit = async e => { e.preventDefault(); const t = document.getElementById('svp_t').value; if (!t.trim()) { toast('명단을 붙여 넣어 주세요'); return; } SVP383.txt = t; await svLoad379(); svPView383(); }; }); }
+function svPView383(){ const y = SVP383.y, R = svPMatch383(SVP383.txt, y); Object.assign(SVP383, R); const P = R.P, okN = P.filter(e => !e.ask).length;
+  const row = e => `<label class="svpr383${e.ask ? ' ask' : ''}"><input type="checkbox" value="${esc(e.id)}" ${e.ask || !e.neo ? '' : 'checked'}${e.neo ? '' : ' disabled'}><span class="t"><span class="nm"><b>${esc(e.n)}</b> <small>${esc(e.c ? cn(e.c) : '셀 없음')}</small>${e.ask ? `<i class="tg382">${esc(e.ask)}</i>` : ''}${e.neo ? '' : '<i class="tg382 g">이미 다 들어 있음</i>'}</span><span class="why">${e.items.map(i => `<span class="nb379${i.had ? ' had' : ''}">${esc(i.o)}${i.p ? ' ' + esc(i.p) : ''}</span>`).join(' ')}</span></span></label>`;
+  modal(`<div class="head"><div><small>명단 붙여넣기 · ${y}년</small><h3>넣을 사람 확인</h3></div><button class="x" onclick="svPaste383(1)">×</button></div>
+  <div class="cont sv379m"><form class="form" id="svpv383"><p class="note" style="margin:0">${svNb379(`명단 이름 ${R.rows}개 · 교적부에 있는 사람 ${P.length}명 · 없는 이름 ${R.none.length}개는 넘어가요`)}</p>
+    <p class="svw383 w">${svNb379('교회에 같은 이름의 다른 분일 수 있어요 · 우리 청년이 아닌 줄은 체크를 풀어 주세요')}</p>
+    ${R.bad.length ? `<p class="svw383 w">읽지 못한 줄 ${R.bad.length}개 — ${esc(R.bad.slice(0, 3).join(' · '))}</p>` : ''}
+    <p class="note" style="margin:0" id="svp_n"></p>
+    <div class="svpl383" id="svp_l">${P.map(row).join('') || '<p class="note">교적부에 있는 이름이 없어요.</p>'}</div>
+    ${R.neo.length ? `<p class="svw383"><b>새로 더하는 소속 ${R.neo.length}곳</b> — ${R.neo.map(d => `<span class="nb379">${esc(d.n)}${d.s || d.e ? ` ${svDayL379(d.d)} ${d.s}~${d.e}` : ' (시간 없음)'}</span>`).join(' · ')}<br>${svNb379('시간은 나중에 소속 고치기에서 적으면 · 그 소속 사람 모두에게 적용돼요')}</p>` : ''}
+    ${R.none.length ? `<details class="svh379"><summary>교적부에 없는 이름 ${R.none.length}개</summary><p class="note" style="margin:6px 0 0">${R.none.map(esc).join(' · ')}</p></details>` : ''}
+    <div class="act379"><button class="btn p" id="svp_ok">체크한 사람 넣기</button><button type="button" class="btn ghost" onclick="svPaste383(1)">뒤로</button></div></form></div>`, () => { const g = k => document.getElementById(k), B = () => [...document.querySelectorAll('#svp_l input')];
+    const cnt = () => { g('svp_n').textContent = `체크한 사람 ${B().filter(x => x.checked).length}명 · 확인이 필요한 사람 ${P.length - okN}명은 체크가 풀려 있어요`; }; cnt(); g('svp_l').onchange = cnt;
+    g('svpv383').onsubmit = async e => { e.preventDefault(); const f = e.target; if (f.dataset.busy) return; const ids = new Set(B().filter(x => x.checked).map(x => x.value)), pick = P.filter(x => ids.has(x.id)); if (!pick.length) { toast('체크한 사람이 없어요'); return; } f.dataset.busy = 1; g('svp_ok').disabled = true;
+      const fail = m => { delete f.dataset.busy; g('svp_ok').disabled = false; toast(m); };
+      const used = new Set(pick.flatMap(x => x.items.filter(i => !i.had).map(i => i.o))), add = R.neo.filter(d => used.has(d.n));
+      if (add.length) { const L = svList379().map(x => Object.assign({}, x, {pos:x.pos.slice()})); if (L.length + add.length > 80) return fail('소속은 80곳까지 — 안 쓰는 소속을 지워 주세요'); add.forEach(d => L.push({g:d.g, n:d.n, d:d.d, s:d.s, e:d.e, pos:[]})); if (!(await svListSave379(L))) return fail('소속 목록을 저장하지 못했습니다'); }
+      const L2 = svList379(), over = [], ch = pick.map(x => { const cur = ((svRow379(x.id, y) || {}).svc || []).map(v => Object.assign({}, v)); x.items.forEach(i => { if (i.had) return; if (cur.length >= 12) { over.push(x.n); return; } const it = L2.find(v => v.n === i.o) || {}; cur.push({o:i.o, p:i.p, d:it.d || '일', s:it.s || '', e:it.e || '', c:'매주'}); }); return {id:x.id, y, svc:cur}; });
+      const tooLong = ch.find(c => svStr379(c.svc).length > 700); if (tooLong) return fail('한 사람의 맡은 자리가 너무 많습니다 — 나눠서 넣어 주세요');
+      const j = await svPut379(ch); if (!j.ok) return fail('저장하지 못했습니다 — ' + (j.error || '다시 해 주세요'));
+      log('목양', '맡은 자리', `명단 붙여넣기 · ${y} · ${ch.length}명`); SVP383.txt = ''; closeModal(); V2.svY379 = y; if (location.hash === '#svc') render(); else location.hash = '#svc'; toast(`${y}년 맡은 자리 — ${ch.length}명을 넣었습니다${over.length ? ' (12줄 넘는 사람 ' + [...new Set(over)].length + '명은 일부만)' : ''}`); }; }); }
+document.head.insertAdjacentHTML('beforeend', `<style id="v383css">
+.svpl383{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:2px 10px}
+.svpr383{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--line2);font-size:14px!important;color:var(--fg)!important}.svpr383:first-child{border-top:0}.svpr383 input{width:auto;margin:3px 0 0;flex:none}
+.svpr383 .t{display:flex;flex-direction:column;gap:2px;min-width:0}.svpr383 .nm{display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap}.svpr383 .nm small{color:var(--muted);font-size:12px;white-space:nowrap}.svpr383 .why{display:flex;gap:2px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}.svpr383 .why .had{text-decoration:line-through;opacity:.6}
+.svpr383.ask b{color:#B4501A}
+.svw383{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55}.svw383.w{color:#B4501A}.svw383 b{color:var(--fg)}
 </style>`);
 
 autoBdayNotice();
