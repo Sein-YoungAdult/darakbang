@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v385';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v386';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -21965,9 +21965,10 @@ async function dtSave382(o, del){ if (!dtCan382()) { noPerm('회장 · 목양국
 const dtMem382 = () => cvMem().filter(([c, m]) => m.n && svId379(m) && !['전출', '졸업'].includes(m.status));
 const dtNames382 = () => { const M = new Map(); cvMem().forEach(([c, m]) => { if (m.n && svId379(m)) M.set(svId379(m), {n:m.n, c, m}); }); return M; };
 /* 그 해 맡은 자리가 아직 하나도 없으면 가장 가까운 앞 해 것으로(1월 초 — 새 해 것을 아직 안 적었을 때) */
-function svY382(y){ const Y = new Set([...SV379.m.values()].filter(r => r.svc && r.svc.length).map(r => r.y)); if (Y.has(y)) return y; const L = [...Y].filter(v => v < y).sort((a, b) => b - a); return L.length ? L[0] : y; }
+function svY382(y){ const Y = new Set([...SV379.m.values()].filter(r => r.svc && r.svc.length).map(r => r.y)); if (Y.has(y)) return y; const L = [...Y].filter(v => v < y).sort((a, b) => b - a); if (L.length) return L[0]; const N = [...Y].filter(v => v > y).sort((a, b) => a - b); return N.length ? N[0] : y; }
+const dtBaseY386 = () => +S.year || svNowY379();   /* v386 — 날짜를 안 정하면 보고 있는 해 */
 /* k: free 가능 · maybe 주에 따라(격주 · 돌아가며 · 시간 안 적힘) · busy 겹침 */
-function dtBusy382(id, d, s, e, date){ const y = svY382(date ? +date.slice(0, 4) : svNowY379()), r = svRow379(id, y), out = {k:'free', why:[], none:!r || !(r.svc || []).length, how:(r && r.how) || ''}; if (!r) return out;
+function dtBusy382(id, d, s, e, date){ const y = svY382(date ? +date.slice(0, 4) : dtBaseY386()), r = svRow379(id, y), out = {k:'free', why:[], none:!r || !(r.svc || []).length, how:(r && r.how) || ''}; if (!r) return out;
   const wk = date ? Math.ceil(+date.slice(8, 10) / 7) : 0;
   (r.svc || []).map(svFix383).forEach(x => { if ((x.d || '일') !== d) return; const lab = x.o + (x.s || x.e ? ` ${x.s}~${x.e}` : '');
     if (!x.s && !x.e) { out.why.push(lab + ' (시간 안 적힘)'); if (out.k === 'free') out.k = 'maybe'; return; }
@@ -21985,7 +21986,7 @@ function dtFindL382(){ const F = dtF382(), R = {free:[], maybe:[], busy:[], all:
   const near = x => /교회 근처/.test(x.b.how) ? 0 : 1, car = x => /자차/.test(x.b.how) ? 0 : 1;
   R.free.sort((a, b) => (near(a) - near(b)) || (car(a) - car(b)) || a.n.localeCompare(b.n, 'ko')); ['maybe', 'busy'].forEach(k => R[k].sort((a, b) => a.n.localeCompare(b.n, 'ko'))); return R; }
 function dtCopyF382(){ const F = dtF382(), R = dtFindL382(); if (!R.free.length) { toast('가능한 사람이 없어요'); return; } copy(`${F.date ? dtMD382(F.date) + ' ' : ''}${svDayL379(F.d)} ${F.s}~${F.e} 가능 ${R.free.length}명\n${R.free.map(x => x.n).join(', ')}`, '가능한 사람 이름을 복사했습니다'); }
-function dtFind382(){ const F = dtF382(), R = dtFindL382(), bad = !(svHM379(F.s) && svHM379(F.e) && F.e > F.s), yU = svY382(F.date ? +F.date.slice(0, 4) : svNowY379()), yW = F.date ? +F.date.slice(0, 4) : svNowY379();
+function dtFind382(){ const F = dtF382(), R = dtFindL382(), bad = !(svHM379(F.s) && svHM379(F.e) && F.e > F.s), yU = svY382(F.date ? +F.date.slice(0, 4) : dtBaseY386()), yW = F.date ? +F.date.slice(0, 4) : dtBaseY386();
   const PRE = []; dtAll382().forEach(o => o.slots.forEach(s => { if (s.s && s.e && !PRE.some(p => p[1] === o.d && p[2] === s.s && p[3] === s.e)) PRE.push([`${o.name} ${s.t}`, o.d, s.s, s.e]); })); [['주일 09~10시', '일', '09:00', '10:00'], ['주일 10~11시', '일', '10:00', '11:00']].forEach(p => { if (!PRE.some(q => q[1] === p[1] && q[2] === p[2] && q[3] === p[3])) PRE.push(p); });
   const tag = x => `${/교회 근처/.test(x.b.how) ? '<i class="tg382">근처</i>' : ''}${SVHOW379.filter(h => x.b.how.split(',').includes(h)).map(h => `<i class="tg382">${h}</i>`).join('')}${x.b.none ? '<i class="tg382 g">적힌 자리 없음</i>' : ''}`;
   const row = x => `<div class="dtr382"><span class="nm"><b>${esc(x.n)}</b> <small>${esc(x.c ? cn(x.c) : '셀 없음')}</small>${tag(x)}</span>${x.b.why.length ? `<span class="why">${x.b.why.map(w => `<span class="nb379">${esc(w)}</span>`).join(' ')}</span>` : ''}</div>`;
