@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v384';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v385';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -22184,6 +22184,64 @@ document.head.insertAdjacentHTML('beforeend', `<style id="v384css">
 .svf384 > summary{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;cursor:pointer;padding:12px 2px;font-size:15px;list-style:none}.svf384 > summary::-webkit-details-marker{display:none}
 .svf384 > summary::before{content:'›';display:inline-block;width:14px;color:var(--muted);font-weight:700;transition:transform .15s}.svf384[open] > summary::before{transform:rotate(90deg)}
 .svf384 > summary small{color:var(--muted);font-size:12.5px;margin-left:auto}.svf384 > summary + .svl379{border-top:0}.svf384[open]{padding-bottom:6px}
+</style>`);
+
+/* ==================== v385 (2026-12-18 회장) — 맡은 자리 화면을 쓰임새대로: 언제 바쁜가 · 누가 어디서 · 소속 관리 ====================
+   회장: '좀 더 보기 좋게 — 결국 왜 이 정보가 필요한가를 기준으로' → 시안385 '좋아'
+   · 위 숫자 셋(맡은 자리가 있는 사람 · 주일 9~11시에 비는 사람 · 세 곳 넘게 맡은 사람)
+   · 언제 바쁜가: 요일마다 시간대 묶음(예배 섬김은 예배마다 · 교회 부서 · 청년부 · 그 밖) — 몇 명 · 소속마다 몇 명 · 이름과 직책
+   · 누가 어디서: 사람마다 맡은 곳 칩 · 찾기 · '자리 없음' · '세 곳 넘게'
+   · 소속 관리: 지금까지의 화면(소속 고치기 · 사람 넣기 · 명단 붙여넣기 · 셀 편성 기록) */
+const svYears385 = () => [...new Set([svNowY379(), S.year])].sort((a, b) => a - b);
+function svYear385(){ const Y = svYears385(); let y = +V2.svY379; if (!Y.includes(y)) { const has = v => [...SV379.m.values()].some(r => r.y === v && r.svc && r.svc.length); y = has(S.year) ? S.year : has(svNowY379()) ? svNowY379() : S.year; if (!Y.includes(y)) y = Y[0]; if (SV379.at || !svLive379()) V2.svY379 = y; } return y; }
+const svRows385 = y => dtMem382().map(([c, m]) => ({n:m.n, c, id:svId379(m), svc:((svRow379(svId379(m), y) || {}).svc || []).map(svFix383)}));
+const svFree385 = (r, d, s, e) => !r.svc.some(x => (x.d || '일') === d && ((!x.s && !x.e) || ((x.s || '00:00') < e && (x.e || '23:59') > s)));
+function svBlocks385(rows, d){ const L = svList379(), B = new Map();
+  rows.forEach(r => r.svc.forEach(x => { if ((x.d || '일') !== d) return; const it = L.find(i => i.n === x.o), g = it ? it.g : '그 밖', m = g === '예배 섬김' ? /^(\d부|저녁예배|수요예배|금요예배|새벽예배)/.exec(x.o) : null, k = m ? (/부$/.test(m[1]) ? m[1] + ' 예배' : m[1]) : g === '예배 섬김' ? '예배 섬김 · 그 밖' : g;
+    if (!B.has(k)) B.set(k, {k, s:'', e:'', P:new Map(), G:new Map()}); const b = B.get(k); if (x.s && (!b.s || x.s < b.s)) b.s = x.s; if (x.e && (!b.e || x.e > b.e)) b.e = x.e; b.G.set(x.o, (b.G.get(x.o) || 0) + 1); if (!b.P.has(r.id)) b.P.set(r.id, {r, x:[]}); b.P.get(r.id).x.push(x); }));
+  return [...B.values()].sort((a, b) => (!a.s - !b.s) || a.s.localeCompare(b.s) || a.k.localeCompare(b.k, 'ko')); }
+function svTime385(rows){ const days = SVDAY379.filter(d => d === '일' || rows.some(r => r.svc.some(x => (x.d || '일') === d))); let d = V2.svD385 || '일'; if (!days.includes(d)) d = '일'; const BL = svBlocks385(rows, d), X = V2.svX385 || (V2.svX385 = {});
+  const pos = v => Math.max(0, Math.min(100, (+v.slice(0, 2) * 60 + +v.slice(3) - 420) / 840 * 100)), q = v => `'${String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+  const nm = (p, full) => `<span role="button" tabindex="0" onclick="personCard(${esc(q(p.r.c || ''))},${esc(q(p.r.n))})">${esc(p.r.n)} <small>${esc(full ? p.x.map(x => x.o + (x.p ? ' ' + x.p : '')).join(' · ') : (p.x[0].p || ''))}</small></span>`;
+  const blk = b => { const P = [...b.P.values()].sort((a, c) => a.r.n.localeCompare(c.r.n, 'ko')), open = !!X[d + b.k];
+    return `<div class="m5blk" data-k="${esc(b.k)}"><div class="m5h"><b>${esc(b.k)}</b><small>${b.s || b.e ? `${b.s}~${b.e}` : '시간 안 적힘'}</small><em>${P.length}명</em></div>${b.s && b.e ? `<div class="m5bar"><i style="left:${pos(b.s)}%;width:${Math.max(2, pos(b.e) - pos(b.s))}%"></i></div>` : ''}
+      <div class="m5g">${[...b.G.entries()].sort((a, c) => c[1] - a[1]).map(([o, n]) => `<span><b>${esc(o)}</b> ${n}</span>`).join('')}</div>
+      <div class="m5nm${open ? ' all' : ''}">${(open ? P : P.slice(0, 5)).map(p => nm(p, open)).join('')}${P.length > 5 ? `<button type="button" class="more" onclick="V2.svX385[${esc(q(d + b.k))}]=${open ? 'false' : 'true'};render()">${open ? '접기' : `+${P.length - 5}명 ›`}</button>` : ''}</div></div>`; };
+  return `<section class="card dtc385" id="svt385"><div class="m5day"><span class="svyc379">${days.map(v => `<button type="button" class="${v === d ? 'on' : ''}" onclick="V2.svD385='${v}';render()">${v === '일' ? '주일' : v + '요'}</button>`).join('')}</span></div>
+    <div class="m5ax">${[7, 10, 14, 17, 21].map(h => `<span style="left:${(h - 7) / 14 * 100}%">${h}시</span>`).join('')}</div>
+    ${BL.map(blk).join('') || `<p class="note" style="margin:10px 0 0">${svDayL379(d)}에 맡은 자리가 적힌 사람이 아직 없어요.</p>`}</section>
+    <p class="m5foot">${svNb379('이름을 누르면 그 사람 교적 카드가 열려요 · 당번을 짤 때 이 시간과 겹치는지 봅니다')}</p>`; }
+function svWho385(rows){ const f = V2.svF385 || '전체', has = rows.filter(r => r.svc.length), many = rows.filter(r => r.svc.length >= 3), N = f === '많음' ? [] : rows.filter(r => !r.svc.length).sort((a, b) => a.n.localeCompare(b.n, 'ko')), L = (f === '없음' ? [] : f === '많음' ? many : has).slice().sort((a, b) => b.svc.length - a.svc.length || a.n.localeCompare(b.n, 'ko')), q = v => `'${String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+  const chip = (k, l, n) => `<button type="button" class="${f === k ? 'on' : ''}" onclick="V2.svF385='${k}';render()">${l} ${n}</button>`;
+  return `<section class="card dtc385" id="svw385"><div class="m5q"><input id="svq385" placeholder="이름 · 셀 · 소속 찾기" autocomplete="off" oninput="svQ385(this.value)"><span class="svyc379">${chip('전체', '전체', rows.length)}${chip('없음', '자리 없음', rows.length - has.length)}${chip('많음', '세 곳 넘게', many.length)}</span></div>
+    ${L.map(r => `<div class="m5p" role="button" tabindex="0" data-k="${esc([r.n, r.c ? cnS(r.c) : '', r.svc.map(x => x.o + ' ' + x.p).join(' ')].join(' '))}" onclick="personCard(${esc(q(r.c || ''))},${esc(q(r.n))})"><div class="a"><b>${esc(r.n)}</b><small>${esc(r.c ? cn(r.c) : '셀 없음')}</small></div><div class="b">${r.svc.map(x => `<span>${esc(x.o)}${x.p || (x.c && x.c !== '매주') ? ` <small>${esc([x.p, x.c && x.c !== '매주' ? x.c : ''].filter(Boolean).join(' · '))}</small>` : ''}</span>`).join('')}</div></div>`).join('')}${!L.length && !N.length ? '<p class="note" style="margin:10px 0 0">해당하는 사람이 없어요.</p>' : ''}${N.length ? `<div class="m5no"><b>맡은 자리 없음 <small>${N.length}명</small></b><div class="m5nm">${N.map(r => `<span role="button" tabindex="0" data-k="${esc(r.n + ' ' + (r.c ? cnS(r.c) : ''))}" onclick="personCard(${esc(q(r.c || ''))},${esc(q(r.n))})">${esc(r.n)}${r.c ? ` <small>${esc(cnS(r.c))}</small>` : ''}</span>`).join('')}</div></div>` : ''}</section>
+    <p class="m5foot">${svNb379('이름을 누르면 그 사람의 맡은 자리를 더하거나 고쳐요')}</p>`; }
+function svQ385(v){ v = String(v || '').trim(); document.querySelectorAll('#svw385 [data-k]').forEach(el => { el.hidden = !!v && !el.dataset.k.includes(v); }); }
+function svGoFind385(){ V2.dtTab382 = '찾기'; Object.assign(dtF382(), {d:'일', s:'09:00', e:'11:00', date:''}); location.hash = '#duty'; }
+{ const _v385 = V.svc; V.svc = () => { const old = _v385(); if (!S.role || !svAll379()) return old; const ready = svNeed382(), tab = ['시간', '사람', '관리'].includes(V2.svTab385) ? V2.svTab385 : '시간', Y = svYears385(), y = svYear385(), rows = svRows385(y);
+    const has = rows.filter(r => r.svc.length).length, many = rows.filter(r => r.svc.length >= 3).length, free = rows.filter(r => svFree385(r, '일', '09:00', '11:00')).length;
+    const tb = (k, l) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" ${tab === k ? 'aria-selected="true"' : ''} onclick="V2.svTab385='${k}';render()">${l}</button>`;
+    const head = `<div class="dth382"><h2>맡은 자리</h2><span class="svyc379" id="svy385">${Y.map(v => `<button type="button" class="${v === y ? 'on' : ''}" onclick="V2.svY379=${v};render()">${v}</button>`).join('')}</span><a class="btn s" href="#duty">당번 ›</a></div>
+      <div class="m5st"><div role="button" tabindex="0" onclick="V2.svTab385='사람';V2.svF385='전체';render()"><b>${has}<small> / ${rows.length}명</small></b><span>맡은 자리가 있는 사람</span></div><div class="hot" role="button" tabindex="0" onclick="svGoFind385()"><b>${free}<small>명</small></b><span>주일 9~11시에 비는 사람</span></div><div role="button" tabindex="0" onclick="V2.svTab385='사람';V2.svF385='많음';render()"><b>${many}<small>명</small></b><span>세 곳 넘게 맡은 사람</span></div></div>
+      <div class="m5tab" role="tablist">${tb('시간', '언제 바쁜가')}${tb('사람', '누가 어디서')}${tb('관리', '소속 관리')}</div>`;
+    return `<div id="svp382" class="sv379m dtp382" data-tab="${tab}">${head}${tab === '관리' ? old.replace('id="svp382"', 'id="svm385"') : svNote382(ready) + (tab === '시간' ? svTime385(rows) : svWho385(rows))}</div>`; }; }
+document.head.insertAdjacentHTML('beforeend', `<style id="v385css">
+#svp382 > .dth382 .svyc379{margin-left:auto}#svp382 > .dth382 .btn{margin-left:0}
+#svm385 > .dth382,#svm385 > p.note:first-of-type{display:none}#svm385 .svt379 > .note,#svm385 .svt379 > .svyc379{display:none}#svm385 .svt379 .btn:first-of-type{margin-left:auto}
+.dtc385{padding:14px 16px;margin:0 0 12px}
+.m5st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}.m5st div{background:var(--paper,#fff);border-radius:16px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px;cursor:pointer}.m5st b{font-size:22px;font-weight:800;white-space:nowrap}.m5st b small{font-size:12px;color:var(--muted);font-weight:400}.m5st span{font-size:12px;color:var(--muted);word-break:keep-all;line-height:1.35}.m5st div.hot b{color:#B4501A}
+.m5tab{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.m5tab button{border:1px solid var(--line);background:var(--paper,#fff);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}.m5tab button.on{background:#FFF1E4;border-color:var(--primary);color:#B4501A}
+.m5day{display:flex;align-items:center;gap:6px;margin:0 0 8px}.m5blk{padding:12px 0;border-top:1px solid var(--line2)}.m5ax + .m5blk{border-top:0}
+.m5h{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}.m5h b{font-size:15.5px;white-space:nowrap}.m5h small{color:var(--muted);font-size:12.5px;white-space:nowrap}.m5h em{font-style:normal;margin-left:auto;font-weight:800;color:#B4501A;white-space:nowrap}
+.m5bar{position:relative;height:8px;border-radius:99px;background:#F1EFEC;margin:8px 0}.m5bar i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--primary)}
+.m5ax{position:relative;height:14px;margin:0 14px 2px;font-size:10.5px;color:var(--muted)}.m5ax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.m5g{display:flex;gap:2px 12px;flex-wrap:wrap;font-size:13px;color:var(--muted);line-height:1.6}.m5g span{white-space:nowrap}.m5g span b{color:var(--fg);font-weight:600}
+.m5nm{display:flex;gap:4px 6px;flex-wrap:wrap;margin-top:6px}.m5nm span{font-size:13.5px;background:var(--inset,#F8F5F1);border-radius:8px;padding:2px 8px;cursor:pointer;white-space:nowrap}.m5nm.all span{white-space:normal;word-break:keep-all}.m5nm span small{color:var(--muted);font-size:11.5px}.m5nm .more{border:0;background:none;color:var(--navy);font:inherit;font-size:13.5px;font-weight:600;padding:2px 4px;cursor:pointer;white-space:nowrap}
+.m5p{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-top:1px solid var(--line2);cursor:pointer}.m5p[hidden]{display:none}.m5q + .m5p{border-top:0}.m5p .a{display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap}.m5p .a small{color:var(--muted);font-size:12px;white-space:nowrap}.m5p .b{display:flex;gap:4px 6px;flex-wrap:wrap}.m5p .b span{white-space:nowrap;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:1px 9px}.m5p .b span small{color:var(--muted)}.m5p .b .add{border-style:dashed;color:var(--muted)}.m5p:hover .a b{text-decoration:underline}
+@media (min-width:701px){.m5p{flex-direction:row;align-items:baseline;gap:14px}.m5p .a{flex:none;width:200px}.m5st{max-width:640px}}
+.m5q{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.m5q input{flex:1 1 100%;min-width:140px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:var(--paper,#fff)}
+.m5no{padding:12px 0 2px;border-top:1px solid var(--line2)}.m5q + .m5no{border-top:0}.m5no > b{font-size:14px}.m5no > b small{color:var(--muted);font-weight:400}.m5nm span[hidden]{display:none}
+.m5foot{margin:4px 0 0;font-size:12.5px;color:var(--muted);word-break:keep-all}
 </style>`);
 
 autoBdayNotice();
