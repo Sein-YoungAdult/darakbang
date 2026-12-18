@@ -11595,7 +11595,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v386';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v387';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -21978,30 +21978,30 @@ function dtBusy382(id, d, s, e, date){ const y = svY382(date ? +date.slice(0, 4)
   return out; }
 
 /* ① 가능한 사람 찾기 */
-const dtF382 = () => V2.dtF382 || (V2.dtF382 = {d:'일', s:'09:00', e:'10:00', date:'', nf:true, sp:true, cell:false});
+const dtF382 = () => V2.dtF382 || (V2.dtF382 = {d:'일', s:'09:00', e:'10:00', date:'', nf:true, sp:true, la:true, cell:false});
 function dtSet382(k, v){ const F = dtF382(); F[k] = v; if (k === 'date' && dtDate382(v)) F.d = SVDAY379[dtDow382(v)]; if (k === 'd') F.date = ''; render(); }
 function dtPre382(d, s, e){ const F = dtF382(); F.d = d; F.s = s; F.e = e; if (F.date && SVDAY379[dtDow382(F.date)] !== d) F.date = ''; render(); }
 function dtFindL382(){ const F = dtF382(), R = {free:[], maybe:[], busy:[], all:0, rec:0}; if (!svHM379(F.s) || !svHM379(F.e) || F.e <= F.s) return R;
-  dtMem382().forEach(([c, m]) => { if (F.nf && m.newc) return; if (F.sp && m.status === '특별관리') return; const b = dtBusy382(svId379(m), F.d, F.s, F.e, dtDate382(F.date)); R.all++; if (!b.none) R.rec++; R[b.k].push({n:m.n, c, b}); });
+  dtMem382().forEach(([c, m]) => { if (F.nf && m.newc) return; if (F.sp && m.status === '특별관리') return; const k7 = dtCls387(m); if (F.la !== false && k7 === '장결자') return; const b = dtBusy382(svId379(m), F.d, F.s, F.e, dtDate382(F.date)); R.all++; if (!b.none) R.rec++; R[b.k].push({n:m.n, c, b, k:k7, m}); });
   const near = x => /교회 근처/.test(x.b.how) ? 0 : 1, car = x => /자차/.test(x.b.how) ? 0 : 1;
   R.free.sort((a, b) => (near(a) - near(b)) || (car(a) - car(b)) || a.n.localeCompare(b.n, 'ko')); ['maybe', 'busy'].forEach(k => R[k].sort((a, b) => a.n.localeCompare(b.n, 'ko'))); return R; }
 function dtCopyF382(){ const F = dtF382(), R = dtFindL382(); if (!R.free.length) { toast('가능한 사람이 없어요'); return; } copy(`${F.date ? dtMD382(F.date) + ' ' : ''}${svDayL379(F.d)} ${F.s}~${F.e} 가능 ${R.free.length}명\n${R.free.map(x => x.n).join(', ')}`, '가능한 사람 이름을 복사했습니다'); }
 function dtFind382(){ const F = dtF382(), R = dtFindL382(), bad = !(svHM379(F.s) && svHM379(F.e) && F.e > F.s), yU = svY382(F.date ? +F.date.slice(0, 4) : dtBaseY386()), yW = F.date ? +F.date.slice(0, 4) : dtBaseY386();
   const PRE = []; dtAll382().forEach(o => o.slots.forEach(s => { if (s.s && s.e && !PRE.some(p => p[1] === o.d && p[2] === s.s && p[3] === s.e)) PRE.push([`${o.name} ${s.t}`, o.d, s.s, s.e]); })); [['주일 09~10시', '일', '09:00', '10:00'], ['주일 10~11시', '일', '10:00', '11:00']].forEach(p => { if (!PRE.some(q => q[1] === p[1] && q[2] === p[2] && q[3] === p[3])) PRE.push(p); });
-  const tag = x => `${/교회 근처/.test(x.b.how) ? '<i class="tg382">근처</i>' : ''}${SVHOW379.filter(h => x.b.how.split(',').includes(h)).map(h => `<i class="tg382">${h}</i>`).join('')}${x.b.none ? '<i class="tg382 g">적힌 자리 없음</i>' : ''}`;
+  const tag = x => `${dtTag387(x)}${/교회 근처/.test(x.b.how) ? '<i class="tg382">근처</i>' : ''}${SVHOW379.filter(h => x.b.how.split(',').includes(h)).map(h => `<i class="tg382">${h}</i>`).join('')}${x.b.none ? '<i class="tg382 g">적힌 자리 없음</i>' : ''}`;
   const row = x => `<div class="dtr382"><span class="nm"><b>${esc(x.n)}</b> <small>${esc(x.c ? cn(x.c) : '셀 없음')}</small>${tag(x)}</span>${x.b.why.length ? `<span class="why">${x.b.why.map(w => `<span class="nb379">${esc(w)}</span>`).join(' ')}</span>` : ''}</div>`;
-  const list = L => { if (!F.cell) return L.map(row).join(''); const G = new Map(); L.forEach(x => { const k = x.c || ''; if (!G.has(k)) G.set(k, []); G.get(k).push(x); }); const mine = myCell(); return [...G.keys()].sort((a, b) => (a === mine ? -1 : b === mine ? 1 : 0) || (a ? cn(a) : '힣').localeCompare(b ? cn(b) : '힣', 'ko')).map(k => `<h5 class="dtg382">${esc(k ? cn(k) : '셀 없음')} <small>${G.get(k).length}명</small></h5>${G.get(k).map(row).join('')}`).join(''); };
+  const list = L => { if (F.cell === '분류') return dtGrp387(L, row); if (!F.cell) return L.map(row).join(''); const G = new Map(); L.forEach(x => { const k = x.c || ''; if (!G.has(k)) G.set(k, []); G.get(k).push(x); }); const mine = myCell(); return [...G.keys()].sort((a, b) => (a === mine ? -1 : b === mine ? 1 : 0) || (a ? cn(a) : '힣').localeCompare(b ? cn(b) : '힣', 'ko')).map(k => `<h5 class="dtg382">${esc(k ? cn(k) : '셀 없음')} <small>${G.get(k).length}명</small></h5>${G.get(k).map(row).join('')}`).join(''); };
   const sec = (k, t, sub, L) => `<section class="card dtc382 ${k}" id="dtf_${k}"><div class="dts-h382"><b>${t} <em>${L.length}</em></b><span class="note">${sub}</span>${k === 'free' && L.length ? `<button type="button" class="btn s" onclick="dtCopyF382()">이름 복사</button>` : ''}</div>${L.length ? list(L) : '<p class="note" style="margin:6px 0 0">없어요.</p>'}</section>`;
   return `<section class="card dtc382" id="dtq382"><div class="dtq382"><label>요일 <select onchange="dtSet382('d',this.value)">${SVDAY379.map(d => `<option value="${d}" ${F.d === d ? 'selected' : ''}>${svDayL379(d)}</option>`).join('')}</select></label><label>시작 <input type="time" value="${esc(F.s)}" onchange="dtSet382('s',this.value)"></label><label>끝 <input type="time" value="${esc(F.e)}" onchange="dtSet382('e',this.value)"></label><label class="dt">날짜 <span class="note">정하면 격주까지</span> <input type="date" value="${esc(F.date)}" onchange="dtSet382('date',this.value)"></label></div>
     <div class="svp379" style="margin-top:8px">${PRE.slice(0, 6).map(p => `<button type="button" class="${F.d === p[1] && F.s === p[2] && F.e === p[3] ? 'on' : ''}" onclick="dtPre382('${p[1]}','${p[2]}','${p[3]}')">${esc(p[0])}</button>`).join('')}</div>
-    <div class="dtk382"><label><input type="checkbox" ${F.nf ? 'checked' : ''} onchange="dtSet382('nf',this.checked)"> 새가족 빼기</label><label><input type="checkbox" ${F.sp ? 'checked' : ''} onchange="dtSet382('sp',this.checked)"> 특별관리 빼기</label><label><input type="checkbox" ${F.cell ? 'checked' : ''} onchange="dtSet382('cell',this.checked)"> 셀별로 보기</label></div>
+    ${dtOpt387(F)}
     ${bad ? '<p class="note warn379" style="margin:8px 0 0">끝 시간이 시작보다 늦어야 해요.</p>' : `<p class="note" style="margin:8px 0 0">${svNb379(`${yU}년 맡은 자리 기준 · 맡은 자리가 적힌 사람 ${R.rec} / ${R.all}명 · 안 적힌 사람은 가능으로 나와요`)}${yU !== yW ? ` <span class="nb379">(${yW}년 것이 아직 없어 ${yU}년 것으로 봐요)</span>` : ''}</p>`}</section>
     ${bad ? '' : sec('free', '가능', svNb379('그 시간에 겹치는 자리 없음 · 교회 근처 · 자차 먼저'), R.free) + sec('maybe', '주에 따라 가능', svNb379('격주 · 돌아가며 맡는 자리 · 물어볼 사람'), R.maybe) + sec('busy', '겹침', '그 시간에 맡은 자리가 있음', R.busy)}`; }
 
 /* ② 로테이션 표 */
 function dtCount382(o){ const C = new Map(), last = new Map(); dtDates382(o).forEach((dt, i) => { const w = o.wk.get(dt); if (Array.isArray(w)) w.forEach(a => a.forEach(id => { C.set(id, (C.get(id) || 0) + 1); last.set(id, i); })); }); return {C, last}; }
 /* 빈 칸 채우기 — 오늘부터. 적게 선 사람 먼저 · 같으면 오래 쉰 사람 먼저. 그날 그 시간에 '가능'인 사람만(주에 따라 가능 · 겹침 · 새가족 · 특별관리 · 빼는 사람은 자동으로 안 넣음) */
-function dtFill382(o, redo){ const D = dtDates382(o), t0 = dtToday382(), ex = new Set(o.ex), pool = dtMem382().filter(([c, m]) => !m.newc && m.status !== '특별관리' && !ex.has(svId379(m))).map(([c, m]) => ({id:svId379(m), n:m.n})).sort((a, b) => a.n.localeCompare(b.n, 'ko'));
+function dtFill382(o, redo){ const D = dtDates382(o), t0 = dtToday382(), ex = new Set(o.ex), pool = dtMem382().filter(([c, m]) => !m.newc && m.status !== '특별관리' && dtCls387(m) !== '장결자' && !ex.has(svId379(m))).map(([c, m]) => ({id:svId379(m), n:m.n})).sort((a, b) => a.n.localeCompare(b.n, 'ko'));
   if (redo) D.forEach(dt => { if (dt >= t0 && o.wk.get(dt) !== 'x') o.wk.delete(dt); });
   const {C, last} = dtCount382(o); let filled = 0, empty = 0;
   D.forEach((dt, i) => { if (dt < t0) return; let w = o.wk.get(dt); if (w === 'x') return; if (!w) { w = o.slots.map(() => []); o.wk.set(dt, w); } while (w.length < o.slots.length) w.push([]);
@@ -22243,6 +22243,21 @@ document.head.insertAdjacentHTML('beforeend', `<style id="v385css">
 .m5q{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.m5q input{flex:1 1 100%;min-width:140px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:var(--paper,#fff)}
 .m5no{padding:12px 0 2px;border-top:1px solid var(--line2)}.m5q + .m5no{border-top:0}.m5no > b{font-size:14px}.m5no > b small{color:var(--muted);font-weight:400}.m5nm span[hidden]{display:none}
 .m5foot{margin:4px 0 0;font-size:12.5px;color:var(--muted);word-break:keep-all}
+</style>`);
+
+/* ==================== v387 (2026-12-18 회장 '분류별로도 · 장결 제외든') — 당번 찾기: 빼고 보기(새가족 · 특별관리 · 장결자) 칩 · 묶어 보기(이름순 · 셀별 · 분류별) · 줄에 분류 표시 · 자동 채우기도 장결자 뺌 ==================== */
+function dtCls387(m){ if (!m) return '출석자'; if (m.status === '특별관리') return '특별관리'; if (m.newc) return '새가족'; const k = gubun120(m).k; return k === '재적 제외 대상' || k === '장결자' ? '장결자' : k === '결석자' ? '결석자' : '출석자'; }
+const DTCLS387 = ['출석자', '결석자', '장결자', '새가족', '특별관리'];
+function dtTag387(x){ const k = x.k, m = x.m, w = k === '장결자' || k === '결석자' ? gubun120(m).w : 0; const t = k === '특별관리' ? ((m.spWhy || '').split(' · ')[0] || '특별관리') : k === '새가족' ? '새가족' : k === '장결자' ? `장결${w ? ' ' + w + '주' : ''}` : k === '결석자' ? `결석 ${w}주` : ''; return t ? `<i class="tg382 g c387">${esc(t)}</i>` : ''; }
+function dtGrp387(L, row){ return DTCLS387.filter(k => L.some(x => x.k === k)).map(k => { const G = L.filter(x => x.k === k); return `<h5 class="dtg382">${k} <small>${G.length}명</small></h5>${G.map(row).join('')}`; }).join(''); }
+function dtOpt387(F){ const N = {}; dtMem382().forEach(([c, m]) => { const k = dtCls387(m); N[k] = (N[k] || 0) + 1; }); const la = F.la !== false, g = F.cell === '분류' ? '분류' : F.cell ? '셀' : '';
+  const ex = (on, k, l, call, tip) => `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" data-k="${k}" title="${tip}" onclick="${call}">${l} <small>${N[l] || 0}</small></button>`;
+  const gr = (k, l, v) => `<button type="button" class="${g === k ? 'on' : ''}" data-g="${k}" onclick="dtSet382('cell',${v})">${l}</button>`;
+  return `<div class="dto387" id="dtex387"><span class="lb">빼고 보기</span><span class="svyc379">${ex(F.nf, 'nf', '새가족', `dtSet382('nf',${!F.nf})`, '새가족 과정 중인 사람')}${ex(F.sp, 'sp', '특별관리', `dtSet382('sp',${!F.sp})`, '군복무 · 타지역 등')}${ex(la, 'la', '장결자', `dtSet382('la',${!la})`, `연속 ${CARE_RULE.long6}주 넘게 결석`)}</span></div>
+    <div class="dto387" id="dtgr387"><span class="lb">묶어 보기</span><span class="svyc379">${gr('', '이름순', 'false')}${gr('셀', '셀별', 'true')}${gr('분류', '분류별', `'분류'`)}</span></div>`; }
+document.head.insertAdjacentHTML('beforeend', `<style id="v387css">
+.dto387{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-top:10px}.dto387 .lb{font-size:12.5px;color:var(--muted);white-space:nowrap;min-width:58px}.dto387 .svyc379{flex-wrap:wrap}.dto387 .svyc379 button{font-size:13px;padding:4px 11px;white-space:nowrap}.dto387 .svyc379 button small{font-weight:400}
+#dtex387 .svyc379 button.on{text-decoration:line-through;text-decoration-thickness:1px}
 </style>`);
 
 autoBdayNotice();
