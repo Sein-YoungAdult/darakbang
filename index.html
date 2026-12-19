@@ -11596,7 +11596,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v402';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v403';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14310,7 +14310,7 @@ async function pngSave214(btn){ if (btn && btn._f220) return pngShare220(btn); c
     for (let i = 0; i < N; i++) { let u = urls[i]; if (i === N - 1) { u = await pngTrim214(u); if (!u) { urls.pop(); break; } } const b = dataBlob220(u); files.push(new File([b], `${base}${N > 1 ? ` ${i + 1}쪽` : ''}.png`, {type:'image/png'})); }
     if (files.length < N) { N = files.length; if (N === 1) files[0] = new File([files[0]], `${base}.png`, {type:'image/png'}); }
     window.__png214 = files.map(f => [f.name, f.size]);
-    if (PXMOB153 && navigator.canShare && navigator.share && navigator.canShare({files})) { try { await navigator.share({files, title:base}); toast(`사진 ${N}장을 공유했습니다`); } catch (e) { if (e && e.name === 'NotAllowedError' && btn) { btn._f220 = {files, base}; } else if (!(e && e.name === 'AbortError')) throw e; } }
+    if (PXMOB153 && navigator.canShare && navigator.share && navigator.canShare({files})) { try { await navigator.share(shareMsg403(files, base)); toast(`사진 ${N}장을 공유했습니다`); } catch (e) { if (e && e.name === 'NotAllowedError' && btn) { btn._f220 = {files, base}; } else if (!(e && e.name === 'AbortError')) throw e; } }
     else { const dl = await dlNS(); let n = 0; for (const f of files) { if (dl) { const r = await dl.save({filename:f.name, data:f}); if (r && r.status === 'saved') n++; } else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); n++; } } if (n) toast(`사진 ${n}장을 저장했습니다${N > 1 ? ' — 쪽마다 한 장' : ''}`); }
   } catch (e) { const c = e && e.code; toast(c === 'declined' ? '저장을 취소했습니다' : '사진을 만들지 못했습니다' + (e && e.message ? ` — ${e.message}` : '')); }
   finally { HTMLCanvasElement.prototype.toDataURL = T0; if (btn) { btn.disabled = false; btn.textContent = old; if (btn._f220) { btn.textContent = `공유하기 — 사진 ${btn._f220.files.length}장`; btn.classList.add('p'); toast('사진이 준비됐습니다 — 단추를 한 번 더 누르면 공유 창이 뜹니다'); } } } }
@@ -14406,7 +14406,7 @@ let PVEDIT220 = 0;
 function dataBlob220(u){ const i = u.indexOf(','), head = u.slice(0, i), raw = atob(u.slice(i + 1)), a = new Uint8Array(raw.length); for (let k = 0; k < raw.length; k++) a[k] = raw.charCodeAt(k);
   return new Blob([a], {type:(head.match(/^data:([^;,]+)/) || [])[1] || 'image/png'}); }
 async function pngShare220(btn){ const {files, base} = btn._f220; btn._f220 = null; btn.classList.remove('p'); btn.textContent = '사진 저장 (카톡용)';
-  try { await navigator.share({files, title:base}); toast(`사진 ${files.length}장을 공유했습니다`); } catch (e) { if (!(e && e.name === 'AbortError')) toast('공유하지 못했습니다' + (e && e.message ? ` — ${e.message}` : '')); } }
+  try { await navigator.share(shareMsg403(files, base)); toast(`사진 ${files.length}장을 공유했습니다`); } catch (e) { if (!(e && e.name === 'AbortError')) toast('공유하지 못했습니다' + (e && e.message ? ` — ${e.message}` : '')); } }
 function pvFirst220(d){ return !PVEDIT220 && isPhone220() && !!d.id && ['회의록', '기획안', '회고', '국기록'].includes(d.kind); }
 function pvOpen220(d){ docView(d.id); const c = document.querySelector('#modal .cont'); if (!c) return;
   if (docDone(d) && !docOpenFor(d)) return; const bt = c.querySelector('.px-bt'), btn = `<button type="button" class="btn" id="pvedit220" title="${docDone(d) ? '승인받은 고치기' : '아직 고칠 수 있는 문서'}" onclick="pvEdit220(${d.id})">고치기</button>`;
@@ -22659,6 +22659,16 @@ CHANGELOG.unshift(['2026-12-19', '', '셀 편성 — 적용하기가 바로 시�
   "'적용하기'를 누르면 바로 시트에 저장하고 '시트에 저장했습니다'가 뜹니다 — 전에는 다른 화면으로 가야 저장이 시작돼, 그 전에 창을 닫으면 편성이 사라졌습니다",
   "저장 전에 로그인이 끝나거나 창이 닫혀도, 다음에 편성판을 열면 그 편성이 가안으로 되살아납니다",
   "'붙여넣기' — '사랑셀: 이름, 이름 …' 글로 가안을 한 번에 놓을 수 있습니다"]]);
+
+/* ==================== v403 — 사진 공유 글: '[문서번호]' 줄 + 제목 줄 (회장 12-19: '[2026-회의록-008] 감싸고 줄바꿈해서 회의록 제목 보이면 좋을 거 같아. 마지막 줄바꿈?은 없애고')
+   전에는 title에 '2026-회의록-008 제목'을 한 줄로 넘김 — iPhone은 title을 글로 붙이며 끝에 빈 줄이 따라옴(카톡 말풍선 아래 빈 줄).
+   이제 title은 넘기지 않고 text 하나만: '[번호]\n제목'(끝 줄바꿈 없음). 번호가 없는 문서는 이름 그대로. window.SHOFF403 = 옛 */
+function shareMsg403(files, base){ base = String(base || '').trim(); if (window.SHOFF403) return {files, title:base};
+  const m = /^(\d{4}-[^\s]+-\d+)\s+([\s\S]+)$/.exec(base), text = (m ? `[${m[1]}]\n${m[2].trim()}` : base).replace(/\s+$/, '');
+  return text ? {files, text} : {files}; }
+CHANGELOG.unshift(['2026-12-19', '', '사진 공유 글 — 문서번호 줄 · 제목 줄', [
+  "문서를 사진으로 카톡에 공유하면 같이 가는 글이 '[2026-회의록-008]' 한 줄, 그 아래 회의록 제목 한 줄로 갑니다 — 전에는 번호와 제목이 한 줄로 이어졌습니다",
+  '글 끝에 붙던 빈 줄을 없앴습니다']]);
 
 autoBdayNotice();
 render();
