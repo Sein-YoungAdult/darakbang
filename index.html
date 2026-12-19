@@ -8637,7 +8637,7 @@ function srvView(){ const p = document.getElementById('page'); if (!p) return; s
 async function srvLogin(role, seat, pw, keep){ if (SRV.loading) return; const btn = document.querySelector('#loginf .btn.p, #mlf .btn.p'); if (btn) btn.disabled = true;
   if (btn) btn.textContent = '들어가는 중…'; srvWait('로그인 확인 중'); const j = await api('login', {role, seat, pw, keep, load:true, tabs:CVORDER}); if (btn) { btn.disabled = false; btn.textContent = role === '관리자' ? '들어가기' : '로그인'; }
   if (!j.ok) { srvWaitDone(true); toast(j.error || '로그인하지 못했습니다'); return; }
-  srvWait('화면 준비 중'); SRV.tok = j.token; srvTokSet(j.token, keep && role !== '관리자'); S.keep = keep; closeModal(); SRV.state = 'boot'; srvView();
+  srvWait('화면 준비 중'); SRV.tok = j.token; srvTokSet(j.token, keep || role === '관리자'); S.keep = keep || role === '관리자';   /* v401 — 관리자 유지: 나가기를 눌러야 끝 */ closeModal(); SRV.state = 'boot'; srvView();
   const ok = await srvLoad(j.data ? {data:j.data} : {}); if (!ok) { srvWaitDone(true); return; } DISMISS.clear(); V2.tscope = null; V2.tperson = null; V2.ttype = null; V2.inboxAll = false; V2.monthOpen = false;
   go(homeDoor()); srvWaitDone(); setTimeout(popups, 1300); log('로그인', '들어옴', S.name || S.role);
   toast(`${S.name} · ${S.role === '마스터' ? '관리자' : S.role}${S.cell ? ' (' + S.cell + ')' : S.team ? ' (' + S.team + ')' : ''}로 로그인했습니다`);
@@ -8694,7 +8694,7 @@ body.srv #ynote .btn{display:none}
     if (SRV.ready && srvPending()) { toast('저장하고 나갑니다…'); const t = setTimeout(go_, 6000); srvSync().then(() => { clearTimeout(t); go_(); }); } else go_(); };
   masterLogin = function(){
     modal(`<div class="head"><div><small>관리자 · 별도 직책</small><h3>관리자 로그인</h3></div><button class="x" onclick="closeModal()">×</button></div>
-    <div class="cont"><form class="form" id="mlf"><label>관리자 비밀번호 <input id="mpw" type="password" autocomplete="current-password"></label><button class="btn p">들어가기</button></form><p class="note" style="margin-top:8px">관리자 세션은 2시간 — 로그인 유지는 없습니다.</p></div>`, () => {
+    <div class="cont"><form class="form" id="mlf"><label>관리자 비밀번호 <input id="mpw" type="password" autocomplete="current-password"></label><button class="btn p">들어가기</button></form><p class="note" style="margin-top:8px">'나가기'를 누를 때까지 로그인이 유지됩니다 — 같이 쓰는 컴퓨터에서는 꼭 나가기.</p></div>`, () => {
       document.getElementById('mpw').focus();
       document.getElementById('mlf').onsubmit = e => { e.preventDefault(); srvLogin('관리자', '', document.getElementById('mpw').value, false); }; }); };
   pwChange = function(){ if (!S.role) return;
@@ -11596,7 +11596,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v400';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v401';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -14047,7 +14047,7 @@ async function vaBack201(){
   if (!adm) { srvGone('관리자로 다시 로그인해 주세요'); return; }
   vaBack201.busy = true;
   try { try { fetch(SRV.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({a:'logout', token:vt}), keepalive:true}); } catch (e) {}
-    vaClr201(); SRV.tok = adm; srvTokSet(adm, false); SRV.ready = false; SRV.base = null; SRV.exp201 = 0; srvWait('관리자 화면으로 돌아가는 중');
+    vaClr201(); SRV.tok = adm; srvTokSet(adm, true); SRV.ready = false; SRV.base = null; SRV.exp201 = 0; srvWait('관리자 화면으로 돌아가는 중');
     const ok = await srvLoad(); if (!ok) { srvWaitDone(true); return; }
     VUNLOCK.until = 0; VUNLOCK.who = null; DISMISS.clear(); SRV.users = null; srvWaitDone(); go('admin'); va201Bar(); toast('관리자 화면으로 돌아왔습니다'); }
   finally { vaBack201.busy = false; } }
@@ -14059,7 +14059,7 @@ async function vaBack201(){
 { const _load201 = srvLoad; srvLoad = async function(o){ const r = await _load201(o); try { va201Bar(); } catch (e) {} return r; }; }
 /* 보기 세션이 끝나면(1시간) 관리자로 — 관리자 로그인도 끝났으면 로그인 화면 */
 { const _gone201 = srvGone;
-  srvGone = function(msg){ const adm = vaAdm201(); if (adm && SRV.user && SRV.user.va) { vaClr201(); SRV.leaving = true; SRV.tok = adm; srvTokSet(adm, false); try { sessionStorage.setItem('sein_srv_msg', '보기 시간이 끝나 관리자 화면으로 돌아왔습니다'); } catch (e) {} location.reload(); return; }
+  srvGone = function(msg){ const adm = vaAdm201(); if (adm && SRV.user && SRV.user.va) { vaClr201(); SRV.leaving = true; SRV.tok = adm; srvTokSet(adm, true); try { sessionStorage.setItem('sein_srv_msg', '보기 시간이 끝나 관리자 화면으로 돌아왔습니다'); } catch (e) {} location.reload(); return; }
     vaClr201(); _gone201(msg); }; }
 /* 보기 중 '나가기'는 관리자로 돌아가기 */
 { const _out201 = logout; logout = function(){ if (va201On()) { vaBack201(); return; } return _out201(); }; }
