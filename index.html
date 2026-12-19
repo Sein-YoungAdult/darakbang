@@ -11596,7 +11596,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v398';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v399';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -21099,8 +21099,8 @@ function rosDept365(n){ const out = [];
   Object.entries(DEPTS).forEach(([d, D]) => { const ts = Object.entries(D.teams || {}).filter(([t, L]) => (L || []).some(x => x && x.n === n)).map(([t]) => t);
     const head = USERS.some(u => u.role === D.head && (u.real || u.name) === n); if (head) out.push(d + ' 국장'); if (ts.length) out.push(`${d} · ${ts.join(' · ')}`); });
   return out.join(', '); }
-const ROSSORT365 = [['이름', '이름순'], ['나이', '나이순'], ['셀', '셀별'], ['생일', '생일(달)순']];
-const RSDIR376 = {'이름':['가나다순', '가나다 거꾸로'], '나이':['어린 사람부터', '나이 많은 사람부터'], '셀':['셀 순서대로', '셀 순서 거꾸로'], '생일':['1월부터', '12월부터']};   /* v376 — 교적부 정렬 방향 */
+const ROSSORT365 = [['이름', '이름순'], ['나이', '나이순'], ['연령대', '연령대별'], ['셀', '셀별'], ['생일', '생일(달)순']];   /* v399 — 연령대별 */
+const RSDIR376 = {'이름':['가나다순', '가나다 거꾸로'], '나이':['어린 사람부터', '나이 많은 사람부터'], '연령대':['어린 쪽부터', '나이 많은 쪽부터'], '셀':['셀 순서대로', '셀 순서 거꾸로'], '생일':['1월부터', '12월부터']};   /* v376 — 교적부 정렬 방향 */
 rosterLite362 = function(){ const q = String(V2.rq362 || '').trim(), srt = ROSSORT365.some(x => x[0] === V2.rs365) ? V2.rs365 : '이름', seen = {}, cells = Object.keys(CELLS);
   const A = [...cells.flatMap(c => (CELLS[c] || []).map(m => ({m, c}))), ...POOL.map(m => ({m, c:''}))].filter(({m}) => m && m.n && !/^\(.*\)$/.test(m.n) && !['전출', '졸업', '보관', '취소', '지움'].includes(m.status))
     .filter(({m}) => { const k = m.id || m.n; if (seen[k]) return false; return (seen[k] = 1); })
@@ -21108,7 +21108,7 @@ rosterLite362 = function(){ const q = String(V2.rq362 || '').trim(), srt = ROSSO
   const L = A.filter(x => !q || [x.m.n, x.cl, x.c, x.d].some(t => String(t || '').includes(q)));
   const byN = (a, b) => a.m.n.localeCompare(b.m.n, 'ko'), ci = c => { const i = cells.indexOf(c); return i < 0 ? 999 : i; };
   const dr = V2.rd376 ? -1 : 1;   /* v376 — 교적부 정렬 방향(▲ 오름 · ▼ 내림) — 빈 값 · 셀 없음은 늘 맨 뒤, 같은 값 안은 늘 가나다 */
-  L.sort(srt === '나이' ? (a, b) => (a.a ? 0 : 1) - (b.a ? 0 : 1) || dr * ((a.a || 0) - (b.a || 0)) || byN(a, b) : srt === '셀' ? (a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1) || dr * (ci(a.c) - ci(b.c)) || byN(a, b) : srt === '생일' ? (a, b) => (a.md ? 0 : 1) - (b.md ? 0 : 1) || dr * a.md.localeCompare(b.md) || byN(a, b) : (a, b) => dr * byN(a, b));
+  L.sort(srt === '나이' || srt === '연령대' ? (a, b) => (a.a ? 0 : 1) - (b.a ? 0 : 1) || dr * ((a.a || 0) - (b.a || 0)) || byN(a, b) : srt === '셀' ? (a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1) || dr * (ci(a.c) - ci(b.c)) || byN(a, b) : srt === '생일' ? (a, b) => (a.md ? 0 : 1) - (b.md ? 0 : 1) || dr * a.md.localeCompare(b.md) || byN(a, b) : (a, b) => dr * byN(a, b));
   const go1 = myKey() === '새가족팀장' && allowed('newfam') ? ['새가족 명부 ›', "go('newfam')"] : allowed('cell') && myCell() ? ['우리 셀 식구 자세히 ›', "V2.cellv=myCell();go('cell')"] : null;
   const spN = S.role === '선교국장' && typeof spAll161 === 'function' ? spAll161().length : 0, sp = spN && V2.mview161 === '특별관리';
   const tab = (k, t, n, oc) => `<button type="button" role="tab" class="${(sp ? '특별관리' : '') === k ? 'on' : ''}" onclick="${oc}">${t}${n !== '' ? ` <small>${n}</small>` : ''}</button>`;
@@ -21120,7 +21120,8 @@ rosterLite362 = function(){ const q = String(V2.rq362 || '').trim(), srt = ROSSO
   const chip = ([k, t]) => { const on = srt === k, ds = on && V2.rd376, hint = RSDIR376[k] || ['오름', '내림'];
     return `<button type="button" class="fchip ch277 ${on ? 'on' : ''}" aria-pressed="${on}" data-k="${k}"${on ? ` data-dir="${ds ? 'desc' : 'asc'}" aria-label="${t} · ${ds ? hint[1] : hint[0]} — 한 번 더 누르면 ${ds ? hint[0] : hint[1]}"` : ''} title="${on ? '한 번 더 누르면 ' + (ds ? hint[0] : hint[1]) : t}" onclick="if(V2.rs365==='${k}'||(!V2.rs365&&'${k}'==='이름'))V2.rd376=!V2.rd376;else V2.rd376=false;V2.rs365='${k}';render()">${t}${on ? `<span class="ar376" aria-hidden="true">${ds ? '▼' : '▲'}</span>` : ''}</button>`; };
   const sx = v => v === '남' ? '<i class="sx365 m">남</i>' : v === '여' ? '<i class="sx365 f">여</i>' : '<i class="sx365">—</i>';
-  let lastC = null; const rows = L.map(x => { const g = srt === '셀' && x.c !== lastC ? `<li class="rg365">${esc(x.cl)}</li>` : ''; lastC = x.c;
+  let lastC = null; const gk399 = x => srt === '셀' ? x.cl : rosGrp399(srt, x.a), gn399 = {}; L.forEach(x => { const k = gk399(x); if (k) gn399[k] = (gn399[k] || 0) + 1; });   /* v399 — 묶음 머리 + 사람 수 */
+  const rows = L.map(x => { const k = gk399(x), g = k && k !== lastC ? `<li class="rg365">${esc(k)} <small class="gn399">${gn399[k]}명</small></li>` : ''; lastC = k;
     return g + `<li class="r362"><span class="n365"><b>${esc(x.m.n)}</b>${x.a ? ` <small>(${x.a})</small>` : ''}</span><span class="s365">${sx(x.m.sex)}</span><span class="br365"></span><span class="b365${rosBd362(x.m) === '—' ? ' e365' : ''}">${esc(rosBd362(x.m))}</span><span class="c365">${esc(x.cl)}</span><span class="d365${x.d ? '' : ' e365'}">${x.d ? esc(x.d) : '<i>—</i>'}</span></li>`; }).join('');
   return `<div id="ros277" class="lite362">${head}
     <div class="card rc362"><div class="rt362"><label class="rq362"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="rq362" placeholder="이름 · 셀 · 사역국 찾기" value="${esc(V2.rq362 || '')}" oninput="V2.rq362=this.value;clearTimeout(window._rq362);window._rq362=setTimeout(()=>{render();const k=document.getElementById('rq362');if(k){k.focus();k.setSelectionRange(k.value.length,k.value.length)}},250)"></label><small id="rn362">${q ? `찾은 사람 ${L.length} / ` : ''}${A.length}명</small></div>
@@ -22506,6 +22507,77 @@ CHANGELOG.unshift(['2026-12-18', '', '사역 보드 옛 화면 깜빡임 고침'
 `; document.head.appendChild(st398); }
 CHANGELOG.unshift(['2026-12-18', '', '사역 보드 시트 ✕ 위에 고정', [
   "사역 보드에서 준비 공정 단계 · 자리 · 할 일을 눌러 여는 아래 창에서, 아래로 내려도 ✕가 오른쪽 위에 그대로 있습니다"]]);
+
+/* ==================== v399 — 교적부 연령대별 · 나이별 묶어 보기 (회장 12-19) ==================== */
+const ageBand399 = a => !a ? '' : a < 20 ? '19세 이하' : a >= 32 ? '32세 이상' : (lo => `${lo}~${lo + 2}세`)(20 + 3 * Math.floor((a - 20) / 3));
+function rosGrp399(srt, a){ if (srt === '나이') return a ? `${a}세 · ${S.year - a}년생` : '나이 모름';
+  if (srt === '연령대') { if (!a) return '나이 모름'; const b = ageBand399(a), x = b.match(/^(\d+)~(\d+)/); return x ? `${b} · ${S.year - +x[2]}~${S.year - +x[1]}년생` : b; }
+  return null; }
+const rosMd399 = m => (String(m.bday || '').match(/(\d\d)-(\d\d)$/) || []).slice(1).join('');
+/* 정렬 — x = {m, a, md, g(묶음 이름 · 전년 셀 등)} · dr 1 오름 · −1 내림 · 빈 값은 늘 맨 뒤 · 같은 값 안은 가나다 */
+function rosCmp399(srt, dr){ const byN = (a, b) => a.m.n.localeCompare(b.m.n, 'ko');
+  if (srt === '나이' || srt === '연령대') return (a, b) => (a.a ? 0 : 1) - (b.a ? 0 : 1) || dr * ((a.a || 0) - (b.a || 0)) || byN(a, b);
+  if (srt === '생일') return (a, b) => (a.md ? 0 : 1) - (b.md ? 0 : 1) || dr * a.md.localeCompare(b.md) || byN(a, b);
+  if (srt === '전년셀') return (a, b) => (a.g ? 0 : 1) - (b.g ? 0 : 1) || dr * String(a.g).localeCompare(String(b.g), 'ko') || byN(a, b);
+  return (a, b) => dr * byN(a, b); }
+const RSHINT399 = {'이름':['가나다순', '가나다 거꾸로'], '나이':['어린 사람부터', '나이 많은 사람부터'], '연령대':['어린 쪽부터', '나이 많은 쪽부터'], '생일':['1월부터', '12월부터'], '전년셀':['가나다순', '가나다 거꾸로']};
+/* 칩 줄 — K 상태 이름 · D 방향 상태 이름 · '' 칩(셀별)은 방향 없음 */
+function rosChips399(id, list, K, D, def){ const cur = list.some(x => x[0] === V2[K]) ? V2[K] : def, ds = !!V2[D];
+  return `<div class="frow rcs277 rs399" id="${id}" role="group" aria-label="정렬 · 묶어 보기">${list.map(([k, t]) => { const on = cur === k, h = RSHINT399[k], ar = on && h;
+    return `<button type="button" class="fchip ch277 ${on ? 'on' : ''}" aria-pressed="${on}" data-k="${k}"${ar ? ` data-dir="${ds ? 'desc' : 'asc'}" aria-label="${t} · ${ds ? h[1] : h[0]} — 한 번 더 누르면 ${ds ? h[0] : h[1]}" title="한 번 더 누르면 ${ds ? h[0] : h[1]}"` : ''} onclick="if((V2.${K}||'${def}')==='${k}')V2.${D}=!V2.${D};else V2.${D}=false;V2.${K}='${k}';render()">${t}${ar ? `<span class="ar376" aria-hidden="true">${ds ? '▼' : '▲'}</span>` : ''}</button>`; }).join('')}</div>`; }
+/* 묶음 이름마다 사람 수 */
+const rosCnt399 = (L, gk) => L.reduce((o, x) => { const k = gk(x); if (k) o[k] = (o[k] || 0) + 1; return o; }, {});
+
+/* ① 전체 정보 교적부 · 셀별 명단 — '보기' 칩 · 셀별 밖은 모든 셀 한 목록 */
+const RMV399 = [['', '셀별'], ['이름', '이름순'], ['나이', '나이순'], ['연령대', '연령대별'], ['생일', '생일(달)순']];
+{ const _mem = rMem277; rMem277 = function(x){ const h = _mem.apply(this, arguments), a = memAge(x.m); return a ? h.replace(`<b>${esc(x.m.n)}`, `<b>${esc(x.m.n)}<small class="ag399"> (${a})</small>`) : h; }; }
+{ const _tr = rTr277; rTr277 = function(x){ const h = _tr.apply(this, arguments), a = memAge(x.m); return a ? h.replace(`<b>${esc(x.m.n)}</b>`, `<b>${esc(x.m.n)}<small class="ag399"> (${a})</small></b>`) : h; }; }
+{ const _rm = rMain277; rMain277 = function(){ const h = _rm.apply(this, arguments), v = RMV399.some(x => x[0] === V2.rv399) ? V2.rv399 : '';
+    const chips = rosChips399('rv399', RMV399, 'rv399', 'rd399', '');
+    const i0 = h.indexOf('<div class="rnt277">'); let out = i0 > 0 ? h.slice(0, i0) + chips.replace('aria-label="정렬 · 묶어 보기">', 'aria-label="정렬 · 묶어 보기"><span class="flab">보기</span>') + h.slice(i0) : h;
+    if (!v) return out;
+    const iP = out.indexOf('<div class="rph277">'), iE = out.indexOf('<div class="red277"'); if (iP < 0) return out;
+    const tools = out.slice(0, iP), edBar = iE > 0 ? out.slice(iE) : '';
+    const R = rRows277(), dr = V2.rd399 ? -1 : 1;
+    const L = R.rows.map(x => Object.assign({}, x, {a:memAge(x.m), md:rosMd399(x.m)})).sort(rosCmp399(v, dr));
+    const gk = x => v === '생일' ? (x.md ? `${+x.md.slice(0, 2)}월` : '생일 모름') : v === '이름' ? '' : rosGrp399(v, x.a), N = rosCnt399(L, gk);
+    let lp = null, lq = null;
+    const ph = L.map(x => { const k = gk(x), g = k && k !== lp ? `<div class="rgh399"><b>${esc(k)}</b><span>${N[k]}명</span></div>` : ''; lp = k; return g + rMem277(x); }).join('');
+    const pc = L.map(x => { const k = gk(x), g = k && k !== lq ? `<tr class="rgh277"><td colspan="8">${esc(k)} <span>${N[k]}명</span></td></tr>` : ''; lq = k; return g + rTr277(x, true); }).join('');
+    const lab = (RMV399.find(x => x[0] === v) || [])[1];
+    const phone = `<div class="rph277"><div class="rsh277"><b>${esc(lab)} <em>${L.length}</em>${R.anyF ? ` <small>찾은 사람</small>` : '명'}</b></div><div class="rcard277">${ph || '<p class="note" style="margin:14px 16px">찾은 사람이 없습니다.</p>'}</div></div>`;
+    const head = `<tr><th>이름</th><th>셀</th><th>분류</th><th>최근 8주 출석</th><th>마지막 출석</th><th>등록 · 지금</th><th>메모</th><th>연락처</th></tr>`;
+    const right = `<div class="rr277w"><div class="rrh"><div><b>모든 셀 · ${esc(lab)}</b><small>${L.length}명</small></div></div>
+      <div class="tblwrap"><table class="rt277t"><thead>${head}</thead><tbody>${pc || `<tr><td colspan="8" class="mu" style="padding:18px 10px">찾은 사람이 없습니다.</td></tr>`}</tbody></table></div></div>`;
+    return tools + phone + `<div class="rpc277 one399">${right}</div>` + edBar; }; }
+
+/* ② 아직 셀 없음 — 정렬 칩 · 나이 칸 · 묶음 머리 */
+const RNV399 = [['이름', '이름순'], ['나이', '나이순'], ['연령대', '연령대별'], ['생일', '생일(달)순'], ['전년셀', '전년 셀별']];
+noCellTbl161 = function(){ const ed = S.role === '목양국장' && !S.arch, v = RNV399.some(x => x[0] === V2.rv399n) ? V2.rv399n : '이름', dr = V2.rd399n ? -1 : 1;
+  const L = noCell161().map(m => ({m, a:memAge(m), md:rosMd399(m), g:m.prevCell || ''})).sort(rosCmp399(v, dr));
+  const gk = x => v === '전년셀' ? (x.g || '전년 셀 없음') : v === '생일' ? (x.md ? `${+x.md.slice(0, 2)}월` : '생일 모름') : rosGrp399(v, x.a), N = rosCnt399(L, gk);
+  let lk = null;
+  const rows = L.map(({m, a}, j) => { const k = gk(L[j]), g = k && k !== lk ? `<tr class="rg399" data-g="${esc(k)}"><td class="full" colspan="9">${esc(k)} <span>${N[k]}명</span></td></tr>` : ''; lk = k;
+    return g + `<tr data-n="${esc(m.n)}" data-g="${esc(k || '')}"><td class="full"><b>${pcLink('', m.n)}</b>${a ? `<small class="ag399"> (${a})</small>` : ''}</td><td data-l="상태"><span class="pill ${stCls(m.status)}">${esc(m.status || '—')}</span>${gbPill120a(m)}</td><td data-l="작년 분류">${m.prev ? `<span class="pill ${(GRADEPILL[m.prev] || ['grey'])[0]}">${esc(m.prev)}</span>` : '—'}</td><td data-l="전년 셀">${esc(m.prevCell || '—')}</td><td data-l="나이">${a ? a + '세' : '—'}</td><td data-l="생일">${bdTxt161(m)}</td><td data-l="연락처">${esc(m.phone || '—')}</td><td data-l="마지막 출석">${esc(lastAtt120(m) || '—')}</td><td class="full">${ed ? `<button class="btn s" data-n="${esc(m.n)}" onclick="poolEdit161(this.dataset.n)">수정</button>` : ''}</td></tr>`; }).join('');
+  return `<p class="note mvn161" id="mvn161">교적부에는 있지만 아직 셀이 없는 사람입니다.<br>셀 편성은 관리자가 합니다(관리자 › 셀 편성)${ed ? " — 한 사람만 먼저 넣을 때는 '수정'에서 셀을 고릅니다" : ''}.</p>
+  <input class="mvq161" id="mvq161" placeholder="이름 찾기" autocomplete="off" aria-label="이름 찾기" oninput="mvFind161(this.value)">
+  ${rosChips399('rv399n', RNV399, 'rv399n', 'rd399n', '이름')}
+  <div class="tblwrap"><table class="tbl mtbl" id="nct161"><thead><tr><th>이름</th><th>상태</th><th>작년 분류</th><th>전년 셀</th><th>나이</th><th>생일</th><th>연락처</th><th>마지막 출석</th><th></th></tr></thead><tbody>
+  ${rows}</tbody></table></div>`; };
+mvFind161 = function(q){ q = String(q || '').trim(); const seen = {};
+  document.querySelectorAll('#nct161 tbody tr[data-n]').forEach(r => { r.hidden = !!q && !String(r.dataset.n || '').includes(q); if (!r.hidden) seen[r.dataset.g || ''] = 1; });
+  document.querySelectorAll('#nct161 tbody tr.rg399').forEach(r => { r.hidden = !seen[r.dataset.g || '']; }); };
+
+document.head.insertAdjacentHTML('beforeend', `<style id="v399css">
+#ros277 .rs399 .fchip{flex:none}#ros277 .rtl277 #rv399{grid-column:2}#ros277 .rs399 .ar376{display:inline-block;margin-left:4px;font-size:10px;line-height:1;transform:translateY(-1px)}
+#ros277 #rv399n{margin:10px 0 4px}
+#ros277 .ag399{color:var(--t3,#8F8984);font-weight:500;font-size:.88em}
+#ros277 .rgh399{display:flex;align-items:baseline;gap:6px;padding:12px 16px 6px;background:#FAF9F7;border-bottom:1px solid #ECEAE7;font-size:13.5px}#ros277 .rgh399 span{color:var(--t3,#8F8984);font-size:12.5px;font-weight:600}
+#ros277 .rpc277.one399 .rr277w{width:100%}
+#nct161 tr.rg399 td{font-weight:700;font-size:13.5px;background:#FAF9F7}#nct161 tr.rg399 td span{color:var(--t3,#8F8984);font-weight:600;font-size:12.5px;margin-left:4px}
+@media (max-width:900px){#nct161 tr.rg399{display:block!important;background:#FAF9F7!important;padding:10px 6px 6px!important;border-top:0!important}#nct161 tr.rg399 td{background:none;padding:0}}
+.rl362.t365 .rg365 .gn399{color:var(--muted,#8F8984);font-weight:600;font-size:12px;margin-left:2px}
+</style>`);
 
 autoBdayNotice();
 render();
