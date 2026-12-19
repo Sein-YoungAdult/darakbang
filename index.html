@@ -11596,7 +11596,7 @@ CHANGELOG.unshift(['2026-12-02', '', '셀 편성판 — 특별관리는 따로 �
   "목양국장은 셀이 없는 사람도 '수정'에서 연락처 · 사유 · 돌아오는 때를 고치고 상태 변경을 제안할 수 있습니다"]]);
 
 /* ==================== v162 — 미배정 칸 남 · 여 좌우 / 특별관리는 셀에 넣지 않음 · 맡는 곳 / 교적부 전체 받기 · 고쳐 올리기 / 예배일지를 리더에게 / 화면 판 표시 (changes/v162.py) ==================== */
-var APPV = 'v401';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
+var APPV = 'v402';   /* 화면 판 — 판마다 올린다(다음 판의 changes에서 rep). var: 앞쪽 코드(srvPill)가 이 줄보다 먼저 불려도 멈추지 않게 */
 const SRV162 = '2026-12-02a'; SRV_WANT = SRV162;
 { const st162 = document.createElement('style'); st162.id = 'v162css'; st162.textContent = `
 #cboard .cbpool .cbz{display:block;padding:0}
@@ -22595,6 +22595,70 @@ document.head.insertAdjacentHTML('beforeend', `<style id="v400css">
 #dtx400 details.x400 > summary::before{content:'';flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform .15s}#dtx400 details.x400[open] > summary::before{transform:rotate(45deg);margin-bottom:3px}
 #dtx400 details.x400 > summary small{color:var(--muted);font-weight:400}
 </style>`);
+
+/* ==================== v402 — 셀 편성 '적용하기'가 시트까지 (회장 12-19: '적용하기가 안 돼 … 적용하기 하고 실제 우리 셀에 안 들어가 있더라')
+   원인: 편성판의 옮기기 · 적용하기는 판만 다시 그리고(cbDraw) 저장을 부르지 않았다 — 저장은 다음에 다른 화면으로 갈 때(render)에야 시작.
+   그 전에 새로 고치거나 창을 닫으면(저장 안 된 표시가 없어 묻지도 않음) 적용한 편성이 그대로 사라짐.
+   · 판에서 실제 편성이 바뀌면 바로 저장(0.7초 뒤) · 적용하기는 저장이 끝날 때까지 기다렸다가 '시트에 저장했습니다' / 못 하면 그대로 알림
+   · 적용한 가안은 저장이 확인될 때까지 이 브라우저에 따로 남김 — 저장 전에 로그인이 끝나거나 창이 닫혀도 다음에 편성판을 열면 가안으로 되살아남
+   · '붙여넣기' — '사랑셀: 이름, 이름 …' 글로 가안을 한 번에(편성표 · 카톡에서 옮겨 적기). 옮기기와 같은 규칙(셀리더 · 특별관리)
+   window.CBSOFF402 = 옛 흐름 */
+const cbBk402 = () => 'sein_cbapply402:' + (S.year || '');
+const cbSrv402 = () => typeof SRV !== 'undefined' && SRV.on && SRV.state === 'in' && SRV.ready;
+{ const _d402 = cbDraw; cbDraw = function(){ const r = _d402.apply(this, arguments); try { if (!window.CBSOFF402 && !CBSW354 && !CBAP354 && cbSrv402() && srvPending()) srvKick111(); } catch (e) {} return r; }; }
+{ const _a402 = cbApply354; cbApply354 = async function(){ if (window.CBSOFF402) return _a402.apply(this, arguments);
+    const D = Object.assign({}, V2.cbDraft353 || {}), mv = cbDiff354(); if (mv.length) { const B = {}; mv.forEach(n => { B[n] = D[n] || ''; }); try { localStorage.setItem(cbBk402(), JSON.stringify(B)); } catch (e) {} }
+    const r = _a402.apply(this, arguments); if (!mv.length || !cbSrv402()) { try { if (!cbSrv402()) localStorage.removeItem(cbBk402()); } catch (e) {} return r; }
+    const bar = document.getElementById('cbd354'); if (bar) { const b = bar.querySelector('b'); if (b) b.textContent = '시트에 저장하는 중…'; }
+    let F = []; const w0 = srvWrite; srvWrite = async function(t){ const o = await w0.apply(this, arguments); if (t === '교적부' && o && o.fails) F = F.concat(o.fails); return o; };
+    try { clearTimeout(SRV.t); await new Promise(z => setTimeout(z, 50)); for (let i = 0; i < 20 && (SRV.busy || srvPending()); i++) { if (SRV.busy) { await new Promise(z => setTimeout(z, 500)); continue; } await srvSync(); if (SRV.err) break; } }
+    finally { srvWrite = w0; }
+    const left = srvPending() || !!SRV.err || F.length > 0;
+    if (!left) { try { localStorage.removeItem(cbBk402()); } catch (e) {} toast(`시트에 저장했습니다 — ${mv.length}명 편성 · 셀리더 화면에도 보입니다`); }
+    else toast(`아직 시트에 저장되지 않았습니다 — ${SRV.err || (F.length ? `${F.length}명: ${F[0]}` : '잠시 뒤 다시 저장합니다')}. 다음에 편성판을 열면 가안으로 되살아납니다`);
+    try { cbDraw(); } catch (e) {} return r; }; }
+/* 저장되지 않은 채 끝난 적용 → 다음에 편성판을 열 때 가안으로 되살림(이미 시트에 들어간 사람은 빼고) */
+{ const _h402 = cellBoardHtml; cellBoardHtml = function(){ if (window.CBSOFF402 || CBSW354 || !cbOn354()) return _h402.apply(this, arguments);
+    try { cbKeep360(); const k = cbBk402(), raw = localStorage.getItem(k);
+      if (raw && !(SRV && SRV.busy) && !(cbSrv402() && srvPending())) { const B = JSON.parse(raw) || {}, R = cbReal354(), N = {}; Object.keys(B).forEach(n => { if (n in R && (B[n] || '') !== R[n] && (B[n] === '' || B[n] in CELLS)) N[n] = B[n]; });
+        localStorage.removeItem(k); if (Object.keys(N).length) { V2.cbDraft353 = Object.assign(V2.cbDraft353 || {}, N); setTimeout(() => toast(`지난번 적용이 시트에 저장되지 않아 ${Object.keys(N).length}명을 가안으로 되살렸습니다 — 확인하고 '적용하기'`), 400); } } } catch (e) {}
+    let h = _h402.apply(this, arguments); if (typeof h !== 'string') return h;
+    const pb = `<button type="button" class="btn s ghost" onclick="cbPaste402()" title="'사랑셀: 이름, 이름 …' 글로 가안을 한 번에">붙여넣기</button>`;
+    return h.replace('disabled>적용하기</button></div>', 'disabled>적용하기</button>' + pb + '</div>').replace('onclick="cbDrop354()">가안 버리기</button></div>', 'onclick="cbDrop354()">가안 버리기</button>' + pb + '</div>'); }; }
+/* 붙여넣기 — 셀 이름(또는 셀리더 이름) 뒤에 사람들. 줄마다 '셀: 이름, 이름' 또는 셀 이름 한 줄 + 아래 줄마다 사람 */
+function cbParse402(txt){ const cells = Object.keys(CELLS), R = cbReal354(), L = {}; cells.forEach(c => { L[c] = c; L[c.replace(/셀$/, '')] = c; const l = cellLeader(c); if (l) { L[l] = c; L[l + ' 셀'] = c; L[l + '셀'] = c; } });
+  ['미배정', '셀 없음', '셀없음', '아직 셀이 없는 사람', '없음'].forEach(k => { L[k] = ''; });
+  const clean = x => x.replace(/\([^)]*\)/g, ' ').replace(/[★*]/g, ' ').replace(/\s(관심|안정|핵심|돌봄|돌봄 필요|장결|장결자|특별)\s*$/g, ' ').replace(/\s+/g, ' ').trim();
+  const cellOf = x => { const k = clean(x).replace(/\s*·.*$/, '').replace(/\s*\d+\s*명$/, '').trim(); return k in L ? L[k] : undefined; };
+  const out = {}, unknown = [], dup = []; let cur;
+  String(txt || '').split(/\r?\n/).forEach(line => { let s = line.trim(); if (!s) return; let names = s;
+    const m = s.match(/^([^:：]+)[:：](.*)$/); if (m && cellOf(m[1]) !== undefined) { cur = cellOf(m[1]); names = m[2]; } else if (cellOf(s) !== undefined) { cur = cellOf(s); return; }
+    if (cur === undefined) return;
+    names.split(/[,，、\t/]|\s·\s/).map(clean).filter(Boolean).forEach(n => { if (!(n in R)) { if (!(n in L)) unknown.push(n); return; } if (n in out && out[n] !== cur) dup.push(n); out[n] = cur; }); });
+  return {out, unknown:[...new Set(unknown)], dup:[...new Set(dup)]}; }
+function cbPaste402(){ if (!cbCan() || S.arch) return;
+  modal(`<div class="head"><div><small>관리자 · 셀 편성</small><h3>가안 붙여넣기</h3></div><button class="x" onclick="closeModal()">×</button></div>
+  <div class="cont"><form class="form" id="cbpf402"><p class="note" style="margin:0">줄마다 <b>셀 이름: 이름, 이름 …</b> (셀 이름 대신 셀리더 이름도 됨). 나이 · 분류 글자는 빼고 읽습니다. 바로 저장하지 않고 <b>가안</b>으로 놓습니다 — 판에서 확인한 뒤 '적용하기'.</p>
+  <textarea id="cbp402" rows="12" placeholder="사랑셀: 황규동, 노빌레, 맵스&#10;기쁨셀: 류현수, 박동민&#10;미배정: 홍길동" style="width:100%;font:inherit"></textarea>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cbpr402"> 글에 없는 사람은 '아직 셀이 없는 사람'으로 (셀리더 · 특별관리는 그대로)</label>
+  <div id="cbpm402" class="note" role="status"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p">가안으로 놓기</button><button type="button" class="btn ghost" onclick="closeModal()">닫기</button></div></form></div>`, () => {
+    const ta = document.getElementById('cbp402'), msg = document.getElementById('cbpm402'); ta.focus();
+    const show = () => { const p = cbParse402(ta.value); msg.textContent = `읽은 사람 ${Object.keys(p.out).length}명` + (p.unknown.length ? ` · 교적부에 없는 이름 ${p.unknown.length}: ${p.unknown.slice(0, 12).join(', ')}${p.unknown.length > 12 ? ' …' : ''}` : '') + (p.dup.length ? ` · 두 셀에 적힌 이름(뒤의 셀로): ${p.dup.join(', ')}` : ''); return p; };
+    ta.oninput = show;
+    document.getElementById('cbpf402').onsubmit = e => { e.preventDefault(); const p = show(); if (!Object.keys(p.out).length) { toast('읽은 사람이 없습니다 — 셀 이름: 이름, 이름 꼴로'); return; }
+      const plan = Object.assign({}, p.out); if (document.getElementById('cbpr402').checked) [...Object.values(CELLS).flat(), ...POOL].forEach(m => { if (!(m.n in plan) && !isSp161(m) && !cbLeadCell187(m.n)) plan[m.n] = ''; });
+      closeModal(); cbDraft402(plan, p); }; }); }
+/* 옮기기와 같은 길(cbMove → 가안)로 — 셀리더 · 특별관리 막기가 그대로 걸림. 판은 끝에 한 번만 그림 */
+function cbDraft402(plan, p){ const d0 = cbDraw, t0 = toast; let n = 0; cbDraw = function(){}; toast = function(){};
+  try { Object.entries(plan).forEach(([nm, to]) => { cbMove(nm, to || null); }); } finally { cbDraw = d0; toast = t0; }
+  const D = V2.cbDraft353 || {}, R = cbReal354(); const miss = Object.keys(plan).filter(nm => { const want = plan[nm] || '', now = nm in D ? D[nm] : R[nm]; return now !== want; });
+  n = cbDiff354().length; cbDraw();
+  toast(`가안 · ${n}명 옮김${miss.length ? ` · ${miss.length}명은 그대로(셀리더 · 특별관리 등): ${miss.slice(0, 6).join(', ')}${miss.length > 6 ? ' …' : ''}` : ''}${p && p.unknown.length ? ` · 없는 이름 ${p.unknown.length}` : ''} — 확인하고 '적용하기'`); }
+CHANGELOG.unshift(['2026-12-19', '', '셀 편성 — 적용하기가 바로 시트에', [
+  "'적용하기'를 누르면 바로 시트에 저장하고 '시트에 저장했습니다'가 뜹니다 — 전에는 다른 화면으로 가야 저장이 시작돼, 그 전에 창을 닫으면 편성이 사라졌습니다",
+  "저장 전에 로그인이 끝나거나 창이 닫혀도, 다음에 편성판을 열면 그 편성이 가안으로 되살아납니다",
+  "'붙여넣기' — '사랑셀: 이름, 이름 …' 글로 가안을 한 번에 놓을 수 있습니다"]]);
 
 autoBdayNotice();
 render();
